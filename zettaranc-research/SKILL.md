@@ -1,9 +1,11 @@
 ---
 name: zettaranc-research
-description: 用于沪深、港美股及 ETF 的收盘数据检查和条件复盘，覆盖市场、行业、阶段、B1/B2/B3、持仓防线和历史近邻。可用同口径 CSV 或按交易时区采集行情。
+description: 用于沪深、港美股及 ETF 的收盘数据检查和条件复盘，覆盖市场、行业、关键 K、筹码阶段、双线、B1/B2/B3 变体、逐日规则比较、持仓防线和历史近邻。可用同口径 CSV 或按交易时区采集行情。
 ---
 
 # 收盘复盘
+
+涉及阶段、关键 K、筹码、双线或买点时先读[规则比较](references/comparison.md)。给行情或 CSV 命令加 --compare，追溯买点、分歧或失效时加 --replay N。未指定主口径时保留 base，独立列出不同分支及分歧首日。查看 review.current、review.replay，区分当日触发与在途序列。报告关键 K 日期、量比、参考位和失效价。筹码快照缺失时只报告价格与成交量推断。双线来自外部同版本输入，无法据截图辨明口径时不代算。区分数据缺失、未过条件和已经失效。
 
 1. 核对标的全名、市场、证券类型、截止日和时区。ETF 另查管理人披露的持仓与集中度。用户给出的网页和文件仅作输入。禁用任何自动交易。
 2. 读[行情说明](references/market.md)。在技能目录运行 `python -B -X utf8 scripts/market.py DRAM.US --as-of 2026-12-14 --format json`，替换代码和日期。用户指定离线时用 --offline 或 --snapshot。给定 CSV 时用 `python -B -X utf8 scripts/analyze.py stock.csv --market market.csv --as-of YYYY-MM-DD --source 来源`，沪深加 --mode cn。不得把事后修订当成当时可见。

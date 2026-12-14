@@ -6,6 +6,16 @@ from statistics import fmean as avg
 from metrics import ema
 
 
+PROFILES = {
+    "base": "V1.2 基线",
+    "volume": "B2 量增至少20%",
+    "relative": "B1 个股低区",
+    "dual30": "B1 累计双30",
+    "lines": "B1 双线上行",
+    "midpoint": "B3 守B2实体中点",
+}
+
+
 def pct(x, y):
     return 100 * (x / y - 1)
 
@@ -30,13 +40,19 @@ def load_bars(path, end):
             if min(l,v) <= 0 or l > min(o,c) or h < max(c,o):
                 raise ValueError(f"{path} 第{n}行价量异常或非交易日")
             rec = dict(date=str(t), o=o,h=h,l=l,c=c,v=v)
-            for key in ("turnover","breadth","amv","needle","yellow","white"):
-                x = num(key) if row.get(key) else None
+            late = bool(row.get("observed_on") and date.fromisoformat(row["observed_on"]) > t)
+            rec["late"] = late
+            for key in ("turnover","breadth","amv","needle","yellow","white","chip_low","chip_high","holders"):
+                x = num(key) if row.get(key) and not late else None
                 if x is not None:
                     if (key == "turnover" and x < 0 or key == "breadth" and not 0 <= x <= 100
-                        or key in ("white","yellow") and x <= 0 or key == "needle" and x not in (0,20,30)):
+                        or key in ("white","yellow") and x <= 0 or key == "needle" and x not in (0,20,30)
+                        or key in ("chip_low","chip_high") and not 0 <= x <= 100
+                        or key == "holders" and (x <= 0 or not x.is_integer())):
                         raise ValueError(f"{path} 第{n}行{key}超范围")
                 rec[key] = x
+            if (rec["chip_low"] or 0)+(rec["chip_high"] or 0)>100.000001:
+                raise ValueError("高低两个互斥价格区间的筹码占比之和超过100%")
             out.append(rec)
     return out
 
@@ -143,7 +159,10 @@ def structure(rows,i):
     flow = sum(x["turnover"] for x in impulse) if impulse and all(x["turnover"] is not None for x in impulse) else None
     main3=sorted(impulse,key=lambda x:-x["v"])[:3]
     three=sum(x["turnover"] for x in main3) if len(main3)==3 and all(x["turnover"] is not None for x in main3) else None
-    r.update(three=three,dual30=three<=30 and rise<=30 if three is not None else None)
+    r.update(three=three,dual30=three<=30 and rise<=30 if three is not None else None,
+             wave_start=leg[0]["date"],wave_peak=leg[-1]["date"],
+             impulse_days=[x["date"] for x in impulse],
+             all30=flow<=30 and rise<=30 if flow is not None else None)
     move = rise >= 8 and len(leg)>=2 and any(x["ratio"]>=1.25 and x["c"]>x["o"] for x in leg)
     retreat = wave[peak+1:]+[r]
     dry = len(retreat)>=2 and avg(x["v"] for x in retreat[-3:]) < .8*avg(x["v"] for x in leg)
@@ -188,7 +207,9 @@ def structure(rows,i):
              hot=hot,turn=flow,move=move,held=held,dry=dry,wash=wash,low=low,rise=rise,danger=danger)
 
 
-def signals(rows, market, sector, mode):
+def signals(rows, market, sector, mode, profile="base"):
+    if profile not in PROFILES:
+        raise ValueError("未知规则版本")
     active = broken = None
     journal = []
     for i in range(90,len(rows)):
@@ -199,8 +220,10 @@ def signals(rows, market, sector, mode):
         r["excess"] = r["r20"]-m["r20"] if m else None
         c,j = r["c"],r["j"]
         up = c > r["o"] and c>p["c"]
+        today = []
         def event(label,level):
             journal.append(dict(date=r["date"],event=label,line=level))
+            today.append(journal[-1])
         prev = active
         if active:
             age = i-active["i"]
@@ -218,13 +241,38 @@ def signals(rows, market, sector, mode):
             active = dict(step=step,type=name,date=r["date"],i=i,line=line)
             broken = None
         clean = not (r["danger"] or r["s1"] or r["trap"])
+        history = [x["j"] for x in rows[i-60:i] if x["j"] is not None]
+        j_limit = sorted(history)[11] if len(history)==60 else None
+        r["j_limit"] = j_limit
         low_j = j is not None and j<13
+        if profile=="relative":
+            low_j = j is not None and j_limit is not None and j <= j_limit
         stable = r["l"]>=p["l"] or c>=p["c"]
-        b1 = r["wash"] and low_j and stable and r["ratio"]<=1 and clean and not broken and not prev
-        b2 = (active is not None and active["step"]==1 and up and c>=p["c"]*1.04-1e-10
-              and r["dayvol"]>1 and j is not None and p["j"] is not None and p["j"]<j<55 and clean)
-        b3 = (active is not None and active["step"]==2 and up and 0<pct(c,r["o"])<=3
-              and c>rows[active["i"]]["c"] and clean)
+        line_ready = None not in (r["white"],r["yellow"],p["white"],p["yellow"])
+        rising = (r["white"]>r["yellow"] and r["white"]>p["white"] and
+                  r["yellow"]>=p["yellow"] and c>r["yellow"]) if line_ready else None
+        b1_checks = {"回撤结构":r["wash"],"J低区":low_j if j is not None and
+                     (profile!="relative" or j_limit is not None) else None,
+                     "企稳":stable,"量不超五均":r["ratio"]<=1,"无风险形态":clean,
+                     "序列窗口空闲":not broken and not prev}
+        if profile=="dual30":
+            b1_checks["推进段累计双30"] = r["all30"]
+        if profile=="lines":
+            b1_checks["双线上行"] = rising
+        b1 = all(b1_checks.values())
+        b2_checks = {"有效B1":active is not None and active["step"]==1,
+                     "收阳上涨":up,"涨幅至少4%":c>=p["c"]*1.04-1e-10,
+                     "量增至少20%" if profile=="volume" else "量增":
+                         r["dayvol"]>=1.2 if profile=="volume" else r["dayvol"]>1,
+                     "J回升且低于55":p["j"]<j<55 if None not in (j,p["j"]) else None,
+                     "无风险形态":clean}
+        b2 = all(b2_checks.values())
+        parent = rows[active["i"]] if active and active["step"]==2 else None
+        b3_checks = {"有效B2":parent is not None,"收阳上涨":up,
+                     "实体不超3%":0<pct(c,r["o"])<=3,
+                     "收盘越过B2":bool(parent and c>parent["c"]),"无风险形态":clean}
+        b3 = all(b3_checks.values())
+        r["checks"] = {"B1":b1_checks,"B2":b2_checks,"B3":b3_checks}
         reclaim = special = False
         if broken and i > broken["i"]:
             if i-broken["i"]>3 or r["l"]<broken["low"]:
@@ -233,7 +281,8 @@ def signals(rows, market, sector, mode):
                 reclaim = up and c>max(broken["high"],broken["old"]["line"]) and r["v"]>max(p["v"],broken["v"])
                 special = broken["shock"] and j is not None and j<0 and c>=p["c"] and r["v"]<broken["v"]*.7 and c>=r["o"]
         if b3:
-            mark(3,"B3 中继",r["l"])
+            line = (parent["o"]+parent["c"])/2 if profile=="midpoint" else r["l"]
+            mark(3,"B3 中继",line)
         elif b2:
             subtype = "双口径" if r["dayvol"]>=1.2 else "仅增量版"
             mark(2,"B2 "+subtype+("·平台突破" if r["breakout"] else "·回升确认"),min(x["l"] for x in rows[active["i"]:i+1]))
@@ -246,6 +295,6 @@ def signals(rows, market, sector, mode):
                   and p["l"]<rows[i-2]["l"] and r["l"]>=p["l"] and c>p["h"] and clean)
         shock = bool(m and (m["r5"]<=-5 or m["chg"]<=-3))
         deep = shock and r["dd"]<=-10
-        r.update(active=active,prior=prev,second=second,pit=rows[pit]["l"],deep=deep,stable=stable,
+        r.update(active=active,prior=prev,second=second,pit=rows[pit]["l"],deep=deep,stable=stable,today=today,
                  b1=b1,b2=b2,b3=b3,reclaim=reclaim,special=special,broken=broken)
     return journal

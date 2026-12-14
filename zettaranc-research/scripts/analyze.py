@@ -6,10 +6,17 @@ import sys
 from datetime import date
 from pathlib import Path
 sys.dont_write_bytecode = True
-from engine import load_bars, indicators, signals, environment, pct
+from engine import PROFILES, load_bars, indicators, signals, environment, pct
 from history import analogues
+from review import review, summary
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
+
+
+def add_review_options(p):
+    p.add_argument("--profile",choices=PROFILES,default="base",help="主分析采用的序列规则")
+    p.add_argument("--compare",action="store_true",help="在同一数据截面独立运行六套规则")
+    p.add_argument("--replay",type=int,default=0,help="逐日展示最近 N 根，包含版本比较")
 
 
 def val(x):
@@ -24,6 +31,7 @@ def points(x):
 
 def make_parser():
     p=argparse.ArgumentParser(description=__doc__)
+    add_review_options(p)
     p.add_argument("--version",action="version",version="zettaranc-research "+VERSION)
     p.add_argument("stock",nargs="?",help="个股日线 CSV，省略则仅看市场")
     for x in ("market","sector","name","source"):
@@ -159,9 +167,14 @@ def analyze(a):
         report["judgments"].append(dict(topic=topic,verdict=title,evidence=obs,counter=against,method="references/rules.md", source_file="scripts/engine.py"))
     add("环境",env,detail,counter)
     if not rows:
+        if a.compare or a.replay or a.profile!="base":
+            raise ValueError("对照或回放需要标的日线")
         return report
     indicators(rows)
-    events=signals(rows,market,sector,a.mode)
+    events=signals(rows,market,sector,a.mode,a.profile)
+    report["review"]=review(rows,market,sector,a.mode,a.profile,a.compare or a.replay,a.replay)
+    if any(x["late"] for x in rows):
+        warn.append("已排除晚于行情日才出现的辅助数据")
     r,p=rows[-1],rows[-2]
     c=r["c"]
     report["events"]=events
@@ -181,7 +194,7 @@ def analyze(a):
         f"替代均线不能冒充原图。S1 {val(r['s1'])}，突破后首阴量警报 {val(r['trap'])}，强判伪 {val(r['failed'])}，没有S1也可先破线")
     def flag(ok): return "本日形态命中" if ok else "本日未触发"
     add("B1",flag(r["b1"])+"，周线过滤"+val(r["patch"]),
-        f"J {val(r['j'])}（筛选线13），量/前5均{r['ratio']:.2f}，企稳{val(r['stable'])}，回撤结构{val(r['wash'])}，推进段中长阳累计换手 {val(r['turn'])}（%），最大量三根合计 {val(r['three'])}（%），双30 {val(r['dual30'])}，过热{val(r['hot'])}",
+        f"J {val(r['j'])}（{PROFILES[a.profile]}），量/前5均{r['ratio']:.2f}，企稳{val(r['stable'])}，回撤结构{val(r['wash'])}，推进段中长阳累计换手 {val(r['turn'])}（%），最大量三根合计 {val(r['three'])}（%），三根双30 {val(r['dual30'])}，过热{val(r['hot'])}",
         "低J可能钝化，回撤破起点或再放量下杀否决。缺换手、周线或黄线时不得称完美B1")
     add("再入","SB1 "+flag(r["reclaim"])+"，超级B1 "+flag(r["special"]),
         "保留原失败记录，"+("处在破位后观察窗" if r["broken"] else "已反包或企稳" if r["reclaim"] or r["special"] else "没有可用破位窗口"),
@@ -191,7 +204,8 @@ def analyze(a):
         "无有效B1不能倒推。长上影削弱确认，次日无推进复核，首阴量异常或破结构线见事件表")
     b3risk=("仍低于前20日高点，" if c<=r["cap"] else "")+("本日量低于昨日，" if r["dayvol"]<1 else "")
     add("B3","中继版 · "+flag(r["b3"]),f"前态{prior}，本日实体{pct(c,r['o']):+.2f}%，日低{r['l']:.3f}",
-        (b3risk if r["b3"] else "")+"须在有效B2后继续抬高收盘。收盘触B3低点失效，不能临时退到更远的B2中值")
+        (b3risk if r["b3"] else "")+"须在有效B2后继续抬高收盘。收盘触"+
+        ("B2实体中点" if a.profile=="midpoint" else "B3低点")+"失效，防线须事前固定")
     deep="缺基准" if not m else "系统冲击与深跌未齐" if not r["deep"] else ("待核原图" if r["needle"] is None else "针形共现" if r["needle"] else "无针")
     add("位置版","B2次低"+flag(r["second"])+"，B3深坑"+deep,
         f"前段低{r['pit']:.3f}，昨日低/高{p['l']:.3f}/{p['h']:.3f}，个股距高{r['dd']:.1f}%，外部单针{val(r['needle'])}",
@@ -233,6 +247,7 @@ def render(x,prefix=""):
         sig=f"{z['type']}（{z['date']}，收盘防线 {z['line']:.3f}）" if z else "无有效序列"
         lines.extend([f"**{js[0]['verdict']}　·　{x['stage']}　·　收盘 {x['close']:.3f}　·　{sig}**",
                       "**"+js[-2]["verdict"]+"**","四种阶段可以重叠，均为量价解释，无法识别资金身份。"])
+        lines.extend(summary(x["review"],prefix))
     for j in js:
         refs=f"[规则与失效条件]({prefix}references/rules.md) · [计算代码]({prefix}scripts/engine.py)"
         lines.extend([f"### {j['topic']}　{j['verdict']}",j["evidence"],"**反证与边界**　"+j["counter"],refs])

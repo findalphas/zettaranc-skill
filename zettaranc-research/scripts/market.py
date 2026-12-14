@@ -14,7 +14,7 @@ from hashlib import sha256
 sys.dont_write_bytecode = True
 from quotes import (DAY, UTC, MARKETS, available, compare, cutoff, download, identity,
                     instant, prices, read, save, tencent, weekly, zone)
-from analyze import VERSION, analyze, make_parser, render
+from analyze import VERSION, add_review_options, analyze, make_parser, render
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT.parent/"local"/"market"
@@ -23,6 +23,7 @@ HEADER = "date open high low close volume".split()
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
+    add_review_options(p)
     p.add_argument("symbol", help="例如 601138.SH、0700.HK、DRAM.US")
     p.add_argument("--version", action="version", version="zettaranc-research "+VERSION)
     p.add_argument("--as-of", type=date.fromisoformat, required=True, help="交易所当地日期")
@@ -35,7 +36,7 @@ def parser():
     p.add_argument("--offline", action="store_true")
     p.add_argument("--strict", action="store_true", help="只允许截点前实际采到的快照")
     p.add_argument("--suspended", type=date.fromisoformat, action="append", default=[])
-    p.add_argument("--turnover", type=Path, help="标的换手率 CSV，date,turnover,observed_at")
+    p.add_argument("--turnover","--features", type=Path, help="换手、双线及筹码 CSV，必须含 date 和 observed_at")
     p.add_argument("--out", type=Path, help="全新的导出目录")
     p.add_argument("--format", choices=["md","json"], default="md")
     p.add_argument("--fetch-only", action="store_true")
@@ -93,21 +94,28 @@ def get_bundle(args, roles, end, at):
     return payload, save(folder, payload)
 
 
-def add_turnover(path, rows, at):
+def add_features(path, rows, at, region):
     raw = path.read_bytes()
     data = {}
-    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    columns = [k for k in ("turnover","white","yellow","needle","chip_low","chip_high","holders")
+               if k in (reader.fieldnames or [])]
+    if not columns or not {"date","observed_at"} <= set(reader.fieldnames):
+        raise ValueError("辅助数据缺 date、observed_at 或有效指标列")
+    excluded = 0
+    for r in reader:
         day = date.fromisoformat(r["date"])
         seen = instant(r["observed_at"])
-        if seen > at or str(day) > rows[-1][0]:
+        day_end = datetime.combine(day,time.max,tzinfo=zone(region,day))
+        if seen > min(at,day_end) or str(day) > rows[-1][0]:
+            excluded += 1
             continue
-        value = float(r["turnover"])
-        if str(day) in data or not 0 <= value < float("inf"):
-            raise ValueError("换手率日期重复或值无效")
-        data[str(day)] = value
+        if str(day) in data:
+            raise ValueError("辅助数据日期重复")
+        data[str(day)] = [float(r[k]) if r[k] else None for k in columns]
     for row in rows:
-        row.append(data.get(row[0]))
-    return sha256(raw).hexdigest()
+        row.extend(data.get(row[0],[None]*len(columns)))
+    return sha256(raw).hexdigest(),columns,excluded
 
 
 def inspect(args, now):
@@ -178,9 +186,13 @@ def inspect(args, now):
             first=rows[0][0], last=rows[-1][0], count=len(rows), missing=missing,
             skipped={k:v for k,v in info["skipped"].items() if k <= str(end)},
             changes=changes, visible_after=available(region,date.fromisoformat(rows[-1][0])).isoformat())
+    audit["features"] = []
     if args.turnover:
-        audit["turnover_sha256"] = add_turnover(args.turnover,stock,at)
-    if not args.turnover or stock[-1][-1] is None:
+        fingerprint,columns,excluded = add_features(args.turnover,stock,at,region)
+        audit.update(turnover_sha256=fingerprint,features=columns,excluded=excluded)
+        if excluded:
+            warn.append(f"按交易所当地日末及请求截点排除 {excluded} 条迟到或未来辅助数据")
+    if "turnover" not in audit["features"] or stock[-1][len(HEADER)] is None:
         warn.append("末日缺换手率，未用成交量代填")
     gaps = set(audit["series"]["stock"]["missing"]) | set(audit["series"]["stock"]["skipped"])
     tables["weekly"] = weekly(stock,end,region,gaps)
@@ -191,6 +203,8 @@ def inspect(args, now):
 def execute(args, now):
     if args.out and args.out.exists():
         raise ValueError("--out 目录已存在，请使用新目录")
+    if args.replay<0:
+        raise ValueError("回放根数不可为负")
     if (args.cost or args.stop) and not args.matched_basis:
         raise ValueError("先确认成本、防线与行情同币种同复权，再加 --matched-basis")
     audit, tables, region = inspect(args,now)
@@ -201,8 +215,11 @@ def execute(args, now):
         for key, rows in tables.items():
             with (temp/(key+".csv")).open("w",encoding="utf-8",newline="") as fp:
                 writer = csv.writer(fp)
-                writer.writerow(HEADER+(["turnover"] if key=="stock" and args.turnover else []))
+                writer.writerow(HEADER+(audit["features"] if key=="stock" else []))
                 writer.writerows(rows)
+        if args.turnover:
+            from engine import load_bars
+            load_bars(temp/"stock.csv",date.fromisoformat(audit["expected"]))
         if not audit["blocked"] and not args.fetch_only:
             cli = [str(temp/"stock.csv"),"--market",str(temp/"market.csv"),
                    "--as-of",audit["expected"],"--name",stock["symbol"]+" "+stock["name"],
@@ -214,6 +231,7 @@ def execute(args, now):
                 if getattr(args,k) is not None:
                     cli.extend(["--"+k,getattr(args,k)])
             opts = make_parser().parse_args(cli)
+            opts.profile,opts.compare,opts.replay = args.profile,args.compare,args.replay
             opts.data_warnings = audit["warnings"]
             report = analyze(opts)
         lines = [f"## {stock['symbol']}　{stock['name']} · {stock['kind']}",
@@ -231,6 +249,9 @@ def execute(args, now):
             return "\n\n".join(lines)+"\n\n"+(render(report,prefix) if report else "")
         if args.out:
             args.out.mkdir(parents=True)
+            if args.replay and report:
+                (args.out/"replay.json").write_text(json.dumps(report["review"],ensure_ascii=False,
+                                                              indent=2,allow_nan=False),encoding="utf8")
             for p in temp.glob("*.csv"):
                 (args.out/p.name).write_bytes(p.read_bytes())
             (args.out/"report.md").write_text(markdown(args.out.resolve()),encoding="utf8")

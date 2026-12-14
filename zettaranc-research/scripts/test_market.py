@@ -103,6 +103,11 @@ class MarketTest(unittest.TestCase):
         self.assertEqual(base["research"]["date"],str(END))
         for f in ["report.md","audit.json","weekly.csv","stock.csv","market.csv"]:
             self.assertTrue((self.folder/"report"/f).is_file())
+        replay = self.run_case("--offline","--profile","volume","--replay","3",
+                               "--out",str(self.folder/"replay"))
+        saved = json.loads((self.folder/"replay/replay.json").read_text("utf8"))
+        self.assertEqual(saved,replay["research"]["review"])
+        self.assertEqual((saved["profile"],len(saved["replay"])),("volume",3))
         with self.assertRaises(ValueError): self.run_case("--out",str(self.folder/"report"))
         with self.assertRaises(ValueError): self.run_case("--offline","--sector","SOXX.US")
 

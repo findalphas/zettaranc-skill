@@ -1,6 +1,6 @@
 # zettaranc-skill
 
-**V1.2.0 · 公开研究版**　用日线复盘市场环境、相对强弱、阶段假设、B1 至 B3 序列、持仓约束和同标的历史近邻。
+**V1.3.0 · 公开研究版**　用日线复盘市场环境、相对强弱、阶段假设、B1 至 B3 序列、持仓约束和同标的历史近邻。
 
 [技能入口](zettaranc-research/SKILL.md) ｜ [行情口径](zettaranc-research/references/market.md) ｜ [规则与反证](zettaranc-research/references/rules.md)
 
@@ -11,6 +11,20 @@
 ~~~powershell
 python -B -X utf8 verify.py
 ~~~
+
+## 用五天看懂两套规则的分歧
+
+运行[模拟样本](zettaranc-research/data/synthetic.csv)，逐日对照六个规则分支。6 月 9 日量增 10%，基线确认 B2，严格量能版仍是 B1。6 月 11 日收盘回到 11.00，基线的 B3 失效，预先选用中点防线的分支次日才失效。
+
+~~~powershell
+python -B -X utf8 zettaranc-research/scripts/analyze.py zettaranc-research/data/synthetic.csv --as-of 2026-06-12 --replay 5 --source 模拟
+~~~
+
+[关键 K、筹码和双线手册](zettaranc-research/references/comparison.md) ｜ [版本记录与路线](ROADMAP.md)
+
+用 `--compare` 只看最后一个截面，用 `--profile volume` 将严格量能版作为主口径。两种入口均支持 `--replay N`。数据源没有个股双线或筹码分布时会标记缺项。外部数据通过 `--features` 或日线 CSV 补充。
+
+## 行情入口
 
 按需联网或用本机已有快照复盘。以下示例按美国市场交易日选择已结束的收盘数据。
 

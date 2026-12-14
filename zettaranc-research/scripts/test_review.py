@@ -1,0 +1,146 @@
+"""离线行为测试，只用公开模拟数据。"""
+import json
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+import analyze
+import engine
+import market
+from review import key_candle,line_state
+from quotes import instant
+
+SOURCE = Path(__file__).resolve().parents[1]/"data/synthetic.csv"
+END = date(2026,6,12)
+
+
+def run(*extra, day=str(END), source=SOURCE):
+    parser = analyze.make_parser()
+    args = parser.parse_args([str(source),"--as-of",day,"--source","模拟数据",*extra])
+    return analyze.analyze(args)
+
+
+class ReviewTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name)/"sample.csv"
+
+    def test_no_lookahead(self):
+        tail = run("--replay","100")["review"]["replay"]
+        self.assertEqual(len(tail),25)
+        for row in tail:
+            with self.subTest(date=row["date"]):
+                self.assertEqual(row,run("--compare",day=row["date"])["review"]["current"])
+
+    def test_future_price_mutation(self):
+        self.path.write_text(SOURCE.read_text().replace("11.26,11.31,10.95,11,55","1,5,0.5,2,99999"),encoding="utf8")
+        self.assertNotEqual(self.path.read_bytes(),SOURCE.read_bytes())
+        day="2026-06-10"
+        self.assertEqual(run("--replay","8",day=day)["review"],
+                         run("--replay","8",day=day,source=self.path)["review"])
+
+    def test_independent_profiles(self):
+        report = run("--compare",day="2026-06-10")
+        branches = report["review"]["current"]["branches"]
+        self.assertEqual(set(branches),set(engine.PROFILES))
+        self.assertEqual(branches["base"]["signal"]["step"],3)
+        self.assertEqual(branches["volume"]["signal"]["step"],1)
+        self.assertIsNone(branches["dual30"]["signal"])
+        for name in engine.PROFILES:
+            other = run("--profile",name,day="2026-06-10")
+            self.assertEqual(other["signal"],branches[name]["signal"])
+            self.assertEqual(other["review"]["current"]["branches"][name],branches[name])
+
+    def test_volume_boundary(self):
+        for amount,step in [(50,1),(59.99,1),(60,2)]:
+            self.path.write_text(SOURCE.read_text().replace("11.15,55,8",f"11.15,{amount},8"))
+            self.assertEqual(run("--profile","volume",source=self.path,day="2026-06-09")["signal"]["step"],step)
+
+    def test_midpoint_failure(self):
+        r=run("--replay","4")["review"]["replay"]
+        self.assertEqual(r[-2]["branches"]["base"]["events"][0]["event"],"B3 中继失效")
+        self.assertAlmostEqual(r[-2]["branches"]["midpoint"]["signal"]["line"],10.905)
+        self.assertIsNone(r[-1]["branches"]["midpoint"]["signal"])
+
+    def test_turnover_distinction(self):
+        c=run(day="2026-06-08")["review"]["current"]["chips"]
+        self.assertEqual((c["turnover"],c["three"],c["three30"],c["all30"]),(32,24,True,False))
+        self.assertEqual(len(c["impulse_days"]),4)
+
+    def test_key_change(self):
+        r=run("--replay","25")["review"]["replay"]
+        candle=next(x["key"] for x in r if x["key"])
+        self.assertEqual(candle["status"],"待验证")
+        row=dict(c=candle["low"],l=8,h=10,o=10,floor=7,ratio=1,s1=False,breakout=False)
+        k,old=key_candle(row,candle)
+        self.assertIsNone(k)
+        self.assertEqual(old["status"],"失效")
+        self.assertEqual(candle["status"],"待验证")
+
+    def test_bearish_key(self):
+        r=dict(date="2026-06-01",c=8,l=7,h=10,o=10,floor=9,ratio=1.4,s1=False,breakout=False)
+        k,_=key_candle(r,None)
+        self.assertEqual(k["kind"],"放量破位")
+        self.assertEqual(key_candle(dict(r,c=10,ratio=1),k)[1]["status"],"失效")
+        self.assertEqual(key_candle(dict(r,c=8,ratio=1),dict(k,age=10))[1]["status"],"到期")
+
+    def test_line_cross(self):
+        p=dict(c=9,white=9,yellow=10)
+        r=dict(c=12,l=10,white=11,yellow=10)
+        x=line_state(r,p)
+        self.assertEqual(x["cross"],"上穿")
+        self.assertIn("收盘收复黄线",x["events"])
+        self.assertIsNone(line_state(r,dict(p,white=None))["cross"])
+
+    def test_missing_lines(self):
+        self.path.write_text("\n".join(s.rsplit(",",2)[0] for s in SOURCE.read_text().splitlines()))
+        r=run("--compare",day="2026-06-08",source=self.path)["review"]["current"]
+        self.assertIsNone(r["branches"]["lines"]["signal"])
+        self.assertIsNone(r["branches"]["lines"]["checks"]["B1"]["双线上行"])
+        self.assertEqual(len(r["lines"]["missing"]),4)
+        self.assertIsNone(r["position_b3"])
+
+    def test_chips(self):
+        lines=SOURCE.read_text().splitlines()
+        lines[0]+=",chip_low,chip_high,holders,observed_on"
+        lines[-3]+=",60,12,100,2026-06-10"
+        lines[-2]+=",40,45,130,2026-06-12"
+        lines[-1]+=",50,30,120,2026-06-12"
+        self.path.write_text("\n".join(lines))
+        x=run("--replay","2",source=self.path)["review"]["replay"]
+        self.assertTrue(x[0]["late"])
+        self.assertIsNone(x[0]["chips"]["low"])
+        self.assertEqual(x[1]["chips"]["migration"],"向上迁移")
+        self.assertEqual(x[1]["chips"]["changes"]["holders"]["delta"],20)
+        self.path.write_text("\n".join(lines).replace("50,30,120","90,30,120"))
+        with self.assertRaises(ValueError):
+            engine.load_bars(self.path,END)
+
+    def test_supplement_visibility(self):
+        self.path.write_bytes(b"date,observed_at,white,yellow\n2026-06-11,2026-06-12T05:00:00Z,2,3\n"
+                              b"2026-06-12,2026-06-12T22:00:00Z,3,2\n")
+        rows=[["2026-06-11"],["2026-06-12"]]
+        _,fields,excluded=market.add_features(self.path,rows,instant("2026-06-13T12:00:00Z"),"US")
+        self.assertEqual(fields,["white","yellow"])
+        self.assertEqual(excluded,1)
+        self.assertEqual(rows[0][1:],[None,None])
+        self.assertEqual(rows[1][1:],[3,2])
+
+    def test_replay_render(self):
+        result=run("--replay","4")
+        self.assertIn("B3 中继失效",analyze.render(result))
+        self.assertIn("逐日回放",analyze.render(result))
+        self.assertEqual(len(json.loads(json.dumps(result,allow_nan=False))["review"]["replay"]),4)
+        with self.assertRaises(ValueError):run("--replay","-1")
+
+    def test_control_only(self):
+        args=analyze.make_parser().parse_args(["--market",str(SOURCE),"--as-of",str(END)])
+        report=analyze.analyze(args)
+        self.assertNotIn("review",report)
+        self.assertIn("环境",analyze.render(report))
+
+
+if __name__=="__main__":
+    unittest.main()
