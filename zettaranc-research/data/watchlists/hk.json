@@ -1,0 +1,8 @@
+{
+  "cache":"cache",
+  "targets":[
+    {"id":"hk1","symbol":"0700.HK","basis":"split","sector":"3033.HK"},
+    {"id":"hk2","symbol":"9988.HK","basis":"split","sector":"3033.HK"}
+  ],
+  "pools":{"港股科技":["hk1","hk2"]}
+}

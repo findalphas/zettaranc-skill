@@ -1,0 +1,10 @@
+{
+  "cache": "cache",
+  "targets": [
+    {"id":"dram","symbol":"DRAM.US","basis":"split","sector":"SOXX.US"},
+    {"id":"smh","symbol":"SMH.US","basis":"split","sector":"SOXX.US"},
+    {"id":"nvda","symbol":"NVDA.US","basis":"split","sector":"SOXX.US"}
+  ],
+  "pools":{"半导体基金":["dram","smh"],"算力观察":["smh","nvda"]},
+  "sectors":{"dram":"半导体","smh":"半导体","nvda":"半导体"}
+}

@@ -1,0 +1,9 @@
+{
+  "manifest": "workflow-manifest.json",
+  "pools": {
+    "模拟算力": ["sim1", "sim2", "sim4"],
+    "模拟跨市场": ["sim1", "sim3", "sim5"]
+  },
+  "sectors": {"sim1": "算力", "sim2": "算力", "sim3": "消费", "sim5": "制造"},
+  "case_limit": 2
+}

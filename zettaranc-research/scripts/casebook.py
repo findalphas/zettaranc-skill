@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 from engine import PROFILES, indicators, load_bars, pct, signals
 from quotes import identity, instant, localday, MARKETS
 
-VERSION = "1.6.0"
+VERSION = "2.0.0"
 BOOK_VERSION = "1.4.0"  # 延续 V1.4 的案例存储与默认形态口径
 SCALE = {"r5":5, "r20":12, "bias":6, "dd":8, "j":30, "ratio":.7}
 BASES = ("total","split","qfq","raw")
@@ -104,6 +104,11 @@ def ingest(entry,root,profile):
     sector = indicators(bars.get("sector",[]))
     indicators(rows)
     signals(rows,market,sector,"cn" if region=="CN" else "other",profile)
+    return series_item(meta, rows, market, "market" in bars)
+
+
+def series_item(meta, rows, market, has_market):
+    """把已完成信号计算的日线转换为案例，供当次复盘与持久库共用。"""
     points = []
     days = list(market)
     positions = {d:i for i,d in enumerate(days)}
@@ -112,7 +117,7 @@ def ingest(entry,root,profile):
         d = rec["date"]
         pos = positions.get(d)
         rec["benchmark_close"] = market[d]["c"] if d in market else None
-        rec["aligned"] = None if "market" not in bars else bool(
+        rec["aligned"] = None if not has_market else bool(
             pos is not None and pos>=20 and days[pos-20:pos+1]==[x["date"] for x in rows[i-20:i+1]])
         points.append(rec)
     return dict(meta=meta,first=rows[0]["date"],last=rows[-1]["date"],points=points)

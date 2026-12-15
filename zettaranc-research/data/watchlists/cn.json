@@ -1,0 +1,8 @@
+{
+  "cache":"cache",
+  "targets":[
+    {"id":"cn1","symbol":"601138.SH","basis":"qfq"},
+    {"id":"cn2","symbol":"300750.SZ","basis":"qfq"}
+  ],
+  "pools":{"沪深观察":["cn1","cn2"]}
+}

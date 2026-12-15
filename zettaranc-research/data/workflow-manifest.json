@@ -1,0 +1,70 @@
+[
+  {
+    "id": "sim1",
+    "symbol": "SIM.US",
+    "stock": "synthetic.csv",
+    "market": "synthetic.csv",
+    "sector": "synthetic.csv",
+    "sector_symbol": "SECT.US",
+    "kind": "EQUITY",
+    "benchmark": "SPY.US",
+    "currency": "USD",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  },
+  {
+    "id": "sim2",
+    "symbol": "NEXT.US",
+    "stock": "synthetic.csv",
+    "market": "synthetic.csv",
+    "sector": "synthetic.csv",
+    "sector_symbol": "SECT.US",
+    "kind": "EQUITY",
+    "benchmark": "SPY.US",
+    "currency": "USD",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  },
+  {
+    "id": "sim3",
+    "symbol": "0001.HK",
+    "stock": "synthetic.csv",
+    "market": "synthetic.csv",
+    "sector": "synthetic.csv",
+    "sector_symbol": "2828.HK",
+    "kind": "EQUITY",
+    "benchmark": "2800.HK",
+    "currency": "HKD",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  },
+  {
+    "id": "sim4",
+    "symbol": "INDEX.US",
+    "stock": "synthetic.csv",
+    "market": "synthetic.csv",
+    "kind": "ETF",
+    "benchmark": "SPY.US",
+    "currency": "USD",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  },
+  {
+    "id": "sim5",
+    "symbol": "600000.SH",
+    "stock": "synthetic.csv",
+    "market": "synthetic.csv",
+    "sector": "synthetic.csv",
+    "sector_symbol": "510500.SH",
+    "kind": "EQUITY",
+    "benchmark": "510300.SH",
+    "currency": "CNY",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  }
+]

@@ -1,6 +1,6 @@
 # zettaranc-skill
 
-**V1.6.0 · 公开研究版**　用日线复盘市场、阶段与买点，检索历史案例，检验样本外表现。用本地成交流水分别核算底仓和动态仓的成本、盈亏与风险。
+**V2.0.0 · 公开研究版**　用一条命令复盘多个市场和股票池，检查板块轮动、买点、反面证据与持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
 
 [技能入口](zettaranc-research/SKILL.md) ｜ [行情口径](zettaranc-research/references/market.md) ｜ [规则与反证](zettaranc-research/references/rules.md)
 
@@ -10,7 +10,22 @@
 
 ~~~powershell
 python -B -X utf8 verify.py
+python -B -X utf8 zettaranc-research/scripts/workflow.py demo --out local/review/demo20
 ~~~
+
+打开 `local/review/demo20/2026-06-10/report.md` 查看五类买点中的三类后继形态。再打开 `week-2026-06-12/report.md`，核对哪些判断推进、哪些触线失效。演示包含五个交易日、周报、月报和模拟持仓。每次演示使用新的输出根目录。
+
+## 一次复盘多个股票池
+
+[复盘工作流](zettaranc-research/references/workflow.md) ｜ [八项评分](zettaranc-research/references/scoring.md) ｜ [定时任务](zettaranc-research/references/schedule.md)
+
+~~~powershell
+python -B -X utf8 zettaranc-research/scripts/workflow.py run --config zettaranc-research/data/workflow.json --as-of 2026-06-10 --out local/review/quick
+~~~
+
+这条命令使用[模拟股票池](zettaranc-research/data/workflow.json)。实际复盘可复用本地行情清单，或复制[美股](zettaranc-research/data/watchlists/us.json)、[沪深](zettaranc-research/data/watchlists/cn.json)、[港股](zettaranc-research/data/watchlists/hk.json)配置，按需修改证券和基准。可选接入已建案例库、冻结研究和个人分账。定时入口默认只预览，不安装后台服务。
+
+日报分为市场、行业、扫描、个股、持仓、历史证据和次日计划等十节。缺项保留未知，阶段和评分仅供复核。个股行情阻断时单列原因，其他证券继续分析。复盘输出保存在本地，程序不执行交易。
 
 ## 核对底仓和动态仓
 

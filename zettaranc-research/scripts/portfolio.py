@@ -46,7 +46,7 @@ def fingerprint(events, end):
     return sha(encoded([e for e in events if iso(e["date"]) <= end]))
 
 
-def evaluate(data, end, manifest=None, statement=None, prior=None, demo=False):
+def evaluate(data, end, manifest=None, statement=None, prior=None, demo=False, *, contexts=None):
     fields(data, "events", "limits")
     check(iso(end) == end, "截止日格式错误")
     caps = limits(data.get("limits", {}))
@@ -59,7 +59,8 @@ def evaluate(data, end, manifest=None, statement=None, prior=None, demo=False):
             check(prior["scope"] == scope and prior["as_of"] <= end, "前次报告范围或日期不符")
             check(prior["events_sha256"] == fingerprint(data["events"], prior["as_of"]),
                   "历史流水已改变，请核对批次、预案和原始成交")
-        quotes = {}
+        check(contexts is None or manifest is None, "持仓行情只允许一个来源")
+        quotes = {k: v.copy() for k, v in (contexts or {}).items()}
         if manifest:
             entries = read(manifest)
             check(isinstance(entries, list), "行情清单须为数组")

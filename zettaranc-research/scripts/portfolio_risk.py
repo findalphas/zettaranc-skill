@@ -9,7 +9,11 @@ from ledger import BOOKS, ZERO
 
 def context(entry, root, end):
     meta, bars = load_series(entry, root)
-    rows = [r for r in bars["stock"] if r["date"] <= end]
+    return series_context(meta, bars, end)
+
+
+def series_context(meta, bars, end):
+    rows = [r.copy() for r in bars["stock"] if r["date"] <= end]
     benchmark = [r for r in bars.get("market", []) if r["date"] <= end]
     sector = [r for r in bars.get("sector", []) if r["date"] <= end]
     market = indicators(benchmark)

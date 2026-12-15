@@ -1,0 +1,15 @@
+{
+  "jobs": [
+    {"name":"us-close","market":"US","task":"close","time":"07:30","config":"us.json","out":"archive/us","live":false},
+    {"name":"cn-pre","market":"CN","task":"pre","time":"09:00","config":"cn.json","out":"archive/cn-pre","live":false},
+    {"name":"hk-pre","market":"HK","task":"pre","time":"09:00","config":"hk.json","out":"archive/hk-pre","live":false},
+    {"name":"cn-close","market":"CN","task":"close","time":"16:30","config":"cn.json","out":"archive/cn","live":false},
+    {"name":"hk-close","market":"HK","task":"close","time":"16:40","config":"hk.json","out":"archive/hk","live":false},
+    {"name":"us-week","market":"US","task":"week","time":"08:30","out":"archive/us"},
+    {"name":"cn-week","market":"CN","task":"week","time":"08:30","out":"archive/cn"},
+    {"name":"hk-week","market":"HK","task":"week","time":"08:30","out":"archive/hk"},
+    {"name":"us-month","market":"US","task":"month","time":"09:30","out":"archive/us"},
+    {"name":"cn-month","market":"CN","task":"month","time":"09:30","out":"archive/cn"},
+    {"name":"hk-month","market":"HK","task":"month","time":"09:30","out":"archive/hk"}
+  ]
+}
