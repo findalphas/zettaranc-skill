@@ -12,7 +12,7 @@ for line in (root/"SHA256SUMS").read_text("utf8").splitlines():
     if path in files or root not in path.parents or sha256(path.read_bytes()).hexdigest()!=expected:
         raise SystemExit("文件校验失败 "+rel)
     files.add(path)
-for folder in [root,root/"zettaranc-research"]:
+for folder in [root,root/"zettaranc-research",root/"docs",root/"examples",root/"tools"]:
     entries = folder.iterdir() if folder==root else folder.rglob("*")
     for p in entries:
         if p.is_file() and p!=root/"SHA256SUMS" and "__pycache__" not in p.parts and p not in files:
@@ -21,11 +21,12 @@ print(f"通过 {len(files)} 项文件校验",flush=True)
 scripts = root/"zettaranc-research"/"scripts"
 py = [sys.executable,"-B","-X","utf8"]
 for script in ("market.py","analyze.py","casebook.py","study.py","portfolio.py",
-               "workflow.py","schedule_review.py"):
+               "workflow.py","schedule_review.py",root/"start.py"):
     version = subprocess.check_output(py+[str(scripts/script),"--version"],encoding="utf8")
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
         raise SystemExit("版本不符")
 for suite in ("test_market.py","test_review.py","test_casebook.py","test_study.py","test_portfolio.py",
-              "test_scan.py","test_tracking.py","test_schedule_review.py","test_workflow.py"):
+              "test_scan.py","test_tracking.py","test_schedule_review.py","test_workflow.py",
+              root/"tools"/"test_start.py"):
     subprocess.run(py+[str(scripts/suite)], check=True)
 print("PASS  v"+(root/"VERSION").read_text().strip()+" 公开版离线验收")

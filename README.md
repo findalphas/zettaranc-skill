@@ -1,10 +1,24 @@
 # zettaranc-skill
 
-**V2.0.0 · 公开研究版**　用一条命令复盘多个市场和股票池，检查板块轮动、买点、反面证据与持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
+**V2.0.1 · 公开研究版**　用中文复盘沪深、港美股和 ETF，查看股票池、买点、反证和持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
+
+## 不写代码也能开始
+
+1. Windows 用户下载完整项目并解压，双击根目录的 **Start.cmd**。它会安装用户级技能链接、准备本地配置并打开中文阅读页。需要 Python 3.9 或更高版本。
+2. 在 Codex 新对话中输入下方请求。首次运行使用模拟行情，不需要账户或真实持仓。
+3. 可以先在 GitHub 直接阅读 [23 份脱敏报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
+
+> 请使用 $zettaranc-research，离线对比模拟标的 SIM.US 在 6 月 10 日与 11 日的判断，说明原防线何时失效，并给我日报和周报链接。
+
+[安装、升级与卸载](docs/getting-started.md) ｜ [日常中文对话](docs/daily-use.md) ｜ [各类报告生成方法](docs/report-recipes.md) ｜ [知识图谱导读](docs/knowledge-map.md)
+
+[下载高清知识图谱 · 6480 × 9510](docs/assets/Z哥核心投资逻辑知识图谱.png)
+
+![Z哥核心投资逻辑知识图谱](docs/assets/map-preview.png)
 
 [技能入口](zettaranc-research/SKILL.md) ｜ [行情口径](zettaranc-research/references/market.md) ｜ [规则与反证](zettaranc-research/references/rules.md)
 
-## 快速开始
+## 命令行使用与验收
 
 使用 Python 3.9+ 标准库。在仓库根目录先运行离线模拟测试。
 

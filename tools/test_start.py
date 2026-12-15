@@ -1,0 +1,136 @@
+"""在临时目录检查用户级安装、阅读页和公开资料，不读写实际用户配置。"""
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "zettaranc-research" / "scripts"))
+import start
+from tools import reader
+import workflow
+
+
+class StartTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.tmp = Path(directory.name).resolve()
+        self.source = self.tmp / "示例技能"
+        self.source.mkdir()
+        (self.source / "SKILL.md").write_text("# 模拟", "utf8")
+        self.home = self.tmp / "skills"
+
+    def test_link_and_repeat(self):
+        path = start.install(self.home, self.source)
+        self.assertTrue(path.samefile(self.source))
+        self.assertEqual(start.install(self.home, self.source, check=True), path)
+        self.assertEqual(start.install(self.home, self.source), path)
+
+    def test_check_never_installs(self):
+        with self.assertRaises(FileNotFoundError):
+            start.install(self.home, self.source, check=True)
+        self.assertFalse(self.home.exists())
+
+    def test_preserve_existing_installation(self):
+        existing = self.home / self.source.name / "SKILL.md"
+        existing.parent.mkdir(parents=True)
+        existing.write_bytes(b"keep")
+        with self.assertRaises(FileExistsError):
+            start.install(self.home, self.source)
+        self.assertEqual(existing.read_bytes(), b"keep")
+
+    def test_preserve_watchlist(self):
+        folder = self.tmp / "starter"
+        start.seeds(folder)
+        (folder / "us.json").write_bytes(b"keep")
+        start.seeds(folder)
+        self.assertEqual((folder / "us.json").read_bytes(), b"keep")
+        cfg = json.loads((folder / "workflow.json").read_bytes())
+        self.assertEqual((start.LOCAL / cfg["manifest"]).resolve(),
+                         start.SKILL / "data" / "workflow-manifest.json")
+        for job in json.loads((folder / "schedule.json").read_bytes())["jobs"]:
+            if "config" in job:
+                self.assertTrue((folder / job["config"]).is_file())
+
+    def test_old_archive_date_version_digest(self):
+        folder = self.tmp / "2026-06-11"
+        folder.mkdir()
+        def write(version, day=folder.name):
+            raw = json.dumps({"version": version, "as_of": day}).encode()
+            (folder / "report.json").write_bytes(raw)
+            (folder / "digest").write_text(sha256(raw).hexdigest(), "ascii")
+        write("2.0.0")
+        self.assertEqual(workflow.archived(folder)["version"], "2.0.0")
+        (folder / "report.json").write_bytes(b"{}")
+        with self.assertRaises(ValueError):
+            workflow.archived(folder)
+        write("2.0.0", "2026-06-10")
+        with self.assertRaises(ValueError):
+            workflow.archived(folder)
+        write("0.0.1")
+        with self.assertRaises(ValueError):
+            workflow.archived(folder)
+
+    def test_render_safe(self):
+        out = reader.render('<script>1</script>\n[x](javascript:bad)\n~~~\na < b\n~~~',
+                            ROOT / "README.md", {})
+        self.assertNotIn("<script>", out)
+        self.assertNotIn("javascript:", out)
+        self.assertIn("a &lt; b", out)
+
+    def test_navigation(self):
+        reader.build(ROOT, self.tmp, start.VERSION)
+        index = (self.tmp / "index.html").read_text("utf8")
+        self.assertEqual(index.count('href="pages/'), 9)
+        text = ""
+        for f in self.tmp.rglob("*.html"):
+            page = f.read_text("utf8")
+            text += page
+            for link in re.findall(r'(?:href|src)="([^"]+)"', page):
+                if link.startswith(("https://", "demo-")):
+                    continue
+                path = ROOT / "local" / "starter" / f.relative_to(self.tmp).parent / unquote(link)
+                if link.startswith("../.."):
+                    self.assertTrue(path.resolve().is_file(), link)
+                else:
+                    self.assertTrue((f.parent / link).is_file(), link)
+        self.assertIn("data/study-plan.json", text)
+        self.assertNotIn("file://", text)
+
+    def test_public_reports(self):
+        base = ROOT / "examples" / "reports"
+        reports = set(base.rglob("*.md")) - {base / "README.md"}
+        self.assertEqual(len(reports), 23)
+        index = (base / "README.md").read_text("utf8")
+        for f in reports:
+            self.assertIn("("+f.relative_to(base).as_posix()+")", index)
+            self.assertNotRegex(f.read_text("utf8"),
+                                r"(?i)(?:\b[a-z]:[\\/]|/(?:users|home)/|[\w.+-]+@[\w.-]+\.\w+|"
+                                r"(?<!\d)1[3-9]\d{9}(?!\d)|\b(?:token|password|api_key)\s*=)")
+
+    def test_png_dimensions(self):
+        for name, size in [("Z哥核心投资逻辑知识图谱.png", (6480, 9510)), ("map-preview.png", (1440, 2113))]:
+            with (ROOT / "docs" / "assets" / name).open("rb") as image:
+                head = image.read(24)
+            self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", head[16:]), size)
+
+    def test_public_links(self):
+        paths = {ROOT / line.split("  ", 1)[1]
+                 for line in (ROOT / "SHA256SUMS").read_text("utf8").splitlines()}
+        for path in paths:
+            if path.suffix == ".md":
+                for url in re.findall(r'\]\(([^)]+)\)', path.read_text("utf8")):
+                    if not url.startswith("https://"):
+                        self.assertIn((path.parent / url).resolve(), paths, f"{path.name} {url}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,80 @@
+# 第一次使用 Z 哥研究助手
+
+[项目首页](../README.md) · [直接复制中文指令](daily-use.md) · [报告目录](../examples/reports/README.md) · [知识图谱](knowledge-map.md)
+
+先选适合你的入口。
+
+|你想做什么|第一步|
+|---|---|
+|先看看效果，不想安装|直接打开[模拟周报](../examples/reports/demo/week.md)和[历史回放](../examples/reports/replay.md)|
+|在自己的 Windows 电脑上使用|下载整个项目，在解压后的根目录双击 `Start.cmd`|
+|已经用 GitHub Desktop 管理这个仓库|选中公开仓库，点 Repository → Show in Explorer，找到 `Start.cmd`|
+|已安装过，想确认版本|打开 Codex 新对话，按下面的验收指令检查实际入口和版本|
+
+## 1　取得完整项目
+
+打开 [GitHub 公开项目](https://github.com/FindAlphas/zettaranc-skill)。任选一种方式。
+
+- **推荐长期使用 GitHub Desktop。** 在 File → Clone repository → URL 中粘贴仓库网址，选一个长期保留的文件夹。以后点 Fetch origin，有新版本时点 Pull origin。
+- **仅下载 ZIP。** 点绿色 Code 按钮，选 Download ZIP。完整解压到固定文件夹。不要在压缩包预览窗口里启动。
+
+正确的项目根目录里同时有 Start.cmd、start.py、README.md、VERSION 和 zettaranc-research 文件夹。下载前请核对仓库和发布者。仅在你信任的项目上运行启动脚本。
+
+## 2　首次启动
+
+Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/windows/)。已安装时无须重装。首次安装 Python 后重新打开文件资源管理器。日常使用不需要安装第三方 Python 包。
+
+1. 双击 **Start.cmd**，等待控制台完成检查。
+2. 它会在当前用户的 `.agents/skills/` 下建立指向仓库 `zettaranc-research` 的目录链接。没有复制第二份代码。如果同名目录指向别处，启动会停止，不覆盖原目录。
+3. 它会在项目的 `local/starter/` 初始化股票池模板、计划模板和五天模拟复盘。默认不联网，不启用计划，不连接券商。
+4. 浏览器自动打开 **使用中心**。如果浏览器没有出现，双击 `local/starter/index.html`。页面在本机离线工作，点击顶部图片可以查看高清知识图谱。之后可直接双击此页面阅读。
+5. 再次双击 Start.cmd 可刷新阅读页。已有配置和同版本演示会保留。新版本的演示使用新的目录。
+
+仅需离线初始化而不想安装全局技能时，可以让 Codex 在根目录运行 `python -B -X utf8 start.py --no-install --open`。macOS 或 Linux 可用 `python3 -B -X utf8 start.py --open` 建立用户级符号链接，首次发布主要在 Windows 验证。
+
+## 3　让 Codex 认出技能
+
+在 Codex 中打开项目文件夹并新建一次对话。输入 `$zettaranc-research`，也可直接粘贴下面的完整请求。若技能列表暂未刷新，关闭并重新启动 Codex。路径及链接方式见 [OpenAI 技能说明](https://developers.openai.com/codex/skills/)。
+
+> 请使用 $zettaranc-research。先告诉我当前技能的版本、实际项目位置和安装检查结果。不要联网。读取内置模拟复盘，说明 6 月 10 日 SIM.US 的防线，以及 6 月 11 日发生了什么。把日报和周报链接发给我。
+
+预期结果是 6 月 10 日识别 B3，原防线 11.10。次日收盘为 11.00，应保留首次失效记录。若没有找到已生成的演示，可让 Codex 运行五天模拟复盘。若选了其他项目，先让 Codex 确认访问的是你希望使用的公开仓库。
+
+## 4　开始第一次实际研究
+
+> 请用 $zettaranc-research 建立一个仅保存在本机的美股观察池，包含 DRAM.US、SMH.US 和 NVDA.US。允许本次获取公开日线。请用最近一个已经结束且数据可见的美国交易日复盘，提供报告链接，说明哪些结论还缺证据。不要改动公开配置、提交仓库或启用定时任务。
+
+如需替换标的，直接告诉 Codex 股票名称和市场。首次建议只看少量标的。使用 ETF 时另查成分股与跟踪偏差。免费行情接口可能限流、无法访问或暂时没有当日收盘，此时不能把演示数据或旧收盘当成最新结论。
+
+|本地文件|用途|
+|---|---|
+|`local/starter/index.html`|离线阅读页，收录公开指南与脱敏报告|
+|`local/starter/us.json`、`cn.json`、`hk.json`|个人可编辑的市场模板，初始代码仅作示例|
+|`local/starter/workflow.json`|离线模拟配置，演示时与真实行情分开|
+|`local/starter/schedule.json`|时间表样例，只有手动执行或注册计划才运行|
+|`local/starter/demo-2.0.1/`|五份日报、周报、截至演示日的月报以及配套 JSON|
+|`local/starter/pages/`|程序生成的阅读页，每次初始化重新生成，请勿在里面保存私人资料|
+
+日常用法见[中文提问指南](daily-use.md)。想自己指定输入、生成历史案例和各类报告时，查看[分步操作及排错](report-recipes.md)。
+
+## 5　升级、迁移与卸载
+
+- **原目录升级。** 先备份 local 中需要保留的私人资料，再用 GitHub Desktop 拉取更新。目录链接继续指向原项目，重新双击 Start.cmd 更新阅读页。修改过的个人配置不会自动套用新模板。若原报告由 2.0.0 生成，2.0.1 仍可校验和汇总这些日报。冻结研究应保留对应版本的程序。
+- **换目录。** 先核实技能链接指向的原文件夹。只解除当前用户技能目录内的那一个链接，再到新目录双击 Start.cmd。原仓库和 local 由你单独保管。
+- **卸载。** 可以直接告诉 Codex 下面这句话。若原来是手工复制的普通文件夹，先备份，避免误删。不会自动停止此前由你另行创建的操作系统任务。
+
+> 请核对我用户技能目录下 zettaranc-research 的实际目标。仅当它是指向本项目的目录链接时，移除这个链接。保留仓库、私人数据、历史报告和其他技能。若是普通文件夹，请停止并说明。
+
+## 6　遇到问题时
+
+|现象|怎么处理|
+|---|---|
+|找不到 Python|安装 Python 后重新打开窗口。也可以直接使用预先整理的公开报告|
+|出现权限提示或同名技能冲突|不要删除旧目录。让 Codex 检查用户技能目录是否已有独立安装、链接是否失效|
+|想确认安装成功|让 Codex 在项目根目录运行 `python -B -X utf8 start.py --check`|
+|阅读页没有刷新|再次双击 Start.cmd，重新打开 local/starter/index.html|
+|日报提示已存在|打开原报告，或指定一个新的本地归档目录。不要编辑原始 JSON|
+|演示目录不完整|先把该版本的演示移到备份目录，再重新启动|
+|想检查程序完整性|让 Codex 运行 `python -B -X utf8 verify.py`，检查指纹、入口、链接和离线测试|
+
+**隐私提醒**　不要把原始券商对账单、登录凭证、个人账户或未经脱敏的截图提交到公开项目。local 默认被 Git 忽略，但你仍应单独备份。公开样例均可直接阅读，真实持仓只在本机核对。
