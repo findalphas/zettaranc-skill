@@ -1,9 +1,10 @@
 """把指定的公开 Markdown 转为本地阅读页，不扫描持仓与工作目录。"""
-from html import escape
+from html import escape, unescape
 import re
 from urllib.parse import quote
 
 CSS = """
+:target{background:#fff0be;scroll-margin-top:24px}.anchor{display:block}p{overflow-wrap:anywhere}
 *{box-sizing:border-box} body{font:16px/1.85 'Microsoft YaHei',sans-serif;color:#173b41;background:#faf8f1;margin:auto;padding:26px 5% 80px;max-width:1220px}
 a{color:#09695e;text-underline-offset:4px} nav,small{color:#4a666c;font-size:14px}nav{border-bottom:1px solid #bbcfc8;padding-bottom:15px}
 nav b{float:right}h1,h2,h3{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(26px,4vw,44px);margin:32px 0 18px}h2{margin:42px 0 16px;border-left:5px solid #d15236;padding-left:14px;font-size:24px}
@@ -25,13 +26,16 @@ def page(title, body, home, version):
 def render(text, source, urls):
     def link(match):
         label, url = match.groups()
-        if url.startswith("https://"):
+        if url.startswith(("https://","http://")):
             href = url
         else:
-            path = (source.parent/url).resolve()
+            target, _, anchor = url.partition("#")
+            path = (source.parent/target).resolve() if target else source
             href = urls.get(path)
             if not href:
                 return escape(label)
+            if anchor:
+                href += "#" + quote(anchor)
         return f'<a href="{escape(href)}">{escape(label)}</a>'
 
     def inline(s):
@@ -54,7 +58,16 @@ def render(text, source, urls):
         if table and not s.startswith("|"):
             body.append("</table></div>")
             table = False
-        if s.startswith(("~~~", "```")):
+        anchor = re.fullmatch(r'(?:### )?<a id="([A-Za-z0-9_-]+)"></a>\s*(.*)', s)
+        if anchor and not code:
+            key, paragraph = anchor.groups()
+            if paragraph:
+                tag = "h3" if s.startswith("### ") else "p"
+                value = escape(unescape(re.sub(r'\\([\\*_\[\]~|#\x60])',r'\1',paragraph)))
+                body.append(f'<{tag} id="{key}"><a href="#{key}">{key}</a>　{value}</{tag}>')
+            else:
+                body.append(f'<span class="anchor" id="{key}"></span>')
+        elif s.startswith(("~~~", "```")):
             body.append("</pre>" if code else "<pre>")
             code = not code
         elif code:
@@ -84,8 +97,9 @@ def build(root, local, version):
     if dest.resolve() != dest:
         raise ValueError("阅读页不能指向其他目录")
     files = [root/"README.md",root/"ROADMAP.md",root/"zettaranc-research"/"SKILL.md"]
-    for folder in ("docs","examples/reports","zettaranc-research/references"):
+    for folder in ("docs","examples/reports","zettaranc-research/references","zettaranc-research/data/notes"):
         files.extend(sorted((root/folder).rglob("*.md")))
+    files.extend([root/"zettaranc-research"/"data"/"terms.md",root/"LICENSE.md"])
     urls = {p: "p%d.html" % i for i,p in enumerate(files)}
     for folder, types in (("docs/assets", {".png"}), ("zettaranc-research/data", {".csv", ".json"})):
         for item in (root/folder).rglob("*"):
@@ -115,7 +129,14 @@ def build(root, local, version):
                       ("03　生成新报告","单股、股票池、持仓、周月报","docs/report-recipes.md")])
     content += """<h2>第一条指令</h2><blockquote>使用 $zettaranc-research，离线复盘模拟数据。
     对比 6 月 10 日和 11 日的 SIM.US，解释原防线何时失效，给我报告位置。不要联网或下单。</blockquote>
-    <h2>从报告读懂方法</h2>"""
+    <h2>查纪要与研究依据</h2>"""
+    content += cards([("查阅指南","按日期与段号核对原意","docs/knowledge-library.md"),
+                      ("直播日历","60 份整理稿与 86 份摘要","zettaranc-research/references/calendar.md"),
+                      ("名词大全","290 组称呼与代码","zettaranc-research/references/glossary.md"),
+                      ("核心逻辑","配置仓与动态仓","zettaranc-research/references/core.md"),
+                      ("观点演变","13 个主题与 54 条判断","zettaranc-research/references/evolution.md"),
+                      ("来源目录","查原始资料与时间","zettaranc-research/references/archive.md")])
+    content += "<h2>从报告读懂方法</h2>"
     content += cards([("报告总览","按类型查找完整样例","examples/reports/README.md"),
                       ("五日跟踪","一次判断如何被验证","examples/reports/demo/week.md"),
                       ("底仓与动态仓","用模拟账目核对费用与盈亏","examples/reports/portfolio.md"),

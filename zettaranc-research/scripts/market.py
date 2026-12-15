@@ -233,6 +233,8 @@ def execute(args, now):
                     cli.extend(["--"+k,getattr(args,k)])
             opts = make_parser().parse_args(cli)
             opts.profile,opts.compare,opts.replay = args.profile,args.compare,args.replay
+            opts.term = args.term
+            opts.strict_notes = args.strict or args.strict_notes
             opts.symbol,opts.kind,opts.basis = stock["symbol"],stock["kind"],args.basis
             opts.casebook,opts.case_limit = args.casebook,args.case_limit
             opts.exclude_id,opts.independent_dates = args.exclude_id,args.independent_dates

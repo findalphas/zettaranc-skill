@@ -1,6 +1,14 @@
 # zettaranc-skill
 
-**V2.0.1 · 公开研究版**　用中文复盘沪深、港美股和 ETF，查看股票池、买点、反证和持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
+**V2.0.2 · 公开研究版**　用中文复盘沪深、港美股和 ETF，查看股票池、买点、反证和持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
+
+## 从纪要查到研究依据
+
+[中文查阅指南](docs/knowledge-library.md) ｜ [日期索引](zettaranc-research/references/calendar.md) ｜ [名词大全](zettaranc-research/references/glossary.md) ｜ [核心逻辑](zettaranc-research/references/core.md) ｜ [观点演变](zettaranc-research/references/evolution.md) ｜ [来源核对](zettaranc-research/references/sources.md)
+
+共 146 个日期页，含 60 份微博整理稿和 86 份另编摘要。用段号核对原意，再查反证和失效条件。可直接在 GitHub 阅读，或用 `Start.cmd` 生成可离线跳转的阅读页。
+
+> 请使用 $zettaranc-research 离线查 B3 在 2026 年 4 月 15 日和 16 日分别有哪些可见依据。只用已核实资料日的内容，列出原段、分歧、反例和不能确认的部分。
 
 ## 不写代码也能开始
 
@@ -99,4 +107,4 @@ python -B -X utf8 zettaranc-research/scripts/market.py DRAM.US --as-of 2026-12-1
 
 自主提供 UTF-8 CSV 时，表头为 date,open,high,low,close,volume，日期使用 YYYY-MM-DD，按日升序。标的至少 91 行，宽基至少 61 行。给定复权方式和来源。持仓参数仅在本地使用。完整的 2026 年常规假期表以外需要人工确认。
 
-公开包只分发程序、方法摘要、模拟测试和使用说明，不附带私人档案、逐字纪要、图像、持仓、行情库或过往版本历史。不要上传本地快照和含持仓的报告。程序不下单，未验证收益。代码许可见 [LICENSE](LICENSE.md)，外部行情遵循各提供方的使用条件。
+公开资料包括经整理的纪要、公开摘要与带出处的历史教学案例。请保留整理者归属。第三方纪要、图像与行情仍受各自权利及使用条件约束，[MIT 许可](LICENSE.md)仅适用于本项目有权授权的部分。个人增量稿、账户、行情缓存与真实持仓报告留在 `local/`。程序不下单，研究结果不保证收益。

@@ -1,0 +1,142 @@
+"""增量纪要的只读接口。每批包含索引与独立 Markdown，原始日期页永远保留。"""
+import hashlib
+import html
+import json
+import re
+import unicodedata
+from pathlib import Path
+from urllib.parse import urlsplit,urlunsplit
+from functools import lru_cache
+from lookup import data, entries, date, load, norm
+
+# 用户增量归档只进入被 Git 忽略的目录。公开数据由维护者另行校对和发布。
+ROOT=data.parent.parent/"local"/"updates"
+RELATIONS=("提出","补充","修正","分歧","反例","失效","延续")
+PROFILE="https://weibo.com/u/5756704167"
+
+
+def digest(value):
+    raw=json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"))
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def contents(lines):
+    return digest([norm(line) for line in lines if line.strip()])
+
+
+def url(value):
+    v=urlsplit(value.strip())
+    if v.scheme not in ("https","http") or not v.hostname or v.username or v.password:
+        raise ValueError("来源必须为公开网页 URL")
+    if re.search(r'[\s<>()\\\[\]]',value):raise ValueError("来源 URL 需要编码")
+    return urlunsplit((v.scheme,v.netloc.lower(),v.path.rstrip("/"),v.query,""))
+
+
+def text(value):
+    if not isinstance(value,str) or not value.strip() or "\n" in value or "\r" in value:
+        raise ValueError("文字字段须为非空单行")
+    return unicodedata.normalize("NFC",value.strip())
+
+
+def escape(s):
+    return re.sub(r"([\\*_~#`\[\]])",r"\\\1",html.escape(s,quote=False))
+
+
+def validate(record):
+    needed={"date","source","author","published","kind","title","lines","changes"}
+    if set(record)!=needed:raise ValueError("缺少或不支持的字段 "+str(needed^set(record)))
+    date(text(record["date"]))
+    if record["published"] is not None:
+        date(text(record["published"]))
+        if record["published"]<record["date"]:raise ValueError("资料日早于讨论日，请核对")
+    if record["kind"] not in ("local","web"):raise ValueError("kind 必须为 local 或 web")
+    if url(text(record["source"]))!=record["source"]:raise ValueError("需规范化来源 URL")
+    for key in ("author","title"):text(record[key])
+    if not isinstance(record["lines"],list) or not record["lines"]:raise ValueError("没有正文")
+    seen=0
+    for n,t in record["lines"]:
+        if type(n)!=int or n<=seen:raise ValueError("段号须严格递增")
+        seen=n
+        text(t)
+    if not isinstance(record["changes"],list):raise ValueError("changes 需为列表")
+    for c in record["changes"]:
+        if not isinstance(c,dict) or set(c)!={"topic","line","relation","claim","condition","counter","prior"}:
+            raise ValueError("观点字段不完整")
+        if type(c["line"])!=int or c["line"] not in {i for i,_ in record["lines"]}:raise ValueError("观点引用不存在的段落")
+        for k in ("topic","claim","condition","counter"):text(c[k])
+        if c["relation"] not in RELATIONS:raise ValueError("未知的观点关系")
+        if c["relation"]!="提出" and not c["prior"]:raise ValueError("请注明原观点 ID")
+        if c["prior"] is not None:text(c["prior"])
+
+
+def enrich(rec):
+    validate(rec)
+    key="N"+digest(rec)[:16]
+    label="L" if rec["kind"]=="local" else "W"
+    return dict(rec,key=key,body=contents(t for i,t in rec["lines"]),
+                paragraphs={label+str(i):t for i,t in rec["lines"]})
+
+
+def markdown(r):
+    kind="来稿" if r["kind"]=="local" else "公开摘要"
+    out=[f"# {r['date']}　{escape(r['title'])}",f"**{kind}**　{r['key']}　·　资料日 {r['published'] or '待核，限时查询排除'}",
+         f"**来源**　[{escape(r['author'])}]({r['source']})","## 纪要正文"]
+    out.extend(f'<a id="{anchor}"></a> {escape(t)}' for anchor,t in r["paragraphs"].items())
+    if r["changes"]:
+        out.append("## 编辑判断")
+        for i,c in enumerate(r["changes"],1):
+            out.append(escape(f"{r['key']}.{i}　{c['topic']} · {c['relation']}　{c['claim']}"))
+            out.append(escape(f"条件　{c['condition']}　反证　{c['counter']}　关联原观点　{c['prior'] or '无'}"))
+    return "\n\n".join(out)+"\n"
+
+
+def check_root(root):
+    if root.resolve()!=root.absolute():
+        raise ValueError("增量目录或上级路径指向其他位置")
+
+
+def records(root=ROOT):
+    check_root(root)
+    if not root.exists():return []
+    out=[]
+    seen=set()
+    for folder in sorted(root.iterdir()):
+        if not re.fullmatch("[a-f0-9]{24}",folder.name) or folder.resolve()!=folder.absolute() or not folder.is_dir():
+            raise ValueError("增量目录异常 "+folder.name)
+        if any(p.is_symlink() or not p.is_file() for p in folder.iterdir()):
+            raise ValueError("增量批次只允许普通文件")
+        block=json.loads((folder/"index.json").read_text("utf8"))
+        if not isinstance(block,list) or not block or digest(block)[:24]!=folder.name:
+            raise ValueError("批次指纹不符 "+folder.name)
+        expected={"index.json"}
+        for rec in block:
+            r=enrich(rec)
+            key=r["key"]
+            if key in seen:raise ValueError("重复增量版本 "+key)
+            seen.add(key)
+            name=key+".md"
+            expected.add(name)
+            path=folder/name
+            if path.read_bytes()!=markdown(r).encode("utf8"):raise ValueError("正文指纹有变 "+key)
+            r["path"]=path
+            out.append(r)
+        if expected!={p.name for p in folder.iterdir()} or any(p.is_symlink() for p in folder.iterdir()):
+            raise ValueError("批次文件不完整")
+    return sorted(out,key=lambda r:(r["date"],r["published"] or "99999999",r["key"]))
+
+
+def visible(r,end):
+    return end is None or bool(r["published"] and max(r["date"],r["published"])<=end)
+
+
+def refs(end=None):
+    return {r["key"]:r for r in records() if visible(r,end)}
+
+
+@lru_cache(None)
+def base():
+    seen={}
+    for d in load("sessions.json"):
+        seq=entries(data/"notes"/(d+".md"))
+        seen.setdefault(contents(t for _,t in seq),[]).append(d)
+    return seen

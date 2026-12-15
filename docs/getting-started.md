@@ -13,6 +13,8 @@
 
 ## 1　取得完整项目
 
+想先查原话或出处时，打开[纪要查阅指南](knowledge-library.md)。从日历点日期或段号，用名词表核对公司简称。基础资料随项目提供，无需联网或创建个人目录。
+
 打开 [GitHub 公开项目](https://github.com/FindAlphas/zettaranc-skill)。任选一种方式。
 
 - **推荐长期使用 GitHub Desktop。** 在 File → Clone repository → URL 中粘贴仓库网址，选一个长期保留的文件夹。以后点 Fetch origin，有新版本时点 Pull origin。
@@ -52,14 +54,14 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 |`local/starter/us.json`、`cn.json`、`hk.json`|个人可编辑的市场模板，初始代码仅作示例|
 |`local/starter/workflow.json`|离线模拟配置，演示时与真实行情分开|
 |`local/starter/schedule.json`|时间表样例，只有手动执行或注册计划才运行|
-|`local/starter/demo-2.0.1/`|五份日报、周报、截至演示日的月报以及配套 JSON|
+|`local/starter/demo-2.0.2/`|五份日报、周报、截至演示日的月报以及配套 JSON|
 |`local/starter/pages/`|程序生成的阅读页，每次初始化重新生成，请勿在里面保存私人资料|
 
 日常用法见[中文提问指南](daily-use.md)。想自己指定输入、生成历史案例和各类报告时，查看[分步操作及排错](report-recipes.md)。
 
 ## 5　升级、迁移与卸载
 
-- **原目录升级。** 先备份 local 中需要保留的私人资料，再用 GitHub Desktop 拉取更新。目录链接继续指向原项目，重新双击 Start.cmd 更新阅读页。修改过的个人配置不会自动套用新模板。若原报告由 2.0.0 生成，2.0.1 仍可校验和汇总这些日报。冻结研究应保留对应版本的程序。
+- **原目录升级。** 先备份 local 中需要保留的私人资料，再用 GitHub Desktop 拉取更新。目录链接继续指向原项目，重新双击 Start.cmd 更新阅读页。修改过的个人配置不会自动套用新模板。若原报告由 2.0.0 生成，2.0.2 仍可校验和汇总这些日报。冻结研究应保留对应版本的程序。
 - **换目录。** 先核实技能链接指向的原文件夹。只解除当前用户技能目录内的那一个链接，再到新目录双击 Start.cmd。原仓库和 local 由你单独保管。
 - **卸载。** 可以直接告诉 Codex 下面这句话。若原来是手工复制的普通文件夹，先备份，避免误删。不会自动停止此前由你另行创建的操作系统任务。
 

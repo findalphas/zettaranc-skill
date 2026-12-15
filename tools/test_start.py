@@ -88,19 +88,25 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 9)
-        text = ""
-        for f in self.tmp.rglob("*.html"):
-            page = f.read_text("utf8")
-            text += page
+        self.assertEqual(index.count('href="pages/'), 15)
+        pages = {f: f.read_text("utf8") for f in self.tmp.rglob("*.html")}
+        text = "\n".join(pages.values())
+        self.assertIn('id="L16"', text)
+        self.assertIn('.html#L16', text)
+        self.assertNotIn('&lt;a id=', text)
+        for f, page in pages.items():
             for link in re.findall(r'(?:href|src)="([^"]+)"', page):
-                if link.startswith(("https://", "demo-")):
+                if link.startswith(("https://", "http://", "demo-")):
                     continue
-                path = ROOT / "local" / "starter" / f.relative_to(self.tmp).parent / unquote(link)
-                if link.startswith("../.."):
+                target, _, anchor = unquote(link).partition("#")
+                if target.startswith("../.."):
+                    path = ROOT / "local" / "starter" / f.relative_to(self.tmp).parent / target
                     self.assertTrue(path.resolve().is_file(), link)
                 else:
-                    self.assertTrue((f.parent / link).is_file(), link)
+                    href = (f.parent / target).resolve() if target else f
+                    self.assertIn(href,pages,link)
+                    if anchor:
+                        self.assertTrue(f'id="{anchor}"' in pages[href], link)
         self.assertIn("data/study-plan.json", text)
         self.assertNotIn("file://", text)
 
@@ -125,11 +131,14 @@ class StartTests(unittest.TestCase):
     def test_public_links(self):
         paths = {ROOT / line.split("  ", 1)[1]
                  for line in (ROOT / "SHA256SUMS").read_text("utf8").splitlines()}
+        paths.add(ROOT / "SHA256SUMS")
         for path in paths:
             if path.suffix == ".md":
                 for url in re.findall(r'\]\(([^)]+)\)', path.read_text("utf8")):
-                    if not url.startswith("https://"):
-                        self.assertIn((path.parent / url).resolve(), paths, f"{path.name} {url}")
+                    if not url.startswith(("https://","http://")):
+                        dest = url.split("#",1)[0]
+                        ref = (path.parent / dest).resolve() if dest else path
+                        self.assertTrue(ref in paths, f"{path.name} {url}")
 
 
 if __name__ == "__main__":

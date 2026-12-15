@@ -8,14 +8,17 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from engine import PROFILES, load_bars, indicators, signals, environment, pct
 from history import analogues
+from note_history import norm, proof, timeline, articles
 from review import review, summary
 import casebook
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 
 
 def add_review_options(p):
     casebook.options(p)
+    p.add_argument("--term", help="已核实的原词，按最后行情日检索纪要和观点变化")
+    p.add_argument("--strict-notes", action="store_true", help="排除仅有来稿日的纪要")
     p.add_argument("--profile",choices=PROFILES,default="base",help="主分析采用的序列规则")
     p.add_argument("--compare",action="store_true",help="在同一数据截面独立运行六套规则")
     p.add_argument("--replay",type=int,default=0,help="逐日展示最近 N 根，包含版本比较")
@@ -169,8 +172,17 @@ def analyze(a):
     if s and m and [k for k in sector if k<=t][-21:]!=[k for k in market if k<=t][-21:]:
         warn.append("板块与基准近21日历不齐，暂停扩散判断")
         if env=="扩散进攻候选":env="偏强待核"
+    end = t.replace("-", "")
+    strict = getattr(a, "strict_notes", False)
+    report["note_cutoff"] = dict(day=end, strict=strict)
+    if getattr(a, "term", None) is not None:
+        if not norm(a.term):
+            raise ValueError("--term 需要已核实的原词")
+        report["timeline"] = timeline(end, a.term, a.term, strict=strict)
     def add(topic,title,obs,against):
-        report["judgments"].append(dict(topic=topic,verdict=title,evidence=obs,counter=against,method="references/rules.md", source_file="scripts/engine.py"))
+        report["judgments"].append(dict(topic=topic,verdict=title,evidence=obs,counter=against,
+            method="references/rules.md", source_file="scripts/engine.py",
+            knowledge=proof(topic, end, strict)))
     add("环境",env,detail,counter)
     if not rows:
         if a.compare or a.replay or a.profile!="base" or a.casebook:
@@ -253,6 +265,15 @@ def analyze(a):
     return report
 
 
+def note_link(ref, prefix):
+    if ref in articles():
+        return f"[{ref}]({articles()[ref]['url']})"
+    day, _, anchor = ref.partition(":")
+    if day.isdigit() and day and anchor:
+        return f"[{ref}]({prefix}data/notes/{day}.md#{anchor})"
+    return ref
+
+
 def render(x,prefix=""):
     lines=[f"# {x['name']}　{x['date']} 收盘复盘",f"研究版本 {x['version']}　·　请求截止 {x['as_of']}　·　{x['source']}　·　{' / '.join(x['files'])}",
            "> 采用现行整理规则回看历史。仅基于输入数据和公开版规则。未引入个人纪要，阈值与表现有待独立验证。"]
@@ -264,9 +285,23 @@ def render(x,prefix=""):
         lines.extend([f"**{js[0]['verdict']}　·　{x['stage']}　·　收盘 {x['close']:.3f}　·　{sig}**",
                       "**"+js[-2]["verdict"]+"**","四种阶段可以重叠，均为量价解释，无法识别资金身份。"])
         lines.extend(summary(x["review"],prefix))
+    if "note_cutoff" in x:
+        cutoff = x["note_cutoff"]
+        mode = "排除只有来稿日期的材料" if cutoff["strict"] else "L 段使用来稿日期，未核实当日公开时间"
+        lines.append(f"纪要检索截至 {cutoff['day']}，{mode}。下列出处供查证方法，不能据此认定讲者对本标的有相同判断。")
     for j in js:
         refs=f"[规则与失效条件]({prefix}references/rules.md) · [计算代码]({prefix}scripts/engine.py)"
+        if "knowledge" in j:
+            k = j["knowledge"]
+            evidence = [note_link(ref,prefix) for ref in k["notes"] + k["materials"]]
+            refs += " · " + (" · ".join(evidence) if evidence else "截点内无对应材料")
         lines.extend([f"### {j['topic']}　{j['verdict']}",j["evidence"],"**反证与边界**　"+j["counter"],refs])
+    if x.get("timeline"):
+        lines.append("## 纪要原词与观点演变")
+        for group in x["timeline"]:
+            lines.append("### " + group["title"])
+            for ref, text in group["steps"]:
+                lines.append(note_link(ref,prefix)+"　"+text)
     if x["events"]:
         lines.append("## 最近事件与当时防线")
         lines.append("\n".join(f"- {e['date']}　{e['event']}　{e['line']:.3f}" for e in x["events"][-8:]))

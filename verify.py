@@ -27,6 +27,6 @@ for script in ("market.py","analyze.py","casebook.py","study.py","portfolio.py",
         raise SystemExit("版本不符")
 for suite in ("test_market.py","test_review.py","test_casebook.py","test_study.py","test_portfolio.py",
               "test_scan.py","test_tracking.py","test_schedule_review.py","test_workflow.py",
-              root/"tools"/"test_start.py"):
+              "check_notes.py","test_notes.py","test_updates.py",root/"tools"/"test_start.py"):
     subprocess.run(py+[str(scripts/suite)], check=True)
 print("PASS  v"+(root/"VERSION").read_text().strip()+" 公开版离线验收")

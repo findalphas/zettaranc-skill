@@ -1,0 +1,645 @@
+{
+ "entry": {
+  "title": "缩量能否止跌",
+  "keywords": [
+   "B1",
+   "洗盘",
+   "建仓",
+   "低J",
+   "缩量"
+  ],
+  "events": [
+   {
+    "id": "entry.1",
+    "prior": null,
+    "ref": "20250105:L66",
+    "relation": "提出",
+    "claim": "先检查收盘读数",
+    "condition": "观察日线低点",
+    "counter": "盘中触低可能在收盘前消失"
+   },
+   {
+    "id": "entry.2",
+    "prior": "entry.1",
+    "ref": "20250522:L50",
+    "relation": "补充",
+    "claim": "低区要和个股日周历史比较",
+    "condition": "不同标的的指标分布不一致",
+    "counter": "固定阈值可能漏掉强股或接到弱势股"
+   },
+   {
+    "id": "entry.3",
+    "prior": "entry.2",
+    "ref": "20250522:L62",
+    "relation": "反例",
+    "claim": "低读数后仍可能向下破位",
+    "condition": "整理接近尾声但承接未经确认",
+    "counter": "守住前低并恢复推进会削弱破位假设"
+   },
+   {
+    "id": "entry.4",
+    "prior": "entry.3",
+    "ref": "20250629:L5",
+    "relation": "修正",
+    "claim": "区分温和推进与连续急涨后的回撤",
+    "condition": "先检查上涨前史再看缩量",
+    "counter": "过度拉升后的第一次下跌容易误判"
+   },
+   {
+    "id": "entry.5",
+    "prior": "entry.4",
+    "ref": "20260208:L25",
+    "relation": "补充",
+    "claim": "恐慌以后还要缩量并企稳",
+    "condition": "重新观察低位承接",
+    "counter": "连续放量新低时不成立"
+   }
+  ]
+ },
+ "copper": {
+  "title": "铜与有色的退出标准",
+  "keywords": [
+   "江铜",
+   "铜",
+   "有色",
+   "出货",
+   "防线",
+   "S1"
+  ],
+  "events": [
+   {
+    "id": "copper.1",
+    "prior": null,
+    "ref": "20251123:L60",
+    "relation": "提出",
+    "claim": "有色风险先观察 S1",
+    "condition": "当时资源板块的趋势讨论",
+    "counter": "未出现顶部量能也可能破位"
+   },
+   {
+    "id": "copper.2",
+    "prior": "copper.1",
+    "ref": "20251228:L27",
+    "relation": "补充",
+    "claim": "江铜与其他品种比较线位",
+    "condition": "相同行业中各股强弱不同",
+    "counter": "单一商品价格不能代表每家公司"
+   },
+   {
+    "id": "copper.3",
+    "prior": "copper.2",
+    "ref": "20260208:L64",
+    "relation": "延续",
+    "claim": "江铜仍讨论等待 S1，也警惕剧烈分歧",
+    "condition": "出现反弹且波动加剧",
+    "counter": "等待单一警报可能错过其他风险信号"
+   },
+   {
+    "id": "copper.4",
+    "prior": "copper.3",
+    "ref": "20260315:L4",
+    "relation": "修正",
+    "claim": "某铜转看黄线，标的未指明",
+    "condition": "短期承压时先核结构防线",
+    "counter": "不能据此锁定江铜或推断已成交"
+   },
+   {
+    "id": "copper.5",
+    "prior": "copper.4",
+    "ref": "20260322:L16",
+    "relation": "反例",
+    "claim": "回顾铜没有 S1 时仍有破线退出路径",
+    "condition": "价格先于顶部量能信号走弱",
+    "counter": "破位后的修复需要独立重评"
+   }
+  ]
+ },
+ "breadth": {
+  "title": "强势与弱势如何分账",
+  "keywords": [
+   "防守",
+   "待辨",
+   "震荡",
+   "强弱",
+   "去弱留强"
+  ],
+  "events": [
+   {
+    "id": "breadth.1",
+    "prior": null,
+    "ref": "20251012:L4",
+    "relation": "提出",
+    "claim": "先分浮盈、成本附近和被套缩量",
+    "condition": "仓位成本和线位不同",
+    "counter": "不能把一种持仓的处理办法通用于另一种"
+   },
+   {
+    "id": "breadth.2",
+    "prior": "breadth.1",
+    "ref": "20260308:L3",
+    "relation": "补充",
+    "claim": "市场收缩时区别底仓和机动部分",
+    "condition": "空头区间降低动态风险",
+    "counter": "底仓仍受长期假设约束"
+   },
+   {
+    "id": "breadth.3",
+    "prior": "breadth.2",
+    "ref": "20260315:L7",
+    "relation": "补充",
+    "claim": "借反弹比较双线强弱",
+    "condition": "同一轮反弹比较不同股票",
+    "counter": "行业错位会干扰相对强度"
+   },
+   {
+    "id": "breadth.4",
+    "prior": "breadth.3",
+    "ref": "20260322:L4",
+    "relation": "延续",
+    "claim": "再以反弹中的掉队检验弱者",
+    "condition": "市场先出现反弹",
+    "counter": "市场未反弹时尚未完成测试"
+   }
+  ]
+ },
+ "sequence": {
+  "title": "确认的对象",
+  "keywords": [
+   "拉升",
+   "B2",
+   "B3",
+   "突破",
+   "次低",
+   "中继",
+   "深坑"
+  ],
+  "events": [
+   {
+    "id": "sequence.1",
+    "prior": null,
+    "ref": "20250824:L23",
+    "relation": "提出",
+    "claim": "把低位观察和进攻确认分开",
+    "condition": "先做市场择时",
+    "counter": "上攻可能未能站稳"
+   },
+   {
+    "id": "sequence.2",
+    "prior": "sequence.1",
+    "ref": "20260325:W1",
+    "relation": "补充",
+    "claim": "先分回撤、平台、趋势延续",
+    "condition": "结构不同，防线来源不同",
+    "counter": "同一根阳线无法确定位置"
+   },
+   {
+    "id": "sequence.3",
+    "prior": "sequence.2",
+    "ref": "20260412:W2",
+    "relation": "补充",
+    "claim": "位置版侧重次低转折与系统冲击后的深跌",
+    "condition": "出现市场冲击时需补单针等原图",
+    "counter": "普通回调不满足系统冲击条件"
+   },
+   {
+    "id": "sequence.4",
+    "prior": "sequence.3",
+    "ref": "20260415:W2",
+    "relation": "分歧",
+    "claim": "序列版按初始、进攻和趋势确立分级",
+    "condition": "讨论上攻后的持续性",
+    "counter": "不能据发布日期推断旧版被正式废止"
+   }
+  ]
+ },
+ "cost": {
+  "title": "持仓的机会成本",
+  "keywords": [
+   "底仓",
+   "持仓",
+   "估值",
+   "动态仓",
+   "成本"
+  ],
+  "events": [
+   {
+    "id": "cost.1",
+    "prior": null,
+    "ref": "20250119:L46",
+    "relation": "提出",
+    "claim": "空仓和已持仓面对不同问题",
+    "condition": "已有组合和新建仓可承受代价不同",
+    "counter": "沿用他人历史成本会失真"
+   },
+   {
+    "id": "cost.2",
+    "prior": "cost.1",
+    "ref": "20250518:L11",
+    "relation": "补充",
+    "claim": "波段重视及时回收",
+    "condition": "短周期交易需明确何时收回风险",
+    "counter": "强势继续时会损失部分上涨"
+   },
+   {
+    "id": "cost.3",
+    "prior": "cost.2",
+    "ref": "20260125:L13",
+    "relation": "修正",
+    "claim": "估值抬升后再审视策略",
+    "condition": "价格已从折价走向正常或偏贵",
+    "counter": "沿用低估阶段的理由不再充分"
+   },
+   {
+    "id": "cost.4",
+    "prior": "cost.3",
+    "ref": "20260322:L35",
+    "relation": "反例",
+    "claim": "纯防守也可能付出踏空成本",
+    "condition": "底仓和交易仓需要分别核算",
+    "counter": "踏空不能证明应该忽略退出规则"
+   }
+  ]
+ },
+ "volume": {
+  "title": "B2 的放量门槛",
+  "keywords": [
+   "B2",
+   "量能",
+   "放量",
+   "两成"
+  ],
+  "events": [
+   {
+    "id": "volume.1",
+    "prior": null,
+    "ref": "W362",
+    "relation": "提出",
+    "claim": "相对昨日量至少多两成的较严口径",
+    "condition": "确认阳线还要满足前态和 J 的条件",
+    "counter": "只放大一成时不能通过这个版本"
+   },
+   {
+    "id": "volume.2",
+    "prior": "volume.1",
+    "ref": "W365",
+    "relation": "分歧",
+    "claim": "相对昨量增加即可的较宽口径",
+    "condition": "同一信号的另一篇整理",
+    "counter": "量增一成可通过量这一项，其他条件仍须核查"
+   }
+  ]
+ },
+ "patch": {
+  "title": "B1 的二次过滤",
+  "keywords": [
+   "B1",
+   "补丁",
+   "换手",
+   "周线"
+  ],
+  "events": [
+   {
+    "id": "patch.1",
+    "prior": null,
+    "ref": "W605",
+    "relation": "提出",
+    "claim": "周线方向作附加筛选",
+    "condition": "在既有候选中缩小范围",
+    "counter": "只有均线排列不能确认回撤结束"
+   },
+   {
+    "id": "patch.2",
+    "prior": "patch.1",
+    "ref": "W606",
+    "relation": "补充",
+    "claim": "增加推进段换手与涨幅复核",
+    "condition": "先核对流通与自由流通股本口径",
+    "counter": "整理者选择的数值不能视为统一规则"
+   }
+  ]
+ },
+ "market": {
+  "title": "环境与指数贡献",
+  "keywords": [
+   "择时",
+   "活跃市值",
+   "0AMV",
+   "指数",
+   "轮动",
+   "扩散"
+  ],
+  "events": [
+   {
+    "id": "market.1",
+    "prior": null,
+    "ref": "20250831:L4",
+    "relation": "提出",
+    "claim": "追踪板块对指数的贡献和轮动",
+    "condition": "板块走势不同步",
+    "counter": "涨幅领先不代表可持续"
+   },
+   {
+    "id": "market.2",
+    "prior": "market.1",
+    "ref": "20260301:W2",
+    "relation": "补充",
+    "claim": "活跃市值偏弱时收紧新增风险",
+    "condition": "已持有底仓与准备新进分开",
+    "counter": "指数上涨不足以证明资金扩散"
+   },
+   {
+    "id": "market.3",
+    "prior": "market.2",
+    "ref": "20260322:L36",
+    "relation": "延续",
+    "claim": "负向阈值与防守情景关联",
+    "condition": "特定 A 股指标版本",
+    "counter": "不能移用到海外指数或其他软件"
+   },
+   {
+    "id": "market.4",
+    "prior": "market.3",
+    "ref": "20260408:W2",
+    "relation": "补充",
+    "claim": "还要看正负参考区间和变化方向",
+    "condition": "确认指标周期与定义",
+    "counter": "瞬时触线不能确认持续增量"
+   },
+   {
+    "id": "market.5",
+    "prior": "market.4",
+    "ref": "20260419:W4",
+    "relation": "反例",
+    "claim": "少数龙头可推动指数而未改善普遍体验",
+    "condition": "指数集中度偏高",
+    "counter": "要用宽度和贡献分解交叉检查"
+   }
+  ]
+ },
+ "trend": {
+  "title": "趋势工具与风险线",
+  "keywords": [
+   "BBI",
+   "双线",
+   "白线",
+   "黄线",
+   "防线",
+   "MACD"
+  ],
+  "events": [
+   {
+    "id": "trend.1",
+    "prior": null,
+    "ref": "20250505:L10",
+    "relation": "提出",
+    "claim": "BBI 方向辅助判断趋势延续",
+    "condition": "突破后观察斜率",
+    "counter": "线走平时延续证据不足"
+   },
+   {
+    "id": "trend.2",
+    "prior": "trend.1",
+    "ref": "20251008:L36",
+    "relation": "补充",
+    "claim": "原有波段打法与双线手法并列",
+    "condition": "根据账户规模和理解选择",
+    "counter": "不能据同名认定公式相同"
+   },
+   {
+    "id": "trend.3",
+    "prior": "trend.2",
+    "ref": "20251012:L4",
+    "relation": "补充",
+    "claim": "检查浮盈、线位与高位警报的组合",
+    "condition": "不同持仓状态分开处理",
+    "counter": "套牢的仓位不能改成长线豁免"
+   },
+   {
+    "id": "trend.4",
+    "prior": "trend.3",
+    "ref": "20260322:L16",
+    "relation": "修正",
+    "claim": "退出不必等待单一 S1",
+    "condition": "价格结构可能先坏",
+    "counter": "禁止事后下移原防线"
+   },
+   {
+    "id": "trend.5",
+    "prior": "trend.4",
+    "ref": "20260422:W2",
+    "relation": "补充",
+    "claim": "把动量位置、背离与交叉后的跟随分开",
+    "condition": "用另一工具复核趋势",
+    "counter": "单次交叉不能独立确认反转"
+   }
+  ]
+ },
+ "roles": {
+  "title": "曼城阵型的角色变化",
+  "keywords": [
+   "曼城",
+   "后防",
+   "前锋",
+   "前腰",
+   "组合"
+  ],
+  "events": [
+   {
+    "id": "roles.1",
+    "prior": null,
+    "ref": "20250127:L90",
+    "relation": "提出",
+    "claim": "用一篮子红利低波说明后防功能",
+    "condition": "需要分散单股冲击",
+    "counter": "ETF 内部仍可能集中"
+   },
+   {
+    "id": "roles.2",
+    "prior": "roles.1",
+    "ref": "20250216:L83",
+    "relation": "补充",
+    "claim": "进攻角色可以回撤到组织位置",
+    "condition": "角色调整与清仓含义不同",
+    "counter": "不能从昵称还原实际数量"
+   },
+   {
+    "id": "roles.3",
+    "prior": "roles.2",
+    "ref": "20251116:L5",
+    "relation": "修正",
+    "claim": "新阵容侧重防守并考虑分批回收",
+    "condition": "资源上涨后组合目标变化",
+    "counter": "降低风险不等同于全部卖出"
+   },
+   {
+    "id": "roles.4",
+    "prior": "roles.3",
+    "ref": "20251207:L11",
+    "relation": "补充",
+    "claim": "港股角色出现调入案例",
+    "condition": "讲述有具体规模与时点",
+    "counter": "不能当作当前名单"
+   }
+  ]
+ },
+ "ai": {
+  "title": "产业逻辑到 AI 兑现",
+  "keywords": [
+   "AI",
+   "光模块",
+   "科技",
+   "估值",
+   "产业",
+   "半导体"
+  ],
+  "events": [
+   {
+    "id": "ai.1",
+    "prior": null,
+    "ref": "20250323:L69",
+    "relation": "提出",
+    "claim": "行业和龙头研究先于估值与入场",
+    "condition": "长期配置的研究顺序",
+    "counter": "技术位置不能单独证明价值"
+   },
+   {
+    "id": "ai.2",
+    "prior": "ai.1",
+    "ref": "20250420:L15",
+    "relation": "补充",
+    "claim": "半导体国产替代列为研究方向",
+    "condition": "仍需核查具体环节",
+    "counter": "行业方向不代表公司能取得份额"
+   },
+   {
+    "id": "ai.3",
+    "prior": "ai.2",
+    "ref": "20260419:W2",
+    "relation": "补充",
+    "claim": "定位产业价值兑现的环节",
+    "condition": "从需求走向企业经营",
+    "counter": "销售增长未必带来现金增长"
+   },
+   {
+    "id": "ai.4",
+    "prior": "ai.3",
+    "ref": "20260524:W3",
+    "relation": "补充",
+    "claim": "回到订单、产能与回款核验",
+    "condition": "技术竞争伴随资本投入",
+    "counter": "订单和最终收款存在差距"
+   },
+   {
+    "id": "ai.5",
+    "prior": "ai.4",
+    "ref": "20260805:W1",
+    "relation": "修正",
+    "claim": "区分 AI 产业成长和光模块买入价格",
+    "condition": "进入顺序影响风险空间",
+    "counter": "需求或价格低于预期时需要重估"
+   },
+   {
+    "id": "ai.6",
+    "prior": "ai.5",
+    "ref": "20260819:W4",
+    "relation": "延续",
+    "claim": "按商业化进度区分技术路线",
+    "condition": "仍依赖远期突破的方向先核进度",
+    "counter": "题材热度不足以证明长期回报"
+   }
+  ]
+ },
+ "funds": {
+  "title": "资金称呼与辨认边界",
+  "keywords": [
+   "百岁山",
+   "龙队",
+   "资金身份"
+  ],
+  "events": [
+   {
+    "id": "funds.1",
+    "prior": null,
+    "ref": "20250522:L47",
+    "relation": "提出",
+    "claim": "操作描写可用于定位语境",
+    "condition": "当前只有动作",
+    "counter": "动作本身无法确认资金身份"
+   },
+   {
+    "id": "funds.2",
+    "prior": "funds.1",
+    "ref": "20250525:L52",
+    "relation": "补充",
+    "claim": "和外资对读以缩小可能范围",
+    "condition": "依原文语境辨认",
+    "counter": "不同资金可能同时交易"
+   },
+   {
+    "id": "funds.3",
+    "prior": "funds.2",
+    "ref": "20260201:L19",
+    "relation": "修正",
+    "claim": "后续纪要给出更直接的范围说明",
+    "condition": "从该期开始才引用新定义",
+    "counter": "不能倒填到早期问答"
+   },
+   {
+    "id": "funds.4",
+    "prior": "funds.3",
+    "ref": "20260730:W2",
+    "relation": "补充",
+    "claim": "资金目标不同也可能短期同向",
+    "condition": "辨认角色与约束",
+    "counter": "走势不能证明同一账户"
+   }
+  ]
+ },
+ "review": {
+  "title": "从判断到复盘",
+  "keywords": [
+   "反证",
+   "复盘",
+   "执行",
+   "失败"
+  ],
+  "events": [
+   {
+    "id": "review.1",
+    "prior": null,
+    "ref": "20260322:L33",
+    "relation": "提出",
+    "claim": "每种打法先写买卖与风险条件",
+    "condition": "每笔交易有明确策略",
+    "counter": "不能因结果不佳临时改规则"
+   },
+   {
+    "id": "review.2",
+    "prior": "review.1",
+    "ref": "20260429:W2",
+    "relation": "补充",
+    "claim": "先核环境，再列形态与失败应对",
+    "condition": "先看适配性",
+    "counter": "单个读数不能消除冲突"
+   },
+   {
+    "id": "review.3",
+    "prior": "review.2",
+    "ref": "20260531:W3",
+    "relation": "反例",
+    "claim": "偶然盈利可能使下一笔扩大风险",
+    "condition": "结果与执行质量分开计",
+    "counter": "盈利不能证明方法可靠"
+   },
+   {
+    "id": "review.4",
+    "prior": "review.3",
+    "ref": "20260614:W2",
+    "relation": "补充",
+    "claim": "比较经验可迁移性并回看失败样本",
+    "condition": "跨环境比较必须解释差异",
+    "counter": "只复盘成功案例会偏斜"
+   }
+  ]
+ }
+}
