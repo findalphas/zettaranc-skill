@@ -1,5 +1,7 @@
 # Z哥核心投资逻辑知识图谱
 
+需要搜索、筛选日期或从一条观点跳回原段时，请打开[交互图谱指南](atlas.md)。下面的高清大图用于通览整体框架。
+
 [打开原尺寸 PNG · 6480 × 9510](assets/Z哥核心投资逻辑知识图谱.png) · [查看规则比较](../zettaranc-research/references/comparison.md) · [报告选读](../examples/reports/README.md)
 
 ![Z哥核心投资逻辑知识图谱缩略图](assets/map-preview.png)

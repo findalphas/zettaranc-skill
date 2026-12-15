@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@POLICY@">
+<meta name="referrer" content="no-referrer">
+<title>Z 哥知识图谱</title>
+<style>@CSS@</style>
+</head>
+<body>
+<header>
+<div class="wrap mast">
+<div class="brand">
+<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+<path d="M7 9L26 5L29 25L12 31L7 9L29 25M12 31L26 5" fill="none" stroke="#86d9c6" stroke-width="1.6"/>
+<g fill="#f0f7f7"><circle cx="7" cy="9" r="4"/><circle cx="29" cy="25" r="3"/><circle cx="12" cy="31" r="3"/></g>
+<circle cx="26" cy="5" r="4" fill="#eba76f"/></svg>
+<h1>Z 哥知识图谱</h1>
+</div>
+<button id="launch" aria-label="搜索图谱">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<span>搜索概念、昵称、代码或原段编号</span><kbd>/</kbd></button>
+<nav>@BACK@<span>离线版 · V@VERSION@</span></nav>
+</div></header>
+<main class="wrap">
+<noscript>请在浏览器允许本地脚本，或使用项目内的纪要、名词和来源索引。</noscript>
+<section class="range">
+<div id="totals"></div>
+<div class="datebar">
+<label>截至 <input type="date" id="day" aria-label="资料截止日"></label>
+<label><input id="strict" type="checkbox">仅核实日期</label>
+<button id="reset">恢复范围</button>
+</div>
+</section>
+<p id="scope" class="hidden" role="status"></p>
+<div class="layout">
+<section class="board" aria-label="关系浏览">
+<div class="tabs">
+<div id="modes">
+<button data-mode="map" aria-pressed="true">关系图</button>
+<button data-mode="links" aria-pressed="false">全部关联</button>
+<button data-mode="path" aria-pressed="false">查路径</button>
+</div>
+<button id="back" title="回到上个条目">← 返回</button>
+</div>
+<div id="map">
+<div id="diagram"></div>
+<div id="legend"><span>— 出处与收录</span><span>┄ 关联线索</span><span id="edgeCount"></span></div>
+</div>
+<div id="links" class="hidden">
+<div class="filters"><select id="relation" aria-label="选择关联类型"></select>
+<input type="search" id="linkQuery" placeholder="筛选关联条目" aria-label="筛选关联条目"></div>
+<div id="allLinks"></div>
+</div>
+<div id="path" class="hidden">
+<h2>查找两个条目的关系</h2>
+<p id="startPoint"></p>
+<button class="action" id="choose">选择终点</button>
+<label><input type="checkbox" id="loose">允许字面命中及主题线索</label>
+<div id="steps" aria-live="polite"></div>
+</div>
+</section>
+<aside id="detail" aria-label="条目与证据"></aside>
+</div>
+<section id="trails"><strong>快速查阅</strong><div id="pins"></div></section>
+<footer>资料归属以原页为准。正文提及、同名和转载仅供定位，无法据此认定持仓或证明某项规则有效。打开外部来源时会联网。</footer>
+</main>
+<dialog id="finder" aria-label="查找条目">
+<form method="dialog" class="findbar">
+<input type="search" id="query" placeholder="输入 B2、队长、688981、W362 或段号" aria-label="输入检索词" autocomplete="off">
+<button aria-label="关闭搜索">×</button>
+</form>
+<div id="types" class="filters"></div>
+<div id="summary" role="status"></div>
+<div id="results"></div>
+</dialog>
+<script type="application/json" id="data">@DATA@</script>
+<script>@JS@</script>
+</body></html>

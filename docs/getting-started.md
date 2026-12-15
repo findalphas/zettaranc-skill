@@ -8,6 +8,7 @@
 |---|---|
 |先看看效果，不想安装|直接打开[模拟周报](../examples/reports/demo/week.md)和[历史回放](../examples/reports/replay.md)|
 |在自己的 Windows 电脑上使用|下载整个项目，在解压后的根目录双击 `Start.cmd`|
+|查术语、分歧或来源|打开使用中心的[交互知识图谱](atlas.md)，按 `/` 搜索|
 |检查公开知识库是否有更新|双击 `CheckKnowledge.cmd` 联网检查一次，按[更新与回滚指南](knowledge-updates.md)核对候选|
 |已经用 GitHub Desktop 管理这个仓库|选中公开仓库，点 Repository → Show in Explorer，找到 `Start.cmd`|
 |已安装过，想确认版本|打开 Codex 新对话，按下面的验收指令检查实际入口和版本|
@@ -52,18 +53,19 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 |本地文件|用途|
 |---|---|
 |`local/starter/index.html`|离线阅读页，收录公开指南与脱敏报告|
+|`local/starter/atlas.html`|公开交互图谱，双击即可查询。另行导出的历史或个人版本在 `local/atlas/`|
 |`local/starter/us.json`、`cn.json`、`hk.json`|个人可编辑的市场模板，初始代码仅作示例|
 |`local/starter/workflow.json`|离线模拟配置，演示时与真实行情分开|
 |`local/starter/schedule.json`|时间表样例，只有手动执行或注册计划才运行|
 |`local/starter/knowledge.json`|知识来源、搜索词及检查间隔。初始化时不联网|
-|`local/starter/demo-2.1.0/`|五份日报、周报、截至演示日的月报以及配套 JSON|
+|`local/starter/demo-2.2.0/`|五份日报、周报、截至演示日的月报以及配套 JSON|
 |`local/starter/pages/`|程序生成的阅读页，每次初始化重新生成，请勿在里面保存私人资料|
 
 日常用法见[中文提问指南](daily-use.md)。想自己指定输入、生成历史案例和各类报告时，查看[分步操作及排错](report-recipes.md)。
 
 ## 5　升级、迁移与卸载
 
-- **原目录升级。** 先备份 local 中需要保留的私人资料，包括 `local/knowledge/` 的发现和审核记录、`local/updates/` 的增量正文和更正记录。再用 GitHub Desktop 拉取更新，重新双击 Start.cmd 更新阅读页。目录链接继续指向原项目，修改过的个人配置会保留。V2.1.0 仍可校验和汇总 2.0.0 至 2.0.2 的日报。冻结研究应保留对应版本的程序。
+- **原目录升级。** 先备份 local 中需要保留的私人资料，包括 `local/knowledge/` 的发现和审核记录、`local/updates/` 的增量正文和更正记录。再用 GitHub Desktop 拉取更新，重新双击 Start.cmd 更新图谱和阅读页。目录链接继续指向原项目，修改过的个人配置会保留。V2.2.0 仍可校验和汇总 2.0.0 至 2.1.0 的已发布版日报。冻结研究应保留对应版本的程序。
 - **换目录。** 先核实技能链接指向的原文件夹。只解除当前用户技能目录内的那一个链接，再到新目录双击 Start.cmd。原仓库和 local 由你单独保管。
 - **卸载。** 可以直接告诉 Codex 下面这句话。若原来是手工复制的普通文件夹，先备份，避免误删。不会自动停止此前由你另行创建的操作系统任务。
 

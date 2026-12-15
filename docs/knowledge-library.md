@@ -1,5 +1,7 @@
 # 从直播纪要查证一项判断
 
+[交互知识图谱](atlas.md)可从术语反查段落，也可从段号反查引用它的观点。使用中心的纪要、名词表和来源目录都提供图谱入口。
+
 [使用中心入门](getting-started.md) · [逐场日历](../zettaranc-research/references/calendar.md) · [名词大全](../zettaranc-research/references/glossary.md) · [资料来源](../zettaranc-research/references/sources.md)
 
 如需查新资料、辨别修订或比较 B2 的两种量能条件，见[知识更新与回滚](knowledge-updates.md)和[配对复核示例](knowledge-example.md)。

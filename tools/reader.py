@@ -1,10 +1,12 @@
 """把指定的公开 Markdown 转为本地阅读页，不扫描持仓与工作目录。"""
 from html import escape, unescape
 import re
-from urllib.parse import quote
+import sys
+from urllib.parse import quote, unquote
 
 CSS = """
 :target{background:#fff0be;scroll-margin-top:24px}.anchor{display:block}p{overflow-wrap:anywhere}
+.jump{display:inline-block;margin:0 6px;padding:1px 6px;background:#e4f0eb;color:#19554e;border-radius:4px;font:13px/1.6 'Microsoft YaHei',sans-serif;text-decoration:none;white-space:nowrap}.jump:hover{text-decoration:underline}
 *{box-sizing:border-box} body{font:16px/1.85 'Microsoft YaHei',sans-serif;color:#173b41;background:#faf8f1;margin:auto;padding:26px 5% 80px;max-width:1220px}
 a{color:#09695e;text-underline-offset:4px} nav,small{color:#4a666c;font-size:14px}nav{border-bottom:1px solid #bbcfc8;padding-bottom:15px}
 nav b{float:right}h1,h2,h3{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(26px,4vw,44px);margin:32px 0 18px}h2{margin:42px 0 16px;border-left:5px solid #d15236;padding-left:14px;font-size:24px}
@@ -23,7 +25,51 @@ def page(title, body, home, version):
 <b>V{version} · 离线</b></nav>{body}<p><a href="{home}">返回使用中心</a></p></body></html>"""
 
 
-def render(text, source, urls):
+def shortcuts(nodes):
+    """只对资料编号或可验证的原行生成反向入口，不按相似标题猜测。"""
+    terms = {("、".join(n["aliases"]),n["detail"]):key for key,n in nodes.items() if n["kind"]=="term"}
+    concepts = {(n["git"] or n["site"]):key for key,n in nodes.items() if n["kind"]=="concept"}
+    def badge(key):
+        if key not in nodes:
+            return ""
+        return f'<a class="jump" href="../atlas.html#{quote(key)}" aria-label="从 {escape(key)} 查图谱">图谱</a>'
+    def find(file, line):
+        if file.name=="terms.md" and line.startswith("# "):
+            return badge("I:terms")
+        if file.name=="concepts.md" and re.match(r"^## \d\d-",line):
+            return badge("I:c"+line[3:5])
+        if file.name=="integration.md" and line=="## 18 个新增概念":
+            return badge("I:c09")
+        group = re.fullmatch(r'<a id="(group\d+|n\d\d)"></a>',line)
+        if file.name in ("glossary.md","archive.md") and group:
+            return badge("I:"+group[1])
+        if file.parent.name=="notes" or file.name=="terms.md":
+            anchor = re.match(r'(?:### )?<a id="([LW]\d+)">',line)
+            if anchor:
+                return badge("词"+anchor[1][1:] if file.name=="terms.md" else file.stem+":"+anchor[1])
+            if line.startswith("# "):
+                return badge(file.stem)
+        elif file.name=="glossary.md" and line.startswith("|"):
+            parts = [c.strip() for c in line.split("|")]
+            return badge(terms.get(tuple(parts[1:3])))
+        elif file.name=="archive.md":
+            match = re.search(r'\[(W\d{3}|[SB]\d{2})　',line)
+            if match:
+                return badge(match[1])
+        elif file.name=="evolution.md":
+            if line.startswith("## "):
+                return badge("V:"+line.split("·")[-1].strip())
+            if line.startswith("**"):
+                return badge(line[2:].split("　")[0])
+        elif file.name in {"concepts.md","integration.md"} and line.startswith("|"):
+            for url in re.findall(r"\]\((https://[^)]+)\)",line):
+                if unquote(url) in concepts:
+                    return badge(concepts[unquote(url)])
+        return ""
+    return find
+
+
+def render(text, source, urls, jump=None):
     def link(match):
         label, url = match.groups()
         if url.startswith(("https://","http://")):
@@ -55,6 +101,7 @@ def render(text, source, urls):
 
     body, table, code = [], False, False
     for s in text.splitlines()+[""]:
+        badge = jump(source,s) if jump and not code else ""
         if table and not s.startswith("|"):
             body.append("</table></div>")
             table = False
@@ -64,9 +111,9 @@ def render(text, source, urls):
             if paragraph:
                 tag = "h3" if s.startswith("### ") else "p"
                 value = escape(unescape(re.sub(r'\\([\\*_\[\]~|#\x60])',r'\1',paragraph)))
-                body.append(f'<{tag} id="{key}"><a href="#{key}">{key}</a>　{value}</{tag}>')
+                body.append(f'<{tag} id="{key}"><a href="#{key}">{key}</a>{badge}　{value}</{tag}>')
             else:
-                body.append(f'<span class="anchor" id="{key}"></span>')
+                body.append(f'<span class="anchor" id="{key}"></span>{badge}')
         elif s.startswith(("~~~", "```")):
             body.append("</pre>" if code else "<pre>")
             code = not code
@@ -79,14 +126,16 @@ def render(text, source, urls):
             if not table:
                 body.append('<div class="scroll"><table>')
                 table = True
-            body.append("<tr>"+"".join(f"<{tag}>{inline(x.strip())}</{tag}>" for x in s.strip("|").split("|"))+"</tr>")
+            cells = [inline(x.strip()) for x in s.strip("|").split("|")]
+            cells[0] += badge
+            body.append("<tr>"+"".join(f"<{tag}>{x}</{tag}>" for x in cells)+"</tr>")
         elif re.match(r"^#{1,5} ", s):
             n = len(s.split(" ")[0])
-            body.append(f"<h{n}>{inline(s[n+1:])}</h{n}>")
+            body.append(f"<h{n}>{inline(s[n+1:])}{badge}</h{n}>")
         elif s.startswith(">"):
             body.append("<blockquote>"+inline(s.lstrip("> "))+"</blockquote>")
         elif s.strip():
-            body.append("<p>"+inline(re.sub("^- ", "• ", s))+"</p>")
+            body.append("<p>"+inline(re.sub("^- ", "• ", s))+badge+"</p>")
     return "\n".join(body)
 
 
@@ -105,9 +154,16 @@ def build(root, local, version):
         for item in (root/folder).rglob("*"):
             if item.suffix in types and item.is_file() and item.resolve() == item:
                 urls[item] = "../../../" + quote(item.relative_to(root).as_posix())
+    skill = root/"zettaranc-research"
+    if str(skill/"scripts") not in sys.path:
+        sys.path.insert(0,str(skill/"scripts"))
+    from atlas_graph import compile_graph
+    from atlas_page import render as atlas, write_file
+    public = compile_graph()
+    jump = shortcuts(public["nodes"])
     for p in files:
         text = p.read_text("utf8")
-        html = render(text, p, urls)
+        html = render(text, p, urls, jump)
         output = dest / urls[p]
         if output.is_symlink():
             raise ValueError("生成页不能指向符号链接")
@@ -118,9 +174,14 @@ def build(root, local, version):
             f'<a href="pages/{urls[root/f]}"><strong>{title}</strong><small>{subtitle}　→</small></a>'
             for title, subtitle, f in rows) + '</div>'
 
+    routes = {p.relative_to(skill).as_posix():"pages/"+u for p,u in urls.items()
+              if p.is_relative_to(skill) and p.suffix==".md"}
+    write_file(local/"atlas.html",atlas(public,routes))
     graph = "../../docs/assets/" + quote("Z哥核心投资逻辑知识图谱.png")
     content = f"""<h1>从第一份复盘开始</h1>
     <p>首次使用可先读模拟报告，了解信号怎样推进、又为何失效。此页面离线可读，未连接任何交易账户。</p>
+    <div class="grid"><a href="atlas.html"><strong>打开交互知识图谱</strong><small>搜索名词、查阅反证、追溯原段　→</small></a>
+    <a href="pages/{urls[root/'docs/atlas.md']}"><strong>图谱使用指南</strong><small>跟着 B2、队长和江铜学查证　→</small></a></div>
     <a href="{graph}"><img src="../../docs/assets/map-preview.png" alt="阅读完整知识图谱"></a>
     <a href="{graph}">打开高清知识图谱，点击图片放大</a>
     <h2>先学会这三件事</h2>"""

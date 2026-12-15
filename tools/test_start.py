@@ -73,6 +73,8 @@ class StartTests(unittest.TestCase):
         self.assertEqual(workflow.archived(folder)["version"], "2.0.0")
         write("2.0.2")
         self.assertEqual(workflow.archived(folder)["version"], "2.0.2")
+        write("2.1.0")
+        self.assertEqual(workflow.archived(folder)["version"], "2.1.0")
         (folder / "report.json").write_bytes(b"{}")
         with self.assertRaises(ValueError):
             workflow.archived(folder)
@@ -93,9 +95,14 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 17)
+        self.assertEqual(index.count('href="pages/'), 18)
+        self.assertIn('href="atlas.html"',index)
         self.assertIn("CheckKnowledge.cmd",index)
         pages = {f: f.read_text("utf8") for f in self.tmp.rglob("*.html")}
+        atlas = pages[self.tmp/"atlas.html"]
+        model = json.loads(atlas.split('id="data">')[1].split("</script>")[0])
+        self.assertFalse(model["local"])
+        jumps = set()
         text = "\n".join(pages.values())
         self.assertIn('id="L16"', text)
         self.assertIn('.html#L16', text)
@@ -111,8 +118,18 @@ class StartTests(unittest.TestCase):
                 else:
                     href = (f.parent / target).resolve() if target else f
                     self.assertIn(href,pages,link)
-                    if anchor:
+                    if href == self.tmp/"atlas.html" and anchor:
+                        jumps.add(anchor)
+                        self.assertIn(anchor,model["nodes"])
+                    elif anchor:
                         self.assertTrue(f'id="{anchor}"' in pages[href], link)
+        self.assertEqual(set(model["nodes"])-jumps,set())
+        for node in model["nodes"].values():
+            if node["link"].startswith("pages/"):
+                name, _, anchor = node["link"].partition("#")
+                self.assertIn(self.tmp/name,pages)
+                if anchor:
+                    self.assertIn(f'id="{anchor}"',pages[self.tmp/name])
         self.assertIn("data/study-plan.json", text)
         self.assertNotIn("file://", text)
 
