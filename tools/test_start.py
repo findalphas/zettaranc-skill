@@ -75,6 +75,8 @@ class StartTests(unittest.TestCase):
         self.assertEqual(workflow.archived(folder)["version"], "2.0.2")
         write("2.1.0")
         self.assertEqual(workflow.archived(folder)["version"], "2.1.0")
+        write("2.2.0")
+        self.assertEqual(workflow.archived(folder)["version"], "2.2.0")
         (folder / "report.json").write_bytes(b"{}")
         with self.assertRaises(ValueError):
             workflow.archived(folder)
@@ -95,7 +97,7 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 18)
+        self.assertEqual(index.count('href="pages/'), 21)
         self.assertIn('href="atlas.html"',index)
         self.assertIn("CheckKnowledge.cmd",index)
         pages = {f: f.read_text("utf8") for f in self.tmp.rglob("*.html")}

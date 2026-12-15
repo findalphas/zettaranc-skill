@@ -4,6 +4,7 @@ import re
 
 import atlas_evidence
 import atlas_terms
+import evidence_layers
 import views
 from casebook import VERSION
 from lookup import date, load, norm
@@ -11,7 +12,7 @@ from lookup import date, load, norm
 KINDS = {"concept":"概念", "term":"术语", "topic":"主题", "event":"观点",
          "paragraph":"原段", "session":"日期页", "source":"来源", "index":"目录"}
 # 以下仅供导航，禁止在默认的证据路径中用相同字样或共同分类搭桥。
-WEAK = ("材料字面命中", "正文提及", "同名索引", "辨析", "相关主题", "汇编索引",
+WEAK = ("材料字面命中", "正文提及", "同名索引", "辨析", "相关主题", "汇编索引", "同址出处",
         "同场参照", "两库同列", "GitHub 链接", "网站链接", "同词主题", "目录收录")
 LEVELS = {"明":"直接说明","强":"语境支持","歧":"多义","疑":"待核","外":"外部词表"}
 
@@ -148,6 +149,7 @@ def compile_graph(end=None, strict=False, extra=()):
         _indexes(nodes,edges)
         _mentions(nodes,edges,names)
     _events(nodes,edges,end,strict,extra,names)
+    evidence_layers.annotate(nodes,bool(end))
     edges = list(dict.fromkeys(edges))
     for a, rel, b in edges:
         if not rel or a not in nodes or b not in nodes or a == b:

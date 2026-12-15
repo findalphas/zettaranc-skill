@@ -89,6 +89,7 @@ def attach(report, datasets, cfg, root):
                           for x in book["items"].values()), "禁止将模拟案例用于实际复盘")
         else:
             book = current_book(datasets)
+        report["casebook_sha256"] = sha(encoded(book))
     except INPUT_ERRORS as exc:
         book = None
         report["failures"].append(dict(id="casebook", reason=explanation(exc)))

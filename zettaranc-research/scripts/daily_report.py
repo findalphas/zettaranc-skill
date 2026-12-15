@@ -156,6 +156,22 @@ def render(report):
         out.append(f"- {x['symbol']}　{cell(x['summary'])}")
     for k, v in report["review_notes"].items():
         out.append(f"- 人工备注　{cell(k)}　{cell(v)}")
+    if report.get("evidence_lock"):
+        lock = report["evidence_lock"]
+        versions = lock["versions"]
+        section("十一、证据与版本")
+        out += [f"归档时间 {lock['frozen_at']}。基线规则 {lock['profile']}，"
+                f"规则目录 V{cell(versions['registry']['version'])}，日历 {cell(versions['calendar']['version'])}。",
+                f"有效行情 {len(lock['datasets'])} 组，阻断项 {lock['blocked']} 个。"
+                "原始序列指纹、实际采集时间、观察截点和配置指纹见 report.json 的 evidence_lock。",
+                "inputs.json.gz 仅保留截至当日的有效日线，可离线复算信号。"
+                "参考知识库另记指纹，未读取本地增量稿，纪要未作为自动打分依据。",
+                "按参照或主题追查当日信号和反证可用 report_evidence.py 加 --trace W362 或 --trace B2。"
+                "下列编号只解释基线，实验规则不参与本报告。"]
+        for rule in lock["rule_catalogue"]:
+            if rule["profile"] == lock["profile"]:
+                out.append(f"- {cell(rule['topic'])}　{cell(rule['id'])}　图谱 {cell(rule['scope'])}　"
+                           "参照 "+cell("、".join(rule["refs"])))
     out += ["", "依据为项目规则、行情与分账记录。逐项来源、原防线和反面路径见 report.json。"
             "复盘只记录条件与风险，不执行交易。"]
     return "\n".join(out) + "\n"

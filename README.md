@@ -1,6 +1,10 @@
 # zettaranc-skill
 
-**V2.2.0 · 公开研究版**　用中文查证概念、术语和纪要，复盘沪深、港美股和 ETF，查看股票池、买点、反证和持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
+**V2.2.1 · 公开研究版**　用中文查证概念、术语和纪要，复盘沪深、港美股和 ETF，查看股票池、买点、反证和持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
+
+这版可以按本地采纳时刻回看增量知识，查出规则和原段的区别，用封存行情复算当日信号。升级前先双击 **BackupLocal.cmd** 备份已有资料，升级后双击 **Start.cmd** 刷新使用中心。恢复请用 **RestoreLocal.cmd**。
+
+[复核与重放](docs/reliability.md) ｜ [跨年交易日历](docs/trading-calendar.md) ｜ [备份与恢复](docs/local-backup.md) ｜ [版本记录与后续规划](ROADMAP.md)
 
 ## 从一个称呼或观点追到出处
 
@@ -123,6 +127,6 @@ python -B -X utf8 zettaranc-research/scripts/market.py DRAM.US --as-of 2026-12-1
 python -B -X utf8 zettaranc-research/scripts/market.py DRAM.US --as-of 2026-12-14 --sector SOXX.US --offline
 ~~~
 
-自主提供 UTF-8 CSV 时，表头为 date,open,high,low,close,volume，日期使用 YYYY-MM-DD，按日升序。标的至少 91 行，宽基至少 61 行。给定复权方式和来源。持仓参数仅在本地使用。完整的 2026 年常规假期表以外需要人工确认。
+自主提供 UTF-8 CSV 时，表头为 date,open,high,low,close,volume，日期使用 YYYY-MM-DD，按日升序。标的至少 91 行，宽基至少 61 行。给定复权方式和来源。持仓参数仅在本地使用。各市场休市表覆盖年份不同，缺表时先核对[交易日历](docs/trading-calendar.md)。
 
 公开资料包括经整理的纪要、公开摘要与带出处的历史教学案例。请保留整理者归属。第三方纪要、图像与行情仍受各自权利及使用条件约束，[MIT 许可](LICENSE.md)仅适用于本项目有权授权的部分。个人增量稿、账户、行情缓存与真实持仓报告留在 `local/`。程序不下单，研究结果不保证收益。

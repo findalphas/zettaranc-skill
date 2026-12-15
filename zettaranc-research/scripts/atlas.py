@@ -9,6 +9,8 @@ sys.dont_write_bytecode = True
 from atlas_graph import VERSION, KINDS, WEAK, audit, compile_graph, neighbors, path, resolve, search
 from lookup import data, date
 from note_ledger import records, escape
+from note_ledger import ROOT
+import knowledge_lineage as lineage
 
 
 def describe(graph, uid, limit=20, weak=True):
@@ -25,7 +27,7 @@ def describe(graph, uid, limit=20, weak=True):
     index = defaultdict(list)
     for a,rel,b in graph["edges"]:
         if rel in ("释义依据","研读参照","概念引文","观点依据","所属日期页","摘要依据",
-                   "汇编索引","同场参照","收录观点","相关主题"):
+                   "汇编索引","同场参照","收录观点","相关主题","同址出处"):
             index[a].append((rel,b))
     visited = {uid}
     queue = [uid]
@@ -45,6 +47,8 @@ def _node_line(row):
     info.append(row["label"])
     if row.get("origin"):
         info.append(row["origin"])
+    if row.get("layer"):
+        info.append(row["layer"])
     if row["day"]:
         info.append("讨论 "+row["day"])
     if row["cut"]:
@@ -65,6 +69,14 @@ def _body(row):
         out.append(("反证　" if row["kind"]=="event" else "辨析　")+row["warning"])
     if row.get("author"):
         out.append("整理者　"+row["author"])
+    if row.get("batch"):
+        out.append("批次 "+row["batch"]+"　采纳时间 "+(row.get("imported_at") or "旧稿未记录"))
+    for receipt in row.get("receipts",()):
+        out.append("候选 "+receipt["candidate"]+"　发现 "+receipt["discovered_at"]+
+                   "　审核 "+receipt["reviewed_at"]+"　归档 "+receipt["run"])
+    for rule in row.get("rules",()):
+        out.append(rule["layer"]+" "+rule["id"]+"　"+rule["condition"]+rule["failure"]+
+                   rule["reason"]+"　参照 "+"、".join(rule["refs"]))
     yield from map(escape,out)
     for name, field in (("查看出处","link"),("来源地址","source"),("知识库","site"),("固定版本","git")):
         if row.get(field):
@@ -75,6 +87,8 @@ def _body(row):
 
 def report(result, command):
     lines=["# 知识图谱　"+("截至 "+result["end"] if result["end"] else "全期回顾"),""]
+    if result.get("adoption"):
+        lines.append(lineage.explain(result["adoption"]))
     if result["strict"]:
         lines.append("仅纳入有可见日期的材料，排除仅有来稿日期的整理稿。")
     lines.append("线索、释义和编辑归纳均须回原段核对。关系数量不代表证据强度。")
@@ -92,7 +106,8 @@ def report(result, command):
         lines += ["","## 逐级查证",""]
         for entry in result["evidence"]:
             row=entry["node"]
-            lines += [f"- {entry['start']} → {entry['relation']} → "+_node_line(row)]
+            mark = "（仅为线索）" if entry["weak"] else ""
+            lines += [f"- {entry['start']} → {entry['relation']}{mark} → "+_node_line(row)]
             lines.extend("  - "+item for item in _body(row))
         lines += ["",f"## 直接关联　共 {result['total']} 项",""]
         for rec in result["neighbors"]:
@@ -126,6 +141,7 @@ def parse(argv):
         q.add_argument("--end",type=date,help="可见日期 YYYYMMDD。限定日期时不引入全期名词和概念卡")
         q.add_argument("--strict",action="store_true",help="另排除仅有来稿日期的纪要")
         q.add_argument("--include-local",action="store_true",help="加入本地已生效的增量稿")
+        q.add_argument("--as-known-at",help="本地采纳时间截点，须配合 --include-local 和带时区 ISO 时间")
         if name in ("search","show","path"):
             q.add_argument("query")
         if name in ("search","show"):
@@ -146,6 +162,16 @@ def parse(argv):
     a=p.parse_args(argv)
     if not 1<=getattr(a,"limit",1)<=500:
         p.error("返回条数应在 1 至 500 之间")
+    if a.as_known_at:
+        if not a.include_local:
+            p.error("按本地采纳时刻重放须指定 --include-local")
+        try:
+            day=lineage.instant_day(a.as_known_at)
+        except ValueError as exc:
+            p.error(str(exc))
+        if a.end and a.end>day:
+            p.error("资料日不得晚于采纳截点所在的北京时间日期")
+        a.end=a.end or day
     if a.strict and not a.end:
         p.error("严格截断须指定 --end")
     return a
@@ -154,8 +180,10 @@ def parse(argv):
 def main(argv=None):
     a=parse(argv)
     try:
-        extra=records() if a.include_local else []
+        extra,adoption=lineage.select_local(ROOT,ROOT.parent/"knowledge",a.as_known_at) if a.include_local else ([],None)
         graph=compile_graph(end=a.end,strict=a.strict,extra=extra)
+        if adoption:
+            graph.update(adoption=adoption,adoption_note=lineage.explain(adoption))
         if a.command=="export":
             from atlas_page import export
             output = export(graph, data.parent.parent/"local"/"atlas", private=a.include_local, as_json=a.json)
@@ -176,6 +204,8 @@ def main(argv=None):
             ids=[start]+[s["end"] for s in steps or []]
             result=dict(start=start,goal=goal,steps=steps,nodes=[graph["nodes"][i] for i in ids])
         result.update(version=VERSION,end=a.end or "",strict=a.strict,local=graph["local"])
+        if adoption:
+            result.update(adoption=adoption)
         print(json.dumps(result,ensure_ascii=False,indent=2) if a.json or a.command=="audit"
               else report(result,a.command))
         return 0

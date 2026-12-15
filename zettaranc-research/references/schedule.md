@@ -11,7 +11,7 @@ $script = "zettaranc-research/scripts/schedule_review.py"
 python -B -X utf8 $script zettaranc-research/data/schedule.json --at 2026-06-13T07:40:00+08:00
 ~~~
 
-[计划模板](../data/schedule.json)中的 time 均为北京时间。每项任务从指定时间与该市场数据可见时间两者较晚者开始，窗口为半小时。盘前窗口最迟到 09:30。休市跳过，不猜测临时停市，内置全年日历仅覆盖 2026 年。
+[计划模板](../data/schedule.json)中的 time 均为北京时间。每项任务从指定时间与该市场数据可见时间两者较晚者开始，窗口为半小时。盘前窗口最迟到 09:30。休市跳过。遇到未经核定的工作日，返回 `calendar_unknown` 并暂停自动执行，先查[年度休市表与补表说明](../../docs/trading-calendar.md)。
 
 |任务|模板时间|报告日期|
 |---|---|---|

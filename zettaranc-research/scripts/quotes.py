@@ -7,17 +7,23 @@ from pathlib import Path
 import re
 import tempfile
 import urllib.request
+import trading_calendar
 
 UTC = timezone.utc
 DAY = timedelta(days=1)
 MARKETS = {"CN": ("Asia/Shanghai", "CNY", "510300.SH"),
            "HK": ("Asia/Hong_Kong", "HKD", "2800.HK"),
            "US": ("America/New_York", "USD", "SPY.US")}
-# 仅列工作日，来源和覆盖期见 references/market.md。
-CLOSED = {"CN": "0101 0102 0216 0217 0218 0219 0220 0223 0406 0501 0504 0505 0619 0925 1001 1002 1005 1006 1007",
-          "HK": "0101 0217 0218 0219 0403 0406 0407 0501 0525 0619 0701 1001 1019 1225",
-          "US": "0101 0119 0216 0403 0525 0619 0703 0907 1126 1225"}
-SHORT = {"CN": "", "HK": "0216 1224 1231", "US": "1127 1224"}
+
+
+def __getattr__(name):
+    # 兼容旧脚本读取 2026 年的月日字符串。新代码均按实际年份查询。
+    if name not in ("CLOSED", "SHORT"):
+        raise AttributeError(name)
+    days = [date(2026, 1, 1) + i*DAY for i in range(365)]
+    kinds = ("short",) if name == "SHORT" else ("closed", "exceptional")
+    return {r: " ".join(d.strftime("%m%d") for d in days if trading_calendar.session(r, d) in kinds)
+            for r in MARKETS}
 
 
 def identity(code):
@@ -60,10 +66,10 @@ def localday(region, dt):
 
 
 def available(region, day):
-    key = day.strftime("%m%d") if day.year == 2026 else None
-    if day.weekday() >= 5 or key in CLOSED[region].split():
+    status = trading_calendar.session(region, day)
+    if status in ("weekend", "closed", "exceptional"):
         return None
-    short = key in SHORT[region].split()
+    short = status == "short"
     hour = {"CN": 15, "HK": 12 if short else 16, "US": 13 if short else 16}[region]
     end = datetime(day.year, day.month, day.day, hour, 10 if region == "HK" else 0,
                    tzinfo=zone(region, day))
@@ -203,6 +209,9 @@ def weekly(rows, end, region, missing):
     for monday, group in groups.items():
         sessions = [monday+i*DAY for i in range(5) if available(region, monday+i*DAY)]
         if not sessions or sessions[-1] > end or any(str(d) in missing for d in sessions):
+            continue
+        actual = {r[0] for r in group}
+        if any(trading_calendar.covered(region, d.year) and str(d) not in actual for d in sessions):
             continue
         if monday == min(groups) and group[0][0] > str(sessions[0]):
             continue

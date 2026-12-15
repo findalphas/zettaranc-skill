@@ -1,4 +1,5 @@
 :root{color-scheme:light;--paper:#f3f5f3;--ink:#18333d;--mute:#516970;--rule:#d9e2e1;--teal:#006c63;--pale:#e6f3ee;--rust:#a04623}
+#detail details{border-top:1px solid #d9e2e1;padding:7px 0}#detail summary{cursor:pointer;font-weight:600;color:#006c63}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
 button,select,input{font:inherit;color:inherit;background:transparent;border:0;padding:0}button,select,input[type=checkbox]{cursor:pointer}
 button,a,input,select{border-radius:6px}button:hover,a:hover{color:var(--teal);background:var(--pale)}button:disabled{opacity:.45;cursor:default}

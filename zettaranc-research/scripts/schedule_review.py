@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+import trading_calendar
 from casebook import VERSION, check
 from ledger import fields
 from portfolio import guarded, read
@@ -79,8 +80,10 @@ def slot(job, now):
     status = "early" if now < start else "missed" if now >= end else "due"
     result.update(as_of=str(target), latest=str(latest), start=start.isoformat(),
                   end=end.isoformat(), status=status)
-    if latest.year != 2026 or day.year != 2026:
-        result["warning"] = "日历覆盖以外仅检查星期，请复核休市安排"
+    warning = trading_calendar.warning(region, latest, day if task == "pre" else target)
+    if warning:
+        result["warning"] = warning
+        result["status"] = "calendar_unknown"
     return result
 
 
@@ -196,13 +199,14 @@ def main():
         check(not (args.execute and args.at), "--at 只能用于预览")
         check(not args.live or args.execute, "--live 须与 --execute 同用")
         jobs = load_plan(args.schedule)
+        calendar = trading_calendar.identity()
         if args.execute:
             guarded(args.schedule)
         now = instant(args.at) if args.at else datetime.now(UTC)
         results = tick(jobs, now, args.execute, args.live)
     except (TypeError, ValueError, KeyError, OSError, OverflowError) as exc:
         parser.error(str(exc))
-    print(json.dumps(dict(version=VERSION, preview=not args.execute, jobs=results),
+    print(json.dumps(dict(version=VERSION, preview=not args.execute, jobs=results, calendar=calendar),
                      ensure_ascii=False, indent=2))
     normal = {"early", "rest", "missed", "due", "complete", "duplicate"}
     return int(any(r["status"] not in normal for r in results))

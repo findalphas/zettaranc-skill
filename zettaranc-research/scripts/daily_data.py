@@ -4,6 +4,7 @@ from datetime import date, datetime, time
 import re
 
 import market
+import trading_calendar
 from casebook import check, load_series
 from portfolio import guarded, read
 from quotes import available, identity, instant, UTC, zone
@@ -116,8 +117,11 @@ def series(source, tmp, cache, end, at, live, strict):
             warnings.append("截点后采集，仅可历史复算，留意修订")
     if strict:
         check(instant(meta["observed_at"]) >= visible, "快照采集早于目标日收盘可见时间")
-    if day.year != 2026:
-        warnings.append("缺全年休市表，需人工核对日历")
+    if strict and not trading_calendar.covered(area, day.year):
+        raise ValueError("严格模式拒绝未经核定的截止日，" + trading_calendar.warning(area, day, day))
+    if audit.get("calendar") and audit["calendar"] != trading_calendar.identity():
+        check(not strict, "导出行情与当前交易日历版本不一致")
+        warnings.append("导出行情与当前交易日历版本不一致，请复核后重新导出")
     if meta.get("delisted") and meta["delisted"] < end:
         raise ValueError("标的已退市")
     meta["sector_symbol"] = audit.get("series", {}).get("sector", {}).get("symbol") or entry.get("sector_symbol")
@@ -129,6 +133,15 @@ def series(source, tmp, cache, end, at, live, strict):
     meta["group"] = "/".join((area, meta["kind"], meta["basis"]))
     bars = {k: [r for r in v if r["date"] <= end] for k, v in tables.items()}
     check(all(seq and seq[-1]["date"] == end for seq in bars.values()), "截止日行情缺失或停牌，不使用旧收盘")
+    first = date.fromisoformat(min(seq[0]["date"] for seq in bars.values()))
+    calendar_warning = trading_calendar.warning(area, first, day)
+    if calendar_warning:
+        warnings.append(calendar_warning)
+    # 教学用合成序列共用工作日轴。真实 CSV 与旧版导出需按当前日历重新核对。
+    if meta.get("source") != "synthetic":
+        for raw in sorted({r["date"] for seq in bars.values() for r in seq}):
+            status = trading_calendar.session(area, date.fromisoformat(raw))
+            check(status not in ("weekend", "closed", "exceptional"), f"行情包含非交易日 {raw}，请核对日历与数据")
     if any(r["late"] for seq in bars.values() for r in seq):
         warnings.append("已隔离迟到的辅助字段")
     return meta, bars, list(dict.fromkeys(warnings)), limit.isoformat()

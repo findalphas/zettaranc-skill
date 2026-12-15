@@ -33,7 +33,7 @@ python -B -X utf8 scripts/market.py 0700.HK --as-of 2026-12-14 --fetch-only
 - 香港按 16 时 10 分，半日按 12 时 10 分。[港交所交易机制](https://www.hkex.com.hk/Services/Trading/Securities/Overview/Trading-Mechanism?sc_lang=en) 和 [2026 年证券市场假期与半日市](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2025/cc_SEHK_CT_075_2025.pdf)。
 - 美国按纽约 16 时，提前收市按 13 时。[NYSE 交易时间与假期](https://www.nyse.com/markets/hours-calendars)。
 
-仅 2026 年内置上述常规假期和提前收市日。其他年份使用工作日和实际宽基序列，节假日或临时停市须重新核对，可能保守地暂停。数据商未齐、宽基缺行或交易所临时安排都可能造成空档。成交为零、缺价、价格越界的日线不补齐。--suspended YYYY-MM-DD 可重复，标注用户核实的停牌，仅接受宽基成交且标的缺行的日期。无公告时只能写疑似停牌或缺数。近 21 日错位、最后一日未到或样本不足时，仍导出可用行，暂停研究判断。
+[多年度日历](../../docs/trading-calendar.md)覆盖沪深 2025 至 2026、香港 2025 至 2027、美国 2025 至 2028。超出范围的普通查询使用工作日和实际宽基序列并提示核实。交易所临时调整需另行核对。数据商未齐、宽基缺行或交易所临时安排都可能造成空档。成交为零、缺价、价格越界的日线不补齐。--suspended YYYY-MM-DD 可重复，标注用户核实的停牌，仅接受宽基成交且标的缺行的日期。无公告时只能写疑似停牌或缺数。近 21 日错位、最后一日未到或样本不足时，仍导出可用行，暂停研究判断。
 
 ## 价格、量和辅助字段
 

@@ -1,0 +1,25 @@
+{
+  "version": "2.2.1",
+  "schema": 1,
+  "layers": {
+    "source": "原始资料入口",
+    "note": "纪要整理",
+    "synthesis": "体系归纳",
+    "proxy": "量化代理",
+    "experiment": "实验规则"
+  },
+  "rules": [
+    {"id":"ENV-01","profile":"base","topic":"环境","scope":"C:活跃市值","layer":"proxy","refs":["20260322:L36","20260408:W2"],"condition":"仅沪深可用 0AMV。结合宽度、行业相对强度、指数冲击与趋势判断环境。","failure":"宽度或资金数据缺失时不能确认扩散。境外市场不代入沪深指标。","reason":"区分市场环境与单股涨跌，保留输入缺项。"},
+    {"id":"STAGE-01","profile":"base","topic":"阶段","scope":"C:筹码三段论","layer":"proxy","refs":["20250629:L49","20260408:W3"],"condition":"分别检验建仓、洗盘、拉升、出货的结构假设，允许重叠与待辨。","failure":"假突破、跌破前低、巨量滞涨和反向收复都需要复查。","reason":"日线只能比较候选形态，无法识别交易主体。"},
+    {"id":"B1-01","profile":"base","topic":"B1","scope":"C:b1建仓波","layer":"proxy","refs":["20250105:L66","20250522:L62","20260208:L25"],"condition":"普通 B1 使用回撤结构、J 小于 13、量不超前五日均量、企稳、无风险形态与空闲窗口。","failure":"出现破位、危险形态或收盘触线后保留失效记录。","reason":"沿用既有可复算基线，统一比较其他变体。"},
+    {"id":"SB1-01","profile":"base","topic":"SB1","scope":"C:sb1假摔战法","layer":"proxy","refs":["20250720:W1","W389"],"condition":"普通 B1 失守后三根内，放量反包并收复破位高点与原防线。","failure":"再破冲击低点、未收复或超过观察期。","reason":"独立记录原 B1 失败和后续修复。"},
+    {"id":"SUPER-01","profile":"base","topic":"超级B1","scope":"C:超级b1","layer":"proxy","refs":["W510","20260208:L25"],"condition":"普通 B1 失守且发生冲击，三根内观察 J 为负、量低于冲击日七成、收盘企稳。","failure":"缺冲击背景、再破冲击低点或到期未修复。","reason":"与放量反包分支分开计算。"},
+    {"id":"B2-01","profile":"base","topic":"B2","scope":"C:b2战法","layer":"proxy","refs":["W365","20260415:W2"],"condition":"有效 B1 后收阳，涨幅至少 4%，量高于前日，J 回升且低于 55，并排除风险形态。","failure":"前态失效、量未放大或风险形态出现时不通过。","reason":"保持现行增量基线以便对照。W365 仅为量能口径的来源，不能证明整套参数。"},
+    {"id":"B3-01","profile":"base","topic":"B3","scope":"C:b3买点","layer":"proxy","refs":["20260415:W2","20260412:W2"],"condition":"有效 B2 后收阳上涨，实体不超过 3%，收盘越过 B2 收盘且无风险形态。","failure":"前态失效、实体过大或收盘触防线时重新检查。","reason":"使用序列版，独立保留位置版的不同语境。"},
+    {"id":"B2-20","profile":"volume","topic":"B2","scope":"C:b2战法","layer":"experiment","parent":"B2-01","refs":["W362","W365"],"condition":"其他条件固定，成交量至少为昨日的 1.2 倍。","failure":"增量只有一成时，宽口径量能项可通过，本分支不通过。","reason":"保留两篇整理的分歧。教学样本证据不足，未替换默认口径。"},
+    {"id":"B1-REL","profile":"relative","topic":"B1","scope":"C:b1建仓波","layer":"experiment","parent":"B1-01","refs":["20250522:L50"],"condition":"J 不高于此前 60 根 J 的第 12 小值。","failure":"此前 60 根不完整或不在相对低区。","reason":"比较个股历史低区与固定阈值，分位数由项目设定。"},
+    {"id":"B1-30","profile":"dual30","topic":"B1","scope":"C:b1补丁","layer":"experiment","parent":"B1-01","refs":["W605","W606"],"condition":"增加推进段累计换手与涨幅各不超过 30% 的条件。","failure":"换手缺失、换手分母不一致或任一项超过门槛。","reason":"独立验证累计口径，不能从整理材料推导出唯一参数。"},
+    {"id":"B1-LINE","profile":"lines","topic":"B1","scope":"C:双线战法","layer":"experiment","parent":"B1-01","refs":["20251008:L36","W363"],"condition":"另要求白线高于黄线、白线上行、黄线不降，收盘高于黄线。","failure":"当日或上一根缺少外部双线时不确认。","reason":"把外部指标版本与通用价格代理分开。"},
+    {"id":"B3-MID","profile":"midpoint","topic":"B3","scope":"C:b3买点","layer":"experiment","parent":"B3-01","refs":["20260415:W2"],"condition":"用父 B2 开收均值作为 B3 防线。","failure":"收盘触及或低于该防线。","reason":"项目自设的防线对照，引用只说明前后序列。"}
+  ]
+}

@@ -3,6 +3,10 @@ from pathlib import Path
 from hashlib import sha256
 import subprocess
 import sys
+import os
+
+# 官方离线验收只用仓库内置日历，不读取个人补表。
+os.environ.pop("ZETTARANC_CALENDAR", None)
 
 root = Path(__file__).resolve().parent
 files = set()
@@ -21,7 +25,8 @@ print(f"通过 {len(files)} 项文件校验",flush=True)
 scripts = root/"zettaranc-research"/"scripts"
 py = [sys.executable,"-B","-X","utf8"]
 for script in ("market.py","analyze.py","casebook.py","study.py","portfolio.py",
-               "workflow.py","schedule_review.py","knowledge.py","rule_review.py","atlas.py",root/"start.py"):
+               "workflow.py","schedule_review.py","knowledge.py","rule_review.py","atlas.py",
+               "report_evidence.py","evidence_layers.py",root/"start.py"):
     version = subprocess.check_output(py+[str(scripts/script),"--version"],encoding="utf8")
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
         raise SystemExit("版本不符")
@@ -29,6 +34,8 @@ for suite in ("test_market.py","test_review.py","test_casebook.py","test_study.p
               "test_scan.py","test_tracking.py","test_schedule_review.py","test_workflow.py",
               "check_notes.py","test_notes.py","test_updates.py","test_discovery.py",
               "test_note_versions.py","test_rule_review.py","test_knowledge.py","test_atlas_terms.py",
-              "test_atlas_evidence.py","test_atlas.py",root/"tools"/"test_start.py"):
+              "test_atlas_evidence.py","test_atlas.py","test_trading_calendar.py","test_note_replay.py",
+              "test_report_evidence.py","test_provenance.py",root/"tools"/"test_local_backup.py",
+              root/"tools"/"test_start.py"):
     subprocess.run(py+[str(scripts/suite)], check=True)
 print("PASS  v"+(root/"VERSION").read_text().strip()+" 公开版离线验收")

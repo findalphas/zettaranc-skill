@@ -1,17 +1,13 @@
 """只给候选资料标注可复查的线索。机器提取不更改信号或观点。"""
 import re
 from collections import defaultdict
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 
 import views
 from lookup import norm
 from note_history import articles, graph
 from note_ledger import digest
-
-
-def identity(url):
-    parts = urlsplit(url)
-    return (parts.hostname, unquote(parts.path).rstrip("/"), parts.query)
+from knowledge_lineage import address as identity
 
 
 def extract(summary):

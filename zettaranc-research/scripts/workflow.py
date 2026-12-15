@@ -19,6 +19,7 @@ from portfolio_risk import series_context
 from quotes import UTC, instant
 from scan import inspect_series
 from tracking import compare, period
+import report_evidence as evidence
 
 
 class Duplicate(ValueError):
@@ -34,12 +35,15 @@ def destination(root, key):
     return dest
 
 
-def save(dest, report, markdown):
+def save(dest, report, markdown, snapshot=None):
+    report["evidence_lock"]["markdown_sha256"] = sha(markdown.encode("utf8"))
     raw = serialize(report)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".review-") as tmp:
         stage = Path(tmp) / "daily"
         stage.mkdir()
+        if snapshot is not None:
+            (stage / evidence.INPUTS).write_bytes(snapshot)
         (stage / "report.json").write_bytes(raw)
         (stage / "report.md").write_bytes(markdown.encode("utf8"))
         (stage / "digest").write_text(sha(raw), encoding="ascii")
@@ -61,11 +65,7 @@ def archives(root, start, end):
 
 
 def archived(folder):
-    file = folder / "report.json"
-    check(sha(file.read_bytes()) == (folder / "digest").read_text("ascii"), "归档校验失败")
-    obj = read(file)
-    check(obj["as_of"] == folder.name and obj["version"] in ("2.0.0", "2.0.1", "2.0.2", "2.1.0", VERSION), "归档日期或版本不符")
-    return obj
+    return evidence.archived(folder)
 
 
 def overview(report, previous):
@@ -157,6 +157,7 @@ def daily(config, end, out, *, live=False, strict=False, at=None):
     files = archives(out, "0001-01-01", end)
     previous = archived(files[-1]) if files else None
     datasets, histories, symbols = {}, {}, set()
+    entries, pool = {}, {}
     cache = path(root, cfg["cache"], end) if "cache" in cfg else out / ".cache"
     with tempfile.TemporaryDirectory() as tmp:
         for key, pools, source in targets:
@@ -166,6 +167,7 @@ def daily(config, end, out, *, live=False, strict=False, at=None):
                 synthetic = meta["source"].lower() in ("synthetic", "demo", "模拟", "人工模拟")
                 if report["synthetic"] is not None:
                     check(synthetic == report["synthetic"], "真实行情与模拟行情必须分开归档")
+                snapshot = evidence.capture(meta, bars, cutoff, pool)
                 row = inspect_series(meta, bars, end)
                 row.update({k: meta[k] for k in ("id", "symbol", "region", "kind", "basis", "currency",
                            "benchmark", "observed_at", "source", "hashes", "sector_symbol")})
@@ -175,6 +177,7 @@ def daily(config, end, out, *, live=False, strict=False, at=None):
                 report["rows"].append(row)
                 histories[key] = history_rows(bars)
                 datasets[key] = (meta, bars)
+                entries[key] = snapshot
                 symbols.add(meta["symbol"])
             except INPUT_ERRORS as exc:
                 report["failures"].append(dict(id=key, pools=pools, reason=explanation(exc)))
@@ -198,7 +201,8 @@ def daily(config, end, out, *, live=False, strict=False, at=None):
     holdings(report, cfg, root, datasets, previous)
     report["partial"] = bool(report["failures"])
     report["tracking"] = compare(previous, report, histories)
-    save(dest, report, render(report))
+    snapshot = evidence.freeze(report, entries, pool, evidence.link(previous) if previous else None)
+    save(dest, report, render(report), snapshot)
     return report
 
 
@@ -211,6 +215,10 @@ def summary(out, end, frequency):
     result, text = period(reports, end, frequency)
     result.update(version=VERSION, as_of=end, partial=bool(result["partial_days"]),
                   synthetic=any(r["synthetic"] for r in reports))
+    result["evidence_lock"] = evidence.period_lock(reports)
+    frozen = sum(ref["frozen"] for ref in result["evidence_lock"]["daily"])
+    text += (f"\n## 日报来源\n\n归档引用 {len(reports)} 份日报，其中 {frozen} 份附有证据清单。"
+             "日期、版本与指纹见 report.json 的 evidence_lock.daily。\n")
     if result["synthetic"]:
         text = "**模拟记录，仅供流程验证**\n\n" + text
     save(dest, result, text)

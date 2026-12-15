@@ -1,12 +1,12 @@
 """对本地增量整批停用、恢复或纠错。默认只预览，不改写原稿和公开资料。"""
 import argparse
-from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import tempfile
+import time
 
-from note_ledger import ROOT, check_root, digest, read_batches, text
+from note_ledger import ROOT, check_root, commit_time, digest, read_batches, replay, text, utc
 from views import dataset
 
 LABELS = {"disable": "停用", "restore": "恢复", "correct": "更正"}
@@ -43,7 +43,7 @@ def _encode(events):
                        sort_keys=True, indent=2) + "\n").encode("utf8")
 
 
-def history(root, rows):
+def history(root, rows, *, at=None):
     """回放本地操作链。完整性校验不代替备份或第三方签名。"""
     folder = root / "_versions"
     if not os.path.lexists(folder):
@@ -58,9 +58,14 @@ def history(root, rows):
     events = obj.get("events") if isinstance(obj, dict) else None
     if not isinstance(events, list) or not events or raw != _encode(events):
         raise ValueError("批次操作记录格式或版本异常")
-    batches = {r["path"].parent.name for r in rows}
+    imported = {r["path"].parent.name:r["imported_at"] for r in rows}
+    batches = set(imported)
     inactive = {}
     previous = None
+    previous_time = ""
+    selected = []
+    asof = {}
+    limit = utc(at) if at is not None else None
     for event in events:
         if not isinstance(event, dict) or set(event) != FIELDS | {"id"}:
             raise ValueError("批次操作字段不符")
@@ -68,10 +73,19 @@ def history(root, rows):
                 event["id"] != digest({k: event[k] for k in FIELDS})):
             raise ValueError("批次操作记录指纹不符")
         text(event["reason"])
-        datetime.strptime(text(event["utc"]), "%Y-%m-%dT%H:%M:%SZ")
+        moment = utc(event["utc"])
+        if previous_time > moment:
+            raise ValueError("批次操作时间倒序，请检查原始日志")
         _transition(inactive, batches, event["action"], event["batch"], event["replacement"])
+        for batch in (event["batch"], event["replacement"]):
+            if batch and imported[batch] and moment < imported[batch]:
+                raise ValueError("版本操作早于批次采纳时间")
+        if limit is not None and moment <= limit:
+            selected.append(event)
+            _transition(asof, batches, event["action"], event["batch"], event["replacement"])
+        previous_time = moment
         previous = event["id"]
-    return events, inactive
+    return (events, inactive) if limit is None else (selected, asof)
 
 
 def _validate(rows, inactive):
@@ -91,9 +105,13 @@ def status(root=ROOT):
     _validate(rows, inactive)
     groups = {}
     for row in rows:
-        groups.setdefault(row["path"].parent.name, []).append(row["key"])
+        info = groups.setdefault(row["path"].parent.name,
+                                 dict(versions=[], imported_at=row["imported_at"],
+                                      index_sha256=row["index_sha256"]))
+        info["versions"].append(row["key"])
     batches = [dict(batch=k, active=k not in inactive, replacement=inactive.get(k),
-                    versions=sorted(groups[k])) for k in sorted(groups)]
+                    versions=sorted(groups[k]["versions"]), imported_at=groups[k]["imported_at"],
+                    index_sha256=groups[k]["index_sha256"]) for k in sorted(groups)]
     return {"batches": batches, "events": events}
 
 
@@ -107,10 +125,17 @@ def _save(root, events):
             out.write(_encode(events))
             out.flush()
             os.fsync(out.fileno())
-        if len(events) == 1:
-            stage.rename(folder)
-        else:
-            file.replace(folder / file.name)
+        for attempt in range(5):
+            try:
+                if len(events) == 1:
+                    stage.rename(folder)
+                else:
+                    file.replace(folder / file.name)
+                break
+            except PermissionError:
+                if (len(events) == 1 and folder.exists()) or attempt == 4:
+                    raise
+                time.sleep(.05 * (attempt + 1))
 
 
 def change(action, batch, reason, *, replacement=None, root=ROOT, apply=False):
@@ -129,7 +154,7 @@ def change(action, batch, reason, *, replacement=None, root=ROOT, apply=False):
         result = dict(action=action, batch=batch, replacement=replacement, reason=reason)
         if apply:
             event = dict(result, previous=events[-1]["id"] if events else None,
-                         utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+                         utc=commit_time(rows, events))
             event["id"] = digest(event)
             _save(root, events + [event])
             result.update(event)
@@ -159,13 +184,16 @@ def main():
     p.add_argument("--reason", help="单行操作原因")
     p.add_argument("--apply", action="store_true")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--at", help="仅限 list。按含时区 ISO 时间还原本地采纳状态")
     a = p.parse_args()
     try:
         if a.action == "list":
             if a.batch or a.replacement or a.reason or a.apply:
-                p.error("list 只接受 --json")
-            result = status()
+                p.error("list 只接受 --at 和 --json")
+            result = replay(a.at)[1] if a.at is not None else status()
         else:
+            if a.at is not None:
+                p.error("--at 仅限 list 使用")
             if not a.batch or not a.reason:
                 p.error("请指定本地批次号并填写 --reason")
             result = change(a.action, a.batch, a.reason, replacement=a.replacement, apply=a.apply)
@@ -174,10 +202,15 @@ def main():
 
     if a.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif a.at is not None:
+        print("采纳截点", result["at"], "仅复原版本状态，资料日须另行核对")
+        for field, label in (("included","生效"),("disabled","停用"),("excluded_undated","采纳时间待核"),
+                             ("excluded_dependency","前项不可证实")):
+            print(label, len(result[field]), *result[field])
     elif a.action == "list":
         print("本地增量批次", len(result["batches"]), "操作记录", len(result["events"]))
         for b in result["batches"]:
-            print(b["batch"], "生效" if b["active"] else "停用", *b["versions"],
+            print(b["batch"], "生效" if b["active"] else "停用", b["imported_at"] or "采纳时间待核", *b["versions"],
                   "替代稿 " + b["replacement"] if b["replacement"] else "")
         for e in result["events"]:
             print(e["utc"], LABELS[e["action"]], e["batch"], e["replacement"] or "", e["reason"])

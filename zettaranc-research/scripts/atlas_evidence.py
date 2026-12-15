@@ -5,6 +5,7 @@ import re
 
 from lookup import data, date, entries, load
 from note_ledger import PROFILE, url, visible
+from knowledge_lineage import match_source
 
 
 @lru_cache(maxsize=180)
@@ -105,8 +106,17 @@ def compile_evidence(end=None, strict=False, extra=()):
             detail += "链接仅指整理者主页。"
         if not published:
             detail += "资料日待核，限时查询排除此稿。"
+        sources=match_source(row["source"],nodes)
+        if sources:
+            detail += "同址只证明来源地址相同，原页可能已修订。"
+        receipts=[{**r,"source_id":r["source_id"] if r.get("source_id") in nodes else None}
+                  for r in row.get("receipts",[])]
         _put(nodes, key, "session", row["date"] + "　" + row["title"], detail,
              row["date"], published, _extra_link(row), source=url(row["source"]),
-             author=row["author"], sources=[], origin="增量来稿" if local else "增量摘要")
+             author=row["author"], sources=sources, origin="增量来稿" if local else "增量摘要",
+             imported_at=row.get("imported_at"),receipts=receipts,
+             batch=Path(row["path"]).parent.name if row.get("path") else "",
+             index_sha256=row.get("index_sha256"))
+        edges.extend((key,"同址出处",s) for s in sources)
         _paragraphs(nodes, edges, list(row["paragraphs"].items()), nodes[key])
     return nodes, edges

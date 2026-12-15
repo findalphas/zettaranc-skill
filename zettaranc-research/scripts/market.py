@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 
 sys.dont_write_bytecode = True
+import trading_calendar
 from quotes import (DAY, UTC, MARKETS, available, compare, cutoff, download, identity,
                     instant, prices, read, save, tencent, weekly, zone)
 from analyze import VERSION, add_review_options, analyze, make_parser, render
@@ -121,10 +122,13 @@ def add_features(path, rows, at, region):
 def inspect(args, now):
     region, roles = universe(args)
     if args.as_of.year < 2014 or args.as_of.year > 2100:
-        raise ValueError("支持 2014 至 2100 年的请求日期，完整节假日表仅覆盖 2026")
+        raise ValueError("支持 2014 至 2100 年的请求日期，休市表覆盖年份请查询 trading_calendar.py")
     at = min(instant(args.at) if args.at else now, now,
              datetime.combine(args.as_of, time.max, tzinfo=zone(region,args.as_of)))
     end = cutoff(region, args.as_of, at)
+    horizon = min(args.as_of, at.astimezone(zone(region, at.date())).date())
+    if args.strict and trading_calendar.warning(region, end, horizon):
+        raise ValueError("严格模式拒绝未经核定的截止日，" + trading_calendar.warning(region, end, horizon))
     payload, path = get_bundle(args, roles, end, at)
     if not (args.at or args.snapshot or args.offline or args.strict):
         at = min(max(at, instant(payload["observed_at"])),
@@ -135,12 +139,15 @@ def inspect(args, now):
     meta = series["stock"]
     audit = dict(version=VERSION, snapshot=path.name, as_of=str(args.as_of), at=at.isoformat(),
                  expected=str(end), basis=args.basis, observed_at=payload["observed_at"],
-                 strict=args.strict, prior=payload["prior"], series={}, warnings=[], blocked=[])
+                 strict=args.strict, prior=payload["prior"], series={}, warnings=[], blocked=[],
+                 calendar=trading_calendar.identity())
     warn, blocked = audit["warnings"], audit["blocked"]
     if instant(payload["observed_at"]) > at:
         warn.append("截点后采集，仅供回算，包含后续复权或修订的可能")
-    if end.year != 2026:
-        warn.append("缺全年假期表，按工作日及同市场宽基核对，临时休市待核")
+    first = date.fromisoformat(min(rows[0][0] for rows in tables.values()))
+    calendar_warning = trading_calendar.warning(region, first, horizon)
+    if calendar_warning:
+        warn.append(calendar_warning)
     if str(end) != str(args.as_of):
         warn.append("已按休市或收盘可见时间回退")
     if meta["kind"] == "ETF":
@@ -152,9 +159,9 @@ def inspect(args, now):
         raise ValueError("停牌标注应是宽基交易且标的缺行的日期")
     audit["suspended_by_user"] = sorted(suspended)
     expected = set(mark)
-    day = max(date(2026,1,1),date.fromisoformat(tables["market"][0][0]))
-    while day <= end and day.year == 2026:
-        if available(region,day):
+    day = first
+    while day <= end:
+        if trading_calendar.covered(region, day.year) and available(region,day):
             expected.add(str(day))
         day += DAY
     for k, rows in tables.items():
@@ -162,6 +169,8 @@ def inspect(args, now):
         info.setdefault("provider","Yahoo Finance")
         info.setdefault("volume_unit","股或份")
         found = {r[0] for r in rows}
+        if any(not available(region, date.fromisoformat(d)) for d in found):
+            raise ValueError(info["symbol"]+" 行情与当前休市表冲突，请核对快照和日历版本")
         missing = sorted(d for d in expected-found if d >= rows[0][0])
         recent = sorted(expected)[-21:]
         rejected = [d for d,v in info["skipped"].items() if d <= str(end) and "异常" in v]

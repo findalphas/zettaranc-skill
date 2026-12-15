@@ -9,6 +9,7 @@ const cut = (s,n=60) => s.length > n ? s.slice(0,n-1)+"…" : s;
 const title = row => row.kind==="paragraph" ? row.id : row.kind==="source" || row.kind==="session" ? row.label.slice(row.label.indexOf("　")+1) : row.label;
 const linkKinds = ["概念引文","研读参照","释义依据","观点依据","摘要依据","所属日期页","收录观点","修正","反例","分歧","失效","补充","提出","延续","相关主题","辨析","同名索引","两库同列","网站链接","GitHub 链接","同词主题","同场参照","汇编索引","正文提及","材料字面命中"];
 const colors = {concept:"#08796c",term:"#9c681b",source:"#305f9f",paragraph:"#456770",session:"#466474",event:"#754993",topic:"#754993",index:"#78561c"};
+linkKinds.unshift("同址出处");
 linkKinds.push("目录收录");
 let active, visible, index, until=db.end, strict=db.strict, selected="", mode="map", endId="", purpose, type="", query="", recent=[];
 const mobile = window.matchMedia("(max-width: 600px)");
@@ -92,6 +93,7 @@ function scope() {
     item.append(create("b",counters.get(k)),kinds[k]);$("totals").append(item);
   }
   const messages=[];
+  if(db.adoption_note) messages.push(db.adoption_note);
   if (db.local) messages.push("本页含本地增量，请勿公开分享。");
   if (until) messages.push("按资料日筛选，隐藏全期概念和词表。"+(strict?"仅保留有明确资料日期的记录。":"微博纪要按来稿日期估算。"));
   if (!active.length) messages.push("此日前没有可见条目。");
@@ -243,6 +245,7 @@ function details() {
   const n=nodes[selected],meta=create("div",undefined,"meta");
   meta.append(pill(n),create("span",n.id));
   if(n.origin||n.group) meta.append(create("span",n.origin||n.group));
+  if(n.layer) meta.append(create("span",n.layer));
   el.append(meta,create("h2",n.kind==="paragraph"?"段落正文":title(n)));
   const info=[n.author, n.day && "讨论 "+pretty(n.day),when(n)].filter(Boolean);
   if(info.length) el.append(create("small",info.join(" · ")));
@@ -251,6 +254,19 @@ function details() {
   if(n.codes?.length) el.append(create("p","历史例码　"+n.codes.join(" / "),"sub"));
   if(n.note && n.note!==n.warning) el.append(create("p",n.note,"sub"));
   if(n.warning) el.append(create("p",(n.kind==="event"?"反证　":"辨析　")+n.warning,"warn"));
+  if(n.batch) el.append(create("p","批次 "+n.batch+" · 采纳 "+(n.imported_at||"旧稿未记录"),"sub"));
+  for(const receipt of n.receipts||[]) {
+    el.append(create("p","候选 "+receipt.candidate+" · 发现 "+receipt.discovered_at+
+      " · 审核 "+receipt.reviewed_at+" · 归档 "+receipt.run,"sub"));
+  }
+  for(const rule of n.rules||[]) {
+    const detail=create("details"), summary=create("summary",rule.layer+" · "+rule.id);
+    detail.append(summary,create("p",rule.condition),create("p",rule.failure,"warn"),create("p",rule.reason,"sub"));
+    const refs=create("div",undefined,"refs");
+    for(const ref of rule.refs) if(visible.has(ref)) refs.append(btn(ref,()=>go(ref)));
+    detail.append(refs);
+    el.append(detail);
+  }
   if(n.kind==="term" && Object.keys(n.external).length) el.append(create("p","上游目录仅能定位到资料集，未定位单篇。","sub"));
   const links=directLinks(n);
   if(links.childElementCount) el.append(links);

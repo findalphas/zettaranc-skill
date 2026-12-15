@@ -10,7 +10,8 @@ import webbrowser
 sys.dont_write_bytecode = True
 from casebook import VERSION
 from lookup import load, date
-from note_ledger import ROOT as UPDATES, records, digest
+from note_ledger import ROOT as UPDATES, records, digest, utc, replay
+from knowledge_lineage import instant_day, explain
 from knowledge_evidence import classify, edges
 from knowledge_report import render, trace, render_trace, label
 from knowledge_store import HOME, exclusive, history, read, review, save, decisions
@@ -116,18 +117,20 @@ def collect(root, mode, config, now, *, full=False, due=False, fetch=None, updat
         return result, save(root,runs,result,snapshot,edges(rows),render(result))
 
 
-def pending(root, end):
+def pending(root, end, at=None):
+    limit=utc(at) if at else None
     runs = history(root)
     result, seen = {}, {}
     for run in runs:
         report = read(run/"result.json")
-        if report["day"] > end:
+        beyond = utc(report["observed"])>limit if limit else report["day"]>end
+        if beyond:
             break
         seen = read(run/"snapshot.json")["seen"]
         for row in report["items"]:
             result[row["url"]] = row
     done = {key for key, row in decisions(root).items()
-            if datetime.fromisoformat(row["utc"]).astimezone(ZONE).strftime("%Y%m%d") <= end}
+            if (utc(row["utc"])<=limit if limit else instant_day(row["utc"])<=end)}
     return [r for url, r in result.items() if r["id"] not in done and seen[url]["candidate"] == r["id"]]
 
 
@@ -157,6 +160,7 @@ def cli():
     query = sub.add_parser("trace",help="比较一段时间内和此前的可见观点")
     query.add_argument("term")
     query.add_argument("--end",type=date)
+    query.add_argument("--as-known-at",help="只纳入当时已采纳的增量及当时可见的待核候选，使用带时区 ISO 时间")
     query.add_argument("--days",type=int,default=90)
     query.add_argument("--with-local-dates",action="store_true",help="允许来稿日期作为近似值")
     query.add_argument("--validate-b2",action="store_true",help="附上 B2 量能配对研究")
@@ -202,9 +206,18 @@ def main(argv=None, *, home=HOME, updates=UPDATES, now=None):
         elif a.command == "review":
             outcome = review(root,read(a.file),apply=a.apply,expect=a.expect,updates=updates)
         elif a.command == "trace":
-            end = a.end or today
-            rows = [i for part in ("live","inbox") for i in pending(home/part,end)]
-            outcome = trace(a.term,end,a.days,rows,records(updates),not a.with_local_dates)
+            at = a.as_known_at
+            day = instant_day(at) if at else today
+            end = a.end or day
+            if at and end>day:
+                raise ValueError("资料日不得晚于采纳截点所在的北京时间日期")
+            if at and a.validate_b2:
+                raise ValueError("按采纳时刻重放不套用事后教学行情。请另用 rule_review.py 校验有时间标记的自备行情。")
+            rows = [i for part in ("live","inbox") for i in pending(home/part,end,at)]
+            extra,meta = replay(at,root=updates) if at else (records(updates),None)
+            outcome = trace(a.term,end,a.days,rows,extra,not a.with_local_dates)
+            if meta:
+                outcome.update(adoption=meta,adoption_note=explain(meta))
             if a.validate_b2:
                 outcome["validation"] = rule_review.evaluate(end,[20])
             if not a.json:

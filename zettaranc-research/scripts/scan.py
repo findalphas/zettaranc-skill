@@ -4,6 +4,7 @@ from datetime import date
 from casebook import check, iso, state
 from engine import indicators, signals
 from quotes import DAY, available
+import trading_calendar
 
 
 def _cut(bars, end, region):
@@ -23,10 +24,10 @@ def _cut(bars, end, region):
     for key in ("stock", "sector"):
         if key in result:
             check([r["date"] for r in result[key][-21:]] == recent, "标的、基准或行业近 21 日未对齐")
-    # 2026 年有项目内置休市表，可检查各序列同时漏掉的开市日。
+    # 按交易所逐日核对，跨年也能识别各序列同时漏掉的开市日。
     day = date.fromisoformat(recent[0])
     while day < date.fromisoformat(end):
-        if day.year == 2026 and available(region, day):
+        if trading_calendar.covered(region, day.year) and available(region, day):
             check(str(day) in recent, f"近 21 日共同缺失交易日 {day}")
         day += DAY
     return result
@@ -67,8 +68,10 @@ def inspect_series(meta, bars, end):
         evidence.append(f"标的 20 日相对行业 {r['r20'] - s['r20']:+.2f} 个百分点")
     if any(x.get("late") for values in series.values() for x in values):
         counter.append("迟到辅助指标已隔离，缺项须复核")
-    if not end.startswith("2026-"):
-        counter.append("缺该年完整休市表，近期日历仅按基准对齐")
+    warning = trading_calendar.warning(region, date.fromisoformat(series["market"][-21]["date"]),
+                                       date.fromisoformat(end))
+    if warning:
+        counter.append(warning)
     if meta["kind"] == "ETF":
         counter.append("需另查基金持仓权重、折溢价和跟踪偏差")
     if active:

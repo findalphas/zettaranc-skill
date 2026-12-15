@@ -1,6 +1,5 @@
 """一次初始化用户技能、离线演示和本地阅读页，保留已有个人配置。"""
 import argparse
-from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
@@ -64,11 +63,16 @@ def simulation(folder):
                    "demo", "--out", str(stage)]
             subprocess.run(cmd, cwd=ROOT, check=True)
             stage.rename(dest)
-    for name in names:
-        daily = dest/name
-        if (not (daily/"report.md").is_file() or
-                sha256((daily/"report.json").read_bytes()).hexdigest() != (daily/"digest").read_text("ascii")):
-            raise ValueError("已有演示不完整，请先把该版本的演示目录另行备份后重试。")
+    if str(SKILL/"scripts") not in sys.path:
+        sys.path.insert(0, str(SKILL/"scripts"))
+    from report_evidence import archived
+    try:
+        for name in names:
+            report = archived(dest/name, period=True)
+            if report["version"] != VERSION:
+                raise ValueError("演示版本不符")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise ValueError("已有演示不完整，请先把该版本的演示目录另行备份后重试。") from exc
     return dest
 
 

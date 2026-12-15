@@ -199,7 +199,7 @@ def render_trace(report):
     events = [e for g in report["groups"] for e in g["recent"]]
     changes = [e for e in events if e["relation"] in ("分歧","修正","反例","失效")]
     lines = ["# 观点复核　"+safe(report["term"]), "",
-             f"{report['start']} 至 {report['end']}，按资料日查询当前有效版本，"
+             f"{report['start']} 至 {report['end']}，"+report.get("adoption_note","按资料日查询当前有效版本。")+
              f"窗口内 {len(events)} 条已整理记录，{len(changes)} 条分歧、修正、反例或失效。"
              "项目归纳或资料分歧不能证明讲者亲自修订。", ""]
     if not events:

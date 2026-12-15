@@ -1,13 +1,16 @@
 """离线增量纪要。默认预览，只有 --apply 写入全新的、可独立撤回的批次。"""
 import argparse
 import difflib
+import hashlib
 import json
 import re
 import sys
 import tempfile
 import time
 from pathlib import Path
-from note_ledger import (ROOT,PROFILE,base,digest,enrich,markdown,records,url,text,check_root)
+from note_ledger import (ROOT,PROFILE,base,digest,enrich,markdown,records,url,text,check_root,
+                         adoption,commit_time,read_batches)
+from note_versions import history
 from lookup import load,entries,data,date
 from views import dataset
 
@@ -123,8 +126,9 @@ def apply(plan_result,root=ROOT):
         raise ValueError("另一个批次正在写入。若上次中断，先核查 .import-lock") from e
     try:
         root.mkdir(exist_ok=True)
-        rows=records(root,include_disabled=True)
-        old=[r for r in rows if not r.get("disabled")]
+        rows=read_batches(root)
+        events,inactive=history(root,rows)
+        old=[r for r in rows if r["path"].parent.name not in inactive]
         if {x["key"] for x in rows}&{enrich(x)["key"] for x in block}:
             raise ValueError("批次已变，请重新预览")
         with tempfile.TemporaryDirectory(dir=root.parent,prefix=".stage-") as temp:
@@ -135,6 +139,9 @@ def apply(plan_result,root=ROOT):
                 r=enrich(rec)
                 (stage/(r["key"]+".md")).write_bytes(markdown(r).encode())
             dataset(old+records(Path(temp)))
+            index=hashlib.sha256((stage/"index.json").read_bytes()).hexdigest()
+            imported_at=commit_time(rows,events)
+            (stage/"adoption.json").write_bytes(adoption(batch,index,imported_at))
             # Windows 文件索引可能短暂占用刚写好的文件夹。只重试权限冲突，禁止覆盖并发批次。
             for attempt in range(5):
                 try:
@@ -144,7 +151,7 @@ def apply(plan_result,root=ROOT):
                     if (root/batch).exists() or attempt == 4:
                         raise
                     time.sleep(.05 * (attempt + 1))
-        summary["written"]=True
+        summary.update(written=True,imported_at=imported_at,index_sha256=index)
         return summary
     finally:
         lock.rmdir()

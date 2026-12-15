@@ -3,7 +3,9 @@ import hashlib
 import html
 import json
 import re
+import time
 import unicodedata
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit,urlunsplit
 from functools import lru_cache
@@ -95,6 +97,44 @@ def check_root(root):
         raise ValueError("增量目录或上级路径指向其他位置")
 
 
+def utc(value):
+    """带时区的 ISO 时间统一成可直接排序的 UTC 微秒串，兼容旧日志的整秒。"""
+    if not isinstance(value, str) or not re.fullmatch(
+            r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d{1,6})?)?(?:Z|[+-]\d\d:[0-5]\d)",value):
+        raise ValueError("时间须为含时区的 ISO 格式，精度至多六位小数")
+    try:
+        moment = datetime.fromisoformat(value.replace("Z","+00:00")).astimezone(timezone.utc)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("无效时间或时区") from exc
+    return moment.isoformat(timespec="microseconds").replace("+00:00","Z")
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00","Z")
+
+
+def commit_time(rows, events):
+    """调用方持有导入锁。时钟回拨时停止，避免事后写入被排到历史截点之前。"""
+    latest=max((r["imported_at"] or "" for r in rows),default="")
+    if events:
+        latest=max(latest,utc(events[-1]["utc"]))
+    for _ in range(10):
+        now=_now()
+        if now>latest:
+            return now
+        if now<latest:
+            break
+        time.sleep(.001)
+    raise ValueError("本机时钟未超过上一笔记录，请核对时间后重试")
+
+
+def adoption(batch, index, imported_at):
+    """只绑定已验证的内容、物理索引指纹及真实采纳时刻，不使用文件修改日。"""
+    obj=dict(schema=1,batch=batch,index_sha256=index,imported_at=utc(imported_at))
+    obj["digest"]=digest(obj)
+    return (json.dumps(obj,sort_keys=True,indent=2)+"\n").encode("ascii")
+
+
 def read_batches(root):
     check_root(root)
     if not root.exists():return []
@@ -107,10 +147,23 @@ def read_batches(root):
             raise ValueError("增量目录异常 "+folder.name)
         if any(p.is_symlink() or not p.is_file() for p in folder.iterdir()):
             raise ValueError("增量批次只允许普通文件")
-        block=json.loads((folder/"index.json").read_text("utf8"))
+        raw=(folder/"index.json").read_bytes()
+        block=json.loads(raw)
         if not isinstance(block,list) or not block or digest(block)[:24]!=folder.name:
             raise ValueError("批次指纹不符 "+folder.name)
         expected={"index.json"}
+        index=hashlib.sha256(raw).hexdigest()
+        imported=None
+        receipt=folder/"adoption.json"
+        if receipt.exists():
+            expected.add(receipt.name)
+            saved=receipt.read_bytes()
+            obj=json.loads(saved)
+            if not isinstance(obj,dict) or "imported_at" not in obj:
+                raise ValueError("批次采纳记录格式不符")
+            imported=utc(obj["imported_at"])
+            if saved!=adoption(folder.name,index,imported):
+                raise ValueError("批次采纳记录或原索引指纹不符 "+folder.name)
         for rec in block:
             r=enrich(rec)
             key=r["key"]
@@ -120,7 +173,7 @@ def read_batches(root):
             expected.add(name)
             path=folder/name
             if path.read_bytes()!=markdown(r).encode("utf8"):raise ValueError("正文指纹有变 "+key)
-            r["path"]=path
+            r.update(path=path,imported_at=imported,index_sha256=index)
             out.append(r)
         if expected!={p.name for p in folder.iterdir()} or any(p.is_symlink() for p in folder.iterdir()):
             raise ValueError("批次文件不完整")
@@ -135,6 +188,43 @@ def records(root=ROOT, *, include_disabled=False):
     if include_disabled:
         return [dict(r,disabled=True) if r["path"].parent.name in inactive else r for r in rows]
     return [r for r in rows if r["path"].parent.name not in inactive]
+
+
+def replay(at, root=ROOT):
+    """还原指定时刻已采纳的本地批次。资料日由上层在结果上另行截断。"""
+    from note_versions import history
+    from views import dataset
+    at=utc(at)
+    root=Path(root)
+    rows=read_batches(root)
+    events,inactive=history(root,rows,at=at)
+    unknown=set()
+    batches={}
+    for row in rows:
+        batch=row["path"].parent.name
+        if not row["imported_at"]:
+            unknown.add(batch)
+        elif row["imported_at"]<=at:
+            info=batches.setdefault(batch,dict(imported_at=row["imported_at"],
+                                               index_sha256=row["index_sha256"],versions=[]))
+            info["versions"].append(row["key"])
+    disabled=set(batches).intersection(inactive)
+    active=set(batches)-disabled
+    # 某次新增可能依赖无法证明采纳时间的旧稿。连同引用者整批隔离，不留下断裂的观点。
+    while True:
+        selected=[r for r in rows if r["path"].parent.name in active]
+        keys={r["key"] for r in selected}
+        missing={r["path"].parent.name for r in selected for c in r["changes"]
+                 if c["prior"] and c["prior"].startswith("N") and c["prior"].split(".")[0] not in keys}
+        if not missing:
+            break
+        active-=missing
+    dataset(selected)
+    meta=dict(at=at,included=sorted(active),disabled=sorted(disabled),batches=batches,
+              excluded_undated=sorted(unknown),excluded_dependency=sorted(set(batches)-disabled-active),
+              last_event=events[-1]["id"] if events else None)
+    meta["digest"]=digest(meta)
+    return selected,meta
 
 
 def visible(r,end):

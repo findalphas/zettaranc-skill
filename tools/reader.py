@@ -200,6 +200,10 @@ def build(root, local, version):
     content += "<h2>检查新资料</h2><p>双击根目录的 CheckKnowledge.cmd 可联网检查一次。采纳前请核对原文和日期。</p>"
     content += cards([("更新知识","从检查来源到审核与撤回","docs/knowledge-updates.md"),
                       ("规则分歧示例","对比 B2 的两种成交量要求","docs/knowledge-example.md")])
+    content += "<h2>查回当时的依据</h2>"
+    content += cards([("复核与重放","查采纳时间、规则与日报快照","docs/reliability.md"),
+                      ("交易日历","查看已核定的年份与半日市","docs/trading-calendar.md"),
+                      ("备份与恢复","离线保留私人资料并验证副本","docs/local-backup.md")])
     content += "<h2>从报告读懂方法</h2>"
     content += cards([("报告总览","按类型查找完整样例","examples/reports/README.md"),
                       ("五日跟踪","一次判断如何被验证","examples/reports/demo/week.md"),

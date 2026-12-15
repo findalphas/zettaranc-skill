@@ -55,6 +55,8 @@ def export(graph, folder, *, private=False, as_json=False):
     suffix = "-" + (graph["end"] or "full")
     if graph["strict"]:
         suffix += "-strict"
+    if graph.get("adoption"):
+        suffix += "-at-"+graph["adoption"]["at"].replace(":","").replace("-","").replace(".","")
     if private or graph["local"]:
         suffix += "-personal"
     target = folder/("atlas"+suffix+(".json" if as_json else ".html"))
