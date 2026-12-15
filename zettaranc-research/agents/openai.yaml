@@ -1,4 +1,4 @@
 interface:
-  display_name: "多市场复盘与量化研究"
-  short_description: "逐日复核买点与历史反例，检验样本外净收益、回撤和防线差异"
-  default_prompt: "请用 $zettaranc-research 按指定截止时间复盘行情，标明来源和失效条件。"
+  display_name: "多市场复盘、持仓与量化研究"
+  short_description: "分账复核底仓与动态仓，追溯买点、历史反例、风险预算和样本外表现"
+  default_prompt: "请用 $zettaranc-research 按指定截止日复盘行情和持仓，列出证据、风险与失效条件。"

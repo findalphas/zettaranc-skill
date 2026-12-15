@@ -13,8 +13,8 @@ sys.dont_write_bytecode = True
 from engine import PROFILES, indicators, load_bars, pct, signals
 from quotes import identity, instant, localday, MARKETS
 
-VERSION = "1.5.0"
-BOOK_VERSION = "1.4.0"  # V1.5 沿用 V1.4 的案例存储与默认形态口径
+VERSION = "1.6.0"
+BOOK_VERSION = "1.4.0"  # 延续 V1.4 的案例存储与默认形态口径
 SCALE = {"r5":5, "r20":12, "bias":6, "dd":8, "j":30, "ratio":.7}
 BASES = ("total","split","qfq","raw")
 KINDS = ("EQUITY","ETF")

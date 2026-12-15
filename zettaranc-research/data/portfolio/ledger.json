@@ -1,0 +1,18 @@
+{
+  "limits": {
+    "USD": {"budget":"150", "symbol_pct":"30", "chain_pct":"34", "trade_pct":"15"},
+    "HKD": {"budget":"120", "symbol_pct":"70"}
+  },
+  "events": [
+    {"date":"2026-05-21","type":"deposit","id":"usd-start","currency":"USD","amount":"5000"},
+    {"date":"2026-05-21","type":"deposit","id":"hkd-start","currency":"HKD","amount":"2000"},
+    {"date":"2026-05-22","type":"buy","id":"C1","currency":"USD","symbol":"SIM.US","book":"core","basis":"raw","shares":100,"price":"10","fee":"1","stop":"9.8","exit_fee":"0.02","budget":"100","chain":"算力"},
+    {"date":"2026-06-01","type":"buy","id":"T1","currency":"USD","symbol":"SIM.US","book":"trade","basis":"raw","shares":60,"price":"11.4","fee":"0.6","stop":"10.7","days":3,"exit_fee":"0.02","budget":"30","chain":"算力"},
+    {"date":"2026-06-02","type":"buy","id":"H1","currency":"HKD","symbol":"0001.HK","book":"core","basis":"raw","shares":100,"price":"11","fee":"3","stop":"10","exit_fee":"0.03","budget":"90","chain":"消费"},
+    {"date":"2026-06-08","type":"buy","id":"T2","currency":"USD","symbol":"NEXT.US","book":"trade","basis":"raw","shares":40,"price":"10.65","fee":"0.4","stop":"10.4","days":3,"exit_fee":"0.02","budget":"15","chain":"算力"},
+    {"date":"2026-06-09","type":"sell","id":"S1","currency":"USD","lot":"T1","shares":20,"price":"11.1","fee":"0.2"},
+    {"date":"2026-06-10","type":"dividend","id":"D1","currency":"USD","lot":"C1","amount":"8"},
+    {"date":"2026-06-11","type":"sell","id":"S2","currency":"USD","lot":"T2","shares":40,"price":"11","fee":"0.4"},
+    {"date":"2026-06-12","type":"withdraw","id":"W1","currency":"HKD","amount":"100"}
+  ]
+}

@@ -1,6 +1,6 @@
 # zettaranc-skill
 
-**V1.5.0 · 公开研究版**　用日线复盘市场环境、阶段假设、买点与持仓约束，检索历史案例，按冻结的规则检验五类买点在不同市场的样本外表现。
+**V1.6.0 · 公开研究版**　用日线复盘市场、阶段与买点，检索历史案例，检验样本外表现。用本地成交流水分别核算底仓和动态仓的成本、盈亏与风险。
 
 [技能入口](zettaranc-research/SKILL.md) ｜ [行情口径](zettaranc-research/references/market.md) ｜ [规则与反证](zettaranc-research/references/rules.md)
 
@@ -11,6 +11,18 @@
 ~~~powershell
 python -B -X utf8 verify.py
 ~~~
+
+## 核对底仓和动态仓
+
+[分账手册](zettaranc-research/references/portfolio.md) ｜ [模拟流水](zettaranc-research/data/portfolio/ledger.json) ｜ [模拟对账单](zettaranc-research/data/portfolio/statement.json)
+
+~~~powershell
+python -B -X utf8 zettaranc-research/scripts/portfolio.py demo --out local/holdings/demo16
+~~~
+
+打开生成的 portfolio.md，从同一只证券的两种仓别开始核对。模拟底仓 C1 盈利 87 美元，动态仓 T1 亏损 30.80 美元。用 portfolio.json 追溯每笔现金变化、剩余成本和首次触线日期。
+
+个人流水使用 `portfolio.py review`，只在本地处理。可选同日对账单、行情清单和上次的复盘记录。按币种分别核对现金与股数。对账不符先排查差异，缺行情不补估值。只提供单笔成本时，仍可用原有的 `--book core` 或 `--book trade` 复盘。
 
 ## 检验买点和防线
 

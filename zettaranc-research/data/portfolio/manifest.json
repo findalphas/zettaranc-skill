@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sim1",
+    "symbol": "SIM.US",
+    "stock": "../synthetic.csv",
+    "market": "../synthetic.csv",
+    "kind": "EQUITY",
+    "benchmark": "SPY.US",
+    "currency": "USD",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  },
+  {
+    "id": "sim2",
+    "symbol": "NEXT.US",
+    "stock": "../synthetic.csv",
+    "market": "../synthetic.csv",
+    "kind": "EQUITY",
+    "benchmark": "SPY.US",
+    "currency": "USD",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  },
+  {
+    "id": "sim3",
+    "symbol": "0001.HK",
+    "stock": "../synthetic.csv",
+    "market": "../synthetic.csv",
+    "kind": "EQUITY",
+    "benchmark": "2800.HK",
+    "currency": "HKD",
+    "basis": "raw",
+    "source": "synthetic",
+    "observed_at": "2026-06-13T00:00:00Z"
+  }
+]
