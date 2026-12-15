@@ -59,14 +59,18 @@ class Content(HTMLParser):
         if self.level: self.text.append(text)
 
 
-def fingerprint(raw):
+def page_text(raw):
     parser=Content()
     parser.feed(raw.decode("utf-8"))
     parser.close()
     body=" ".join(unicodedata.normalize("NFC","".join(parser.text)).split())
     if not parser.done or not body:
         raise ValueError("正文区为空或结构改变")
-    return hashlib.sha256(body.encode()).hexdigest()
+    return body
+
+
+def fingerprint(raw):
+    return hashlib.sha256(page_text(raw).encode()).hexdigest()
 
 
 def sitemap(fetch):
@@ -151,7 +155,7 @@ def annotate(changes):
                                   or material in MATERIALS[k].split()])
 
 
-def scan(old,deep=False,fetch=read_url):
+def scan(old,deep=False,fetch=read_url,*, capture=None, revisit=(), git_fallback=False):
     changes={}
     errors=[]
     pages={}
@@ -161,20 +165,24 @@ def scan(old,deep=False,fetch=read_url):
         try:
             git=github(fetch(API))
         except (OSError,ValueError,KeyError):
-            if fetch is not read_url: raise
+            if fetch is not read_url and not git_fallback: raise
             git=public_tree(old["github"])
         changes["github"]=diff(old["github"]["files"],git["files"])
     except Exception as e:
         errors.append("GitHub "+str(e))
     try:
         paths=sitemap(fetch)
-        todo=[k for k in paths if deep or not old["site"].get(k)]
+        todo=[k for k in paths if deep or not old["site"].get(k) or k in revisit]
         pages={k:old["site"].get(k) for k in paths}
         def visit(path):
             for attempt in range(2):
                 try:
                     time.sleep(.20 if not attempt else 2)
-                    return path,fingerprint(fetch(ORIGIN+quote(path))),None
+                    body=page_text(fetch(ORIGIN+quote(path)))
+                    value=hashlib.sha256(body.encode()).hexdigest()
+                    if capture is not None and old["site"].get(path)!=value:
+                        capture[path]=body[:8000]
+                    return path,value,None
                 except Exception as e:
                     if attempt or not isinstance(e,OSError) or getattr(e,"code",None) in (403,404,429):
                         return path,None,str(e)

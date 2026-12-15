@@ -136,6 +136,9 @@ def build(root, local, version):
                       ("核心逻辑","配置仓与动态仓","zettaranc-research/references/core.md"),
                       ("观点演变","13 个主题与 54 条判断","zettaranc-research/references/evolution.md"),
                       ("来源目录","查原始资料与时间","zettaranc-research/references/archive.md")])
+    content += "<h2>检查新资料</h2><p>双击根目录的 CheckKnowledge.cmd 可联网检查一次。采纳前请核对原文和日期。</p>"
+    content += cards([("更新知识","从检查来源到审核与撤回","docs/knowledge-updates.md"),
+                      ("规则分歧示例","对比 B2 的两种成交量要求","docs/knowledge-example.md")])
     content += "<h2>从报告读懂方法</h2>"
     content += cards([("报告总览","按类型查找完整样例","examples/reports/README.md"),
                       ("五日跟踪","一次判断如何被验证","examples/reports/demo/week.md"),

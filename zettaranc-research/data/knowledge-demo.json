@@ -1,0 +1,7 @@
+[
+  {"kind":"rss","title":"模拟整理甲 · B2 条件","origin":"教学订阅","url":"https://example.org/a","published":"20261009","summary":"B2 确认时，成交量较昨日增加至少 20%。同时需要有效前态。"},
+  {"kind":"web","title":"模拟转载 · 同一段文字","origin":"教学转载","url":"https://example.net/copy","published":"20261010","summary":"B2 确认时，成交量较昨日增加至少 20%。同时需要有效前态。"},
+  {"kind":"web","title":"模拟整理乙 · B2 条件","origin":"课堂练习","url":"https://example.net/b","published":"20261011","summary":"B2 成交量较昨日增加即可。其他条件仍需核实。"},
+  {"kind":"search","title":"模拟搜索 · Z哥 B1 讨论","origin":"模拟搜索","url":"https://example.org/c","published":null,"summary":"B1 的 J 值低于 10 是否足够？"},
+  {"kind":"web","title":"模拟整理丙 · 配置仓","origin":"课堂练习","url":"https://example.org/d","published":"20261012","summary":"底仓要独立检查成本和行业假设，动态仓另设退出条件。"}
+]

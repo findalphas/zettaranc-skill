@@ -95,12 +95,14 @@ def check_root(root):
         raise ValueError("增量目录或上级路径指向其他位置")
 
 
-def records(root=ROOT):
+def read_batches(root):
     check_root(root)
     if not root.exists():return []
     out=[]
     seen=set()
     for folder in sorted(root.iterdir()):
+        if folder.name=="_versions":
+            continue
         if not re.fullmatch("[a-f0-9]{24}",folder.name) or folder.resolve()!=folder.absolute() or not folder.is_dir():
             raise ValueError("增量目录异常 "+folder.name)
         if any(p.is_symlink() or not p.is_file() for p in folder.iterdir()):
@@ -123,6 +125,16 @@ def records(root=ROOT):
         if expected!={p.name for p in folder.iterdir()} or any(p.is_symlink() for p in folder.iterdir()):
             raise ValueError("批次文件不完整")
     return sorted(out,key=lambda r:(r["date"],r["published"] or "99999999",r["key"]))
+
+
+def records(root=ROOT, *, include_disabled=False):
+    """所有入口默认只检索有效增量。导入时也要为停用的原件预留编号。"""
+    rows=read_batches(root)
+    from note_versions import history
+    _, inactive=history(root,rows)
+    if include_disabled:
+        return [dict(r,disabled=True) if r["path"].parent.name in inactive else r for r in rows]
+    return [r for r in rows if r["path"].parent.name not in inactive]
 
 
 def visible(r,end):

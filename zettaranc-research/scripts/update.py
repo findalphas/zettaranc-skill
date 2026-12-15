@@ -55,7 +55,9 @@ def inputs(path):
 
 
 def plan(path,author=None,source=None,published=None,root=ROOT):
-    old=records(root)
+    rows_by_key=records(root,include_disabled=True)
+    old=[r for r in rows_by_key if not r.get("disabled")]
+    inactive={r["key"]:r["path"].parent.name for r in rows_by_key if r.get("disabled")}
     sessions=load("sessions.json")
     same={k:list(v) for k,v in base().items()}
     byday={}
@@ -82,7 +84,10 @@ def plan(path,author=None,source=None,published=None,root=ROOT):
         base_version=day in sessions and sessions[day]["local"] and r["source"]==PROFILE
         item=dict(file=file.name,date=day,source=r["source"],published=r["published"],
                   version=r["key"],body=r["body"],matched=list(matches))
-        if r["key"] in known:
+        if r["key"] in inactive:
+            item["disabled_batch"]=inactive[r["key"]]
+            status="已停用，恢复请使用 note_versions.py restore "+item["disabled_batch"]
+        elif r["key"] in known:
             status="版本已存在"
         elif matches and not rec["changes"] and not any(
             x["body"]==r["body"] and x["published"] is None and r["published"] for x in versions
@@ -118,8 +123,9 @@ def apply(plan_result,root=ROOT):
         raise ValueError("另一个批次正在写入。若上次中断，先核查 .import-lock") from e
     try:
         root.mkdir(exist_ok=True)
-        old=records(root)
-        if {x["key"] for x in old}&{enrich(x)["key"] for x in block}:
+        rows=records(root,include_disabled=True)
+        old=[r for r in rows if not r.get("disabled")]
+        if {x["key"] for x in rows}&{enrich(x)["key"] for x in block}:
             raise ValueError("批次已变，请重新预览")
         with tempfile.TemporaryDirectory(dir=root.parent,prefix=".stage-") as temp:
             stage=Path(temp)/batch

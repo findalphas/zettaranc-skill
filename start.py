@@ -41,7 +41,8 @@ def install(parent, source=SKILL, check=False):
 
 def seeds(folder, data=SKILL / "data"):
     folder.mkdir(parents=True, exist_ok=True)
-    for src in [data/"schedule.json", data/"workflow.json", *(data/"watchlists").glob("*.json")]:
+    for src in [data/"schedule.json", data/"workflow.json", data/"knowledge.json",
+                *(data/"watchlists").glob("*.json")]:
         dest = folder/src.name
         if os.path.lexists(dest):
             continue
@@ -89,7 +90,7 @@ def main():
             print("技能链接正常。新对话中可使用 $zettaranc-research。", flush=True)
         index = LOCAL/"index.html"
         if a.check:
-            if not all((LOCAL/f).is_file() for f in ("us.json","cn.json","hk.json","index.html","workflow.json","schedule.json")):
+            if not all((LOCAL/f).is_file() for f in ("us.json","cn.json","hk.json","index.html","workflow.json","schedule.json","knowledge.json")):
                 raise ValueError("本地配置或阅读页缺失，请重新运行 Start.cmd")
             if not (LOCAL/("demo-"+VERSION)).is_dir():
                 raise ValueError("当前版本尚未初始化")

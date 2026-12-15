@@ -1,0 +1,14 @@
+{
+  "upstream": true,
+  "interval_days": 7,
+  "limit": 60,
+  "feeds": [
+    {"name": "Zettaranc Wiki", "url": "https://zknowledge.site/rss.xml", "limit": 200},
+    {"name": "Zettaranc 手记", "url": "https://zknowledge.site/blog/rss.xml"}
+  ],
+  "searches": [
+    {"name": "公开直播与纪要", "query": "\"zettaranc\" 直播 纪要", "provider": "bing"},
+    {"name": "规则与反例", "query": "\"Z哥\" \"B2\" 成交量 战法", "provider": "bing"},
+    {"name": "公开报道", "query": "\"zettaranc\" OR \"Z家军\" 复盘", "provider": "google_news"}
+  ]
+}

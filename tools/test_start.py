@@ -50,7 +50,10 @@ class StartTests(unittest.TestCase):
         folder = self.tmp / "starter"
         start.seeds(folder)
         (folder / "us.json").write_bytes(b"keep")
+        self.assertEqual(json.loads((folder / "knowledge.json").read_bytes())["interval_days"], 7)
+        (folder / "knowledge.json").write_bytes(b"personal")
         start.seeds(folder)
+        self.assertEqual((folder / "knowledge.json").read_bytes(), b"personal")
         self.assertEqual((folder / "us.json").read_bytes(), b"keep")
         cfg = json.loads((folder / "workflow.json").read_bytes())
         self.assertEqual((start.LOCAL / cfg["manifest"]).resolve(),
@@ -68,6 +71,8 @@ class StartTests(unittest.TestCase):
             (folder / "digest").write_text(sha256(raw).hexdigest(), "ascii")
         write("2.0.0")
         self.assertEqual(workflow.archived(folder)["version"], "2.0.0")
+        write("2.0.2")
+        self.assertEqual(workflow.archived(folder)["version"], "2.0.2")
         (folder / "report.json").write_bytes(b"{}")
         with self.assertRaises(ValueError):
             workflow.archived(folder)
@@ -88,7 +93,8 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 15)
+        self.assertEqual(index.count('href="pages/'), 17)
+        self.assertIn("CheckKnowledge.cmd",index)
         pages = {f: f.read_text("utf8") for f in self.tmp.rglob("*.html")}
         text = "\n".join(pages.values())
         self.assertIn('id="L16"', text)

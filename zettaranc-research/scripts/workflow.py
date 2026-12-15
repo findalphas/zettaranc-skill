@@ -64,7 +64,7 @@ def archived(folder):
     file = folder / "report.json"
     check(sha(file.read_bytes()) == (folder / "digest").read_text("ascii"), "归档校验失败")
     obj = read(file)
-    check(obj["as_of"] == folder.name and obj["version"] in ("2.0.0", "2.0.1", VERSION), "归档日期或版本不符")
+    check(obj["as_of"] == folder.name and obj["version"] in ("2.0.0", "2.0.1", "2.0.2", VERSION), "归档日期或版本不符")
     return obj
 
 

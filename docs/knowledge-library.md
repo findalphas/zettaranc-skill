@@ -2,6 +2,8 @@
 
 [使用中心入门](getting-started.md) · [逐场日历](../zettaranc-research/references/calendar.md) · [名词大全](../zettaranc-research/references/glossary.md) · [资料来源](../zettaranc-research/references/sources.md)
 
+如需查新资料、辨别修订或比较 B2 的两种量能条件，见[知识更新与回滚](knowledge-updates.md)和[配对复核示例](knowledge-example.md)。
+
 ## 我想先看懂一个案例
 
 在日历中点日期可读整页，点段号可直接定位。也可以把下列问题复制到 Codex 新对话。
