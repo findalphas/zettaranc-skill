@@ -20,10 +20,10 @@ for folder in [root,root/"zettaranc-research"]:
 print(f"通过 {len(files)} 项文件校验",flush=True)
 scripts = root/"zettaranc-research"/"scripts"
 py = [sys.executable,"-B","-X","utf8"]
-for script in ("market.py","analyze.py"):
+for script in ("market.py","analyze.py","casebook.py"):
     version = subprocess.check_output(py+[str(scripts/script),"--version"],encoding="utf8")
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
         raise SystemExit("版本不符")
-for suite in ("test_market.py","test_review.py"):
+for suite in ("test_market.py","test_review.py","test_casebook.py"):
     subprocess.run(py+[str(scripts/suite)], check=True)
 print("PASS  v"+(root/"VERSION").read_text().strip()+" 公开版离线验收")

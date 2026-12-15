@@ -9,11 +9,13 @@ sys.dont_write_bytecode = True
 from engine import PROFILES, load_bars, indicators, signals, environment, pct
 from history import analogues
 from review import review, summary
+import casebook
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 
 def add_review_options(p):
+    casebook.options(p)
     p.add_argument("--profile",choices=PROFILES,default="base",help="主分析采用的序列规则")
     p.add_argument("--compare",action="store_true",help="在同一数据截面独立运行六套规则")
     p.add_argument("--replay",type=int,default=0,help="逐日展示最近 N 根，包含版本比较")
@@ -32,6 +34,10 @@ def points(x):
 def make_parser():
     p=argparse.ArgumentParser(description=__doc__)
     add_review_options(p)
+    p.add_argument("--symbol",help="跨证券比较时提供带市场代码的标的")
+    p.add_argument("--kind",choices=casebook.KINDS)
+    p.add_argument("--basis",choices=casebook.BASES)
+    p.add_argument("--case-at",help="案例库最晚可见时间，带时区")
     p.add_argument("--version",action="version",version="zettaranc-research "+VERSION)
     p.add_argument("stock",nargs="?",help="个股日线 CSV，省略则仅看市场")
     for x in ("market","sector","name","source"):
@@ -167,7 +173,7 @@ def analyze(a):
         report["judgments"].append(dict(topic=topic,verdict=title,evidence=obs,counter=against,method="references/rules.md", source_file="scripts/engine.py"))
     add("环境",env,detail,counter)
     if not rows:
-        if a.compare or a.replay or a.profile!="base":
+        if a.compare or a.replay or a.profile!="base" or a.casebook:
             raise ValueError("对照或回放需要标的日线")
         return report
     indicators(rows)
@@ -228,6 +234,16 @@ def analyze(a):
         facts+="，新增受限于"+"、".join(reasons)
     add("持仓",action,facts,against)
     report["cases"]=analogues(rows,market)
+    if a.casebook:
+        if not (a.symbol and a.kind and a.basis):
+            raise ValueError("跨证券比较需要 --symbol、--kind 和 --basis")
+        if (casebook.identity(a.symbol)[1]=="CN") != (a.mode=="cn"):
+            raise ValueError("跨证券比较中沪深标的须用 --mode cn，其他市场使用 other")
+        report["cross_cases"] = casebook.search(
+            casebook.read_book(a.casebook),casebook.state(r),a.symbol,a.kind,a.basis,
+            a.profile,a.case_limit,a.case_at,a.independent_dates,a.exclude_id)
+    elif a.case_at or a.independent_dates or a.exclude_id or a.case_limit!=5:
+        raise ValueError("跨证券参数需要 --casebook")
     sample=report["cases"]["nearest"]
     losses=[y for y in sample if y["returns"]["20"]<0]
     bad=min(losses,key=lambda y:y["returns"]["20"]) if losses else report["cases"]["adverse"]
@@ -267,6 +283,8 @@ def render(x,prefix=""):
             lines.append(f"近邻中同一信号阶段 {cases['same_step']} / {len(cases['nearest'])}。其余仅作形态对照，不计为同战法实例。")
         if not any(y["returns"]["20"]<0 for y in cases["nearest"]) and not cases["adverse"]:
             lines.append("未找到独立的20日下跌反例，保留样本偏差警告。")
+    if "cross_cases" in x:
+        lines.extend(casebook.summary(x["cross_cases"],prefix))
     return "\n\n".join(lines)+"\n"
 
 

@@ -217,6 +217,7 @@ def execute(args, now):
                 writer = csv.writer(fp)
                 writer.writerow(HEADER+(audit["features"] if key=="stock" else []))
                 writer.writerows(rows)
+        audit["csv_sha256"] = {p.stem:sha256(p.read_bytes()).hexdigest() for p in temp.glob("*.csv")}
         if args.turnover:
             from engine import load_bars
             load_bars(temp/"stock.csv",date.fromisoformat(audit["expected"]))
@@ -232,6 +233,10 @@ def execute(args, now):
                     cli.extend(["--"+k,getattr(args,k)])
             opts = make_parser().parse_args(cli)
             opts.profile,opts.compare,opts.replay = args.profile,args.compare,args.replay
+            opts.symbol,opts.kind,opts.basis = stock["symbol"],stock["kind"],args.basis
+            opts.casebook,opts.case_limit = args.casebook,args.case_limit
+            opts.exclude_id,opts.independent_dates = args.exclude_id,args.independent_dates
+            opts.case_at = audit["at"] if args.strict and args.casebook else None
             opts.data_warnings = audit["warnings"]
             report = analyze(opts)
         lines = [f"## {stock['symbol']}　{stock['name']} · {stock['kind']}",
@@ -254,6 +259,9 @@ def execute(args, now):
                                                               indent=2,allow_nan=False),encoding="utf8")
             for p in temp.glob("*.csv"):
                 (args.out/p.name).write_bytes(p.read_bytes())
+            if report and "cross_cases" in report:
+                (args.out/"cross-cases.json").write_text(json.dumps(report["cross_cases"],ensure_ascii=False,
+                                                                   indent=2,allow_nan=False),encoding="utf8")
             (args.out/"report.md").write_text(markdown(args.out.resolve()),encoding="utf8")
             (args.out/"audit.json").write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding="utf8")
         return json.dumps(output,ensure_ascii=False,indent=2,allow_nan=False) if args.format=="json" else markdown(Path.cwd())

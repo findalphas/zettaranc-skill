@@ -1,6 +1,6 @@
 # zettaranc-skill
 
-**V1.3.0 · 公开研究版**　用日线复盘市场环境、相对强弱、阶段假设、B1 至 B3 序列、持仓约束和同标的历史近邻。
+**V1.4.0 · 公开研究版**　用日线复盘市场环境、相对强弱、阶段假设、B1 至 B3 序列与持仓约束，分别检索同标的和跨证券历史案例。
 
 [技能入口](zettaranc-research/SKILL.md) ｜ [行情口径](zettaranc-research/references/market.md) ｜ [规则与反证](zettaranc-research/references/rules.md)
 
@@ -11,6 +11,17 @@
 ~~~powershell
 python -B -X utf8 verify.py
 ~~~
+
+## 在其他证券上找相似案例和反例
+
+[跨证券案例库](zettaranc-research/references/casebook.md) 支持从行情导出或本地 CSV 建库。运行以下离线示例，比较两个观察日形态相同、后续方向相反的模拟样本。另查退市截尾、信号失效和未触发的对照。
+
+~~~powershell
+python -B -X utf8 zettaranc-research/scripts/casebook.py demo --out local/cases/demo.cases.json
+python -B -X utf8 zettaranc-research/scripts/analyze.py zettaranc-research/data/synthetic.csv --as-of 2026-06-10 --symbol DEMO.US --kind EQUITY --basis raw --source 模拟 --casebook local/cases/demo.cases.json --case-limit 2
+~~~
+
+主近邻按当日可见特征排序。每个案例保留状态、差异、来源、失效过程和最多 20 根后续路径。模拟库仅用于演示。实际复盘请使用自己核实的行情库。额外对照按结果挑选，不能用来推算胜率。
 
 ## 用五天看懂两套规则的分歧
 

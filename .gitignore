@@ -10,5 +10,7 @@ __pycache__/
 /releases/
 *.zip
 *.bundle
+*.cases.json
+cross-cases.json
 Thumbs.db
 .DS_Store
