@@ -1,6 +1,6 @@
 # zettaranc-skill
 
-**V1.4.0 · 公开研究版**　用日线复盘市场环境、相对强弱、阶段假设、B1 至 B3 序列与持仓约束，分别检索同标的和跨证券历史案例。
+**V1.5.0 · 公开研究版**　用日线复盘市场环境、阶段假设、买点与持仓约束，检索历史案例，按冻结的规则检验五类买点在不同市场的样本外表现。
 
 [技能入口](zettaranc-research/SKILL.md) ｜ [行情口径](zettaranc-research/references/market.md) ｜ [规则与反证](zettaranc-research/references/rules.md)
 
@@ -11,6 +11,18 @@
 ~~~powershell
 python -B -X utf8 verify.py
 ~~~
+
+## 检验买点和防线
+
+[研究手册](zettaranc-research/references/study.md) ｜ [默认计划](zettaranc-research/data/study-plan.json) ｜ [模拟研究报告](zettaranc-research/references/study-example.md)
+
+在仓库根目录运行离线演示。每次指定新的输出目录。
+
+~~~powershell
+python -B -X utf8 zettaranc-research/scripts/study.py demo --out local/reports/demo15
+~~~
+
+用自己的数据时，沿用下方案例库的数据清单。先用 `freeze` 固定样本、代码与假设，再用 `run` 重放完整日线。先读 report.md 的成交笔数、缺项和反证，再比较净期望、回撤、等 B2 和止损差异。示例重复构造了五类形态，仅演示程序行为。
 
 ## 在其他证券上找相似案例和反例
 

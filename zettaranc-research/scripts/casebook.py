@@ -13,7 +13,8 @@ sys.dont_write_bytecode = True
 from engine import PROFILES, indicators, load_bars, pct, signals
 from quotes import identity, instant, localday, MARKETS
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
+BOOK_VERSION = "1.4.0"  # V1.5 沿用 V1.4 的案例存储与默认形态口径
 SCALE = {"r5":5, "r20":12, "bias":6, "dd":8, "j":30, "ratio":.7}
 BASES = ("total","split","qfq","raw")
 KINDS = ("EQUITY","ETF")
@@ -43,7 +44,7 @@ def state(r):
                 features={k:r[k] for k in (*SCALE,"excess")},checks=r["checks"])
 
 
-def ingest(entry,root,profile):
+def load_series(entry,root):
     """只取必要价格和身份字段，不读取持仓报告。"""
     audit = None
     if "export" in entry:
@@ -92,6 +93,12 @@ def ingest(entry,root,profile):
                   and items[-1]["date"]==info["last"],"导出日期或根数与审计记录不一致")
             if "csv_sha256" in audit:
                 check(meta["hashes"][k]==audit["csv_sha256"][k],"导出 CSV 指纹不符")
+    return meta,bars
+
+
+def ingest(entry,root,profile):
+    meta,bars = load_series(entry,root)
+    rows,region = bars["stock"],meta["region"]
     market = indicators(bars.get("market",[]))
     check("market" not in bars or market,"基准历史不足")
     sector = indicators(bars.get("sector",[]))
@@ -128,7 +135,7 @@ def read_book(path):
     raw = json.loads(Path(path).read_bytes())
     book = raw["book"]
     check(sha(encoded(book))==raw["sha256"],"案例库指纹错误")
-    check(book["schema"]==1 and book["version"]==VERSION,"案例库版本不同，请用当前规则重新构建")
+    check(book["schema"]==1 and book["version"]==BOOK_VERSION,"案例库版本不同，请用当前规则重新构建")
     validate_ids(book["items"])
     return book
 
@@ -162,7 +169,7 @@ def build(manifest,out,profile="base",prior=None):
             changed[key] = "新增"
         items[key] = fresh
     validate_ids(items)
-    book = dict(version=VERSION,schema=1,profile=profile,items=items)
+    book = dict(version=BOOK_VERSION,schema=1,profile=profile,items=items)
     fingerprint = sha(encoded(book))
     raw = encoded(dict(book=book,sha256=fingerprint))
     if out.exists():

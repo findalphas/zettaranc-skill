@@ -11,7 +11,7 @@ from history import analogues
 from review import review, summary
 import casebook
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 
 
 def add_review_options(p):

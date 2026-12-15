@@ -207,7 +207,7 @@ def structure(rows,i):
              hot=hot,turn=flow,move=move,held=held,dry=dry,wash=wash,low=low,rise=rise,danger=danger)
 
 
-def signals(rows, market, sector, mode, profile="base"):
+def signals(rows, market, sector, mode, profile="base", *, j_floor=13, volume_floor=None, dual_limit=30):
     if profile not in PROFILES:
         raise ValueError("未知规则版本")
     active = broken = None
@@ -244,7 +244,7 @@ def signals(rows, market, sector, mode, profile="base"):
         history = [x["j"] for x in rows[i-60:i] if x["j"] is not None]
         j_limit = sorted(history)[11] if len(history)==60 else None
         r["j_limit"] = j_limit
-        low_j = j is not None and j<13
+        low_j = j is not None and j<j_floor
         if profile=="relative":
             low_j = j is not None and j_limit is not None and j <= j_limit
         stable = r["l"]>=p["l"] or c>=p["c"]
@@ -256,14 +256,17 @@ def signals(rows, market, sector, mode, profile="base"):
                      "企稳":stable,"量不超五均":r["ratio"]<=1,"无风险形态":clean,
                      "序列窗口空闲":not broken and not prev}
         if profile=="dual30":
-            b1_checks["推进段累计双30"] = r["all30"]
+            total = r["turn"]
+            b1_checks["推进段累计双30"] = (total<=dual_limit and r["rise"]<=dual_limit
+                                      if total is not None else None)
         if profile=="lines":
             b1_checks["双线上行"] = rising
         b1 = all(b1_checks.values())
+        threshold = volume_floor if volume_floor is not None else (1.2 if profile=="volume" else None)
         b2_checks = {"有效B1":active is not None and active["step"]==1,
                      "收阳上涨":up,"涨幅至少4%":c>=p["c"]*1.04-1e-10,
-                     "量增至少20%" if profile=="volume" else "量增":
-                         r["dayvol"]>=1.2 if profile=="volume" else r["dayvol"]>1,
+                     f"量增至少{threshold-1:.0%}" if threshold is not None else "量增":
+                         r["dayvol"]>=threshold if threshold is not None else r["dayvol"]>1,
                      "J回升且低于55":p["j"]<j<55 if None not in (j,p["j"]) else None,
                      "无风险形态":clean}
         b2 = all(b2_checks.values())

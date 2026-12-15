@@ -1,0 +1,17 @@
+{
+  "start": "2020-01-01",
+  "test_start": "2024-01-01",
+  "end": "2026-12-11",
+  "horizon": 20,
+  "max_delay": 2,
+  "fee_bps": 3,
+  "slippage_bps": 5,
+  "sell_tax_bps": 0,
+  "stop_pct": 5,
+  "require_flags": false,
+  "min_trades": 30,
+  "min_ids": 3,
+  "min_folds": 2,
+  "min_months": 12,
+  "alpha": 0.05
+}
