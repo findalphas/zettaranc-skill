@@ -2,6 +2,8 @@
 
 [安装与首次使用](getting-started.md) · [中文对话示例](daily-use.md) · [公开报告目录](../examples/reports/README.md)
 
+**决策日志与复盘报告**　打开[日志](journal.md)，选择 FAIL-01 和需要的登记时刻，在 **证据与导出** 另存 Markdown 与原始 JSON。对照[事前判断](../examples/reports/journal/decision.md)、[失败复盘](../examples/reports/journal/review.md)与[实验提案](../examples/reports/journal/experiment.md)。个人材料请保存在本机。
+
 **策略持续监测报告**　打开[策略持续监测](monitor.md)，选择计划、资料日和截止时刻。先查登记覆盖和未触发组，再看净超额变化与失败记录。在 **证据与导出** 保存 Markdown 和 JSON。对照[分段之前](../examples/reports/monitor/before.md)、[近期跟踪](../examples/reports/monitor/recent.md)和[计划末日](../examples/reports/monitor/complete.md)。
 
 **组合风险与归因报告**　打开[组合风险与归因](allocation.md)，选择组合、估值日和批次。先对账，再比较归因和预算。在 **证据与导出** 下载 Markdown 和 JSON。对照[完整账单](../examples/reports/allocation/complete.md)、[历史缺价](../examples/reports/allocation/missing.md)和[对账差异](../examples/reports/allocation/mismatch.md)。

@@ -194,6 +194,132 @@ class LoopbackTests(Fixture):
         self.assertEqual(self.request("/api/macro.verify",body=req)[0],200)
         self.assertEqual(self.request("/api/macro.verify",body=dict(req,demo=True))[0],400)
 
+    def journal(self, action, data, expected=200):
+        code, _, raw = self.request("/api/journal." + action, body=data)
+        self.assertEqual(code, expected, raw[:180])
+        return json.loads(raw)
+
+    def journal_input(self):
+        stamp = "2025-03-14T16:30:00+08:00"
+        payload = dict(decided=stamp, title="测试回踩", symbol="900091.SH", rule="B1 · 演示规则",
+                       environment="弱势", judgment="等待确认", assumption="支撑成立", observe="收盘位置",
+                       counter="领涨减少", invalidation="跌破前低", plan="只观察",
+                       evidence=[dict(kind="manual", title="当时观察", source="本机模拟",
+                                      known=stamp, text="逐笔测试材料")])
+        return dict(demo=False, kind="decision", expected="", id="LOCAL-01", payload=payload)
+
+    def journal_append(self, data):
+        preview = self.journal("preview", data)
+        return self.journal("save", dict(data, token=preview["token"], confirmed=True))
+
+    def test_journal_public_assets_and_auth(self):
+        for name in ("journal.css", "journal.js"):
+            path = self.root/"tools"/"desk"/name
+            path.write_bytes((BASE/"tools/desk"/name).read_bytes())
+            code, headers, raw = self.request("/desk/" + name)
+            self.assertEqual(code, 200)
+            self.assertEqual(headers.get_content_type(), "text/css" if name.endswith(".css") else "text/javascript")
+            self.assertEqual(raw, path.read_bytes())
+        for action in ("list", "run", "preview", "save", "verify"):
+            code, _, _ = self.request("/api/journal." + action, body=dict(demo=True), headers={"X-Desk-Key":""})
+            self.assertEqual(code, 403)
+            self.journal(action, {}, 400)
+        self.journal("delete", dict(demo=False, id="LOCAL-01"), 400)
+        self.journal("run", dict(demo=False, id="../local"), 400)
+
+    def test_journal_read_only_demo(self):
+        data = dict(self.journal_input(), demo=True)
+        self.journal("preview", data, 400)
+        self.journal("save", dict(data, token="", confirmed=True), 400)
+        self.assertEqual(self.journal("list", dict(demo=False))["items"], [])
+        listed = self.journal("list", dict(demo=True))
+        self.assertEqual(listed["summary"]["failed"], 1)
+        self.assertEqual(listed["summary"]["proposals"], 1)
+        self.assertEqual(listed["summary"]["causes"]["judgment"], 1)
+        self.assertFalse((self.root/"local/journal").exists())
+
+    def test_journal_time_restore_and_experiment(self):
+        args = dict(demo=True, id="FAIL-01")
+        r = self.journal("run", args)
+        first, review, experiment = r["events"]
+        self.assertEqual(experiment["payload"]["scope"], "experiment")
+        self.assertEqual(experiment["payload"]["review_hash"], review["sha256"])
+        then = self.journal("run", dict(args, at=first["recorded"]))
+        self.assertEqual(then["item"]["status"], "open")
+        self.assertEqual(then["events"], [first])
+        self.assertNotIn(review["payload"]["outcome"], then["json_text"])
+        self.assertEqual(then["head"], first["sha256"])
+        before = self.journal("run", dict(args, at=review["recorded"]))
+        self.assertEqual(before["events"], [first,review])
+        self.assertEqual(before["item"]["status"], "failed")
+        self.assertEqual(before["item"]["proposal_count"], 0)
+        self.assertNotIn(experiment["payload"]["change"], before["json_text"])
+
+    def test_journal_verify_rejects_tamper_and_wrong_mode(self):
+        report = self.journal("run", dict(demo=True, id="FAIL-01"))
+        data = dict(demo=True, report_text=report["json_text"])
+        result = self.journal("verify", data)
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["head"], report["head"])
+        self.journal("verify", dict(data, demo=False), 400)
+        tampered = json.loads(report["json_text"])
+        tampered["events"][0]["payload"]["judgment"] += "调整"
+        self.journal("verify", dict(data, report_text=json.dumps(tampered, ensure_ascii=False)), 400)
+
+    def test_journal_preview_save_confirmation_and_no_overwrite(self):
+        data = self.journal_input()
+        preview = self.journal("preview", data)
+        self.assertFalse((self.root/"local/journal").exists())
+        request = dict(data, token=preview["token"])
+        self.journal("save", request, 400)
+        changed = dict(data["payload"], judgment="改变判断")
+        self.journal("save", dict(request, confirmed=True, payload=changed), 400)
+        saved = self.journal("save", dict(request, confirmed=True))
+        self.assertEqual(saved["seq"], 1)
+        self.journal("save", dict(request, confirmed=True), 400)
+        self.journal("preview", dict(data, expected=saved["head"]), 400)
+        self.assertEqual(self.request("/local/journal/LOCAL-01.json")[0], 404)
+        self.assertEqual(self.request("/private/journal/append.lock")[0], 404)
+        personal = self.journal("run", dict(demo=False, id=data["id"]))
+        self.assertEqual(personal["head"], saved["head"])
+        self.assertEqual(personal["events"][0]["payload"], preview["payload"])
+        self.journal("run", dict(demo=True, id=data["id"]), 400)
+
+    def test_journal_append_review_and_proposal(self):
+        data = self.journal_input()
+        saved = self.journal_append(data)
+        query = dict(demo=False, id=data["id"])
+        first = self.journal("run", query)
+        def now():
+            return datetime.now().astimezone().isoformat()
+        suggestion = dict(change="补充量能", rationale="量能不支持", test="留出独立样本", reject="相对表现未提升")
+        self.journal("preview", dict(query, kind="proposal", expected=saved["head"],
+                                     payload=dict(suggestion, proposed=now())), 400)
+        review = dict(reviewed=now(), status="failed", primary="execution", execution="提前",
+                      deviation="未等收盘", outcome="不符合", judgment_effect="支撑未失效",
+                      execution_effect="过早", environment_effect="指数回落", evidence=data["payload"]["evidence"],
+                      returns=dict(planned=3, actual=-2, benchmark=-1))
+        updated = self.journal_append(dict(query, kind="review", expected=saved["head"], payload=review))
+        last = self.journal_append(dict(query, kind="proposal", expected=updated["head"],
+                                        payload=dict(suggestion, proposed=now())))
+        self.assertEqual(last["seq"], 3)
+        result = self.journal("run", query)
+        self.assertEqual(result["events"][0], first["events"][0])
+        self.assertEqual(result["events"][1]["payload"]["attribution"],
+                         dict(judgment=4, execution=-5, environment=-1, actual=-2))
+        self.assertEqual(result["events"][2]["payload"]["review_hash"], updated["head"])
+        self.assertTrue(self.journal("verify", dict(demo=False, report_text=first["json_text"]))["verified"])
+
+    def test_journal_bad_file_excluded_from_summary(self):
+        data = self.journal_input()
+        self.journal_append(data)
+        (self.root/"local/journal/BAD-02.json").write_bytes(b"{}")
+        listed = self.journal("list", dict(demo=False))
+        self.assertEqual(listed["summary"]["total"], 1)
+        self.assertEqual(listed["items"][0]["id"], data["id"])
+        self.assertEqual(listed["errors"][0]["id"], "BAD-02")
+        self.journal("run", dict(demo=False, id="BAD-02"), 400)
+
     def test_monitor_routes_and_permissions(self):
         for name in ("monitor.css","monitor.js"):
             path=self.root/"tools/desk"/name

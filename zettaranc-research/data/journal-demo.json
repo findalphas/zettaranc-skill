@@ -1,0 +1,316 @@
+{
+  "schema": "journal-demo-1",
+  "logs": {
+    "FAIL-01": [
+      {
+        "id": "FAIL-01",
+        "seq": 1,
+        "kind": "decision",
+        "recorded": "2026-06-05T18:02:00+08:00",
+        "payload": {
+          "assumption": "平台附近仍有承接，行业强度没有持续走弱。",
+          "counter": "同行已先跌破平台。此前监测中同类短窗净超额走弱，缩量也可能来自需求不足。",
+          "decided": "2026-06-05T18:00:00+08:00",
+          "environment": "模拟行业指数横盘，领涨标的收窄。",
+          "evidence": [
+            {
+              "kind": "manual",
+              "known": "2026-06-05T17:00:00+08:00",
+              "sha256": "4a0bf928908b0d0a2de1ed526fbf03c178badd8039826b9569570fe76c5cce24",
+              "source": "教学模拟观察表",
+              "text": "收盘 100.5，前低 98。成交量为前一日的 72%，三只同组样本只有一只收红。",
+              "title": "当日收盘笔记"
+            },
+            {
+              "anchor": "L92",
+              "cut": "20250706",
+              "kind": "note",
+              "known": "2025-07-07T00:00:00+08:00",
+              "note": "20250706",
+              "sha256": "1a0371f215876f9002abd2b44c612c0839c0b5268789caadd5d4476fd7322e55",
+              "source": "20250706#L92 · 微博纪要，单篇发布时间未核实，按次日北京零时纳入",
+              "text": "11. 单针下20：在市场小波段走流畅的时候胜率是非常高的，因为个股纷纷向上突破，它是一个补票，之前底部 B1 错过了，但是整个波段两个礼拜或者一个月，B1上车没有机会。就再看没有跌破BBI线，有单针下20的话胜率还是可以的。但是横盘期间很多突破是假的，它只是在这反复洗盘。",
+              "title": "20250706 · 主题轮动与多层填坑"
+            },
+            {
+              "collected": "2026-05-29T16:00:00+08:00",
+              "day": "2026-05-29",
+              "demo": true,
+              "evidence_hash": "ee7d885e0c947b0e97bf812d9cf7e306eae51287a531947b813d080c52f52b20",
+              "fingerprint": "c153dd73a021baffa05c8f84f018553bd65bccd45df9180db81a6f204b422c96",
+              "imported": "",
+              "kind": "report",
+              "known": "2026-05-29T23:00:00+08:00",
+              "report_at": "2026-05-29T23:00:00+08:00",
+              "revision": "75df87bb451ce5d44df771796819a9a66d65d8ab008305db5267f62d5c5f47cd",
+              "schema": "monitor-1",
+              "sha256": "c2010ef8003854ddf0f2acf1ed9a046597d74bd18212b399437e451bb4c81a83",
+              "source": "模拟研究 · V2.11.0 · 原模块已复算",
+              "strict": true,
+              "text": "资料日 2026-05-29，截止 2026-05-29T23:00:00+08:00，严格采集。\n观察 83/84，有效窗口 167 个，触发后净超额不为正 48 个，衰减预警 2 组。\nR1 · CN · 顺势 · 5 日，前段与近期分别 6 和 4 笔，变化 -8.10 个百分点，近似 95% 区间 -8.34 至 -7.85。\nR1 · CN · 顺势 · 10 日，前段与近期分别 6 和 4 笔，变化 -16.05 个百分点，近似 95% 区间 -16.36 至 -15.73。\n虚构教学演练，预警只演示算法，不能当作历史业绩或实际买卖依据。\n触发和环境来自导入记录。净超额不为正也保留，同日未触发组可用于反查共同变化。\n区间假设不同时间块独立，未校正多组比较和反复查看。预警只供复查，不能自动调参。",
+              "title": "策略持续监测 · WATCH",
+              "version": "2.11.0",
+              "vintage": ""
+            }
+          ],
+          "invalidation": "任一日收盘跌破 98，或连续两个交易日弱于行业基准。",
+          "judgment": "假设回落属于洗盘，预计下周收盘仍在平台下沿 98 以上。",
+          "observe": "首次回踩缩量，随后收回 100。记录未来五个交易日的收盘位置。",
+          "plan": "只做模拟。满足确认条件后记录一份观察仓，失效时按下一可用时点退出，计入往返费用。",
+          "project_version": "2.11.0",
+          "rule": "模拟 B1 · 回踩假设 1.0",
+          "symbol": "900091.SH",
+          "title": "缩量回踩能否守住平台"
+        },
+        "previous": "",
+        "sha256": "9b21f6c47e9667d92bba347eaadaf0189a3033df326493b8d325e9d2325c6fe2"
+      },
+      {
+        "id": "FAIL-01",
+        "seq": 2,
+        "kind": "review",
+        "recorded": "2026-06-12T18:05:00+08:00",
+        "payload": {
+          "attribution": {
+            "actual": -7.5,
+            "environment": -1.2,
+            "execution": -2.5,
+            "judgment": -3.8
+          },
+          "deviation": "原计划在下一可用时点退出，实际多等了一天，错过原定退出价。",
+          "environment_effect": "同期行业基准下跌 1.2%，不能解释全部回撤。",
+          "evidence": [
+            {
+              "kind": "manual",
+              "known": "2026-06-12T17:00:00+08:00",
+              "sha256": "d24e9f433f05eb2e13d95e323e9fdfb9dd2a276d96be920d078902dc60be6c3d",
+              "source": "教学模拟观察表",
+              "text": "6 月 9 日收盘 97。原计划 10 日退出，模拟实际于 11 日退出。相同观察区间内按计划、实际与基准分别为 −5%、−7.5%、−1.2%。",
+              "title": "模拟执行对照"
+            },
+            {
+              "anchor": "L153",
+              "cut": "20250105",
+              "kind": "note",
+              "known": "2025-01-06T00:00:00+08:00",
+              "note": "20250105",
+              "sha256": "007fa8c84ece1632ae3c93f748c59bc03aaf9ac2d8f97566392d1442f8c5162f",
+              "source": "20250105#L153 · 微博纪要，单篇发布时间未核实，按次日北京零时纳入",
+              "text": "2）案例1：小微顺子那个案例赌他旗形整理向上突破，结果突破失败之后马上平出来，还赚了一个点。",
+              "title": "20250105 · 超跌反弹与买卖点编号；队长随市场变化"
+            }
+          ],
+          "execution": "按计划建立模拟观察仓。首次收盘跌破 98 后晚一个交易日退出。",
+          "execution_effect": "延迟退出进一步扩大损失。",
+          "judgment_effect": "将缩量视作承接，忽略同组多数样本已经走弱。即使按计划执行也明显落后基准。",
+          "outcome": "周末收盘低于平台下沿，原判断失效。计费后模拟实际收益为 −7.5%。",
+          "primary": "judgment",
+          "project_version": "2.11.0",
+          "returns": {
+            "actual": -7.5,
+            "benchmark": -1.2,
+            "planned": -5
+          },
+          "reviewed": "2026-06-12T18:00:00+08:00",
+          "status": "failed"
+        },
+        "previous": "9b21f6c47e9667d92bba347eaadaf0189a3033df326493b8d325e9d2325c6fe2",
+        "sha256": "3bb5cc0923ce91b90e895798c199f6c5f586fe060c0105abd3951ce5efb26d02"
+      },
+      {
+        "id": "FAIL-01",
+        "seq": 3,
+        "kind": "proposal",
+        "recorded": "2026-06-12T20:03:00+08:00",
+        "payload": {
+          "change": "试验加入行业广度条件，保持原有失效和退出条件不变。",
+          "project_version": "2.11.0",
+          "proposed": "2026-06-12T20:00:00+08:00",
+          "rationale": "本次缩量时同组仅一只收红，原计划即使准时执行仍落后行业。单个案例不能决定是否改规则。",
+          "reject": "若两期净超额均未改善，或观察覆盖低于 80%，放弃本提案。样本不足则延长验证。",
+          "review_hash": "3bb5cc0923ce91b90e895798c199f6c5f586fe060c0105abd3951ce5efb26d02",
+          "review_seq": 2,
+          "scope": "experiment",
+          "test": "冻结下一段独立观察期、市场和成本。同一候选池并行登记原版和试验版，比较 5 日和 20 日净超额及覆盖，保留未触发对照。"
+        },
+        "previous": "3bb5cc0923ce91b90e895798c199f6c5f586fe060c0105abd3951ce5efb26d02",
+        "sha256": "d2097801b201ccd6c778bf2223bd9ffc0021cc8c878ade49da9ca17f2550a863"
+      }
+    ],
+    "OPEN-02": [
+      {
+        "id": "OPEN-02",
+        "seq": 1,
+        "kind": "decision",
+        "recorded": "2026-06-11T18:01:00+08:00",
+        "payload": {
+          "assumption": "首日突破来自增量需求。",
+          "counter": "行业相对强度仍弱。",
+          "decided": "2026-06-11T18:00:00+08:00",
+          "environment": "模拟宽幅震荡。",
+          "evidence": [
+            {
+              "kind": "manual",
+              "known": "2026-06-11T17:00:00+08:00",
+              "sha256": "0b983c2a7a53be9fd486be77e88178514ae6b2d68e4fb81433e87115a0a28853",
+              "source": "教学模拟观察表",
+              "text": "收盘刚越过前高，尚未发生首次回踩。",
+              "title": "平台位置"
+            }
+          ],
+          "invalidation": "连续两日收盘回到平台内。",
+          "judgment": "平台上方可能形成新支撑。",
+          "observe": "观察回踩时能否缩量站稳前高。",
+          "plan": "先列为观察，未确认前不登记模拟成交。",
+          "project_version": "2.11.0",
+          "rule": "模拟 B2 · 承接 1.0",
+          "symbol": "900092.SH",
+          "title": "突破后等回踩确认"
+        },
+        "previous": "",
+        "sha256": "0792bc2f6574708c9a74f5f339c2960ee2366aa305f28fd89b5384705ae96338"
+      }
+    ],
+    "HIT-03": [
+      {
+        "id": "HIT-03",
+        "seq": 1,
+        "kind": "decision",
+        "recorded": "2026-06-03T18:02:00+08:00",
+        "payload": {
+          "assumption": "行业成交回升具有持续性。",
+          "counter": "成交集中在少数样本，其他公司未明显跟随。",
+          "decided": "2026-06-03T18:00:00+08:00",
+          "environment": "行业广度由低位修复。",
+          "evidence": [
+            {
+              "kind": "manual",
+              "known": "2026-06-03T17:00:00+08:00",
+              "sha256": "c44f0b78f08968209f43dda3277e0b600731df205e3fddaf81cf347173d64c9d",
+              "source": "教学模拟观察表",
+              "text": "模拟池上涨比例从三成回到五成，成交较昨日增加。",
+              "title": "行业广度"
+            }
+          ],
+          "invalidation": "两日量能持续回落。",
+          "judgment": "行业若企稳，预计标的五个交易日内跑赢基准。",
+          "observe": "两日量能不低于前五日中位数。",
+          "plan": "满足量能条件后跟踪五日，按同一日收盘计价。",
+          "project_version": "2.11.0",
+          "rule": "模拟强度观察 1.0",
+          "symbol": "900093.SH",
+          "title": "行业回暖后的相对强度"
+        },
+        "previous": "",
+        "sha256": "47d6697a99afb9a11f875bab719f4f9a9ca19a254aa42d4b0275766dbb2dd1ab"
+      },
+      {
+        "id": "HIT-03",
+        "seq": 2,
+        "kind": "review",
+        "recorded": "2026-06-10T18:03:00+08:00",
+        "payload": {
+          "attribution": {
+            "actual": 3.1,
+            "environment": 2.6,
+            "execution": 0.0,
+            "judgment": 0.5
+          },
+          "deviation": "模拟计价无偏离。",
+          "environment_effect": "多数收益来自行业整体回升。",
+          "evidence": [
+            {
+              "kind": "manual",
+              "known": "2026-06-10T17:00:00+08:00",
+              "sha256": "e0012bf12e86eab0aa78484f0576af3d3dc38f2d46e17115fd88e60c87ec043b",
+              "source": "教学模拟观察表",
+              "text": "模拟标的与基准分别上涨 3.1% 和 2.6%。",
+              "title": "同口径复核"
+            }
+          ],
+          "execution": "确认后按计划跟踪。",
+          "execution_effect": "未观察到执行差异。",
+          "judgment_effect": "相对强度保持，净超额为正。",
+          "outcome": "标的跑赢同期基准。",
+          "primary": "environment",
+          "project_version": "2.11.0",
+          "returns": {
+            "actual": 3.1,
+            "benchmark": 2.6,
+            "planned": 3.1
+          },
+          "reviewed": "2026-06-10T18:00:00+08:00",
+          "status": "hit"
+        },
+        "previous": "47d6697a99afb9a11f875bab719f4f9a9ca19a254aa42d4b0275766dbb2dd1ab",
+        "sha256": "ed6213e6754a618560a3b0a6c13e524e011ad758840080bf0d0ca1981f93a98d"
+      }
+    ],
+    "WAIT-04": [
+      {
+        "id": "WAIT-04",
+        "seq": 1,
+        "kind": "decision",
+        "recorded": "2026-06-02T18:01:00+08:00",
+        "payload": {
+          "assumption": "成交能反映增量参与。",
+          "counter": "量能减弱，可能继续横盘。",
+          "decided": "2026-06-02T18:00:00+08:00",
+          "environment": "模拟行业分化。",
+          "evidence": [
+            {
+              "kind": "manual",
+              "known": "2026-06-02T17:00:00+08:00",
+              "sha256": "8e58018075e6c83c3bc77ea959d34c04d7dd205d584b9a60fdb2cf5c0c84d7f8",
+              "source": "教学模拟观察表",
+              "text": "收盘 59，近三日成交连续收缩。",
+              "title": "收盘观察"
+            }
+          ],
+          "invalidation": "三日未突破就结束观察。",
+          "judgment": "只有放量突破才继续观察趋势。",
+          "observe": "未来三日内收盘突破 60 且成交较前日放大。",
+          "plan": "条件不满足则不执行。",
+          "project_version": "2.11.0",
+          "rule": "模拟条件观察 1.0",
+          "symbol": "900092.SH",
+          "title": "放量确认前保持观察"
+        },
+        "previous": "",
+        "sha256": "3cd40099353e050a4233bf7e4d3889f12f45f1d81d9ec5658d8a41795b0e33e2"
+      },
+      {
+        "id": "WAIT-04",
+        "seq": 2,
+        "kind": "review",
+        "recorded": "2026-06-05T18:01:00+08:00",
+        "payload": {
+          "attribution": null,
+          "deviation": "符合原定等待条件。",
+          "environment_effect": "行业成交仍然低迷。",
+          "evidence": [
+            {
+              "kind": "manual",
+              "known": "2026-06-05T17:00:00+08:00",
+              "sha256": "07f29aab2889bcc87ce04054f6a4810c8be586b64afa7fbcab2bac00656521c4",
+              "source": "教学模拟观察表",
+              "text": "期间最高收盘 59.8，量能未放大。",
+              "title": "观察期满"
+            }
+          ],
+          "execution": "未建立模拟仓位。",
+          "execution_effect": "未执行，收益留空。",
+          "judgment_effect": "无法核实突破后的判断。",
+          "outcome": "三日未满足组合条件，记录为未触发。",
+          "primary": "uncertain",
+          "project_version": "2.11.0",
+          "returns": null,
+          "reviewed": "2026-06-05T18:00:00+08:00",
+          "status": "untriggered"
+        },
+        "previous": "3cd40099353e050a4233bf7e4d3889f12f45f1d81d9ec5658d8a41795b0e33e2",
+        "sha256": "ad9c04228504ce5e7524e6558a1a417bd2ac2ac035c0ae3c5ddf10aa545eba84"
+      }
+    ]
+  }
+}

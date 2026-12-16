@@ -1,6 +1,8 @@
 # zettaranc-skill
 
-**V2.10.0 · 策略持续监测**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+**V2.11.0 · 决策日志与复盘**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+
+**当时为什么判断错了？**　打开[决策日志与复盘](docs/journal.md)，先点「仅看事前」还原当时的环境、假设、反证与失效条件，再看判断、执行和环境各自的影响。个人日志在本机保存，原判断只读，修订仅供实验。[工作台预览](docs/assets/workbench/journal.png) ｜ [事前判断](examples/reports/journal/decision.md) ｜ [失败复盘](examples/reports/journal/review.md) ｜ [实验提案](examples/reports/journal/experiment.md)
 
 **同一种买点，最近还有效吗？**　打开[策略持续监测](docs/monitor.md)，按规则版本、市场和环境查看 5、10、20、60 个交易日的净超额、最大有利与不利波动。对照未触发组，逐笔追溯失败。预警附样本数、覆盖率与区间，补录仅供回放。[工作台预览](docs/assets/workbench/monitor.png) ｜ [分段之前](examples/reports/monitor/before.md) ｜ [近期跟踪](examples/reports/monitor/recent.md) ｜ [计划末日](examples/reports/monitor/complete.md)
 
@@ -62,7 +64,7 @@
 
 1. Windows 用户下载完整项目并解压，双击根目录的 **Start.cmd**。它会尝试安装用户级技能链接、准备本地配置并在浏览器打开中文工作台。需要 Python 3.9 或更高版本。使用期间请保留启动窗口，结束时点侧栏的 **退出**。
 2. 在 Codex 新对话中输入下方请求。首次运行使用模拟行情，不需要账户或真实持仓。
-3. 可以先在 GitHub 直接阅读 [41 份公开示例报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
+3. 可以先在 GitHub 直接阅读 [44 份公开示例报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
 
 > 请使用 $zettaranc-research，离线对比模拟标的 SIM.US 在 6 月 10 日与 11 日的判断，说明原防线何时失效，并给我日报和周报链接。
 

@@ -4,6 +4,8 @@
 
 **此处备份项目内的 local。** 已迁出的原图和网页快照请用 [BackupArchive.cmd 与 RestoreArchive.cmd](source-archive.md) 单独保管。尚未迁移的老目录仍包含在 local 备份中。自定义资料库路径保存在 `private/archive.json`，换电脑后请重新选择。
 
+[决策日志](journal.md)的原件存放在 `local/journal/`，随整个 local 备份。恢复到新位置后，核对原编号、实际登记时间和末条指纹。项目外的报告原件、手工另存的附件和 `private/` 下的草稿请单独保管。
+
 ## 双击备份
 
 1. 等待复盘、导入、审核及定时任务结束，关闭正在编辑本地文件的软件。

@@ -16,6 +16,7 @@
     ["knowledge","知识中心","M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"],
     ["study","历史验证","M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"],
     ["monitor","策略持续监测","M2 12h5l3-8 4 16 3-8h5"],
+    ["journal","决策日志与复盘","M5 3h13a1 1 0 0 1 1 1v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 3v17m3-13h6m-6 4h6m-6 4h3"],
     ["reports","报告中心","M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6"],
     ["quality","数据质量","M4 4h16v16H4zM4 9h16M9 4v16m3-5 2 2 4-5"],
     ["automation","自动化中心","M12 3a9 9 0 1 0 9 9M12 7v5l3 2M17 2v6l5-3z"],
@@ -139,7 +140,7 @@
     const date=current?div("date-select",icon("date",16),select(current.dates,ctx.day,{"aria-label":"复盘日期",onchange:e=>choose(ctx.archive,e.target.value,page,page==="stock"?params:{})})):null;
     const refresh=btn(icon("refresh"),()=>render(true),"icon-btn");
     refresh.title="重新读取本地数据";refresh.setAttribute("aria-label",refresh.title);
-    $("tools").replaceChildren(...[segments,...(["monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
+    $("tools").replaceChildren(...[segments,...(["journal","monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
   }
   async function render(retain=false){
     const seq=++generation, [raw,query]=location.hash.slice(1).split("?");
@@ -180,7 +181,7 @@
     $("skip").onclick=e=>{e.preventDefault();main.focus()};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open")){drawer(false);$("menu").focus()}});
     $("footer").append(h("a",{href:"/reader/index.html",target:"_blank",rel:"noopener"},icon("knowledge",17),"离线阅读页",div("spacer"),icon("link",14)),
-      div("row",plain("本机运行","status"),plain("v2.10.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
+      div("row",plain("本机运行","status"),plain("v2.11.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
         if(await confirm("退出工作台","关闭本地服务并停止本次会话的任务。已保存的文件会保留。","退出")){
           await api("system.stop",{confirmed:true});
           sessionStorage.clear();document.body.replaceChildren(empty("工作台已关闭","下次双击 Start.cmd 可重新打开。"));

@@ -56,7 +56,7 @@
       const current=()=>file.isConnected&&selected===file.files[0];
       const warn=msg=>note.replaceChildren(div("note caution",msg));
       if(!selected) return warn("请选择此前导出的"+label+" JSON 报告。");
-      if(selected.size>6*1024*1024) return warn("超过 6 MiB，请使用 --verify 离线复核。");
+      if(selected.size>6*1024*1024) return warn(kind==="journal"?"超过 6 MiB。16 MiB 以内的日志可在项目根目录运行 python -B -X utf8 zettaranc-research/scripts/journal.py verify 文件路径。":"超过 6 MiB，请使用 --verify 离线复核。");
       note.replaceChildren(sub("正在按原版数据重算…"));
       let report_text;
       try {report_text=new TextDecoder("utf-8",{fatal:true}).decode(await selected.arrayBuffer())}
@@ -67,7 +67,7 @@
         if(!current()) return;
         if(!res.verified) return warn("复核未通过，请核对文件。");
         note.replaceChildren(div("note",row(bold("已按原版本重算一致"),res.id,res.day,
-          "报告 ",short(res.fingerprint),"批次 ",short(res.revision))));
+          "报告 ",short(res.fingerprint),res.head?"日志 ":"批次 ",short(res.head||res.revision))));
       } catch(e) {if(current()) warn("报告复核未通过。"+e.message)}
     });
     return details("复核已导出的报告",sub("选择当前模式导出的原始 JSON。复核不改变当前查询。"),row(file,verify),note);
