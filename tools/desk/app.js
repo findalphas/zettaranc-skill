@@ -2,8 +2,13 @@
   "use strict";
   const $=id=>document.getElementById(id), main=$("main"), routes=new Map();
   const pages=[
-    ["home","今日首页","M3 11 12 3l9 8v10h-6v-7H9v7H3z"],
+    ["home","今日市场","M3 11 12 3l9 8v10h-6v-7H9v7H3z"],
     ["lab","一键研究","M3 5h18v14H3zM7 15l4-5 3 2 4-4M7 19v2m10-2v2"],
+    ["records216","研究快照","M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"],
+    ["sectors216","六大产业专题","M3 20h18V9l-6 3V7l-6 3V4H3Z"],
+    ["factor216","选股与择时实验","M3 3h18v18H3zM3 12h18M12 3v18"],
+    ["prospect216","连续前瞻观察","M3 19V5m0 14h18M5 14l4-5 4 4 7-8"],
+    ["blind216","独立盲测","M5 4h14v16H5ZM8 12l3 3 5-6"],
     ["global215","全球数据与公司研究","M12 3a9 9 0 1 0 .01 0M3 12h18M12 3Q3 12 12 21Q21 12 12 3Z"],
     ["memory215","存储产业研究","M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"],
     ["markets","市场研究","M3 19h18M4 14l5-6 4 4 7-8m-6 0h6v6"],
@@ -146,7 +151,7 @@
     const date=current?div("date-select",icon("date",16),select(current.dates,ctx.day,{"aria-label":"复盘日期",onchange:e=>choose(ctx.archive,e.target.value,page,page==="stock"?params:{})})):null;
     const refresh=btn(icon("refresh"),()=>render(true),"icon-btn");
     refresh.title="重新读取本地数据";refresh.setAttribute("aria-label",refresh.title);
-    $("tools").replaceChildren(...[segments,...(["lab","global215","memory215","sim215","universe215","compare","journal","monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
+    $("tools").replaceChildren(...[segments,...(["prospect216","blind216","sectors216","records216","factor216","lab","global215","memory215","sim215","universe215","compare","journal","monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
   }
   async function render(retain=false){
     const seq=++generation, [raw,query]=location.hash.slice(1).split("?");
@@ -155,6 +160,10 @@
     $("title").textContent=label;document.title=label+" · Z 哥研究台";
     for(const n of $("nav").querySelectorAll("button")){
       if(n.dataset.page===page)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current");
+    }
+    for(const group of $("nav").querySelectorAll("details")){
+      const active=group.querySelector('[aria-current="page"]');
+      if(active)group.open=true;
     }
     $("progress").hidden=false;main.inert=true;main.setAttribute("aria-busy","true");
     if(!retain)main.replaceChildren();
@@ -177,17 +186,31 @@
   }
   window.Desk={register,api,h,btn,field,select,input,table,panel,empty,tag,toast,confirm,go,fmt,pct,icon,choose,signed,row,div,stack,plain,switchMode};
   document.addEventListener("DOMContentLoaded",()=>{
-    const groups={home:"研究",knowledge:"查证与复盘",quality:"管理"};
-    for(const [key,label] of pages){
-      if(groups[key])$("nav").append(div("nav-group",groups[key]));
-      const control=btn([icon(key,19),label],()=>go(key));control.dataset.page=key;$("nav").append(control);
+    const labels=Object.fromEntries(pages.map(([key,label])=>[key,label]));
+    const navigation=(key,label)=>{
+      const control=btn([icon(key,19),label||labels[key]],()=>go(key));
+      control.dataset.page=key;
+      return control;
+    };
+    for(const [key,title] of [["home","今日市场"],["lab","研究一只股票"],["portfolio","我的持仓"],["factor216","历史验证"],["knowledge","Z 哥知识库"]]){
+      $("nav").append(navigation(key,title));
+    }
+    $("nav").append(div("nav-group","更多工具"));
+    for(const [title,keys] of [
+      ["公司与产业",["global215","memory215","sectors216","valuation","supply","events"]],
+      ["行情与信号",["markets","pools","stock","structure","macro","compare"]],
+      ["持仓与复盘",["sim215","allocation","journal","records216","reports"]],
+      ["实验与跟踪",["universe215","study","monitor","prospect216","blind216"]],
+      ["数据与设置",["quality","automation","settings"]]
+    ]){
+      $("nav").append(h("details",{class:"nav-fold"},h("summary",null,title),keys.map(k=>navigation(k))));
     }
     $("menu").append(icon("menu"));$("menu").onclick=()=>drawer(!document.body.classList.contains("open"));
     $("shade").onclick=()=>drawer(false);
     $("skip").onclick=e=>{e.preventDefault();main.focus()};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open")){drawer(false);$("menu").focus()}});
     $("footer").append(h("a",{href:"/reader/index.html",target:"_blank",rel:"noopener"},icon("knowledge",17),"离线阅读页",div("spacer"),icon("link",14)),
-      div("row",plain("本机运行","status"),plain("v2.15.1","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
+      div("row",plain("本机运行","status"),plain("v2.16.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
         if(await confirm("退出工作台","关闭本地服务并停止本次会话的任务。已保存的文件会保留。","退出")){
           await api("system.stop",{confirmed:true});
           sessionStorage.clear();document.body.replaceChildren(empty("工作台已关闭","下次双击 Start.cmd 可重新打开。"));

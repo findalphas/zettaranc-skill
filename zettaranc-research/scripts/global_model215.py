@@ -1,5 +1,6 @@
 """同一证券、同一批次的量价、披露、预期及三情景。所有计算使用原币原单位。"""
 from datetime import date, timedelta
+from calendar import monthrange
 from statistics import mean
 import re
 import engine
@@ -14,6 +15,11 @@ def ratio(a,b,scale=100):
 
 def growth(a,b):
     return (a/b-1)*100 if a is not None and b is not None and b>0 else None
+
+
+def eps_change(new,old):
+    """EPS 由盈转亏或基数非正时仅看绝对额。"""
+    return growth(new,old) if new is not None and new>=0 else None
 
 
 def fmt(x):
@@ -211,7 +217,7 @@ def settings(params):
     return opts
 
 
-def bridge(a,quarters,filings,risks):
+def bridge(a,quarters,filings,risks,*,common=False):
     """保留已报累计利润与收入，月收入不能再次预测或被当作已报利润。"""
     def index(day):
         return int(day[:4])*12+int(day[5:7])
@@ -234,7 +240,11 @@ def bridge(a,quarters,filings,risks):
         if record["kind"]=="本年累计" and a["period"][5:7]=="12":
             delta=(int(period[:4])*12+3*int(period[-1]) if re.fullmatch(r"\d{4}Q[1-4]",period) else index(period))-start
             if delta>0:
-                cumulative.setdefault(delta,record)
+                if delta in cumulative and any(
+                        cumulative[delta].get(k)!=record.get(k) for k in ("sales","income")):
+                    risks.append("同一期间存在多份金额不同的累计披露，待核版本后再估值。")
+                    return None
+                cumulative[delta]=record
     stop=max([stop]+list(cumulative))
     if stop>=12:
         risks.append("公司数据跨越下一财年，等待对应年报后再估值。")
@@ -246,8 +256,9 @@ def bridge(a,quarters,filings,risks):
     result={}
     for field in ("sales","income"):
         actual=cumulative.get(stop,{}).get(field)
-        if all(q.get(field) is not None for q in present):
-            total=sum(q[field] for q in present)
+        key="common" if common and field=="income" else field
+        if all(q.get(key) is not None for q in present):
+            total=sum(q[key] for q in present)
             if actual is not None and abs(total-actual)>.01*abs(total):
                 risks.append("单季"+("收入" if field=="sales" else "利润")+"合计与当地本年累计披露相差超过 1%，暂停外推。")
                 return None
@@ -282,7 +293,62 @@ def bridge(a,quarters,filings,risks):
                 basis=basis,fixed_sales=sum(fixed.values()),fixed_months=sorted(fixed))
 
 
-def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=()):
+def target_end(period):
+    """按上期财年末推算一年。52/53 周财年须按公司披露另核。"""
+    prev=date.fromisoformat(period)
+    year=prev.year+1
+    last=monthrange(year,prev.month)[1]
+    day=last if prev.day==monthrange(prev.year,prev.month)[1] else min(last,prev.day)
+    return date(year,prev.month,day).isoformat()
+
+
+def valuation_basis(annual,quarters,day):
+    a=annual[-1]
+    period=a["period"]
+    target=target_end(period)
+    later=[q for q in quarters if q["period"]>period]
+    blocks=[]
+    warnings=[]
+    if day and day>=target:
+        blocks.append("目标财年已到期，缺少更新年报，暂停估值与现价比较。")
+    if any(q.get("currency")!=a["currency"] for q in later):
+        blocks.append("年报后出现币种不同的单季记录，暂停外推。")
+    if len({q["period"][:7] for q in later})!=len(later):
+        blocks.append("同月存在多份单季记录，等待核实报告期。")
+    shares=a.get("diluted") or a.get("shares")
+    base_shares=a.get("shares") or shares
+    trajectory=[]
+    for q in later:
+        current=q.get("shares")
+        if current is None:
+            continue
+        change=growth(current,base_shares)
+        trajectory.append(dict(period=q["period"],shares=current,change=change))
+        if current<=0 or change is None or abs(change)>5+1e-8:
+            blocks.append("年报后股数变化超过 5% 或基数异常。请核对增发、回购、拆并股及加权时间，暂停每股估值。")
+    if not trajectory:
+        warnings.append("缺年报后单季期末股数，未验证近期股本变化。")
+    elif any(abs(row["change"] or 0)>1e-8 for row in trajectory):
+        warnings.append("季末股数与基期有变化。估值仍取年报股数及手动假设，期末股数不能替代稀释加权股数。")
+    common=a.get("common")
+    use_common=common is not None
+    if use_common and common!=a.get("income"):
+        warnings.append("普通股归属利润与净利润有差异。每股模型采用普通股归属利润，单列净利润。")
+    if not use_common:
+        warnings.append("缺普通股归属利润，按净利润近似。需核对少数股东、优先股与其他分配。")
+    if use_common and any(q.get("income") is not None and q.get("common") is None for q in later):
+        warnings.append("有单季缺普通股归属利润，优先核对当地累计，不能混用单季净利润。")
+    profit=common if use_common else a.get("income")
+    if a.get("eps") is not None and a.get("diluted") and a["diluted"]>0 and profit is not None:
+        implied=profit/a["diluted"]
+        if abs(implied-a["eps"])>max(.01,abs(a["eps"])*.01)+1e-9:
+            blocks.append("稀释 EPS、利润与加权股数无法勾稽，暂停每股估值。")
+    return dict(period=period,target=target,profit_basis="普通股归属利润" if use_common else "净利润近似",
+                profit=profit,share_anchor=base_shares,share_history=trajectory,
+                blocked=list(dict.fromkeys(blocks)),warnings=warnings)
+
+
+def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=(),*,day=None):
     out=dict(assumptions=options,scenarios=[],fx=fx)
     if not annual:
         risks.append("缺年度财报，不能据此估算盈利。")
@@ -290,7 +356,13 @@ def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=()):
     a=annual[-1]
     share=a.get("diluted") or a.get("shares")
     sales=a.get("sales")
-    base=options["margin"] if options["margin"] is not None else a.get("net_pct")
+    basis=valuation_basis(annual,quarters,day)
+    out.update(basis)
+    risks.extend(basis["warnings"]+basis["blocked"])
+    if basis["blocked"]:
+        return out
+    historical_margin=ratio(basis["profit"],sales) if basis["profit"] is not None else a.get("net_pct")
+    base=options["margin"] if options["margin"] is not None else historical_margin
     out.update(period=a["period"],currency=a["currency"],shares=share,
                share_basis="稀释加权股数" if a.get("diluted") else "期末普通股数近似",margin=base)
     price_local=price/fx if price and fx else None
@@ -301,9 +373,9 @@ def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=()):
         return out
     if not a.get("diluted"):
         risks.append("使用期末股数近似，缺少稀释加权股数。")
-    segment=bridge(a,quarters,filings,risks)
+    segment=bridge(a,quarters,filings,risks,common=a.get("common") is not None)
     if segment is None:
-        return dict(assumptions=options,scenarios=[])
+        return dict(assumptions=options,scenarios=[],**basis)
     out["bridge"]=segment
     last_eps=[x.get("target","") for x in estimates if x.get("actual") is not None]
     period=int(a["period"][:4])*12+int(a["period"][5:7])+segment["months"]
@@ -335,7 +407,7 @@ def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=()):
             row["forward_pe"]=price_local/row["eps"] if re.search(r"Year|^FY",row["target"]) else None
         if (row.get("currency")==a["currency"] and re.search(r"Year|^FY",row["target"]) and
                 str(int(a["period"][:4])+1) in row["target"]):
-            row["model_delta"]=growth(baseline["eps"],row.get("eps"))
+            row["model_delta"]=eps_change(baseline["eps"],row.get("eps"))
     if a.get("fcf") is not None and a["fcf"]>0:
         discount,terminal=options["discount"]/100,options["terminal"]/100
         for delta in (-.01,0,.01):

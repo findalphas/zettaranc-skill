@@ -8,20 +8,46 @@
   const card=(name,value,note)=>div("lab-fact",sub(name),bold(value),sub(note));
   const names={"DRAM.US":"DRAM.US · 存储 ETF","000660.KS":"SK 海力士","MU.US":"美光","005930.KS":"三星电子"};
   const products=["DRAM","HBM","NAND"];
-  const template="date,published,sku,unit,spot,contract,bits,stock,capacity,yield_pct\n";
+  const template="product,date,published,sku,unit,spot,contract,bits,stock,capacity,yield_pct\n";
   function save(name,data){
     const url=URL.createObjectURL(new Blob([data],{type:"text/plain;charset=utf-8"}));
     h("a",{href:url,download:name}).click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
   const link=(r,id)=>h("a",{href:r.sources[id-1].url,target:"_blank",rel:"noopener noreferrer"},"原件 "+id);
+  const rate=v=>typeof v==="string"?v:v==null?"未量化":pct(v);
+  function historyPanel(r){
+    const a=r.historical;
+    if(!a.groups.length&&!a.episodes.length&&!a.annual.length)return null;
+    const worst=[...a.spans].sort((u,v)=>u.price-v.price)[0];
+    return panel("下行周期与反转 · "+r.product,stack(
+      sub("不同频率各算各的。行业报道按发布日展示，机构预测和季度回顾均不计入现货与合约的月度配对。"),
+      a.groups.length?table(["海力士区间","量价齐备季数","降价季","量价同降","量增抵价","联动中位数"],
+        a.groups.map(g=>[g.start+"–"+g.end,g.observed,g.count,g.both_down,g.offset,fmt(g.median)])):null,
+      worst?div("note","已观察到的最大连续降价区间 "+worst.first+" 至 "+worst.last+"。厂商混合均价 "+pct(worst.price)+
+          "，位元出货 "+pct(worst.bits)+"，量价乘积 "+pct(worst.effect)+"。这是季度环比复合近似，未计汇率和成本。"):null,
+      a.spans.length?fold("逐段核对连续降价",table(["起止季度","季数","累计均价","累计出货","量价乘积","各季原件"],
+        a.spans.map(z=>[z.first+" 至 "+z.last,z.quarters,pct(z.price),pct(z.bits),pct(z.effect),row(...z.citations.map(id=>link(r,id)))]))):null,
+      a.quarters.length?fold("核对海力士补录公告 · "+a.quarters.length+" 期",stack(
+        sub("缺量或价时不累计。2008 年一季度资料未收齐。2023 年第三季度出货口径未核，不计入位元统计。"),
+        table(["季末","出货环比","均价环比","口径","来源"],a.quarters.slice().reverse().map(x=>
+          [x.period,rate(x.bits),rate(x.price),x.note||"厂商环比",link(r,x.cite)])))):null,
+      a.annual.length?fold("美光年报 · "+a.annual.length+" 期产品量价与库存",stack(
+        sub("产品变动为财年同比。合并库存及资本开支单位为百万美元。区间描述不折算成单点，库存为账面金额。2018 财年及以前为 Trade NAND 口径。"),
+        table(["财年","口径","均价","出货","收入","单位成本","合并库存","库存同比","购建固定资产","年报","XBRL"],
+          a.annual.slice().reverse().map(x=>[x.year,x.scope,rate(x.asp),rate(x.bits),rate(x.revenue),rate(x.cost),fmt(x.inventory),
+            pct(x.inventory_yoy),fmt(x.capex),link(r,x.cite),link(r,x.sec)])))):null,
+      a.episodes.length?fold("价格传导与反例 · "+a.episodes.length+" 项",table(["公布","区间","性质","观察","核对内容","来源"],
+        a.episodes.map(x=>[x.period,x.window,x.context,x.topic,x.observation,link(r,x.cite)]))):null
+    ));
+  }
   function report(r){
     const c=r.cycle,e=r.elasticity,s=r.scenario||{},x=r.fund.at(-1);
     const heading=panel(r.symbol+" · "+r.product+" · "+r.day, stack(
       row(tag(r.demo?"随版实测资料 · 离线":"个人研究","info"),tag(r.strict?"严格日截点":"事后回看","warn"),bold(r.status)),
-      div("lab-facts",card("最近可见现货",pct(c.spot.change),c.spot.period||"缺同规格报价"),
-          card("最近可见合约",pct(c.contract.change),c.contract.period||"缺同规格报价"),
-          card("月度方向",c.comparison,"各自前一期为基准"),
+      div("lab-facts",card("公开现货快照",pct(c.spot.change),c.spot.period||"缺同规格报价"),
+          card("公开合约快照",pct(c.contract.change),c.contract.period||"缺同规格报价"),
+          card("月度方向",c.comparison,c.sample_end?"自备资料截至 "+c.sample_end:"各自前一期为基准"),
           card("三大厂合计",x?fmt(x.selected)+"%":"—",x?x.period+" · 基金敞口":"无基金资料")),
       ...r.facts.map(t=>div("",t)), ...r.risks.map(t=>sub(t)),
       sub("本机更新批次 "+(Object.entries(r.updates).map(([a,b])=>a+" / "+b).join(" · ")||"未使用")+"　研究指纹 "+r.fingerprint.slice(0,14))),
@@ -46,7 +72,9 @@
       div("",c.note), c.lead.length?table(["滞后月","配对数","现货跌","合约跌","持平","上涨","现货跌后合约均变","其余月均变"],
         c.lead.map(v=>[v.lag,v.pairs,v.declines,v.follow,v.flat,v.opposite,pct(v.decline_mean),pct(v.other_mean)])):null,
       sub("下跌、持平和上涨仅统计现货下跌后的配对。相邻日期可能重叠，未满月的快照会变化，缺月不补。"),
-      r.prices.length?fold("逐月核对 · "+r.prices.length+" 条变化",table(["观察日","规格","对比日","变化","查证"],
+      c.lead.some(v=>v.pairs)?fold("查看全部配对月份",table(["滞后月","现货月份","现货变化","合约月份","合约变化"],
+        c.lead.flatMap(v=>v.windows.map(w=>[v.lag,w.start,pct(w.spot),w.end,pct(w.contract)])))):null,
+      r.prices.length?fold("公开报价 · "+r.prices.length+" 条变化",table(["观察日","规格","对比日","变化","查证"],
         r.prices.slice().reverse().map(t=>[t.period,t.name,t.previous,pct(t.change),link(r,t.cite)]))):null));
     const elasticity=panel("降价后，多卖出的产品够吗？",stack(
       div("lab-facts",card("历史降价季度",e.count,"海力士 2015–2020"),
@@ -58,10 +86,12 @@
             pct((1+t.bits/100)*(100+t.price)-100),link(r,t.cite)]))):null));
     const fund=panel("DRAM.US · 基金敞口",x?stack(
       row(link(r,x.cite),bold(x.period),sub("权重来自表内日期，当期共 "+x.count+" 条。直接持有与存托凭证合并。")),
-      x.affected!=null?div("note","已指定冲击的成分权重 "+fmt(x.affected)+"%，估算贡献 "+fmt(x.contribution)+" 个百分点。"):null,
+      x.stale?caution("该历史持仓表已相隔 "+x.age+" 天。仅作历史演练。"):null,
+      x.affected!=null?div("note","冲击对象净敞口 "+fmt(x.affected)+"%，占映射绝对敞口 "+pct(x.coverage)+"，估算贡献 "+fmt(x.contribution)+" 个百分点。"):null,
+      x.unmatched.length?caution("未匹配当期映射 "+x.unmatched.join("、")):null,
       table(["对象","直接及存托 %","互换 %","合计 %","自设冲击","贡献（百分点）"],Object.entries(x.components).sort((a,b)=>b[1].combined-a[1].combined)
         .map(([k,a])=>[names[k]||k,fmt(a.direct),fmt(a.swap),fmt(a.combined),pct(r.stress?.[k]),r.stress?.[k]!=null?fmt(r.stress[k]*a.combined/100):"—"])),
-      sub("抵押和现金会影响权重合计。指定成分的贡献仅表示一阶敏感性。"),
+      sub("净敞口可超过 100%。冲击覆盖按已映射发行人净权重的绝对值计算，不代表基金净资产覆盖率。未填部分不估计。"),
       fold("逐期调仓对照",table(["日期","海力士 %","美光 %","三星 %","已识别 %","查证"],
         r.fund.slice().reverse().map(t=>[t.period,...["000660.KS","MU.US","005930.KS"].map(k=>fmt(t.components[k]?.combined)),fmt(t.mapped),link(r,t.cite)])))):
       sub("缺相应时点的基金资料。"));
@@ -78,6 +108,8 @@
         btn("在一键研究中核对行情",()=>go("lab",{q:code,day:r.day}))),code===r.symbol);
     })));
     const custom=r.auxiliary.length?panel("同规格自备资料 · "+c.phase,stack(
+      c.stale?caution("资料过期，"+c.sample_end+" 历史阶段为「"+c.historical_phase+"」，不能推断当前阶段。"):null,
+      sub(r.auxiliary[0].product+" · "+r.auxiliary[0].sku+" · "+r.auxiliary[0].unit+" · "+r.auxiliary[0].binding),
       sub("按月计算。降价期 "+r.user_elasticity.count+" 个，出货抵消降价 "+r.user_elasticity.offset+" 次。"),
       table(["月份","现货","合约","出货","库存","产能","良率 %","发布日"],
         r.auxiliary.slice().reverse().map(v=>[v.period,...["spot","contract","bits","stock","capacity","yield_pct"].map(k=>fmt(v[k])),v.published])))):null;
@@ -89,16 +121,16 @@
     const evidence=panel("资料溯源",fold("逐项原件、首发与采集时间 · "+r.sources.length+" 项",
       table(["原件","资料源","资料日","发布日","采集日 UTC","摘要前 12 位"],r.sources.map((v,i)=>[link(r,i+1),v.title,v.period,v.published||"待核",v.collected.slice(0,10),v.sha256.slice(0,12)]))));
     const etf=r.symbol==="DRAM.US";
-    return stack(heading,etf?fund:null,custom,market,r.product==="HBM"?hbm:lead,
-      r.product!=="HBM"?elasticity:null,!etf?scenario:null,companies,!etf?fund:null,r.product!=="HBM"?hbm:null,evidence);
+    return stack(heading,etf?fund:null,custom,market,r.product==="HBM"?hbm:null,r.product!=="HBM"||r.auxiliary.length?lead:null,
+      historyPanel(r),r.product!=="HBM"?elasticity:null,!etf?scenario:null,companies,!etf?fund:null,r.product!=="HBM"?hbm:null,evidence);
   }
   register("memory215",async ctx=>{
     const raw=String(ctx.params.q||"").toUpperCase(), initial=({"000660":"000660.KS","005930":"005930.KS","MU":"MU.US"})[raw]||raw;
     const q=select([...Object.entries(names),["sector","仅研究产品"]],initial in names?initial:products.includes(initial)?"sector":"DRAM.US");
-    const product=select(products,products.includes(initial)?initial:"DRAM");
+    const product=select(products,products.includes(initial)?initial:products.includes(ctx.params.product)?ctx.params.product:"DRAM");
     const day=input(ctx.params.day||(ctx.demo?"2026-12-16":new Date().toISOString().slice(0,10)),{type:"date"});
-    const strict=input("",{type:"checkbox"}),csv=input("",{type:"file",accept:".csv,text/csv"});
-    const controls={},changes={},status=sub(""),options=stack(),out=stack();
+    const strict=input("",{type:"checkbox",checked:ctx.params.strict===true||ctx.params.strict==="1"}),csv=input("",{type:"file",accept:".csv,text/csv"});
+    const controls={},status=sub(""),options=stack(),out=stack();
     function numberField(target,k,label,v){
       const n=input(v,{type:"number",step:"any"});
       target[k]=n;
@@ -121,7 +153,14 @@
          caution("所有预填值只用于演练。请按相同期间、相同品类输入。切换产品会重置本组假设。"),
          grid(...controls.map(([k,label,v])=>numberField(assumptions,k,label,v))))));
     }
-    product.onchange=selectPressure;selectPressure();
+    product.onchange=()=>{
+      if(csv.files.length){
+        csv.value="";
+        status.textContent="已切换产品，已移除原有文件，请按新品类重新选择。";
+      }
+      selectPressure();
+    };
+    selectPressure();
     const model=fold("自设情景 · 量价与盈利",stack(
        caution("预填为虚构公司，单位自定。金额和股数应取同一数量级。此处不自动复制真实数据。"),
        grid(...[["price","产品均价变化 %",-20],["devices","终端销量变化 %",0],["density","单机搭载变化 %",25],
@@ -130,14 +169,40 @@
         ["tax","所得税率 %",25],["shares","原股数",10],["dilution","股数变化 %",0],["multiple","原市盈率",12],
         ["multiple_delta","市盈率变化 %",0]].map(([k,s,v])=>numberField(controls,k,s,v))),
        row(...[-20,-50,-70,-80].map(v=>btn("降价 "+(-v)+"%",()=>{controls.price.value=v;return run()})))));
-    const shock=fold("基金压力 · 自设成分股涨跌幅",stack(sub("例如输入 -20 模拟该股票下跌两成。未填的部分不作估计。"),
-       grid(...["MU.US","000660.KS","005930.KS","WDC.US","STX.US","SNDK.US","285A.T","2408.TW","CXMT","603986.SH","2344.TW"].map(k=>numberField(changes,k,(names[k]||k)+" %","")))));
+    let changes={},shockId="";
+    const shockFields=stack(),shock=fold("基金压力 · 自设成分股涨跌幅",shockFields);
+    function resetShock(){
+      changes={};shockId="";
+      shockFields.replaceChildren(sub("请先按资料日重新核对，以载入当期可见的映射成分。"));
+    }
+    function renderShock(r){
+      const last=r.fund.at(-1);
+      if(!last){
+        resetShock();
+        shockFields.replaceChildren(sub("当前资料日及截点没有可用的基金持仓。"));
+        return;
+      }
+      const id=r.sources[last.cite-1].sha256;
+      if(shockId===id)return;
+      changes={};shockId=id;
+      const keys=Object.keys(last.components).sort((a,b)=>last.components[b].combined-last.components[a].combined);
+      shockFields.replaceChildren(
+        sub(last.period+" · "+keys.length+" 个映射对象。按股票输入涨跌幅，变化为零填 0，留空不估计。"),
+        grid(...keys.map(k=>numberField(changes,k,(names[k]||k)+" %",""))),
+        btn("全部填入 −20%",()=>{
+          Object.values(changes).forEach(n=>{n.value="-20"});
+          return run();
+        }));
+    }
+    resetShock();
+    day.addEventListener("input",resetShock);
+    strict.addEventListener("change",resetShock);
     function optionsFor(){
       options.replaceChildren(q.value==="DRAM.US"?shock:model);out.replaceChildren();
     }
     q.onchange=optionsFor;optionsFor();
     const sample=fold("自备月度资料 · 只在本次报告使用",stack(field("同一产品规格 CSV",csv),
-      sub("每月一行。按日期排序。空白表示未知。良率以百分数填，库存与出货保持同一单位。"),
+      sub("每行填写 product（DRAM、NAND 或 HBM）和规格。每月一行，良率填百分数。超过 62 天的月报仅作历史核对。"),
       row(btn("下载模板",()=>save("存储月度资料.csv",template)),btn("移除文件",()=>{csv.value="";out.replaceChildren()}))));
     let seq=0;
     async function run(){
@@ -160,6 +225,7 @@
         }
         const r=await api("memory215.report",body);
         if(n===seq){
+          renderShock(r);
           out.replaceChildren(report(r));
           status.textContent=r.day+" · 已核对";
         }
@@ -173,6 +239,7 @@
         notice.textContent="正在取数。某一来源失效时保留以前的批次。";
         const result=await api("memory215.refresh",{confirmed:true});
         notice.textContent="更新批次 "+result.batch+" · 新增 "+result.updated.length+" 组　"+result.warnings.join("　");
+        resetShock();
         await run();
       }finally{sync.disabled=false}
     });

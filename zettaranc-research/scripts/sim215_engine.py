@@ -8,7 +8,10 @@ from paper_store import check
 import quotes
 import sim215_clock as clock
 
-SCHEMA = "continuous-1"
+import sim215_limits as limits
+
+LEGACY_SCHEMA = "continuous-1"
+SCHEMA = "continuous-2"
 TYPES = {"bar","buy","sell","seed","cash","split","dividend","settle","cancel","watch","stop","tick"}
 COMMON = {"kind","date","symbol","note"}
 EXTRA = {"bar":{"open","close","high","low","volume","flag"},
@@ -37,7 +40,7 @@ def label(x, name, n=300):
 def settings(raw):
     defaults = dict(market="US", cash=100000, risk=2, cap=20, sector_cap=40, reserve=10,
                     fee=5, minimum=0, tax=0, slip=5, days=20, strict=False, forward=False,
-                    basis="raw", benchmark="")
+                    basis="raw", benchmark="", blocked_shock=20, participation=0)
     check(isinstance(raw,dict) and raw.keys()<=defaults.keys(), "未知账户参数")
     cfg = dict(defaults,**raw)
     m = cfg["market"]
@@ -51,6 +54,8 @@ def settings(raw):
     for k in ("fee","tax","slip"):
         cfg[k]=num(cfg[k],"费率基点",0,1000)
     cfg["minimum"]=num(cfg["minimum"],"最低手续费",0,10**6)
+    cfg["blocked_shock"]=num(cfg["blocked_shock"],"受阻压力跌幅",1,100)
+    cfg["participation"]=num(cfg["participation"],"单日成交参与上限",0,100)
     if cfg["benchmark"]:
         cfg["benchmark"]=clock.symbol(m,cfg["benchmark"])
     return cfg
@@ -145,6 +150,18 @@ class Account:
         self.notes=[]
         self.actions=[]
         self.benchmark_base=None
+        self.benchmark_units=D(1)
+        self.benchmark_income=ZERO
+        self.benchmark_last=None
+        self.benchmark_block=None
+        self.benchmark_checked=None
+        self.previous_volume={}
+        self.volume={}
+        self.legacy=False
+        self.legacy_batches=0
+        self.missed=[]
+        self.observe=[]
+        self.deferred=set()
         self.day=None
         self.bars={}
         self.plan_days=set()
@@ -170,7 +187,10 @@ class Account:
 
     def risk(self,x):
         value=x["mark"]*x["qty"]
-        worst=self.execution(x["stop"],True)*x["qty"]
+        stop=x["stop"]
+        if not self.legacy and limits.locked(self,x):
+            stop=min(stop,x["mark"]*(1-self.cfg["blocked_shock"]/100))
+        worst=self.execution(stop,True)*x["qty"]
         return max(ZERO,value-worst+self.fee(worst,True))
 
     def values(self):
@@ -178,8 +198,11 @@ class Account:
         risk=sum((self.risk(x) for x in self.lots),ZERO)
         return self.cash+self.unpaid+exposure, exposure, risk
 
-    def capacity(self,o,p):
-        """检查现有仓位及开盘价格。忽略未来收盘，不预支尚未卖出的资金。"""
+    def capacity(self,o,p,opening=False):
+        """收盘冻结上限。次开只使用当时已知的价格和前一日成交量。"""
+        if not self.legacy:
+            return limits.capacity(self,o,p,opening)
+        # 旧链按其原始单独账户约束重放。
         cfg=self.cfg
         equity,_,risk=self.values()
         same=sum((x["mark"]*x["qty"] for x in self.held(o["symbol"])),ZERO)
@@ -214,6 +237,16 @@ class Account:
         s=r["symbol"]
         check(self.cfg["basis"]=="raw","仅原始价账户可手动拆合股，避免复权重复计算")
         ratio=num(r.get("ratio"),"拆后股数比",D("0.000001"),1000000)
+        if not self.legacy and s==self.cfg["benchmark"]:
+            check(self.curve,"基准首日收盘已反映行动，不应再调整")
+            if ratio==1:
+                label(r.get("note"),"无拆股异常变动的核验依据")
+            self.benchmark_checked=self.day
+            self.benchmark_units*=ratio
+            self.action(r,ratio)
+            return
+        if s in self.previous_volume:
+            self.previous_volume[s]*=ratio
         targets=self.held(s)+([self.pending[s]] if s in self.pending else [])
         check(targets,"拆股日没有对应持仓或计划")
         for x in targets:
@@ -231,6 +264,12 @@ class Account:
 
     def dividend(self,r):
         check(self.cfg["basis"] in ("raw","split"),"前复权或总回报序列不能再加分红")
+        if not self.legacy and r["symbol"]==self.cfg["benchmark"]:
+            check(self.curve,"基准首日收盘已反映行动，不应再调整")
+            per=num(r.get("amount"),"每股基准净派息",D("0.00000001"))
+            self.benchmark_income+=per*self.benchmark_units
+            self.action(r,per)
+            return
         n=sum(x["qty"] for x in self.held(r["symbol"]))
         check(n,"除息日开盘前需有持仓")
         per=num(r.get("amount"),"税后每股股息",D("0.00000001"))
@@ -289,16 +328,23 @@ class Account:
         if block:
             o.update(state=block+("，顺延" if sell else "，失效"))
             self.note(s,o["state"])
-            if not sell:
+            if sell:
+                self.deferred.add(s)
+            else:
                 self.pending.pop(s)
             return
         p=bar["o"]
         if sell:
-            self.sell(o,o["qty"],p,not flag)
+            if self.legacy:
+                self.sell(o,o["qty"],p,not flag)
+            else:
+                limits.execute_sale(self,o,p,not flag)
             return
-        n=self.capacity(o,p)
+        n=self.capacity(o,p,True)
         if not n:
             o.update(state="开盘不高于防线" if p<=o["stop"] else "开盘预算不足一手")
+            if not self.legacy and p>o["stop"] and o.get("open_check"):
+                o["state"]="开盘未成交 · "+o["open_check"]["reason"]
             self.pending.pop(s)
             return
         price=self.execution(p,False)
@@ -382,9 +428,12 @@ class Account:
         o=self.order(s,"buy",n,r.get("note","收盘计划"),stop=stop,lot=lot,sector=sector,days=days,
                      requested=r.get("qty"),link=original,unit=r.get("unit","手填或按市场默认"))
         o["qty"]=self.capacity(o,close)
+        if not self.legacy:
+            self.observe.append(o)
         if not o["qty"]:
             self.pending.pop(s)
-            o.update(state="收盘预算不足一手")
+            o.update(state="收盘预算不足一手" if self.legacy else
+                     "收盘未下单 · "+o["close_check"]["reason"])
         if original:
             self.links.add(original["id"])
 
@@ -411,6 +460,10 @@ class Account:
                 self.action(r)
             elif kind=="sell":
                 held=self.held(s)
+                prev=self.pending.get(s)
+                if (not self.legacy and prev and prev.get("state")=="自动退出不足整手，待核"
+                        and qty(r.get("qty",sum(x["qty"] for x in held)))==sum(x["qty"] for x in held)):
+                    self.pending.pop(s).update(state="改为手动全部清仓")
                 check(held and s not in self.pending,"卖出需要持仓且没有其他待执行计划")
                 count=sum(x["qty"] for x in held)
                 n=qty(r.get("qty",count))
@@ -459,11 +512,20 @@ class Account:
                 self.action(r,delta)
         benchmark=None
         if cfg["benchmark"]:
-            price=self.bars.get(cfg["benchmark"],{}).get("c")
+            bar=self.bars.get(cfg["benchmark"],{})
+            price=bar.get("c") if self.legacy or bar.get("flag")!="halt" else None
             if len(self.curve)==0 and price:
                 self.benchmark_base=price
             if price and self.benchmark_base:
-                benchmark=(price/self.benchmark_base-1)*100
+                value=price*self.benchmark_units+self.benchmark_income
+                if (not self.legacy and cfg["basis"]=="raw" and self.benchmark_last
+                        and self.benchmark_checked!=self.day and not self.benchmark_block
+                        and abs(value/self.benchmark_last-1)>=D("0.40")):
+                    self.benchmark_block=self.day
+                    self.note(cfg["benchmark"],"基准相邻有效估值变化达到 40%，需核实公司行动，暂不计算相对表现")
+                self.benchmark_last=value
+                if not self.benchmark_block:
+                    benchmark=(value/self.benchmark_base-1)*100
         self.curve.append(dict(date=self.day,nav=eq,cash=self.cash,flow=flow,risk=risk,market_value=exposure,
                                risk_pct=risk/eq*100 if eq else None,unpaid=self.unpaid,
                                change=(self.unit-1)*100,drawdown=(self.unit/self.high-1)*100,benchmark=benchmark,
@@ -485,6 +547,9 @@ class Account:
             check(expected and str(expected)==d,"不能跨过交易日。下一日应为 "+(str(expected) if expected else "待补表"))
         if self.new_day:
             self.bars={}
+            self.previous_volume=self.volume
+            self.volume={}
+            self.deferred.clear()
         else:
             check(not any(r["kind"] in ("split","dividend","settle") for r in items),"公司行动须在推进当日时一并提交")
         self.day=d
@@ -493,9 +558,15 @@ class Account:
                 s=r["symbol"]
                 bar=parse_bar(r)
                 check(s not in self.bars or self.bars[s]==bar,s+" "+d+" 已封存，不能修改日线")
+                if not self.legacy and "volume" in r:
+                    v=num(r["volume"],"成交量",0,10**18)
+                    check(s not in self.bars or self.volume.get(s)==v,"成交量已封存，不能修改")
+                    self.volume[s]=v
                 self.bars[s]=bar
         if self.new_day:
             self.process_open(items)
+            if not self.legacy:
+                limits.review_missed(self)
             for x in self.lots:
                 x["age"]+=1
                 bar=self.bars[x["symbol"]]
@@ -514,6 +585,8 @@ class Account:
         end.update(risk=risk,risk_pct=risk/end["nav"]*100 if end["nav"] else None)
         if risk>end["nav"]*self.cfg["risk"]/100:
             self.note("","风险超出预算，暂停新增风险。原持仓仍按防线复核")
+        if not self.legacy:
+            limits.daily(self)
         if intent or any(r["kind"]=="watch" for r in items):
             self.plan_days.add(self.day)
 
@@ -539,7 +612,10 @@ class Account:
             days[str(clock.paper._day(r.get("date")))].append(r)
         for d in sorted(days):
             self.apply(d,days[d])
-        self.sealed.append(dict(recorded=stamp.isoformat(),source=source,rows=len(raw),first=min(days),last=max(days)))
+        if self.legacy:
+            self.legacy_batches+=1
+        self.sealed.append(dict(recorded=stamp.isoformat(),source=source,rows=len(raw),first=min(days),
+                                last=max(days),schema=LEGACY_SCHEMA if self.legacy else SCHEMA))
 
     def report(self,now):
         end=self.curve[-1] if self.curve else None
@@ -561,7 +637,11 @@ class Account:
         audit=dict(opening_gain=self.opening_gain,open_pnl=open_pnl,realized=self.realized,
                    dividends=self.dividends,residual=residual,closed=len(closed),volume=volume,
                    gains=sum(x["gain"]>0 for x in closed),losses=sum(x["gain"]<0 for x in closed))
-        return dict(config=self.cfg,currency=clock.CURRENCIES[self.m],day=self.day,audit=audit,
+        if not self.legacy:
+            for x in marks:
+                x["locked"]=limits.locked(self,x)
+        return dict(controls=limits.summary(self),legacy=self.legacy,legacy_batches=self.legacy_batches,
+                    config=self.cfg,currency=clock.CURRENCIES[self.m],day=self.day,audit=audit,
                     intervals=intervals(self.curve,self.fills,self.notes),
                     next=str(next_day) if next_day else None,deadline=deadline.isoformat() if deadline else None,
                     curve=self.curve,positions=marks,orders=self.orders,fills=self.fills,pending=list(self.pending),

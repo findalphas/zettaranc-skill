@@ -7,6 +7,7 @@ from casebook import VERSION, check
 import paper
 import quotes
 import research_inputs
+import research216
 from research_lens import environment, industry, valuation, holding, fmt
 import study_evidence
 
@@ -57,6 +58,8 @@ def _gates(s, a, last, local, cycle, finance, position):
         long = "估值或竞争证据有分歧"
     else:
         long = "待核对长期假设"
+    if finance.get("blocked"):
+        reasons.append("公司估值口径待核")
     if long == "存在经营反证":
         reasons.append(long)
     return dict(shape=name, environment=local["status"], relative=relative, allocation=long,
@@ -84,7 +87,10 @@ def _sections(s, a, r, last):
     add("竞争优势与配置",gates["allocation"]+"。"+(_text(a,"advantage") or "缺少市场份额、客户或成本曲线证据。"),
         _text(a,"contrary") or "需要核实替代供应商、资本开支与客户议价权。不能由相对强势推定龙头。",assumption)
     add("财务质量和盈利预测",val["quality"]+"。"+val["summary"],val["counter"],record+" / "+assumption)
-    add("估值和隐含预期","基准情景 "+fmt(val["value"])+"，当前价格要求 EPS "+fmt(val["implied"])+"。",
+    quote_currency=s["currency"]
+    eps_currency=val.get("currency",quote_currency)
+    add("估值和隐含预期","基准情景 "+fmt(val["value"])+" "+quote_currency+
+        "，当前价格要求 EPS "+fmt(val["implied"])+" "+eps_currency+"。",
         "缺可比盈利、有效倍数或股本资料时暂停估算。ETF 需查持仓。","使用者倍数假设和同口径每股盈利")
     add("资金与筹码", (f"量比 {fmt(last['ratio'])}，近 20 日涨跌 {fmt(last['r20'],'%')}，"
         f"换手 {fmt(last.get('turnover'),'%')}，活跃市值变化 {fmt(last.get('amv'),'%')}。" if last else "缺连续可比量价。"),
@@ -110,7 +116,8 @@ def _sections(s, a, r, last):
     add("方法分歧",text,objection,src)
     add("持仓与组合风险",pos["state"]+"。"+pos["summary"],pos["counter"],"本机成本和预算假设")
     add("三种情景", "。".join(
-        f"{x['name']} EPS {x['eps']:.2f} × {x['multiple']:g} 倍 = {x['value']:.2f}，相对现价 {fmt(x['gap'],'%')}"
+        f"{x['name']} EPS {fmt(x['eps'])} {eps_currency}，{fmt(x['multiple'])} 倍，"
+        f"折合 {fmt(x['value'])} {quote_currency}，相对现价 {fmt(x['gap'],'%')}"
         for x in val["scenarios"]) or "缺正的预测每股收益或估值倍数，无法计算公司情景。",
         "固定倍数，预测盈利上下浮动 20%。不代表概率或目标价。","情景敏感性")
     add("观察、防守与退出","形态失效线 "+fmt(gates["line"])+"，个人防线 "+fmt(pos["stop"])+"。"+
@@ -127,9 +134,15 @@ def render(r):
              f"资料批次 {r['revision']}，入库 {r['imported'] or '未核实'}。",
              f"研究指纹 {r['fingerprint']}", "",
              f"形态 {g['shape']} / 环境 {g['environment']} / 个人预算 {g['budget']} / 长期配置 {g['allocation']}"]
+    lines.extend(research216.appendix(r))
     for n,b in enumerate(r["sections"],1):
         lines.extend(["",f"## {n}　{b['title']}","",b["fact"],"","复核　"+b["counter"],"","依据　"+b["source"]])
         lines.extend("- "+x for x in b.get("facts",[]))
+        fields=r.get("decision",{}).get("fields",[])
+        if n<=len(fields) and fields[n-1].get("first_visible"):
+            entry=fields[n-1]
+            lines.extend(["","首次可见或可用下界　"+entry["first_visible"]+"。采集　"+entry["collected"],
+                          "","假设　"+entry["assumption"],"","失效条件　"+entry["invalidation"]])
     lines.extend(["","## 数据出处与截点",""])
     for symbol, window in r["checks"].items():
         lines.append(f"- {symbol} · {window['count']} 根 · {window['start'] or '缺'} 至 {window['end'] or '缺'}")
@@ -137,7 +150,12 @@ def render(r):
         lines.append(f"- {x['kind']} {x['date']} · 可见 {x['known']} · 采集 {x.get('collected','未核')} · {x['source']}")
     lines.extend(study_evidence.appendix(r))
     if r.get("global_review"):
-        lines.extend(["","## 同批公司研究 · 按资料日回看", "", r["global_review"]["summary"]])
+        review=r["global_review"]
+        lines.extend(["","## 同批公司研究 · 一键判断按收盘日回看","",
+                      ("本页股票估值沿用附件的口径与假设。形态和个人预算另算。" if r.get("decision") and r["asset"]=="stock"
+                       else "公司附件独立保留估值与采集口径。一键研究的个人假设、形态和预算另算。"),review["summary"]])
+        if review.get("original"):
+            lines.extend(["","## 原始公司研究 · 资料日与收盘日不同，未用于当日判断","",review["original"]["markdown"]])
     lines.extend(["","## 知识出处与反证","","以下是方法依据，不构成个股经营证据。"])
     lines.extend(x["ref"]+"　"+x["claim"]+"。"+x["counter"]+"\n" for x in r["references"])
     if not r["references"]:
@@ -152,20 +170,30 @@ def run(root, a):
     check(isinstance(a,dict) and type(a.get("record",False)) is bool, "登记开关有误")
     check(not a.get("record") or not a.get("demo"), "模拟演示不会写入个人账本")
     active_global=a.get("mode")=="global215"
+    read_only=not a.get("demo") and research216.extended(a.get("q"))
     if active_global:
         import global215
         check(not a.get("strict") and not a.get("at"),"全球批次按收盘日回看，严格时点请在全球数据页选择对应版本")
-        a=global215.for_study(root,dict(a,demo=a.get("demo",False)))
-    s = research_inputs.prepare(root,a)
+        a=dict(a,demo=a.get("demo",False))
+    if read_only:
+        a,s=research216.world(root,a)
+    else:
+        if active_global:
+            a=global215.for_study(root,a)
+        s=research_inputs.prepare(root,a)
+    bundle=global215.attachment(root,a) if active_global else None
     if active_global:
-        s["source"]="全球公开批次 · "+a["global_batch_id"][:12]
+        s.update(source="全球公开批次 · "+a["global_batch_id"][:12],mode="global215",imported=bundle["collected"])
     stock, idx, sec = s["series"]
     price = stock[-1]["c"] if stock else None
     local, last, variants, cases = environment(s,a)
     cycle = industry(s,a)
-    val = valuation(s,a,price)
+    val = research216.company_value(bundle,s,price) if bundle and s["asset"]=="stock" else valuation(s,a,price)
     pos = holding(s,a,price,(last.get("active") or {}).get("line"))
     gates = _gates(s,a,last,local,cycle,val,pos)
+    if read_only:
+        gates["passed"]=False
+        gates["reasons"].append("此页只读回看，不能登记")
     result = {key:s[key] for key in ("symbol","market","currency","at","day","demo","asset","source",
              "basis","benchmark","sector","captures","revision","imported","strict","notes","fund")}
     active_facts = ("kind","id","date","known","collected","source","sha256","product","period")
@@ -173,32 +201,41 @@ def run(root, a):
     result["checks"] = {code:dict(count=len(rows),start=rows[0]["date"] if rows else None,
                                   end=rows[-1]["date"] if rows else None)
                         for code,rows in zip((s["symbol"],s["benchmark"],s["sector"]),s["series"]) if code}
-    result.update(schema="dossier-1", version=VERSION, price=price, gates=gates, cycle=cycle,
+    result.update(schema="dossier-1", version=VERSION, price=price, gates=gates, cycle=cycle,read_only=read_only,
                   valuation=val, local=local, position=pos, variants=variants, cases=cases,
                   assumptions={k:a[k] for k in FIELDS if a.get(k) not in ("",None)},
                   metrics=dict(direction="trailing",benchmark=s["benchmark"], end=s["day"],
                                start=stock[-21]["date"] if len(stock)>=21 else None, price="close",cost="gross"),
                   comparison=(s["comparison"] or {}).get("fingerprint"))
     study_evidence.attach(s,a,result)
-    trial = paper.preview(root/"local"/"paper",result)
+    result["themes"]=research216.thematic(root,s,a,bundle)
+    result["permission"]=research216.permission(root,result)
+    trial = result["permission"]["block"] if read_only else paper.preview(root/"local"/"paper",result)
     identity = {k:result[k] for k in ("day","symbol","price","basis","assumptions","gates","position","version")}
     if active_global:
-        result["global_review"]=global215.attachment(root,a)
+        result["global_review"]=bundle
         identity["global"]=result["global_review"]["fingerprint"]
+        if result["global_review"].get("origin_fingerprint"):
+            identity["global_origin"]=result["global_review"]["origin_fingerprint"]
+    identity["themes"]=quotes.digest(result["themes"])
+    identity["permission"]=result["permission"]
     identity["prices"] = quotes.digest(s["series"])
     identity["snapshot"] = quotes.digest([s["evidence"],s["fund"],result["mentions"],result["product_record"]])
     identity["disclosed"] = [v["sha256"] for v in result["disclosures"]["items"]]
     result["plan_id"] = quotes.digest([identity,trial])
     if a.get("record") and "plan_id" in a:
         check(a["plan_id"]==result["plan_id"],"行情、证据或预算已变化。请重新预览计划。")
-    result["registration"] = ("已选择登记，结果以本机模拟账本记载为准。" if a.get("record") else
+    result["registration"] = ("" if read_only else "教学演示，不登记个人计划。" if s["demo"] else
+                              "缺当日行情或可用会话，暂不登记。" if not result["permission"]["can_record"] else
+                              "已选择登记，结果以本机模拟账本记载为准。" if a.get("record") else
                               "仅预览。个人模式可在研究时勾选登记，或为收盘计划启用自动跟踪。")
     result["registration"] += " " + trial
     result["sections"] = _sections(s,a,result,last)
     study_evidence.annotate(result)
+    research216.evidence(result)
     result["fingerprint"] = quotes.digest(result)
     if a.get("record"):
-        check(price is not None,"没有当日行情，不登记模拟判断")
+        check(result["permission"]["can_record"],result["permission"]["block"])
         decision = dict(symbol=s["symbol"],date=s["day"],close=price,benchmark=s["benchmark"],
                         signal=gates["signal"],environment=local["status"],passed=gates["passed"],
                         reason="、".join(gates["reasons"]) or "通过模拟观察条件",stop=pos["stop"],
@@ -211,12 +248,22 @@ def run(root, a):
         if idx:
             bars[s["benchmark"]] = idx
         folder = root/"local"/"paper"
-        cfg = paper.summary(folder)["config"] or {}
+        book=paper.summary(folder)
+        def original(entries):
+            return next((x for x in entries if x["symbol"]==s["symbol"] and x["date"]==s["day"]
+                         and x.get("channel")==paper.plans_api.MANUAL),None)
+        existing=original(book["rows"])
+        if existing:
+            check(existing.get("source")==result["fingerprint"],
+                  "同日同股研究已封存，未改写。原研究指纹 "+existing.get("source","待核"))
         frozen = {k:v for k,v in result.items() if k!="fingerprint"}
-        report = paper.update(folder,[decision],bars,research=frozen,**cfg)
-        row = next(x for x in report["rows"] if x["symbol"]==s["symbol"] and x["date"]==s["day"]
-                   and (x.get("source")==result["fingerprint"] or x.get("channel")=="一键研究"))
-        result["receipt"] = row["mode"]+" · "+row["status"]+"。账本校验 "+report["head"]
+        report = paper.update(folder,[decision],bars,research=frozen,**(book["config"] or {}))
+        row=original(report["rows"])
+        check(row and row.get("source")==result["fingerprint"] and row.get("has_research"),
+              "本次研究与登记记录不一致，请打开模拟账本核对原始指纹。")
+        result["receipt"] = (("沿用既有登记，未重复写入。" if existing else "")+
+                             row["mode"]+" · "+row["status"]+"。登记研究指纹 "+row["source"]+
+                             "。账本校验 "+report["head"])
         if row.get("personal"):
             result["receipt"] += f"。个人计划 {row['personal']['planned']} 股，标准模拟 {row['planned']} 股，仅作模拟，按各自条件复核。"
     result["markdown"] = render(result)

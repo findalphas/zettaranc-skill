@@ -383,6 +383,96 @@ class Reports(unittest.TestCase):
         self.assertEqual(app.attachment(self.root,result)["batch"],key)
         self.assertRaises(ValueError,app.for_study,self.root,dict(obj,day="2026-11-29"))
 
+    def test_preserve_assumptions_and_confirm_review(self):
+        key=store.save(self.root,self.b)
+        args=dict(q="SIM.US",batch=key,day="2026-11-30",demo=False)
+        pack=app.dispatch(self.root,"global215.package",dict(args,strict=True,parameters={"margin":4}))
+        self.assertTrue(pack["audit"]["ok"])
+        request=app.for_study(self.root,dict(args,origin_review=pack["handoff"]))
+        self.assertRaises(ValueError,app.attachment,self.root,request)
+        request["confirm_review"]=True
+        review=app.attachment(self.root,request)
+        self.assertEqual(review["report"],json.loads(pack["document"]))
+        self.assertEqual(review["fingerprint"],pack["handoff"]["fingerprint"])
+        self.assertAlmostEqual(review["report"]["model"]["scenarios"][1]["quote_value"],17.01)
+        request["origin_review"]["parameters"]["margin"]=8
+        self.assertRaises(ValueError,app.attachment,self.root,request)
+
+    def test_cross_date_original_separate(self):
+        stamp="2026-12-01T10:00:00+00:00"
+        self.b["collected"]=self.b["sources"]["forecast"]["received"]=stamp
+        key=store.save(self.root,self.b)
+        args=dict(q="SIM.US",batch=key,demo=False)
+        pack=app.dispatch(self.root,"global215.package",dict(args,parameters={"margin":"4"}))
+        request=app.for_study(self.root,dict(args,origin_review=pack["handoff"]))
+        self.assertRaises(ValueError,app.attachment,self.root,request)
+        review=app.attachment(self.root,dict(request,confirm_review=True))
+        self.assertEqual(review["original"],json.loads(pack["document"]))
+        self.assertEqual(review["report"]["day"],"2026-11-30")
+        self.assertFalse(review["report"]["estimates"] or review["report"]["model"]["scenarios"])
+        self.assertEqual(review["report"]["model"]["assumptions"]["margin"],4)
+
+    def test_expired_annual(self):
+        self.d["annual"]=self.d["annual"][:-2]
+        m=self.report(strict=True)["model"]
+        self.assertEqual(m["target"],"2024-12-31")
+        self.assertFalse(m["scenarios"] or m.get("implied_eps") or m.get("cash_sensitivity"))
+        self.assertEqual(model.target_end("2024-02-29"),"2025-02-28")
+        self.assertEqual(model.target_end("2023-02-28"),"2024-02-29")
+
+    def test_share_jump(self):
+        self.d["quarterly"]=[dict(period=p,currency="USD",sales=270e6,income=23e6,common=23e6,shares=80e6)
+                             for p in ("2026-03-31","2026-06-30","2026-09-30")]
+        m=self.report()["model"]
+        self.assertFalse(m["scenarios"] or m.get("implied_eps"))
+        self.assertEqual(m["share_history"][-1]["change"],100)
+        for x in self.d["quarterly"]:
+            x["shares"]=42e6
+        self.assertTrue(self.report()["model"]["scenarios"])
+
+    def test_prefer_common(self):
+        self.d["annual"][-1]["common"]=46e6
+        self.d["earnings"]=[dict(period="2025-12-31",unit_sales=1080e6,eps=1.15,unit_shares=40e6)]
+        m=self.report(parameters=dict(growth=0))["model"]
+        self.assertAlmostEqual(m["scenarios"][1]["eps"],1.15)
+        self.d["earnings"][0]["eps"]=2.3
+        self.assertFalse(self.report()["model"]["scenarios"])
+
+    def test_revision_loss(self):
+        for old,new in ((.5,-.5),(-.5,.5),(0,.5)):
+            self.d["forecast"][0].update(eps_30=old,eps=new)
+            row=self.report()["estimates"][0]
+            self.assertEqual(row["change30"],new-old)
+            self.assertIsNone(row["revision30"])
+
+    def test_sec_history_conflict(self):
+        row=dict(interval="FY",period="2025-12-31",tag="sales",value=1080e6,unit="USD",
+                 filed="2026-02-10",accession="old")
+        self.d["facts"]=[row,dict(row,filed="2026-02-15",value=1000e6,accession="new")]
+        early=self.report(day="2026-02-12")
+        self.assertFalse(early["disclosure_versions"])
+        late=self.report()
+        self.assertEqual(late["disclosure_versions"][0]["first_value"],1080e6)
+        self.assertEqual(late["checks"][0]["external"],1000e6)
+        self.assertFalse(late["model"]["scenarios"])
+        self.d["facts"].append(dict(row,filed="2026-02-15",accession="third"))
+        self.assertTrue(self.report()["disclosure_versions"][0]["ambiguous"])
+
+    def test_share_disclosure_cutoff(self):
+        ref=filings.SHARE_FILINGS[0]
+        b=dict(identity=feed.identify(ref["symbol"]),collected=ref["received"])
+        a=[dict(period="2025-12-31",shares=1813334712)]
+        q=[dict(period="2026-09-30",shares=143935842)]
+        def check(day):
+            return reports.compare_shares(b,day,a,q,[])
+        self.assertFalse(check("2026-12-16"))
+        match=check("2026-12-17")[0]
+        self.assertEqual(match["value"],1830204078)
+        self.assertTrue(match["conflict"])
+        self.assertEqual(q[0]["shares"],143935842)
+        b["collected"]="2026-12-16T15:00:00+00:00"
+        self.assertFalse(check("2026-12-17"))
+
     def test_opt_in(self):
         self.assertIsNone(tasks.plan(self.root))
         self.assertRaises(ValueError,tasks.configure,self.root,dict(demo=False,enabled=True))

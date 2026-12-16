@@ -1,0 +1,107 @@
+{
+  "answers": {
+    "2dede92ec971": {
+      "counter": "时限或防线",
+      "signal": "无新增",
+      "status": "失效",
+      "view": "否决",
+      "why": "防线"
+    },
+    "35384c5a8801": {
+      "counter": "缺少日线",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "等待",
+      "why": "证据不足"
+    },
+    "4b98731654fa": {
+      "counter": "量价不符",
+      "signal": "B1",
+      "status": "无前序",
+      "view": "关注",
+      "why": "推进和回撤"
+    },
+    "4c664cf7999c": {
+      "counter": "行业环境",
+      "signal": "B1",
+      "status": "无前序",
+      "view": "等待",
+      "why": "推进和回撤"
+    },
+    "4d0cc7d48671": {
+      "counter": "缺少日线",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "等待",
+      "why": "J 值"
+    },
+    "5e3f585dbcd6": {
+      "counter": "量价不符",
+      "signal": "B2",
+      "status": "仍有效",
+      "view": "关注",
+      "why": "量能"
+    },
+    "69abac3ff98d": {
+      "counter": "时限或防线",
+      "signal": "B3",
+      "status": "仍有效",
+      "view": "关注",
+      "why": "前序与时限"
+    },
+    "7ddd5cfd91fe": {
+      "counter": "时限或防线",
+      "signal": "无新增",
+      "status": "失效",
+      "view": "否决",
+      "why": "防线"
+    },
+    "7ea0e3f51073": {
+      "counter": "涨幅过热",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "否决",
+      "why": "过热"
+    },
+    "901eb906b4dd": {
+      "counter": "原话语境",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "等待",
+      "why": "环境"
+    },
+    "d796704340ce": {
+      "counter": "涨幅过热",
+      "signal": "无新增",
+      "status": "无前序",
+      "view": "否决",
+      "why": "过热"
+    },
+    "e3b6a32cdb17": {
+      "counter": "时限或防线",
+      "signal": "无新增",
+      "status": "失效",
+      "view": "否决",
+      "why": "防线"
+    },
+    "ee19c2424161": {
+      "counter": "量价不符",
+      "signal": "B1",
+      "status": "无前序",
+      "view": "关注",
+      "why": "推进和回撤"
+    },
+    "efb739a61f39": {
+      "counter": "时限或防线",
+      "signal": "无新增",
+      "status": "到期",
+      "view": "等待",
+      "why": "前序与时限"
+    }
+  },
+  "batch": "6e1b101936ac577fb188405e",
+  "schema": "blind-216-v1",
+  "sha256": "01c7a43bad600294587d44dd1b3a9a2551ab4c700a798428e716a7ae1b83eb22",
+  "slot": "A",
+  "stamp": "864e5a9dc5d6df242f4e62f91551a61c72eb07710979bb6aa8f0ed3d4e08b1f8"
+}

@@ -1,0 +1,2175 @@
+{
+  "baseline": "a35785411240d3553ab0281b99c1990850c017c3790d48a21193eb836027d785",
+  "markets": {
+    "HK": {
+      "baseline": "a39b3d0f47f356971b35677ef0a9b279e54e623bf0adbdfbc9a698f8dad0d291",
+      "benchmark": "2800.HK",
+      "coverage": {
+        "aligned_match": 23962,
+        "dividends": 156,
+        "frozen_match": 24220,
+        "other_match": 23962,
+        "other_rows": 24220,
+        "rows": 24220,
+        "splits": 0
+      },
+      "event_feeds": 59,
+      "exits": {
+        "0489.HK": {
+          "after": 0,
+          "cut": "2026-03-11",
+          "last": "2026-03-10",
+          "paired": false
+        },
+        "0754.HK": {
+          "after": 0,
+          "cut": "2026-04-01",
+          "last": "2026-03-31",
+          "paired": true
+        },
+        "1558.HK": {
+          "after": 0,
+          "cut": "2025-08-05",
+          "last": "2025-07-29",
+          "paired": false
+        }
+      },
+      "members": 60,
+      "monthly": null,
+      "periods": {
+        "early": {
+          "action_windows": 7,
+          "after_screen": -1.579043,
+          "benchmark_dividends": 0,
+          "benchmark_splits": 0,
+          "check_sha256": "73f61a966d707d85ecf7715380301a2009dd7650cd4d1a54b39dcd44454e4988",
+          "dividend_net": 1.007396,
+          "dividend_windows": 7,
+          "excess": -1.405601,
+          "exit_count": 2,
+          "exit_price_excess": 4.883636,
+          "expanded_count": 38,
+          "expanded_price_excess": -1.349664,
+          "fee_net": 0.514756,
+          "limit_risk": 0,
+          "ordinary_net": 0.74292,
+          "original_excess": -1.349664,
+          "paired": 36,
+          "priced": 38,
+          "raw_supported": 35,
+          "screen_count": 35,
+          "signals": 57,
+          "split_windows": 0,
+          "stress_net": 0.60526,
+          "supported": 35,
+          "unpaired": {
+            "0489.HK": 1,
+            "1558.HK": 1
+          }
+        },
+        "late": {
+          "action_windows": 3,
+          "after_screen": -2.269533,
+          "benchmark_dividends": 0,
+          "benchmark_splits": 0,
+          "check_sha256": "a05a8e7c70efd541ef6ca9994eb37c101f6f1780db41f8478a9ea46cb709da76",
+          "dividend_net": -3.476653,
+          "dividend_windows": 3,
+          "excess": -1.791731,
+          "exit_count": 0,
+          "exit_price_excess": null,
+          "expanded_count": 15,
+          "expanded_price_excess": -2.285861,
+          "fee_net": -4.163447,
+          "limit_risk": 0,
+          "ordinary_net": -3.945813,
+          "original_excess": -2.285861,
+          "paired": 15,
+          "priced": 15,
+          "raw_supported": 14,
+          "screen_count": 14,
+          "signals": 24,
+          "split_windows": 0,
+          "stress_net": -3.860609,
+          "supported": 14,
+          "unpaired": {}
+        }
+      },
+      "receipts": {
+        "0034.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:10 GMT",
+          "received": "2026-12-16T16:57:12.092435+00:00",
+          "sha256": "ff8628289377458a5710fdd2055c8b2eedc325b7d666853cc3ddcec72311bbe6",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0034.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0034.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:25 GMT",
+          "received": "2026-12-16T15:02:25.148482+00:00",
+          "sha256": "6a99e461f14e847da48a285511c005dd34ed7b0d0ac2f7d253a58178a572a76e",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00034,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0053.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:22 GMT",
+          "received": "2026-12-16T16:57:23.190971+00:00",
+          "sha256": "2ef2c59e59ff30ec0030f0ff63c9b96ebade670c370a6d602367370d6561e167",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0053.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0053.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:39 GMT",
+          "received": "2026-12-16T15:02:39.280050+00:00",
+          "sha256": "29df516740f2b1c04368f658a7de269911e05361157bb23b1879688acfa3a9f6",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00053,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0173.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:15 GMT",
+          "received": "2026-12-16T16:57:16.486885+00:00",
+          "sha256": "b5e8b375e2339915ed22aaa1e2d5966db112010575e577c60f0e0e7e32a52251",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0173.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0173.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:30 GMT",
+          "received": "2026-12-16T15:02:30.601547+00:00",
+          "sha256": "570a88473e92c0373429f40ad7fd17c434f3ad32b120200c6688b5b84db54cc0",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00173,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0285.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:23 GMT",
+          "received": "2026-12-16T16:57:24.165603+00:00",
+          "sha256": "8e38dd03546c9d07f99515ed9d763c5d44a2d63592c2184eba7593e1d022f53b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0285.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0285.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:40 GMT",
+          "received": "2026-12-16T15:02:40.542374+00:00",
+          "sha256": "505db3e2cb2c1b04f361d95f4001557156ccd53e9c40ccb822cf9746de6dc737",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00285,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0288.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:52 GMT",
+          "received": "2026-12-16T16:57:54.063029+00:00",
+          "sha256": "d6b1a80072ddd906b0d260e747ae3d3ce79432ae52d1a227b870378754a14cdb",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0288.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0288.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:16 GMT",
+          "received": "2026-12-16T15:03:16.898706+00:00",
+          "sha256": "76078c5bcfe3b83871bd3623440302d117e453e6d1bdd5c34fc8918bc9be3bf5",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00288,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0327.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:00 GMT",
+          "received": "2026-12-16T16:58:00.303857+00:00",
+          "sha256": "8bc95b63aa5232b508583e0276c20b78303293ee16cb8db81b6cd914da3f626a",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0327.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0327.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:28 GMT",
+          "received": "2026-12-16T15:03:28.124681+00:00",
+          "sha256": "f3b86677af0a6bc2ee78b07d378436001f2be3e855cee60e86af3dd4576a5a36",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00327,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0338.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:45 GMT",
+          "received": "2026-12-16T16:57:48.619627+00:00",
+          "sha256": "68ad8a6df1259d10446986589ba0501815911e924ec5d20398521801112df1ce",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0338.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0338.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:07 GMT",
+          "received": "2026-12-16T15:03:08.054114+00:00",
+          "sha256": "0838eaa2517ef8729bc7981a7eb488ab8686638bb079a3adbebbd6feb39db1a7",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00338,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0390.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:31 GMT",
+          "received": "2026-12-16T16:57:32.308009+00:00",
+          "sha256": "51a6c598bb8196e6f96f5b34b186f3cb0127086fdde56b5faf524e7a5c998acb",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0390.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0390.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:50 GMT",
+          "received": "2026-12-16T15:02:50.505595+00:00",
+          "sha256": "8b35e18e436e6d30420e80de14dfd274fc8b5d3c8082e945623ec83e2523b1bd",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00390,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0548.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:13 GMT",
+          "received": "2026-12-16T16:57:14.474651+00:00",
+          "sha256": "1dd8dec76fdcf4e0b57b4eaf5779df3bda7b62b9de77cb486b4d0dda6eb4d325",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0548.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0548.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:27 GMT",
+          "received": "2026-12-16T15:02:27.783178+00:00",
+          "sha256": "badcac72f4f3a60fb03bde777b2ea3981d5fa7de97137739aafab3ef6f344191",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00548,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0709.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:03 GMT",
+          "received": "2026-12-16T16:58:04.855142+00:00",
+          "sha256": "c046de9ee90f1e1059218b1ab7c5c209a0c6fef27f16432f31209cbc6bab3bf0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0709.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0709.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:34 GMT",
+          "received": "2026-12-16T15:03:34.372833+00:00",
+          "sha256": "6824ee75c7295e5669a122b649cc50111ccd3a8b58abd4586819eaa595f8b939",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00709,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0728.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:05 GMT",
+          "received": "2026-12-16T16:58:05.886804+00:00",
+          "sha256": "1c71a5669b0306fc1c500749c06d6b680d978029aeeddd07439cf8ffa24e36ce",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0728.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0728.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:36 GMT",
+          "received": "2026-12-16T15:03:36.849206+00:00",
+          "sha256": "6ad59303fd8c905b31097b87078ba46f5714288f6fd0f7476b66a602fb691e31",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00728,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0754.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:30 GMT",
+          "received": "2026-12-16T16:57:32.806183+00:00",
+          "sha256": "004f9247b961a130553ce75f6010d24ea03e8d352efb6d543a3b50293406d058",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0754.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0754.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:49 GMT",
+          "received": "2026-12-16T15:02:49.252589+00:00",
+          "sha256": "c57b76bb63788bd9b85183a26aa79a5dec38b3a010171817f28df8c81461a3bc",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00754,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0777.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:39 GMT",
+          "received": "2026-12-16T16:57:41.270449+00:00",
+          "sha256": "e5bb3f9bd73a025201cb26a9f1c612e9a8ba565c9f9e9ef1f83263244b179bfe",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0777.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0777.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:00 GMT",
+          "received": "2026-12-16T15:03:00.564246+00:00",
+          "sha256": "af9ac138a990e1bb1698bcb3048c0ff118e4a021067dfd5580a314e3fce00b87",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00777,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0780.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:00 GMT",
+          "received": "2026-12-16T16:58:01.348029+00:00",
+          "sha256": "30b10d397b729155f188528ca30a39e9495de233d18d2eeb109453f3ccaca43a",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0780.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0780.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:29 GMT",
+          "received": "2026-12-16T15:03:30.009019+00:00",
+          "sha256": "6140875e4ff24a902692d396c946de2e4e9698f5af68443e3ee972c872426ca1",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00780,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0874.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:24 GMT",
+          "received": "2026-12-16T16:57:25.206352+00:00",
+          "sha256": "3019eced6ffc0e85cf8d4b60cfdfd4a49750f23ea28cee51b673b4cac3283e94",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0874.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0874.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:41 GMT",
+          "received": "2026-12-16T15:02:41.831832+00:00",
+          "sha256": "989418452b9cdd321afde471fc80cecb456ae4266eec604505f86bec8130b509",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00874,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0945.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:51 GMT",
+          "received": "2026-12-16T16:57:51.752811+00:00",
+          "sha256": "0ef10ff4a4b1160c48fb582040770ebcde673c3ab6598fa5eb7f9925f5125f3c",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0945.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0945.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:14 GMT",
+          "received": "2026-12-16T15:03:14.326055+00:00",
+          "sha256": "a4c366fbf05f3e128bd3871c084695bef0118d90d62743630ae387b370fc0f4c",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00945,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "0975.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:37 GMT",
+          "received": "2026-12-16T16:57:38.050359+00:00",
+          "sha256": "22f4940f0e83774105309c4d1b8c99753afd09753b745f0df57884362f119923",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/0975.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "0975.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:57 GMT",
+          "received": "2026-12-16T15:02:58.065708+00:00",
+          "sha256": "f119ba3b18b968910194bd26a78a49b52cc57368a8a53fc43593e20528a26c24",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk00975,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1052.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:27 GMT",
+          "received": "2026-12-16T16:57:29.922545+00:00",
+          "sha256": "05c24719c793141752cc64f7f00209d3370b78dca27cb303518e5e1b28c06965",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1052.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1052.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:45 GMT",
+          "received": "2026-12-16T15:02:45.575596+00:00",
+          "sha256": "353a21c0e8c08294e9b3660df2b16fe513612713ab58dd4e143fdf668f970aa1",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01052,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1112.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:55 GMT",
+          "received": "2026-12-16T16:57:56.185634+00:00",
+          "sha256": "c2d1a53521912529fc251eb29ebadaf642d65c39a760186bd099451369fd011f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1112.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1112.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:20 GMT",
+          "received": "2026-12-16T15:03:20.589238+00:00",
+          "sha256": "a143eda6d951b4ece3cf0b8ca9086c0a9de4bd7630e4e588198cf48392fbf330",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01112,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1121.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:22 GMT",
+          "received": "2026-12-16T16:57:26.022206+00:00",
+          "sha256": "71503e5fdfbbe282370b5963fab8effc28d0ede40905fc22ecd71e4c8abf805e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1121.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1121.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:37 GMT",
+          "received": "2026-12-16T15:02:37.998964+00:00",
+          "sha256": "1d57509d6915facce306e22d5ff81c8cffec567f21bd622e54a00805c4e23ad1",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01121,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1199.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:48 GMT",
+          "received": "2026-12-16T16:57:49.678985+00:00",
+          "sha256": "f2ae75d77d337d1a7f9afa15db11e1960c68d2f20546200af74357cbca515d9c",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1199.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1199.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:11 GMT",
+          "received": "2026-12-16T15:03:11.847628+00:00",
+          "sha256": "05d1179e9ba6c17ae38073dfc29f348dcd2acf28e12a07a1f021346c0c6a0766",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01199,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1234.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:53 GMT",
+          "received": "2026-12-16T16:57:54.740882+00:00",
+          "sha256": "21f13bf1ee4b8fcacd5ac8cdb9eb420b31bec970661c59c0ba847db246649d61",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1234.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1234.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:19 GMT",
+          "received": "2026-12-16T15:03:19.626657+00:00",
+          "sha256": "e6a75658735a9343fb27a0e71882003eeb24d5b078d70caaee8fa77f9de91598",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01234,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1277.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:42 GMT",
+          "received": "2026-12-16T16:57:44.809751+00:00",
+          "sha256": "e5278f97f3b0447432d47f64244b1f29ce7353f00fad187abfe533a09294efec",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1277.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1277.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:02 GMT",
+          "received": "2026-12-16T15:03:03.027834+00:00",
+          "sha256": "2ddd9ef135f782fe600ae20deba2e261b6726ffaa305977ee1e5f82b8d7fa2ce",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01277,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1310.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:37 GMT",
+          "received": "2026-12-16T16:57:38.717083+00:00",
+          "sha256": "a56fac637c92a8cde7503bdf88a04950d7dfda1a69d2626fa55c997acd542e73",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1310.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1310.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:56 GMT",
+          "received": "2026-12-16T15:02:56.853449+00:00",
+          "sha256": "8c7ee1b057397a60d1b88a94b3d9bdd45395cb8c6b69c5843dd971dfc878cc5e",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01310,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1398.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:45 GMT",
+          "received": "2026-12-16T16:57:46.502027+00:00",
+          "sha256": "28e4607138282a117b5f8777d2c15067d95877566ccd7017fecf6527828b971e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1398.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1398.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:06 GMT",
+          "received": "2026-12-16T15:03:06.804666+00:00",
+          "sha256": "197688244396bb5bd36f852b3d484ab035feb5b8e33361475f04b4b37b62faa2",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01398,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1551.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:39 GMT",
+          "received": "2026-12-16T16:57:41.334709+00:00",
+          "sha256": "89355b7737699b64011741fc3f31cf8a9c107de0b7aad1ebe23ae980ad7b5df9",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1551.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1551.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:59 GMT",
+          "received": "2026-12-16T15:02:59.283451+00:00",
+          "sha256": "7577d294d12ded3d7b0378731c5e1ddad59c7b56be386db7c68a42f66a756624",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01551,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1800.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:50 GMT",
+          "received": "2026-12-16T16:57:51.444321+00:00",
+          "sha256": "b64c1e5fb33397c06d9c8c3adc3e97c4a87f6c55cb46facb7b8d288861b71b5e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1800.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1800.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:14 GMT",
+          "received": "2026-12-16T15:03:14.300956+00:00",
+          "sha256": "0d7ef29f38a87b7187337273f3c3b58538dc16566364bc24e6f0f3908030798b",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01800,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1880.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:04 GMT",
+          "received": "2026-12-16T16:58:05.687571+00:00",
+          "sha256": "768bc29c34361e3608565d6a3b3c21ad9fb52ebdaefddb6d46d9152bc9432430",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1880.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1880.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:35 GMT",
+          "received": "2026-12-16T15:03:35.670254+00:00",
+          "sha256": "6d3d05018b9e7ecbffb300b46e50037838db5f443f36bdac0553322b73037a32",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01880,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1882.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:55 GMT",
+          "received": "2026-12-16T16:57:56.627007+00:00",
+          "sha256": "0ede558e1ff28ab35f32089bbc5a3a4f7ae390b7b044521f33e9810d2aff1512",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1882.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1882.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:21 GMT",
+          "received": "2026-12-16T15:03:21.781277+00:00",
+          "sha256": "b17d2804927eb361344628cf6ecea7e77dccc621f54de113b573cbd415514f34",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01882,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "1999.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:53 GMT",
+          "received": "2026-12-16T16:57:54.121145+00:00",
+          "sha256": "b7595071e98c778f9517968ed357ae95cd056b88164d363f0c61999e45e1fc81",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1999.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1999.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:18 GMT",
+          "received": "2026-12-16T15:03:18.132247+00:00",
+          "sha256": "d57d14b60333fa3fee606ca868acd9906e5b5395a498e4a3bf601b73a8e94f52",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01999,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2039.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:33 GMT",
+          "received": "2026-12-16T16:57:35.711685+00:00",
+          "sha256": "04a8d02ae2196b5c930993fa0c5b9f5c04eea16e9812b8f5c1c2dc278b4ca545",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2039.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2039.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:53 GMT",
+          "received": "2026-12-16T15:02:53.121802+00:00",
+          "sha256": "d1edc7ed260109df612600dc9a84b7a36dc96f3a7af1740cef8af297661a096e",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02039,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2145.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:42 GMT",
+          "received": "2026-12-16T16:57:43.765777+00:00",
+          "sha256": "9ff449319d4cf45db12c60d0afa3c72c7cac0865fd301cf933336e300c5ea61d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2145.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2145.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:04 GMT",
+          "received": "2026-12-16T15:03:04.340552+00:00",
+          "sha256": "ca9f940e49a53b09112666b9e63190f85846677d617309eb246f19e934de03c2",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02145,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2157.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:57 GMT",
+          "received": "2026-12-16T16:57:58.342518+00:00",
+          "sha256": "520ed8954beda3342be3364d5468e11ed46d64d8b55f8dd3584e2796bf2241b9",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2157.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2157.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:24 GMT",
+          "received": "2026-12-16T15:03:24.354785+00:00",
+          "sha256": "285ac47e9833b839a7dfa473b992d88efabeac3127f355dd428e516c4b4c2503",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02157,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2186.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:46 GMT",
+          "received": "2026-12-16T16:57:47.310567+00:00",
+          "sha256": "17c601452a14d7cb992a7b0940fbde05f634faf99768a3344d34f9637f819ad3",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2186.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2186.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:09 GMT",
+          "received": "2026-12-16T15:03:09.263784+00:00",
+          "sha256": "52bd7088cd8153f83e0da3b367d3f09cffae9b282358d22947142701a9e24886",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02186,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2276.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:40 GMT",
+          "received": "2026-12-16T16:57:41.265012+00:00",
+          "sha256": "e0e2851968ca3fbc60f2aed9f5f3ed52e0365dd1cf694a2a83334ebb2ab16009",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2276.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2276.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:01 GMT",
+          "received": "2026-12-16T15:03:01.832619+00:00",
+          "sha256": "35b93801c9ee7c85ebf8e98e0a8367e612378b795c529f141385885616f2571b",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02276,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2469.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:01 GMT",
+          "received": "2026-12-16T16:58:02.604624+00:00",
+          "sha256": "7797bfadf51a0c6655602a86dc1ab6a6b8f896048b06e87200b899d26556eeff",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2469.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2469.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:32 GMT",
+          "received": "2026-12-16T15:03:32.815217+00:00",
+          "sha256": "0a6dfc4e20e8232d61479e5a7ca927bfb0039032504741832bd184f2c1f92023",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02469,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2498.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:25 GMT",
+          "received": "2026-12-16T16:57:26.412743+00:00",
+          "sha256": "65a3357ae9c3c0c1daee406877ee6d4d25089c46a5d64c09410593aefd2d3baf",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2498.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2498.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:42 GMT",
+          "received": "2026-12-16T15:02:43.271477+00:00",
+          "sha256": "fd1ca427a1c5a1f64c9a4f9dac34e6db939ab2ff2395914111913012e9e0eaab",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02498,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2517.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:33 GMT",
+          "received": "2026-12-16T16:57:35.257700+00:00",
+          "sha256": "2486f3fb559a95e465bffb9fd4b8ae40ad41c7967c5d67dc9e2079592871ad2e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2517.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2517.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:51 GMT",
+          "received": "2026-12-16T15:02:51.832362+00:00",
+          "sha256": "85dae366cb915828efa9d60857f5c4f198b796f0e70c389fe98b73f87e8251f7",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02517,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2800.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:10 GMT",
+          "received": "2026-12-16T16:57:12.129618+00:00",
+          "sha256": "4eb739503a1a8cd98703ec3fb150657cb969de8f4de1484dbacb732cfbca6f9c",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2800.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2800.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:23 GMT",
+          "received": "2026-12-16T15:02:23.852347+00:00",
+          "sha256": "b056d4f825c6584c47de675afb279f61a4d66b51b0971dae8600e5118bb9696f",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02800,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "2899.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:16 GMT",
+          "received": "2026-12-16T16:57:17.793680+00:00",
+          "sha256": "5319028dde04f56f69770dfd38e48706f52c11631fcfd61f77b9736ccc7614ba",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2899.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2899.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:31 GMT",
+          "received": "2026-12-16T15:02:31.830573+00:00",
+          "sha256": "86f3d50774f3346e0907342035efae6f1b7d15ca76f12ec2cf2bb18b0265a9a0",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk02899,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3316.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:36 GMT",
+          "received": "2026-12-16T16:57:38.309533+00:00",
+          "sha256": "6858577df726a1f4e9812ec63e70ecfafc30b309122f2755f1471060ded28fd1",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3316.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3316.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:55 GMT",
+          "received": "2026-12-16T15:02:55.589807+00:00",
+          "sha256": "0835fc595561394994f260bf45a8d083dd4497a523359127b51834a2e37fde50",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03316,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3328.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:18 GMT",
+          "received": "2026-12-16T16:57:18.523244+00:00",
+          "sha256": "24900cece83d945c2587f4d4f9536f53212d6f7221dc6c15346d9def68144043",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3328.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3328.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:32 GMT",
+          "received": "2026-12-16T15:02:33.056287+00:00",
+          "sha256": "c4270f2268398fa9f8737d073f50d5eac37786f16cd1dc25b5d3c817e98975ef",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03328,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3360.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:48 GMT",
+          "received": "2026-12-16T16:57:49.429972+00:00",
+          "sha256": "a08ec9e584fd27e71f861100d9f7aff3468ed35e685ce7ee51b8c8305cbcdc17",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3360.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3360.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:10 GMT",
+          "received": "2026-12-16T15:03:10.553334+00:00",
+          "sha256": "b60e646afa11149f5d7ba1a81ed3580c0f7a43a66a0af5877eb3c18bf3d6a131",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03360,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3369.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:58 GMT",
+          "received": "2026-12-16T16:57:59.167194+00:00",
+          "sha256": "00355c6dafe24dc6f7bf8c550eb68308dbf19576c1527e0457f2640d5879c188",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3369.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3369.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:25 GMT",
+          "received": "2026-12-16T15:03:25.640291+00:00",
+          "sha256": "33b802dbbf8c42e5280448b7c6361ea2cd3291088fbb8d27ee5c3688a57a28f6",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03369,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3613.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:27 GMT",
+          "received": "2026-12-16T16:57:28.419533+00:00",
+          "sha256": "d433f4e3b0fdb3a147d8c5e6844eda8e24af103dfaab6fe5559b42f888ba42ab",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3613.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3613.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:46 GMT",
+          "received": "2026-12-16T15:02:46.845324+00:00",
+          "sha256": "83cdf2afca2cc2e88c2f0b65ae4fc067e9275f150966f04e7290da9a6d1c40cd",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03613,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3660.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:26 GMT",
+          "received": "2026-12-16T16:57:29.233371+00:00",
+          "sha256": "1a2dc8a1e59ac7d03773b6d6c4c77028e2740fd5e8e64cdabb890c04a673c7ea",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3660.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3660.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:44 GMT",
+          "received": "2026-12-16T15:02:44.275970+00:00",
+          "sha256": "8070683747c6ebea0f88956864f906bb9e4f26d42b7165f984fe2afb4326fe6f",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03660,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3690.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:34 GMT",
+          "received": "2026-12-16T16:57:35.136703+00:00",
+          "sha256": "df12775aa7a41604e978bd723689aa896efe30fa0217cbc6eee0da429b26f742",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3690.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3690.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:54 GMT",
+          "received": "2026-12-16T15:02:54.309891+00:00",
+          "sha256": "802884d2d1f886a3090818760937eddd578d47125fe94e04383347316d58c265",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03690,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3900.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:30 GMT",
+          "received": "2026-12-16T16:57:32.134834+00:00",
+          "sha256": "3035dbdb70661e2197002dc477670ff6e4e062d1d8bac2d418797cb6700dd037",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3900.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3900.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:47 GMT",
+          "received": "2026-12-16T15:02:48.045520+00:00",
+          "sha256": "581662f8009dd0ff9b851ca8c8e9781961fdae8ab79948d61bff02a0d8a9e612",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03900,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3968.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:51 GMT",
+          "received": "2026-12-16T16:57:52.245047+00:00",
+          "sha256": "0ade9e2a68911d29dad482898d119c8196d996c7e92467ce4e83ebce8f9c543d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3968.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3968.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:15 GMT",
+          "received": "2026-12-16T15:03:15.813019+00:00",
+          "sha256": "25d82d9909f7337e1da0d63986016c49dc3a841c6f4f5860f6dc2c582398a629",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03968,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3969.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:02 GMT",
+          "received": "2026-12-16T16:58:03.548362+00:00",
+          "sha256": "6271a3a582f21a661adaf24585b7ffc145d807173c7ef5cc4aeefa96aeb187bc",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3969.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3969.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:32 GMT",
+          "received": "2026-12-16T15:03:33.034396+00:00",
+          "sha256": "497ed8d3995472aef5585fa0bedf3eddd30bac5f74747e9765af9e872915d4a3",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03969,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "3998.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:19 GMT",
+          "received": "2026-12-16T16:57:21.072471+00:00",
+          "sha256": "4bb11f47f292c10ad56747a6e969c1b70582827708c56337c6c4e39d3edf67c4",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3998.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3998.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:34 GMT",
+          "received": "2026-12-16T15:02:34.446775+00:00",
+          "sha256": "5114fdb2d4a51b3770046551b5281006227e90515fe11fd65cd871efe02dae73",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk03998,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "6055.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:20 GMT",
+          "received": "2026-12-16T16:57:21.161145+00:00",
+          "sha256": "df0e506ad89d24f72312d19b8213aba699129c0f3ebca7c12f1df6f3dbd5426b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6055.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6055.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:35 GMT",
+          "received": "2026-12-16T15:02:35.608385+00:00",
+          "sha256": "9e05bce31de6b7e84d19a31273981b18e1b08d3e6cc4270289dd01d6812527b8",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk06055,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "6616.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:21 GMT",
+          "received": "2026-12-16T16:57:21.861344+00:00",
+          "sha256": "78edeee9f676d831ed98595ddc36d3f9d82bb42a0751d358fadfdd0d1add74e0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6616.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6616.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:37 GMT",
+          "received": "2026-12-16T15:02:37.770871+00:00",
+          "sha256": "30c5fe48150a373a35b4b28a1cc1d479af96b47d270409e36bbc555e112ee360",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk06616,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "6869.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:11 GMT",
+          "received": "2026-12-16T16:57:19.282675+00:00",
+          "sha256": "f73df20fdcb4ec08ead209ae9ab58b4f79b6ba72d21ec43fe4abbd068b6ee95f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6869.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6869.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:26 GMT",
+          "received": "2026-12-16T15:02:26.381472+00:00",
+          "sha256": "3a1411e1b815ba919a8011a2573ae8c06a0602b7b14470cd04b4429e5239b477",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk06869,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "6881.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:01 GMT",
+          "received": "2026-12-16T16:58:02.295852+00:00",
+          "sha256": "61b029b304cfc0c3f575f4e499e5466a0863ca67a9bbd52a9aca1768197153e0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6881.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6881.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:30 GMT",
+          "received": "2026-12-16T15:03:30.574730+00:00",
+          "sha256": "f7e7802396da1b66ce634db06d6f1cc86e4bf31a338c84aea1a61732ddde3970",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk06881,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "6979.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:56 GMT",
+          "received": "2026-12-16T16:57:56.671414+00:00",
+          "sha256": "4070da5b816d0e764135caa0a94b9871a402535f2212dabbb52fd4333daae966",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6979.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6979.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:23 GMT",
+          "received": "2026-12-16T15:03:23.348920+00:00",
+          "sha256": "592fc36cc4bd5ec85ddf33d0d0d83818a953c068bdf6bea5f722de484b821ae0",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk06979,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "9626.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:14 GMT",
+          "received": "2026-12-16T16:57:15.514236+00:00",
+          "sha256": "0e4133a97e7d1bba9501641a0e85bac9404c14f3c836f8f728120fc36e74c54e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9626.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9626.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:02:29 GMT",
+          "received": "2026-12-16T15:02:29.327122+00:00",
+          "sha256": "12bc5135103e8ff7a37eea2a05be77d670257d741af21c06fd63b72d6e1d039c",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk09626,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "9638.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:42 GMT",
+          "received": "2026-12-16T16:57:43.775940+00:00",
+          "sha256": "76c7f5f45340c5c2fb447104635a4db7ee9e4e47cb821a7081ccd5871a189bfd",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9638.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9638.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:05 GMT",
+          "received": "2026-12-16T15:03:05.611403+00:00",
+          "sha256": "c191fb70da7fb2d48f1b891bc253c2fd0aeccafef38027102e7ecdd5b8c5d431",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk09638,day,2024-01-01,2026-09-30,800,qfq"
+        },
+        "9966.HK.ev": {
+          "http": "Wed, 16 Dec 2026 16:57:58 GMT",
+          "received": "2026-12-16T16:58:00.224203+00:00",
+          "sha256": "c195df8b939fb13278cd8e972f0d5d496d4c18f844405311bc5bee4d7d9a77f0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9966.HK?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9966.HK.qq": {
+          "http": "Wed, 16 Dec 2026 15:03:27 GMT",
+          "received": "2026-12-16T15:03:28.006694+00:00",
+          "sha256": "cfa9a982118740176ccf8ec59f8d82f27f08a758eb90aedb129b41f09a203d14",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk09966,day,2024-01-01,2026-09-30,800,qfq"
+        }
+      },
+      "same_baseline": true,
+      "sources": [
+        "https://www.hkex.com.hk/Services/Rules-and-Forms-and-Fees/Fees/Securities-%28Hong-Kong%29/Trading/Transaction?sc_lang=en",
+        "https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKSCC/2025/ce_HKSCC_SET_022_2025.pdf",
+        "https://www.hkex.com.hk/-/media/hkex-market/services/circulars-and-notices/participant-and-members-circulars/sehk/2015/ct00615e",
+        "https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/VCM?sc_lang=en"
+      ],
+      "supported_basis": "四端点双源量价"
+    },
+    "JP": {
+      "baseline": "5647ffacc57cd9863aca6642e8c834aa99fed4712438fc4498729b518e182930",
+      "benchmark": "1306.T",
+      "coverage": {
+        "dividends": 116,
+        "frozen_match": 23081,
+        "rows": 23081,
+        "splits": 5
+      },
+      "event_feeds": 56,
+      "exits": {
+        "1712.T": {
+          "additional_last": "2025-12-18",
+          "after": 0,
+          "cut": "2025-12-19",
+          "last": null,
+          "paired": false
+        },
+        "260A.T": {
+          "additional_last": "2025-08-29",
+          "after": 0,
+          "cut": "2025-08-31",
+          "last": null,
+          "paired": false
+        },
+        "3458.T": {
+          "additional_last": "2025-05-28",
+          "after": 0,
+          "cut": "2025-05-29",
+          "last": null,
+          "paired": false
+        }
+      },
+      "members": 60,
+      "monthly": {
+        "check_sha256": "92f7483c7a61c9f6d9f56f6975767cf022709c868c942ababeeb0470da03dc89",
+        "compared": 1134,
+        "days_match": 1134,
+        "discrepancies": [
+          [
+            "3138.T",
+            "202608",
+            6
+          ],
+          [
+            "4004.T",
+            "202609",
+            9
+          ]
+        ],
+        "matched": 1132,
+        "no_series": 25,
+        "prices_match": 1132,
+        "rows": 1203,
+        "segments": 1139,
+        "untraded": 44
+      },
+      "periods": {
+        "early": {
+          "action_windows": 7,
+          "after_screen": -0.629867,
+          "benchmark_dividends": 16,
+          "benchmark_splits": 0,
+          "check_sha256": "67fb55aa481a9b1b3d193dcb5597af2ff80b480a0b0d60039a5d72bc0719eb79",
+          "dividend_net": 1.164088,
+          "dividend_windows": 7,
+          "excess": -0.629867,
+          "exit_count": 4,
+          "exit_price_excess": -23.669678,
+          "expanded_count": 88,
+          "expanded_price_excess": -1.383795,
+          "fee_net": 1.028427,
+          "limit_risk": 0,
+          "ordinary_net": 1.028427,
+          "original_excess": -0.322563,
+          "paired": 84,
+          "priced": 84,
+          "raw_supported": 0,
+          "screen_count": 84,
+          "signals": 92,
+          "split_windows": 0,
+          "stress_net": 0.76051,
+          "supported": 84,
+          "unpaired": {}
+        },
+        "late": {
+          "action_windows": 1,
+          "after_screen": -1.091361,
+          "benchmark_dividends": 5,
+          "benchmark_splits": 7,
+          "check_sha256": "445248a4e227b6681346e6c185df66f31d00fbea13494fdfc241c25b1daa6ee1",
+          "dividend_net": 1.025019,
+          "dividend_windows": 1,
+          "excess": -1.091361,
+          "exit_count": 0,
+          "exit_price_excess": null,
+          "expanded_count": 68,
+          "expanded_price_excess": -0.977255,
+          "fee_net": 1.004019,
+          "limit_risk": 0,
+          "ordinary_net": 1.004019,
+          "original_excess": -0.977255,
+          "paired": 68,
+          "priced": 68,
+          "raw_supported": 0,
+          "screen_count": 68,
+          "signals": 83,
+          "split_windows": 0,
+          "stress_net": 0.621767,
+          "supported": 68,
+          "unpaired": {}
+        }
+      },
+      "receipts": {
+        "1306.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:06 GMT",
+          "received": "2026-12-16T16:58:07.167124+00:00",
+          "sha256": "9c2e3caa442c7025941bcefaa00a8f7dad69b418d841e24fd693f8cd7ce10605",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1306.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1963.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:31 GMT",
+          "received": "2026-12-16T16:58:31.808641+00:00",
+          "sha256": "04eda97636b200f988d20c58edb48ead64f8e6ec866f40f40aa5c126c69a2d00",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1963.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "1966.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:44 GMT",
+          "received": "2026-12-16T16:58:45.243497+00:00",
+          "sha256": "48e0bf1b6a9a28cfd506a4b662214991e2f5b619928b8140780bd555895655a4",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/1966.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2181.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:12 GMT",
+          "received": "2026-12-16T16:58:12.576318+00:00",
+          "sha256": "9b63ccf055b438d0489ea36be4be715586983cd889d2e4dea06751cf483c147d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2181.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2206.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:39 GMT",
+          "received": "2026-12-16T16:58:40.687423+00:00",
+          "sha256": "997e29abffed8e264d0ff2c42fc2b5ffccd828733bd1ae6e4a2e7aca23d29db8",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2206.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2211.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:37 GMT",
+          "received": "2026-12-16T16:58:38.667657+00:00",
+          "sha256": "63f5eecec60335f708db2a8431f7a21de3e3c285de33c916f7fbb3d951b5a6c5",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2211.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2267.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:10 GMT",
+          "received": "2026-12-16T16:58:11.918645+00:00",
+          "sha256": "66f55549182cddb3944d2537afe8a42698b0e7a0a246e07ed726f6f8c566ef9c",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2267.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2384.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:23 GMT",
+          "received": "2026-12-16T16:58:23.683660+00:00",
+          "sha256": "c9b1d06e00a867ddd9c8c4255a6dd1b1f0462b3afb0d0b6e72b885d2b01c1bb3",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2384.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "252A.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:29 GMT",
+          "received": "2026-12-16T16:58:30.581735+00:00",
+          "sha256": "ba12c0be664d174956ca248b3aeb82d6b537de6158e012f3ab81280431cb0ee7",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/252A.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "2685.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:32 GMT",
+          "received": "2026-12-16T16:58:34.019164+00:00",
+          "sha256": "05fc8484960ae518a5879710583ee49bc0078fc55a6a8105586896da391c08db",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2685.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "278A.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:42 GMT",
+          "received": "2026-12-16T16:58:42.938890+00:00",
+          "sha256": "5e1c28311439da0671a63ba9cb768cbc9d5d7c37f9fbf97df9cf2df4a86ac267",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/278A.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3024.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:46 GMT",
+          "received": "2026-12-16T16:58:47.380800+00:00",
+          "sha256": "565bb884324f617b12130e767c8f9678eff9f1eb364eb5e26b8b656b731ae983",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3024.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3138.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:11 GMT",
+          "received": "2026-12-16T16:58:11.936030+00:00",
+          "sha256": "5c1a48e13c99ff80fd6d49c96f29c820fcad5f2bdd193d6a035952e464f0fff0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3138.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3157.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:35 GMT",
+          "received": "2026-12-16T16:58:36.367233+00:00",
+          "sha256": "9ed4107f45eb227ed4845b43a1ddcfbf00de892956370d52dfb758c6d3b0b587",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3157.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3494.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:20 GMT",
+          "received": "2026-12-16T16:58:21.307622+00:00",
+          "sha256": "de529d018ad332c83031e750c998f7e55305b32a9256f2cc3032469a16a37f45",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3494.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3932.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:18 GMT",
+          "received": "2026-12-16T16:58:19.859618+00:00",
+          "sha256": "65156cb85579f336fb45d2ed5b92e766e22e521e150e919aecd6d9bc511ec0d8",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3932.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "3996.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:24 GMT",
+          "received": "2026-12-16T16:58:24.982437+00:00",
+          "sha256": "e55f8effc8f520a93ab7d307001a4295f75efb33986ff4840ae0f69b1950bf8e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3996.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4004.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:25 GMT",
+          "received": "2026-12-16T16:58:26.581015+00:00",
+          "sha256": "c38d9c2b41529d930c0910bad90840eeee4c69a036420e5f9eee2cc8d2392e5d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4004.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4015.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:15 GMT",
+          "received": "2026-12-16T16:58:16.386434+00:00",
+          "sha256": "1cc5304fe8a7985d9de0a0c7138bd31a8890a25ee09374bfaa04e9130ffa8f99",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4015.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4270.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:21 GMT",
+          "received": "2026-12-16T16:58:22.806646+00:00",
+          "sha256": "e3912f5e1f6a52b17940b274ffac1394063029829db91b6c3c429925f2c32de3",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4270.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4372.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:18 GMT",
+          "received": "2026-12-16T16:58:19.842059+00:00",
+          "sha256": "0a5b326230ad46c9283e2cdfe7e6d1d83553274feb7e303beab4f626c50565df",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4372.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4565.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:44 GMT",
+          "received": "2026-12-16T16:58:44.875694+00:00",
+          "sha256": "dd74e48ab643ccb7430aa06a23e7a28cccfc14cb20ce6f0847eb322c175e979a",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4565.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4578.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:40 GMT",
+          "received": "2026-12-16T16:58:41.031972+00:00",
+          "sha256": "fa9a5baceecbfe8d0410f8f0f93a84cf73d6d4f5807fbbe6d1ce2c7f9c3a7b5f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4578.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4593.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:21 GMT",
+          "received": "2026-12-16T16:58:22.105863+00:00",
+          "sha256": "ccf6c8540c2f2dc5bf33e3c1a64f4ce4e996ab8e7585dc03929517ba6640a1a6",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4593.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4801.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:37 GMT",
+          "received": "2026-12-16T16:58:38.317113+00:00",
+          "sha256": "cd86bca28114a425345089fb195adf3af1cf56fe54dd3eb00752825f16702701",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4801.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4893.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:40 GMT",
+          "received": "2026-12-16T16:58:40.436855+00:00",
+          "sha256": "6ac88c08a8a15a71b8c2f573ed661e41d3e3fe152ec7aee4beac0b10b53fb405",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4893.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "4976.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:08 GMT",
+          "received": "2026-12-16T16:58:09.583917+00:00",
+          "sha256": "7f447bc21891e9a5677c02b1f533c0a54e518636115fbf838cc8ee144a7c3aa2",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/4976.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "5031.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:46 GMT",
+          "received": "2026-12-16T16:58:46.974148+00:00",
+          "sha256": "d36a75eadede381d8d1ca74cabe72af329dfb965c58a3022fc9e387d337233b8",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/5031.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "5101.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:35 GMT",
+          "received": "2026-12-16T16:58:36.206837+00:00",
+          "sha256": "effa0e683dad473fc95de9618da1b1e39cc4904dcdaf757e679328d880e1a490",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/5101.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "5138.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:44 GMT",
+          "received": "2026-12-16T16:58:44.924056+00:00",
+          "sha256": "6bf32e9b0bae8508bd6b4d5bc87f0ed197ac450e67bdb363fabae3cc86ab2499",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/5138.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "5142.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:15 GMT",
+          "received": "2026-12-16T16:58:16.857441+00:00",
+          "sha256": "c7c3321a33b6d3ece7b1c31fea923ed0d144780f171267f7df51a155dc633ce7",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/5142.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "5888.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:14 GMT",
+          "received": "2026-12-16T16:58:14.616373+00:00",
+          "sha256": "bbee759ddd87b002382abb15d5f746afe7653f06d94608cf3169fe65a8b36355",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/5888.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6023.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:09 GMT",
+          "received": "2026-12-16T16:58:10.431465+00:00",
+          "sha256": "26e15868289af20dd1812871cfdab656219d75780a255427e5ab16cacca7e23e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6023.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6167.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:48 GMT",
+          "received": "2026-12-16T16:58:49.237951+00:00",
+          "sha256": "afb32840dfa03f3ef46baab691e96ccc80ab6c5306fa43564a3bd7ed58ff24da",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6167.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6571.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:27 GMT",
+          "received": "2026-12-16T16:58:28.310537+00:00",
+          "sha256": "58096128dd54784f01614402809b3cbd8a00605ac30f49b1e98432d2d099d3cc",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6571.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6620.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:33 GMT",
+          "received": "2026-12-16T16:58:33.763259+00:00",
+          "sha256": "a4482d036dda6939471d9e60fab14c5bf819390fdb10eb04b429cd1e5a3641a9",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6620.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6637.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:24 GMT",
+          "received": "2026-12-16T16:58:25.922718+00:00",
+          "sha256": "a433a1d5d319974aa9046296780d15caa83803116638a4f8aa3fb65b5d6cc6b6",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6637.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "6995.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:15 GMT",
+          "received": "2026-12-16T16:58:16.685924+00:00",
+          "sha256": "0398624ddc4c1bd88f71d1419d2ff49766e3d7385027f4552cfdad8c309f2720",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6995.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7115.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:13 GMT",
+          "received": "2026-12-16T16:58:13.935245+00:00",
+          "sha256": "d26fd4480769f19bb7bcde0c225a0504899a348727ca8708a7ecc343dc79adb6",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7115.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7388.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:17 GMT",
+          "received": "2026-12-16T16:58:18.659604+00:00",
+          "sha256": "6ba8f9049593758b6f3c1f81b75b730acb69534074736fb6dcd2d47297ff7fb0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7388.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7435.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:48 GMT",
+          "received": "2026-12-16T16:58:49.202026+00:00",
+          "sha256": "deebd8f2364c3786d6d0086baef80786d51f3db7ef6991bcbc3b1d8d2ab26e2a",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7435.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7616.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:07 GMT",
+          "received": "2026-12-16T16:58:07.857351+00:00",
+          "sha256": "24a1143ce847a940747323adb83b495b90e2b36c87a19cf8b18c26efbfa79e0e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7616.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7646.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:26 GMT",
+          "received": "2026-12-16T16:58:27.156660+00:00",
+          "sha256": "0c2016da4f1a4082c055b9071c1677b8792a0ef89b50466fb27ffb79189918ff",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7646.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7745.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:13 GMT",
+          "received": "2026-12-16T16:58:14.248347+00:00",
+          "sha256": "4645174ba1eaac908e4684ecad94005629d6750f7763e03773bad2aa23f24665",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7745.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7774.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:42 GMT",
+          "received": "2026-12-16T16:58:42.831331+00:00",
+          "sha256": "c6f5f19ee2d8bd4828e6e0a7d2b706bdfdc9675eb807b5c2606a4124810e45d4",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7774.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7844.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:46 GMT",
+          "received": "2026-12-16T16:58:47.139391+00:00",
+          "sha256": "0da4756e20749c330ea9da1623057fec3abdeb9f9bfba78e45f187f22c186590",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7844.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7957.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:30 GMT",
+          "received": "2026-12-16T16:58:31.377368+00:00",
+          "sha256": "383e6284b3f3c7354d58ad6c81c975f799e1ec19d9b9d34ff78d2ed63ab7435d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7957.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "7971.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:48 GMT",
+          "received": "2026-12-16T16:58:49.528935+00:00",
+          "sha256": "0b28de43c1dbcd77dd306f879abaffba9866e4f063cea4c6246409706393618a",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/7971.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "8111.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:37 GMT",
+          "received": "2026-12-16T16:58:38.441410+00:00",
+          "sha256": "045e37fd757b1de9dffaec605939cc3c70fe6bbdc63f57b52dabac84d64d939e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/8111.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "8154.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:28 GMT",
+          "received": "2026-12-16T16:58:29.521473+00:00",
+          "sha256": "dda4055eccf2a61bc0f26eedda73d228f4653e029bf54896b0ce850e46779f36",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/8154.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "8247.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:28 GMT",
+          "received": "2026-12-16T16:58:29.210787+00:00",
+          "sha256": "f5a0d4b3c2b5bad83fac847d9674d3d14631391f4c7e6836cde4e9e25f1bb188",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/8247.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9201.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:33 GMT",
+          "received": "2026-12-16T16:58:33.890466+00:00",
+          "sha256": "2c9564476bae31d02d1e855e1489b7c3020aaad03091b8aa0d11bbd7ee0888e3",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9201.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9342.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:23 GMT",
+          "received": "2026-12-16T16:58:24.246932+00:00",
+          "sha256": "a3ee5f91b94cf379ac8a9f77ee077fdb5c18894c33eb8f361ca1b2f1048d9644",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9342.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9502.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:41 GMT",
+          "received": "2026-12-16T16:58:42.719678+00:00",
+          "sha256": "297b1b64217d6f122464007f2c23895f9c4cb5b3c05f604caf5b07a99dd48952",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9502.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9720.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:07 GMT",
+          "received": "2026-12-16T16:58:08.221518+00:00",
+          "sha256": "3667de562a357c113b7604f04688bd7c8b5c484936c73d96ea01b9cec5f8fdc7",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9720.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "9978.T.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:35 GMT",
+          "received": "2026-12-16T16:58:35.943128+00:00",
+          "sha256": "17092b02ec1667bd242384ecd0eaee82f4318a2c9f7471ad3d1f923eccb74063",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/9978.T?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "jpx202501": {
+          "received": "2026-12-16T15:49:04.323229+00:00",
+          "sha256": "09cfb2473a15fa3f5f8b6838b32711917d172d98a36db9b57a2a3d011e1741e9",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000000m4xf-att/st_202501.pdf"
+        },
+        "jpx202502": {
+          "received": "2026-12-16T15:49:16.438188+00:00",
+          "sha256": "25a2966d6667e45df353e54f5217c2f5fd9a41c94f036a6ff1b6682255ea4daa",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq00000108rl-att/st_202502.pdf"
+        },
+        "jpx202503": {
+          "received": "2026-12-16T15:48:55.436734+00:00",
+          "sha256": "3da0b1cf0469dab121782bf358960be62e0cbe532a2ba77de164b5916f271fee",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq0000013qhd-att/st_202503.pdf"
+        },
+        "jpx202504": {
+          "received": "2026-12-16T15:48:50.417823+00:00",
+          "sha256": "d53ad1bd5080199a79872845aec79c0b4d95c3b1fee80cc3189a6a3f3f9275a5",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001g42r-att/st_202504.pdf"
+        },
+        "jpx202505": {
+          "received": "2026-12-16T15:48:45.691750+00:00",
+          "sha256": "0bd8203c81af1bd9b54fd1792e7068f0f5aa6358f9b5f9a4e353d4efdcf5741d",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001npcy-att/st_202505.pdf"
+        },
+        "jpx202506": {
+          "received": "2026-12-16T15:48:37.414296+00:00",
+          "sha256": "45fd583ee3acbe1f2fc4e2f22cb72a3d775dbf2fbf2c52aa4fb6260dcab23caf",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001rcoc-att/st_202506.pdf"
+        },
+        "jpx202507": {
+          "received": "2026-12-16T15:48:34.256754+00:00",
+          "sha256": "888ea568e5e95936ffe6df872dc48d2483be9a00a5176e8b9c30561a53ffb212",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001v8kp-att/st_202507.pdf"
+        },
+        "jpx202508": {
+          "received": "2026-12-16T15:48:21.163482+00:00",
+          "sha256": "b3fed01c727d845005ddf07edd3fe3f30dc722a0d60ae36d45c3ce68579ae0e5",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq00000250yh-att/st_202508.pdf"
+        },
+        "jpx202509": {
+          "received": "2026-12-16T15:48:16.023466+00:00",
+          "sha256": "7cebfc1c152515dabd00ea618d069606bd24d49188037d6345390140b64bb23e",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq0000028moh-att/st_202509.pdf"
+        },
+        "jpx202510": {
+          "received": "2026-12-16T15:48:02.178594+00:00",
+          "sha256": "30e7da67cd03a4a2cbded481d28dcc21e0bb70b13463734850336e25149f1589",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi0000003gpq-att/st_202510.pdf"
+        },
+        "jpx202511": {
+          "received": "2026-12-16T15:52:33.311418+00:00",
+          "sha256": "d2c76c53f941b2955ee36b4e9a8bb54148c4c80866b3abb09ef25ed9ecb98b28",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000b8iv-att/st_202511.pdf"
+        },
+        "jpx202512": {
+          "received": "2026-12-16T15:47:48.986306+00:00",
+          "sha256": "634b007f13b999dd7ef3517bc193eba949e3583595f84d76309185a3da28b246",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000ldqt-att/st_202512.pdf"
+        },
+        "jpx202601": {
+          "received": "2026-12-16T15:47:33.722177+00:00",
+          "sha256": "799c634d0edb2570e22bf2a4f4f992611ab83e996ae32b3d7d6b266d27e1d6ec",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000qwo2-att/st_202601.pdf"
+        },
+        "jpx202602": {
+          "received": "2026-12-16T15:47:20.614762+00:00",
+          "sha256": "13ffcb5a46573e2740ff644a76613757f778ef8eb6f1db3b836d2358a5f39c66",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000ut94-att/st_202602.pdf"
+        },
+        "jpx202603": {
+          "received": "2026-12-16T15:48:18.413712+00:00",
+          "sha256": "81d0ca36a3b00f2edab291ea506d12e38752af948b2930f077c386a81418a2b3",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi00000154re-att/st_202603.pdf"
+        },
+        "jpx202604": {
+          "received": "2026-12-16T15:47:02.879596+00:00",
+          "sha256": "4ebc8fcc9331a3ba165a3d719f245116326326e5dd393242d13c1facc7e88013",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000001dgdg-att/st_202604.pdf"
+        },
+        "jpx202605": {
+          "received": "2026-12-16T15:47:00.721944+00:00",
+          "sha256": "b0c279a3fd23c42671e9dcb93281d8d3f9b998f32027531a2ce4e53babd229ce",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000001pn71-att/st_202605.pdf"
+        },
+        "jpx202606": {
+          "received": "2026-12-16T15:47:47.613378+00:00",
+          "sha256": "a0dea632ae68a19e8b90aaa5f3a59bfdd21d63c3cdc364a31999b6955420f3c2",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000001vdhm-att/st_202606.pdf"
+        },
+        "jpx202607": {
+          "received": "2026-12-16T15:46:03.387432+00:00",
+          "sha256": "5f9685402638c5412956dcee41bf4c18d1fe50ec35d124980f2bb9490c7dbfd9",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi0000025drn-att/st_202607.pdf"
+        },
+        "jpx202608": {
+          "received": "2026-12-16T15:46:35.236778+00:00",
+          "sha256": "5aca0b42f68801017ff7aec18714d4cadf84df3c322cadc1a8001cd1c7eae8f6",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000002b6op-att/st_202608.pdf"
+        },
+        "jpx202609": {
+          "received": "2026-12-16T15:46:06.419953+00:00",
+          "sha256": "e36a28c1711b45508b8afbac46b8fe112cb3f94e8c9dc270e51d592130048e9f",
+          "url": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000002ly6h-att/st_202609.pdf"
+        }
+      },
+      "same_baseline": true,
+      "sources": [
+        "https://www.jpx.co.jp/english/equities/trading/domestic/06.html",
+        "https://www.jpx.co.jp/english/equities/improvements/unit/",
+        "https://nextfunds.jp/news/2026/pd_260330a.html"
+      ],
+      "supported_basis": "JPX 个股月表首末价及有成交日数"
+    },
+    "KR": {
+      "baseline": "69b40b142e8d37018db8b25e2cbf0749a8c8dfae230e7b5f910364bd55219ffe",
+      "benchmark": "069500.KS",
+      "coverage": {
+        "aligned_match": 21551,
+        "dividends": 80,
+        "frozen_match": 22990,
+        "other_match": 21127,
+        "other_rows": 22989,
+        "rows": 22990,
+        "splits": 12
+      },
+      "event_feeds": 56,
+      "exits": {
+        "005390.KS": {
+          "after": 0,
+          "cut": "2025-09-30",
+          "last": "2025-09-29",
+          "paired": false
+        },
+        "010620.KS": {
+          "after": 0,
+          "cut": "2025-12-15",
+          "last": "2025-11-26",
+          "paired": false
+        },
+        "012600.KS": {
+          "after": 0,
+          "cut": "2025-05-27",
+          "last": "2025-05-26",
+          "paired": false
+        },
+        "019440.KS": {
+          "after": 0,
+          "cut": "2026-02-12",
+          "last": "2026-01-21",
+          "paired": false
+        },
+        "450140.KS": {
+          "after": 0,
+          "cut": "2026-01-07",
+          "last": "2025-12-12",
+          "paired": false
+        }
+      },
+      "members": 60,
+      "monthly": null,
+      "periods": {
+        "early": {
+          "action_windows": 4,
+          "after_screen": -2.377319,
+          "benchmark_dividends": 26,
+          "benchmark_splits": 0,
+          "check_sha256": "29ce754e54cf80ba57547375a5906a1ae0c49d0511bacd038eab440a0737183a",
+          "dividend_net": -0.424799,
+          "dividend_windows": 4,
+          "excess": -2.720427,
+          "exit_count": 8,
+          "exit_price_excess": -2.506951,
+          "expanded_count": 91,
+          "expanded_price_excess": -2.502072,
+          "fee_net": -0.503393,
+          "limit_risk": 0,
+          "ordinary_net": -0.353849,
+          "original_excess": -2.502072,
+          "paired": 83,
+          "priced": 91,
+          "raw_supported": 0,
+          "screen_count": 77,
+          "signals": 102,
+          "split_windows": 0,
+          "stress_net": -0.822297,
+          "supported": 77,
+          "unpaired": {
+            "005390.KS": 3,
+            "010620.KS": 1,
+            "019440.KS": 4
+          }
+        },
+        "late": {
+          "action_windows": 4,
+          "after_screen": -7.504676,
+          "benchmark_dividends": 15,
+          "benchmark_splits": 0,
+          "check_sha256": "8ee0d94f35640c2199e47450c53bb1b7aafff2e7f2c962bba04b1807e2de1ade",
+          "dividend_net": -1.697824,
+          "dividend_windows": 4,
+          "excess": -6.973554,
+          "exit_count": 0,
+          "exit_price_excess": null,
+          "expanded_count": 36,
+          "expanded_price_excess": -6.818647,
+          "fee_net": -1.831588,
+          "limit_risk": 0,
+          "ordinary_net": -1.634759,
+          "original_excess": -6.818647,
+          "paired": 36,
+          "priced": 36,
+          "raw_supported": 0,
+          "screen_count": 30,
+          "signals": 52,
+          "split_windows": 0,
+          "stress_net": -2.090177,
+          "supported": 30,
+          "unpaired": {}
+        }
+      },
+      "receipts": {
+        "000640.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:11 GMT",
+          "received": "2026-12-16T16:59:12.404050+00:00",
+          "sha256": "12563c53a4bf76eab21e3a6ee11001d9d4d1d5e143dd8a3ea28c33c43cdd497b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/000640.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "000640.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:23 GMT",
+          "received": "2026-12-16T15:04:24.768821+00:00",
+          "sha256": "e547841d01457f2d9325e19974345fc445f59173ab39b7b30d1727e8382d5c02",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=000640&timeframe=day&count=1100&requestType=0"
+        },
+        "000650.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:57 GMT",
+          "received": "2026-12-16T16:58:58.048844+00:00",
+          "sha256": "caaccd36e58221cbce67507bf9f8760a752384e24c0f2f8a9d25eaa2b0bd4ddb",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/000650.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "000650.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:55 GMT",
+          "received": "2026-12-16T15:03:55.909181+00:00",
+          "sha256": "b6765b51dfdbb954f05423733cf0e2b3af03a23b558d7802f6739826e5cb9372",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=000650&timeframe=day&count=1100&requestType=0"
+        },
+        "000860.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:18 GMT",
+          "received": "2026-12-16T16:59:19.833221+00:00",
+          "sha256": "e2fdf3d5fbc12a51b2033b082d69c1d5226d64337f81743d249ecdf93761fa30",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/000860.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "000860.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:41 GMT",
+          "received": "2026-12-16T15:04:42.643977+00:00",
+          "sha256": "72566aae00493e8750a51183d96ab4268dd3acad09b4fd83c0ada9b533e8f2e4",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=000860&timeframe=day&count=1100&requestType=0"
+        },
+        "000950.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:28 GMT",
+          "received": "2026-12-16T16:59:28.976642+00:00",
+          "sha256": "03d0721dc6c838b93350c043ba2df7209cea9ed7b095b98e157fe0fb840c6aed",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/000950.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "000950.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:53 GMT",
+          "received": "2026-12-16T15:04:54.845052+00:00",
+          "sha256": "2ac5fa17cf29843aef3b018712fe7dc2369b4426340222e5a1a695b2039843b8",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=000950&timeframe=day&count=1100&requestType=0"
+        },
+        "001940.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:06 GMT",
+          "received": "2026-12-16T16:59:06.877420+00:00",
+          "sha256": "f0614bebd2be31a591a7e552eefa9cb5598681fc4607f8838df4b273c22a988c",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/001940.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "001940.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:10 GMT",
+          "received": "2026-12-16T15:04:16.247986+00:00",
+          "sha256": "735bc272a4fcda2a5d58cbe54bfe9c7969b12832a51e57ae94cd4fd7ae0dee84",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=001940&timeframe=day&count=1100&requestType=0"
+        },
+        "002210.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:15 GMT",
+          "received": "2026-12-16T16:59:15.823301+00:00",
+          "sha256": "ea6b5585c2474162cb7afe7dd2aec808e1f88286fdb425e63545ab8bdf8853bb",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/002210.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "002210.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:33 GMT",
+          "received": "2026-12-16T15:04:35.482881+00:00",
+          "sha256": "ee0fae56acfb62a5b11f54c815cbbce142399516a7ea2cfb6b6b8b5fe58647bd",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=002210&timeframe=day&count=1100&requestType=0"
+        },
+        "003090.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:07 GMT",
+          "received": "2026-12-16T16:59:08.030988+00:00",
+          "sha256": "80620031b997d01517f278617bb547a97a59bca0a4b00d49139b0764094fa3df",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/003090.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "003090.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:11 GMT",
+          "received": "2026-12-16T15:04:12.638926+00:00",
+          "sha256": "4b055176aac58760886cd886152765f8aaca0a9179b95ee0f10bc663535cadee",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=003090&timeframe=day&count=1100&requestType=0"
+        },
+        "003650.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:29 GMT",
+          "received": "2026-12-16T16:59:29.975162+00:00",
+          "sha256": "481e3135a1fe459bb22ddb2e580a42038db1488692ea61bb1dd71d5c2694e24f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/003650.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "003650.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:53 GMT",
+          "received": "2026-12-16T15:05:00.447904+00:00",
+          "sha256": "e5555bc566aff1850458b4ce1d9bbe66e9aea84378033303ffbb336a48631cd7",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=003650&timeframe=day&count=1100&requestType=0"
+        },
+        "004140.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:09 GMT",
+          "received": "2026-12-16T16:59:10.263420+00:00",
+          "sha256": "730f88d4a7cdc87ebc02066a450fbe8c90c214c8720a24c2ef2ef397ab951e94",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/004140.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "004140.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:17 GMT",
+          "received": "2026-12-16T15:04:24.565572+00:00",
+          "sha256": "be50da5d23dc3132f4e40f925db970786919e3c56ec6ce818be7af125449dc98",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=004140&timeframe=day&count=1100&requestType=0"
+        },
+        "004490.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:57 GMT",
+          "received": "2026-12-16T16:58:58.205812+00:00",
+          "sha256": "2aac11c7d469abdc3c729da5d24106dd8ee9550ba2e61a6e74f33f06b3793cd3",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/004490.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "004490.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:54 GMT",
+          "received": "2026-12-16T15:03:55.331720+00:00",
+          "sha256": "0b36624e34b64ace08843fc55b3bcb2ca259f1f5839a8a573e54004e3fc11d11",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=004490&timeframe=day&count=1100&requestType=0"
+        },
+        "004970.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:52 GMT",
+          "received": "2026-12-16T16:58:53.618222+00:00",
+          "sha256": "e42a7ae918ebd76f3726d9b438bdd81acf6b7d227055f352869a629ab19c2f0c",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/004970.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "004970.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:48 GMT",
+          "received": "2026-12-16T15:03:49.351469+00:00",
+          "sha256": "fca38afceb38ca05ce9ad479d4d3658b499f71ddc5af78eea5d4aca3b3eccb52",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=004970&timeframe=day&count=1100&requestType=0"
+        },
+        "005440.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:57 GMT",
+          "received": "2026-12-16T16:58:58.684362+00:00",
+          "sha256": "ee650a87dbdc545aa3761322d37ec3cefd4a86b6bdac6af7f172edf7d73346af",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/005440.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "005440.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:54 GMT",
+          "received": "2026-12-16T15:03:55.473041+00:00",
+          "sha256": "f3f9c362404df7280e5e1c6134de53570a6a55bdc22ec1dd2e325616e3907597",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=005440&timeframe=day&count=1100&requestType=0"
+        },
+        "005720.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:10 GMT",
+          "received": "2026-12-16T16:59:11.224940+00:00",
+          "sha256": "cccafe116bbfe27837e3d9d024ad06371f439a7bdacfa142f6a24634bd86201d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/005720.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "005720.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:05:24 GMT",
+          "received": "2026-12-16T15:05:27.741290+00:00",
+          "sha256": "ade9e4a3ea79b34587d1d22b127dfc127d023e63a284c6003c7ca3acf95581b5",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=005720&timeframe=day&count=1100&requestType=0"
+        },
+        "005830.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:00 GMT",
+          "received": "2026-12-16T16:59:00.735723+00:00",
+          "sha256": "6ac052c3308ce10df36a91f877d8276f0231846d0562b40adc08441af7754cb9",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/005830.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "005830.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:58 GMT",
+          "received": "2026-12-16T15:04:03.674996+00:00",
+          "sha256": "97910a94a9f754b89b95205f452b4948521957888067bd3bacf233f0aaad6d70",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=005830&timeframe=day&count=1100&requestType=0"
+        },
+        "005950.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:25 GMT",
+          "received": "2026-12-16T16:59:26.729520+00:00",
+          "sha256": "67fc61a9498a6c57779777a56d1549f48d35529208e1294a2c83c3f42fbe6d4d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/005950.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "005950.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:49 GMT",
+          "received": "2026-12-16T15:04:51.758971+00:00",
+          "sha256": "40fd958bf7f71ecf6cb5bb4b6a1b0ba55fe9a8b9108568c7843ccc9879f8536c",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=005950&timeframe=day&count=1100&requestType=0"
+        },
+        "006340.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:12 GMT",
+          "received": "2026-12-16T16:59:13.536805+00:00",
+          "sha256": "8d16d69cc3fb0eb9f81bad0d7a1aba66890edd09ee4629c1ca52443c7559b150",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/006340.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "006340.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:26 GMT",
+          "received": "2026-12-16T15:04:28.464999+00:00",
+          "sha256": "a43995ba796e7526886a37dd1d65e63b9742cc013ad29182d0f398a8bc38d0e6",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=006340&timeframe=day&count=1100&requestType=0"
+        },
+        "006570.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:22 GMT",
+          "received": "2026-12-16T16:59:22.981081+00:00",
+          "sha256": "2e102d46b8d5fef427c24c5f1dcb37137cff4e44f6ed53cf67ffede491957d95",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/006570.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "006570.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:44 GMT",
+          "received": "2026-12-16T15:04:45.674036+00:00",
+          "sha256": "828b0a3619385eab6aef4fb30b81a89e11f556d895ed7fb4d973e2cfae26eda3",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=006570&timeframe=day&count=1100&requestType=0"
+        },
+        "006650.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:30 GMT",
+          "received": "2026-12-16T16:59:31.361768+00:00",
+          "sha256": "66587dea1de976c01857746a0b20b55a643fdaeaeb95ebd372dd11962b23d2b5",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/006650.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "006650.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:57 GMT",
+          "received": "2026-12-16T15:04:59.542823+00:00",
+          "sha256": "d0df5f1eb18c751b89711caad68a11db2736c067cd055d875f6e2acb614b81a6",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=006650&timeframe=day&count=1100&requestType=0"
+        },
+        "007590.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:55 GMT",
+          "received": "2026-12-16T16:58:55.851493+00:00",
+          "sha256": "8fbd050bb0a959f7525823bb61f6a4053e52d9b2287b32a3cccd7d2841e4aecc",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/007590.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "007590.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:51 GMT",
+          "received": "2026-12-16T15:03:53.154384+00:00",
+          "sha256": "5483162f5abf99cbdea0ea4461176d7ef71eb109da28a4cc2a9e02147f744264",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=007590&timeframe=day&count=1100&requestType=0"
+        },
+        "008930.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:50 GMT",
+          "received": "2026-12-16T16:58:51.577415+00:00",
+          "sha256": "2290b17f90f80705dc334756f170c5de009f2be7fda4001acfed646592f97057",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/008930.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "008930.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:41 GMT",
+          "received": "2026-12-16T15:03:45.936756+00:00",
+          "sha256": "aed2e431d527b08dd9212351cb70b6c9ce459ce2609cc186c6fb3f713c446ed8",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=008930&timeframe=day&count=1100&requestType=0"
+        },
+        "009270.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:28 GMT",
+          "received": "2026-12-16T16:59:29.908570+00:00",
+          "sha256": "b2f7e55f1d2f0101ae0febcc0b25650aa8679adcac870f3411935a808f5dd75b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/009270.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "009270.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:54 GMT",
+          "received": "2026-12-16T15:04:55.812577+00:00",
+          "sha256": "a1f83eb642d0c7670722a8a01d39b72da5df2b2b14b626c2b310c093271306f6",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=009270&timeframe=day&count=1100&requestType=0"
+        },
+        "009310.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:16 GMT",
+          "received": "2026-12-16T16:59:17.161222+00:00",
+          "sha256": "8e7151a88eea2b2f6387c3c7afeb98ece165303192625bbc044c403b4732253b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/009310.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "009310.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:36 GMT",
+          "received": "2026-12-16T15:04:38.678032+00:00",
+          "sha256": "5adc8eddd3bfd1d0fa3e2d3119834fcdb46eb98f7b95d04a400b382a81a35f20",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=009310&timeframe=day&count=1100&requestType=0"
+        },
+        "010130.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:23 GMT",
+          "received": "2026-12-16T16:59:25.215560+00:00",
+          "sha256": "899eda57dbaba76033fcfa2444ca17606910971ea88b9d5e4919a259b3cb231b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/010130.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "010130.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:47 GMT",
+          "received": "2026-12-16T15:04:48.677371+00:00",
+          "sha256": "5a6f6c60d8ff162401c9567868b8485afb231d45254c391053e5e1650a019b2e",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=010130&timeframe=day&count=1100&requestType=0"
+        },
+        "010780.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:17 GMT",
+          "received": "2026-12-16T16:59:18.277553+00:00",
+          "sha256": "95b3ab49bd26a197a24ecd1143c16de131d95dc3796d13dc35949e6d0d74b191",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/010780.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "010780.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:38 GMT",
+          "received": "2026-12-16T15:04:39.733296+00:00",
+          "sha256": "9ff0c20a1c5c182c34f37110114cebfacc0c8cb79a4d90775e5f590be8bec998",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=010780&timeframe=day&count=1100&requestType=0"
+        },
+        "011280.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:06 GMT",
+          "received": "2026-12-16T16:59:06.772993+00:00",
+          "sha256": "6c452f24cc72ffd78a1d40ca046454bac58db2cb2c09bad5d1a00fcf8f4d2de0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/011280.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "011280.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:08 GMT",
+          "received": "2026-12-16T15:04:11.613438+00:00",
+          "sha256": "5a03820352227ff390dd371d08037e4c5102818be36536876bc68d90c794cecc",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=011280&timeframe=day&count=1100&requestType=0"
+        },
+        "012160.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:10 GMT",
+          "received": "2026-12-16T16:59:11.200594+00:00",
+          "sha256": "990bcc528b079c47f8217a978b6e4c1ee47c0955cee20accffdb35c1d2e31fc2",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/012160.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "012160.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:20 GMT",
+          "received": "2026-12-16T15:04:21.320666+00:00",
+          "sha256": "4a86804e83cc0ec1f4b980094a8ff56e0cc1f7e06ec8ff05ee95e0b9c712b5c4",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=012160&timeframe=day&count=1100&requestType=0"
+        },
+        "012610.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:23 GMT",
+          "received": "2026-12-16T16:59:24.331674+00:00",
+          "sha256": "51c480e5bdd776b50dff134f96f7eccab24030295bb01292e870a87a132dfbd0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/012610.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "012610.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:46 GMT",
+          "received": "2026-12-16T15:04:48.294464+00:00",
+          "sha256": "416de7c1f321349c41900c15f739d4abcbee44e18657f193b492d08c80b88be2",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=012610&timeframe=day&count=1100&requestType=0"
+        },
+        "015890.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:02 GMT",
+          "received": "2026-12-16T16:59:02.782597+00:00",
+          "sha256": "5e047e5f58ab5f8d304b0023d34cf1e97409407e4e148c69c4e855ff6f6c7cd7",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/015890.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "015890.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:03 GMT",
+          "received": "2026-12-16T15:04:03.993601+00:00",
+          "sha256": "48ae36c4b83645e4d645f56db4dacfe64582807bd42fc14714bfdf8ddbd8c3bc",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=015890&timeframe=day&count=1100&requestType=0"
+        },
+        "016580.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:24 GMT",
+          "received": "2026-12-16T16:59:25.174273+00:00",
+          "sha256": "4f9c43d167e961e7bc0d01d41a1e5c0777c8742013b1b0cf7c8fc649d5caeeaf",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/016580.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "016580.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:48 GMT",
+          "received": "2026-12-16T15:04:49.519098+00:00",
+          "sha256": "4988f0feb136916a0b25465a8c0071e414d60a673a22e17e1e706e02e21508b1",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=016580&timeframe=day&count=1100&requestType=0"
+        },
+        "016590.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:19 GMT",
+          "received": "2026-12-16T16:59:20.684470+00:00",
+          "sha256": "2bdb7985adc97ccf0c14e735dc7bb467b838c806d3e60b210b072462fef6f047",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/016590.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "016590.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:40 GMT",
+          "received": "2026-12-16T15:04:41.476992+00:00",
+          "sha256": "5f92b5604934f4c6ddd2ff694a708d1b1ae1c45ecd9edab8b65baf49947e7b4e",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=016590&timeframe=day&count=1100&requestType=0"
+        },
+        "018250.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:14 GMT",
+          "received": "2026-12-16T16:59:15.865097+00:00",
+          "sha256": "63c45202d794c9f68dc311356d144bc8b53ecc4d82c79376f1200df9766f04a1",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/018250.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "018250.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:35 GMT",
+          "received": "2026-12-16T15:04:36.615911+00:00",
+          "sha256": "5c6ca33887448347c9ecdcc82331aa531bfb8b7eec10c351273e6aec64497784",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=018250&timeframe=day&count=1100&requestType=0"
+        },
+        "019490.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:04 GMT",
+          "received": "2026-12-16T16:59:04.638886+00:00",
+          "sha256": "da4042fd426b06bba4938298adcdd49b5de9febe3f68496b030bba1b2f735b42",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/019490.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "019490.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:05 GMT",
+          "received": "2026-12-16T15:04:06.091197+00:00",
+          "sha256": "ceafdc02596ce3c78efd76d51006dc74dce0e883c98313d4a9ec04a43ac738cb",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=019490&timeframe=day&count=1100&requestType=0"
+        },
+        "020560.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:04 GMT",
+          "received": "2026-12-16T16:59:04.729478+00:00",
+          "sha256": "9c55bad0e566f778f57c7d1ba3c1d71220735304d20163b0c704d1ca1f575778",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/020560.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "020560.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:06 GMT",
+          "received": "2026-12-16T15:04:09.115427+00:00",
+          "sha256": "f2377d96ad39023d0da24669905a20a0bcc0d6a6412e4b573d0bae95b96e7cae",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=020560&timeframe=day&count=1100&requestType=0"
+        },
+        "023450.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:13 GMT",
+          "received": "2026-12-16T16:59:14.640036+00:00",
+          "sha256": "92f45acb238899f708e0b415ca6293ffa5e732a1e2ef844d793dbe99af3ccdb0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/023450.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "023450.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:31 GMT",
+          "received": "2026-12-16T15:04:33.590770+00:00",
+          "sha256": "d72c35b191b6b9dd64399007b46015a14317dd212e2de9af7b0ed4b7e8073a26",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=023450&timeframe=day&count=1100&requestType=0"
+        },
+        "028050.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:26 GMT",
+          "received": "2026-12-16T16:59:27.483719+00:00",
+          "sha256": "b6caa115ba91e0d5c9d345e1869005a7ef535c720eb21aba1293c7f2098b74d1",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/028050.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "028050.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:50 GMT",
+          "received": "2026-12-16T15:04:51.750768+00:00",
+          "sha256": "473971d100cc5f3da94b43b53719729b652e22c54b5fecf70e3b9652a9dc2ca0",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=028050&timeframe=day&count=1100&requestType=0"
+        },
+        "029530.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:17 GMT",
+          "received": "2026-12-16T16:59:18.357449+00:00",
+          "sha256": "5973d0fb17a2e817593f29c7bc07f7c46ac0004b5eadcd47a1ee10e6854a8d4e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/029530.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "029530.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:37 GMT",
+          "received": "2026-12-16T15:04:38.552166+00:00",
+          "sha256": "e8bf658a6c02b8d492c1c252186c25d6d0fcce32889449d9eb0ca0eace268766",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=029530&timeframe=day&count=1100&requestType=0"
+        },
+        "034220.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:50 GMT",
+          "received": "2026-12-16T16:58:51.510207+00:00",
+          "sha256": "e2357db01e25b39d6cfaa97f96b72e1abaa2a7b7fc8e2246a00402a53b7bf58a",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/034220.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "034220.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:40 GMT",
+          "received": "2026-12-16T15:03:41.576795+00:00",
+          "sha256": "610022700aa5b807c131261c18f73042dab11d3a9b449eb2cc0827bda8bf77a8",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=034220&timeframe=day&count=1100&requestType=0"
+        },
+        "035250.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:01 GMT",
+          "received": "2026-12-16T16:59:02.436560+00:00",
+          "sha256": "7b3eb647b75409bffe1ab5245ff00e8e71131e3203308e89ed0ed61e1eb20fd1",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/035250.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "035250.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:00 GMT",
+          "received": "2026-12-16T15:04:05.451864+00:00",
+          "sha256": "859602e1bec8a3a9ceb995f5b5d414022a12147c24bdd7e888620ab6f7e230ef",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=035250&timeframe=day&count=1100&requestType=0"
+        },
+        "052690.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:55 GMT",
+          "received": "2026-12-16T16:58:55.839258+00:00",
+          "sha256": "7e3b0e7858f7deb901ebc2aa0a6f71f50c8427fe635bd8fe4251df6240b7b3f0",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/052690.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "052690.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:48 GMT",
+          "received": "2026-12-16T15:03:52.602079+00:00",
+          "sha256": "b7774bde623017119e6bbf04cbd6bbffb3008d1e44f61dcd982da1886ce6d4dd",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=052690&timeframe=day&count=1100&requestType=0"
+        },
+        "068270.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:31 GMT",
+          "received": "2026-12-16T16:59:32.501958+00:00",
+          "sha256": "bcd36e7871dfcf19e7fd3b9d77b47922f26c9fd47067e525df9d706a75d1532a",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/068270.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "068270.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:57 GMT",
+          "received": "2026-12-16T15:04:58.961183+00:00",
+          "sha256": "acd8bc43f94dd91ddca4675e3e95e81c5faff215e08f16a1906a4c053de24813",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=068270&timeframe=day&count=1100&requestType=0"
+        },
+        "069500.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:50 GMT",
+          "received": "2026-12-16T16:58:51.347250+00:00",
+          "sha256": "6499dede489384fb28ccacb461aade8282e3ece2d19888e2500d42110227b708",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/069500.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "069500.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:39 GMT",
+          "received": "2026-12-16T15:03:46.017008+00:00",
+          "sha256": "9f63a46b022c2e0203548c434beba7226bd797d3e0113ff803c632b0bcc6275c",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=069500&timeframe=day&count=1100&requestType=0"
+        },
+        "069640.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:59 GMT",
+          "received": "2026-12-16T16:59:00.565586+00:00",
+          "sha256": "f83f6603ef6b1650ae5f9f564de7b9d049d770a048b9885a74677cf2234b1e51",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/069640.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "069640.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:57 GMT",
+          "received": "2026-12-16T15:03:58.334126+00:00",
+          "sha256": "bbb09a6d2073950407ee80fb326326ee2a0ede0d94a9ffb91640752fe868c0cf",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=069640&timeframe=day&count=1100&requestType=0"
+        },
+        "120110.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:08 GMT",
+          "received": "2026-12-16T16:59:09.256665+00:00",
+          "sha256": "3b7a13d141d0fee82f0c2b8b451b50720adba078a3695f56ae812e881bcf9cc1",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/120110.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "120110.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:14 GMT",
+          "received": "2026-12-16T15:04:16.281504+00:00",
+          "sha256": "298dfd2cd45d69a4cba8c31fe50d882ae59483d4cb5261c56a60fee818fcc63f",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=120110&timeframe=day&count=1100&requestType=0"
+        },
+        "126560.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:12 GMT",
+          "received": "2026-12-16T16:59:13.542523+00:00",
+          "sha256": "337b27d8f24e14fdc60943b38b23cb33587caf65a042b96aa937aed9874b4980",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/126560.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "126560.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:26 GMT",
+          "received": "2026-12-16T15:04:31.536727+00:00",
+          "sha256": "dfa9323ad1c04e8bdd0cb7b013a95e61237e6923cf334424f4556e22daef3df1",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=126560&timeframe=day&count=1100&requestType=0"
+        },
+        "161390.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:26 GMT",
+          "received": "2026-12-16T16:59:27.688451+00:00",
+          "sha256": "99eeee21a7c9add4de923667a1fa347e8f6b99fbdef9b32d8bb635af78a833a4",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/161390.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "161390.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:51 GMT",
+          "received": "2026-12-16T15:04:52.924322+00:00",
+          "sha256": "a7349f79c0e79268cdb450defada7841af6edb9b0800d6d21b94e979b4caf018",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=161390&timeframe=day&count=1100&requestType=0"
+        },
+        "170900.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:08 GMT",
+          "received": "2026-12-16T16:59:09.022255+00:00",
+          "sha256": "aa26595ad8edad3ed6c02443ea37b5d051e35afa3b1f7d0139d0b33b5c4bb6b6",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/170900.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "170900.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:13 GMT",
+          "received": "2026-12-16T15:04:14.700070+00:00",
+          "sha256": "7a88368f7f9a0095ceab48f2f9dd684b7a38d8a8eb7051c0fe5edb68c3122283",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=170900&timeframe=day&count=1100&requestType=0"
+        },
+        "248170.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:52 GMT",
+          "received": "2026-12-16T16:58:53.673410+00:00",
+          "sha256": "1a46560fb87337a00b5847122975cdd6077792593d0332c78bc8cdffd357856e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/248170.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "248170.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:46 GMT",
+          "received": "2026-12-16T15:03:48.563069+00:00",
+          "sha256": "ea67cb1a8ce505d87e2e6a730060e365450a4af4dd681a174bfe024bba6f94dd",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=248170&timeframe=day&count=1100&requestType=0"
+        },
+        "284740.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:19 GMT",
+          "received": "2026-12-16T16:59:20.264226+00:00",
+          "sha256": "9da4cf3fcdc734e8e20d60df63443d1bf436018af2dca0a83e7726430d25e377",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/284740.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "284740.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:41 GMT",
+          "received": "2026-12-16T15:04:42.830713+00:00",
+          "sha256": "96bf90717d6a75f831175a92970f228653b8f14b02e98c9f7b2157b9fbfb88a6",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=284740&timeframe=day&count=1100&requestType=0"
+        },
+        "317400.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:04 GMT",
+          "received": "2026-12-16T16:59:05.363169+00:00",
+          "sha256": "9cf6f3a5c98934d07442ec1bc7923e4a804d0b16e4b22c6d2e18b3d8fa897328",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/317400.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "317400.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:07 GMT",
+          "received": "2026-12-16T15:04:08.200336+00:00",
+          "sha256": "c46199ce85f96f471ddf759b6fcfb8871519418185bb9552cf240bbff6ba3331",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=317400&timeframe=day&count=1100&requestType=0"
+        },
+        "326030.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:21 GMT",
+          "received": "2026-12-16T16:59:22.458867+00:00",
+          "sha256": "928e0518815e11e526a1f90705c9a597f0237713468b7203c631c4afcb5e856d",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/326030.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "326030.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:44 GMT",
+          "received": "2026-12-16T15:04:45.679632+00:00",
+          "sha256": "308dfa462c8a35f86b5388272001caee99af9afb49db09abe280e1089f151f88",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=326030&timeframe=day&count=1100&requestType=0"
+        },
+        "338100.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:31 GMT",
+          "received": "2026-12-16T16:59:32.735282+00:00",
+          "sha256": "777c2fcafd8685f3eb9cef6b376d909385f89d3b8b4a9a309f5165b68e344404",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/338100.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "338100.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:05:00 GMT",
+          "received": "2026-12-16T15:05:01.894626+00:00",
+          "sha256": "8585afd1bb5c54d36e71ab878f974b211d5b4d0ea4723a3c8e44cc2a88f8530c",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=338100&timeframe=day&count=1100&requestType=0"
+        },
+        "353200.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:59 GMT",
+          "received": "2026-12-16T16:59:00.205678+00:00",
+          "sha256": "9e5666b8c820dd733d821f6547a7508b818fe75cd87cb1170012d28101a388ad",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/353200.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "353200.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:57 GMT",
+          "received": "2026-12-16T15:03:58.222399+00:00",
+          "sha256": "8efb68a50e04969559945cfdc7ea5fd08e8c5383db39afeeb626a8e01b9caea1",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=353200&timeframe=day&count=1100&requestType=0"
+        },
+        "357120.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:54 GMT",
+          "received": "2026-12-16T16:58:55.836745+00:00",
+          "sha256": "53d1327146028aa424a36f2ff3730233e0a11972bcc720be20daa1736923b754",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/357120.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "357120.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:51 GMT",
+          "received": "2026-12-16T15:03:52.418182+00:00",
+          "sha256": "3878f88aaa269986cc10c6a6e8ff345b25dad43b7216cebe94ea4fb20ec0c165",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=357120&timeframe=day&count=1100&requestType=0"
+        },
+        "448730.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:58:52 GMT",
+          "received": "2026-12-16T16:58:53.527866+00:00",
+          "sha256": "c2675d4fae0cd907332efde23d0f9c0edee793884827e0138aed5fd0859da0c3",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/448730.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "448730.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:03:43 GMT",
+          "received": "2026-12-16T15:03:44.372926+00:00",
+          "sha256": "2c9a57b1cc9c020464b96f07e2854877330c0f0583c29d68ad2ffa5fe7fcad4c",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=448730&timeframe=day&count=1100&requestType=0"
+        },
+        "450080.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:02 GMT",
+          "received": "2026-12-16T16:59:02.751000+00:00",
+          "sha256": "16323c0c4a2d7cfaff29bd9d802d13c6a2c9c1ddd89c5a9e505c718927272491",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/450080.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "450080.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:00 GMT",
+          "received": "2026-12-16T15:04:01.228180+00:00",
+          "sha256": "a0deba1ce3e1fc5e191f8987152189e8e9d3283b721f3b996a781afd2119d469",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=450080&timeframe=day&count=1100&requestType=0"
+        },
+        "457190.KS.ev": {
+          "http": "Wed, 16 Dec 2026 16:59:21 GMT",
+          "received": "2026-12-16T16:59:22.087340+00:00",
+          "sha256": "fd444cafa3ea2cd220b1e0b31bb4b5c3c6ec14a08ce45165a2c10c3144ab0d18",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/457190.KS?interval=1d&range=5y&events=div%2Csplits"
+        },
+        "457190.KS.naver": {
+          "http": "Wed, 16 Dec 2026 15:04:43 GMT",
+          "received": "2026-12-16T15:04:44.618576+00:00",
+          "sha256": "046324d2ed22b886d8d0e6b94dc25fbd2b8b1432a9163cbe1b553f78f8fc5864",
+          "url": "https://fchart.stock.naver.com/sise.nhn?symbol=457190&timeframe=day&count=1100&requestType=0"
+        }
+      },
+      "same_baseline": true,
+      "sources": [
+        "https://global.krx.co.kr/contents/GLB/06/0602/0602010201/GLB0602010201T6.jsp",
+        "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=280901",
+        "https://p.tossinvest.com/ko/post?category=52&id=18410&type=notice",
+        "https://securities.miraeasset.com/bbs/board/message/view.do?categoryId=66&messageId=2336448&selectedId=1000000202&selectedId=1000000203&selectedId=1000003101"
+      ],
+      "supported_basis": "四端点量价比对，基准按分派调整"
+    }
+  },
+  "schema": "exchange-216-v1",
+  "sha256": "3351828d761dc7e4718e4108aa6063afd5d6c9ce0f6ff3946a963dee8a3977c2",
+  "tool": "4cb40703e568eb9b99011c6b6e2d12cf4aceddb05d917ce26deb512d81d80dbf"
+}

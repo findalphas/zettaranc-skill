@@ -1,6 +1,6 @@
 # 存储产业研究 · 价格、需求与三大厂商
 
-[首页](../README.md) · [公司和基金披露](memory-evidence.md) · [供需分析方法](supply.md) · [随版指标](../zettaranc-research/data/memory215.json) · [程序](../zettaranc-research/scripts/memory215.py)
+[首页](../README.md) · [公司和基金披露](memory-evidence.md) · [供需分析方法](supply.md) · [随版指标](../zettaranc-research/data/memory215.json) · [下行周期、年报与传导线索](../zettaranc-research/data/memory216.json) · [程序](../zettaranc-research/scripts/memory215.py)
 
 ## 第一次使用
 
@@ -26,6 +26,35 @@
 **降价可能伴随出货下滑。** 取 SK 海力士 2015 年一季度至 2020 年四季度的 24 份公告，DRAM 有 13 个降价季度。其中 5 季量价齐跌，4 季出货增长足以抵消降价。NAND 有 15 个降价季度，分别为 3 季、6 季。以 DRAM 为例，[2019 年一季度](https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2019-results-2/)均价下降 27%，位元出货下滑 8%，两者相乘约下降 32.84%。[2019 年三季度](https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2019-results/)均价下降 16%，位元出货增加 23%，量价相乘约升 3.32%。这项近似没有加入汇率及其他业务。
 
 系统统计降价期的 `ln(1 + 位元增幅) / ln(1 + 均价增幅)` 中位数，并保留全部单期数值。均价持平、缺项及对数无定义时不计算。销量同时受客户补库存、分配份额、竞争、产品升级和供给约束影响。这类同季联动无法单独回答降价有没有导致需求改善。特别是 2015–2020 年的结果无法直接推广到 HBM。[SK Securities 的 2026 年季度估计](https://www.sks.co.kr/data1/research/qna_file/20261029082350454_0_ko.pdf)仅供旁证，单独显示 2026 年前三季，不计入历史统计。
+
+## 下行周期与反转
+
+在「存储产业研究」里选 DRAM 或 NAND，打开「下行周期与反转」。把研究日放在 2026-12-16 或第一次打开时的预填日。每次改变品类或日期都需重新核对。点「逐段核对连续降价」看价格、位元出货、两者乘积和每季原件。想复查传导月数，点「查看全部配对月份」按月核对起止与方向。
+
+[扩展包](../zettaranc-research/data/memory216.json)保留 37 份海力士补录公告、16 份美光年报及 14 条 TrendForce 研究摘要。原 24 份海力士季度量价和三季券商估计保持独立。新增事件没有扩大同规格现货与合约的配对样本。不会把客户库存、厂商账面库存和渠道库存相加。
+
+### 降价后增量能抵消吗
+
+以各季公告披露的环比变化复合，单季位元和均价都有数字才进入统计。位元增加且价格下降时，检查 `(1 + 位元增幅) × (1 + 均价增幅)` 是否至少为 1。企业产品组合及汇率变化会影响实际收入。每段以首个降价季度的前一季为比较基数，遇到缺失或非降价季度就中断。观察期首尾可能截断连续降价，不能据此确定历史峰谷。
+
+|海力士 DRAM|量价齐备季数|降价季|量价齐跌|量增足以抵价|
+|---|---:|---:|---:|---:|
+|2006–2009|14|6|1|2|
+|2010–2014|20|11|1|5|
+|2015–2020|24|13|5|4|
+
+- [2010 年第三季度](https://news.skhynix.com/en/hynix-semiconductor-inc-reports-third-quarter-2010-results/)至[2012 年第一季度](https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2012-results/)连续七季，DRAM 厂商均价复合约跌 70.79%，位元出货增 113.78%，乘积仍降 37.56%。价格弹性与大幅下行可同时出现。指标为该厂商产品混合口径，不能推定今天同规格芯片、HBM 或 ETF 也会有同等跌幅。
+- [2008 年第四季度](https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-fourth-quarter-of-fy2008/) DRAM 位元持平、均价降 43%。同季 NAND 位元降 37%、均价降 18%。[2006 年第二季度](https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-second-quarter-of-fy2006/) NAND 位元增 84%、均价降 44%，量价乘积仍升约 3.04%。供给扩张、工艺升级和季节性都可能改变关系。
+- 2008 年第一季未补齐，2006 年第一季缺精确出货增幅，2007 年第二季 NAND 出货仅有定性描述。2021 年第一季仅见位元增幅。2023 年第三季公告的 DRAM 出货增幅未明确位元口径，另列旁证。没有把缺项补成零。
+- [美光 2012 财年](https://www.sec.gov/Archives/edgar/data/723125/000072312512000156/a2012q4.htm) DRAM 单位均价跌 45%、位元增 59%、产品收入跌 12%。[2023 财年](https://www.sec.gov/Archives/edgar/data/723125/000072312523000054/mu-20230831.htm) DRAM 均价和位元均下降，收入降 51%。合并库存自上年 66.63 亿美元增至 83.87 亿美元，受存货减记影响。年报以公司财年同比为准，不能直接跟自然季度环比合并。NAND 在 2018 财年及以前使用对外销售的 Trade NAND，后续采用当年年报展示范围。收购、转产及定性区间影响可比性。
+
+### 现货与合约谁先动
+
+按「价格传导与反例」中的公布日期回看。研究报道里的不同等级、产品和时间窗只作交叉检验，预期和实际观察分行显示。
+
+- [2019 年 7 月](https://www.trendforce.com/presscenter/news/20190801-10168.html)现货均价从月初回升 24%，主流 DDR4 8GB 合约反而较上月跌 10.5%。8GB 模组不能与 8Gb 颗粒机械配对。
+- [2021 年 8 月](https://www.trendforce.com/presscenter/news/20210810-10890.html) PC 模组现货先跌。[次年公布的四季度回顾](https://www.trendforce.com/presscenter/news/20220217-11128.html)记录了出货和价格下行，尚不能确定同规格的固定滞后期。
+- [2022 年第四季度](https://www.trendforce.com/presscenter/news/20230302-11588.html)服务器 DDR4、DDR5 合约分别环比跌 23%–28%、30%–35%。合约谈判也会反过来影响现货。研究摘要保留当时市场的品类与口径，不能把这些数值纳入 PC 月度配对。
 
 ## 终端需求、产能与良率
 
@@ -61,6 +90,10 @@
 
 基金按发行人合并直接持股、存托凭证及互换，使用发行人权重列，校验账户、日期、合计、重复行与持仓名称。未识别成分留在覆盖率之外。基金已识别经济权重偶尔超过 100%，不能再将国债抵押品和互换名义本金相加。美光的盈利或估值无法代表基金整体。
 
+**检验调仓差异。** 选择 DRAM.US，将资料日切到 2026-08-31，重新核对，展开「基金压力」并点击「全部填入 −20%」。该期有 13 个已映射对象，含 2337.TW 与 8299.TWO。冲击贡献合计约 −20.008 个百分点。换到 2026-12-16 重新核对则显示 11 个，全部同样冲击的贡献约 −19.974 个百分点。日期变化会清空冲击输入。留空表示未估计，输入 0 表示指定不变。持仓相距超过七天仅作历史演练。
+
+冲击覆盖率按已指定发行人净权重绝对值之和除以全部已映射发行人净权重绝对值之和计算。完整指定时为 100%，即使映射净敞口因现金、抵押或互换而偏离 100%。未映射证券不进入这个分母。统一研究记录保留基金档案日期、采集和权重，缺少首发证明的归档持仓仅供回看，不能用作当时定仓依据。
+
 ## 价格样本和可知时间
 
 程序读取[公开历史汇编](https://github.com/gregthomasschuck-cell/memory-price-tracker)，使用 [TrendForce 现货](https://www.trendforce.com/price/dram/dram_spot)及[闪存页面](https://www.trendforce.com/price/flash/flash_spot)标注的品名和汇编日期字段。部分原站在测试环境证书核验未通过。未关闭验证，未将汇编视为逐条核验过的官方历史数据库。每月取最后一个可用读数，变化以相邻自然月为限。仓库只放计算后的月度变化、时间、来源和摘要，原始价格表不随包分发。
@@ -77,6 +110,7 @@
 
 - **事后回看**允许查看已经收集的相应历史数据。仅有公告日时从次日开始使用。无可核首发日的行情服务、基金表和合约汇编可能晚于观察日采集，不能据此回测当日交易。部分后续报道会补述上一周价格，按所指文章日期截断。
 - **严格日截点**要求公告日及采集日均早于资料日，采集日期使用 UTC。缺少可核首发日的汇编、基金或自备 CSV 不用于该模式。随版原件于 2026-12-16 核验，该日打开严格模式会看到资料不足。
+- 扩展包在 2026-12-16（UTC）整理。美光合并库存、收入、毛利和购建固定资产支出取 SEC Companyfacts，当财年 10-K 的 XBRL 申报号与产品资料的年报一致。产品对照读年报经营讨论，2011–2023 财年的产品摘要使用人工字段指纹，按 `period/year/DRAM/NAND` 组成的对象排序并以紧凑 UTF-8 JSON 计算 SHA-256。2024–2026 年报有原件指纹。指纹记录数据版本，不能证明人工摘录本身正确。每个季度或年报的原件可从列表逐项打开。
 - JSON 中每行的 `cite` 对应 `sources` 从 1 开始的编号。价格项原件链接指向公开报道或报价页，其摘要和采集时刻对应 `feed` 标注的汇编文件。人工查证的数字标作「人工核对字段摘要」，无法替代原网页内容摘要。
 
 ## 更新、自备资料与复算
@@ -88,10 +122,12 @@
 上传同规格月度 CSV 时，点击「自备月度资料」下载空模板。只在当前报告处理，不修改后续研究。以下为完全虚构的练习。所有行保持同一产品、货币和计量单位，按日期递增，每月最多一条，缺项留空。
 
 ~~~csv
-date,published,sku,unit,spot,contract,bits,stock,capacity,yield_pct
-2026-10-31,2026-11-01,X,USD,20,24,30,40,60,95
-2026-11-30,2026-12-01,X,USD,18,20,40,30,60,95
+product,date,published,sku,unit,spot,contract,bits,stock,capacity,yield_pct
+DRAM,2026-10-31,2026-11-01,DDR4 8Gb,USD,20,24,30,40,60,95
+DRAM,2026-11-30,2026-12-01,DDR4 8Gb,USD,18,20,40,30,60,95
 ~~~
+
+`product` 必填 DRAM、HBM 或 NAND，核对品类和 SKU。切换产品会移除本次选择的文件。旧模板按 SKU 辨识，无法辨识时标明手选品类，建议改存新模板。月报资料日距查询日超过 62 天时只保留历史计算，当前阶段显示「供需未定」。这沿用一键研究的时效约束。
 
 `date` 为资料日，`published` 为发布日期。现货和合约同规格。出货、库存和产能均按相同位元当量填报。良率以百分数填报。报告日选 2026-12-16，结果应为「降价去库」。自备序列只替代传导检验及同规格供需判断，随版公开报价仍单列以便比较。同期变化和断月情况会随 JSON 一并导出。
 
@@ -102,6 +138,7 @@ python -B -X utf8 zettaranc-research/scripts/memory215.py --demo --q DRAM.US --d
 python -B -X utf8 zettaranc-research/scripts/memory215.py --q MU.US --product HBM --refresh
 python -B -X utf8 zettaranc-research/scripts/memory215.py --q 000660.KS --day 2026-12-16 --csv local/sku.csv --out local/memory-own
 python -B -X utf8 zettaranc-research/scripts/test_memory215.py
+python -B -X utf8 zettaranc-research/scripts/test_memory216.py
 ~~~
 
 `--out` 需用新目录。可选 `--params` 指向 JSON 文件。按导出报告的 `scenario.inputs`、`market.inputs` 及 `stress` 分别填写顶层键 `inputs`、`market` 和 `stress`，无需重复填写未变参数。旧资料的后续修订与价格采样方式会影响结果，复核时请保留原报告以及相应的本机批次。

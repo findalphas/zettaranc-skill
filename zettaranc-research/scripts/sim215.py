@@ -80,7 +80,7 @@ def auto_status(root,uid,chain):
     if info is None:
         return False
     check(info.st_size<=128,"连续账户授权损坏")
-    return p.read_bytes()==chain[0]["sha256"].encode()
+    return p.read_bytes()==(sim.SCHEMA+":"+chain[0]["sha256"]).encode()
 
 
 def approval(root,uid,chain,enabled):
@@ -90,7 +90,7 @@ def approval(root,uid,chain,enabled):
         _inspect(p)
         with tempfile.NamedTemporaryFile(dir=p.parent,delete=False) as f:
             tmp=Path(f.name)
-            f.write(chain[0]["sha256"].encode() if enabled else b"off")
+            f.write((sim.SCHEMA+":"+chain[0]["sha256"]).encode() if enabled else b"off")
             f.flush()
             os.fsync(f.fileno())
         try:
@@ -99,20 +99,29 @@ def approval(root,uid,chain,enabled):
             tmp.unlink(missing_ok=True)
 
 
-def link_of(p):
-    return dict(id=digest(p),**{k:p.get(k) for k in ("date","symbol","market","channel","source","rule_version",
+def link_of(p,cost_bps=0):
+    limits=None
+    if p.get("allowance"):
+        limits={k:p["allowance"][k] for k in ("planned","budget","allocation")}
+        limits["cost_bps"]=cost_bps
+    return dict(id=digest(p),limits=limits,**{k:p.get(k) for k in ("date","symbol","market","channel","source","rule_version",
                 "mode","registered","basis","signal","reason","passed","lot","stop","close","benchmark","sector")})
 
 
-def decisions(root):
+def decision_source(root):
     chain=store.read(store.ledger(Path(root)/"local"/"paper"))
     plans,_=paper._state(chain)
-    return {digest(p):p for p in plans.values()}
+    fee=chain[0]["payload"]["config"]["cost_bps"] if chain else 0
+    return {digest(p):p for p in plans.values()},fee
 
 
-def linked(p,book):
+def decisions(root):
+    return decision_source(root)[0]
+
+
+def linked(p,book,cost_bps=0):
     cfg=book.cfg
-    link=link_of(p)
+    link=link_of(p,cost_bps)
     s=p["symbol"]
     check(p["market"]==book.m and (not p.get("basis") or p["basis"]==cfg["basis"]),"原判断的市场或复权口径不一致")
     if cfg["forward"]:
@@ -165,10 +174,10 @@ def prepare(root,book,obj):
                     r["unit"]="个人手填，未核验交易所表"
     keys=obj.get("decisions",[])
     if keys:
-        plans=decisions(root)
+        plans,cost_bps=decision_source(root)
         check(isinstance(keys,list) and set(keys)<=plans.keys(),"请重新选择原判断")
         for key in keys:
-            rows.append(linked(plans[key],book))
+            rows.append(linked(plans[key],book,cost_bps))
     return rows
 
 
@@ -223,11 +232,14 @@ def event(rows,source,calendar="",config=None,imported=None):
 
 
 def process(book,payload,stamp):
-    check(payload["schema"]==sim.SCHEMA,"账户协议不匹配")
+    schema=payload["schema"]
+    check(schema in (sim.LEGACY_SCHEMA,sim.SCHEMA),"账户协议不匹配")
     if book is None:
         book=sim.Account(payload["config"])
     else:
         check(payload["config"] is None and payload["imported"] is None,"不得重置参数或重写历史")
+        check(book.legacy or schema==sim.SCHEMA,"升级后的账户不能切回旧规则")
+    book.legacy=schema==sim.LEGACY_SCHEMA
     if payload.get("calendar"):
         additions=clock.custom(book.m,payload["calendar"])
         for y in additions:
@@ -235,10 +247,17 @@ def process(book,payload,stamp):
         book.calendars.update(additions)
     if payload.get("parts"):
         check(payload["imported"] and not book.cfg["forward"],"外部导入仅供补录")
+        upgraded=False
         for part in payload["parts"]:
+            method=part.get("schema",schema)
+            check(method in (sim.SCHEMA,sim.LEGACY_SCHEMA),"恢复批次协议不匹配")
+            book.legacy=method==sim.LEGACY_SCHEMA
+            check(not (upgraded and book.legacy),"备份中途回退协议")
+            upgraded|=not book.legacy
             book.batch(part["rows"],stamp,"备份重演")
             if part.get("references"):
                 book.sealed[-1]["references"]=part["references"]
+        book.legacy=schema==sim.LEGACY_SCHEMA
     if payload["rows"]:
         check(isinstance(payload["rows"],list),"输入无效")
         book.batch(payload["rows"],stamp,payload["source"])
@@ -249,8 +268,13 @@ def process(book,payload,stamp):
 
 def state_hash(book):
     # 封存影响下一步撮合的状态，更新算法后若重算不一致必须更换实验。
-    return digest(sim.public([book.day,book.cash,book.lots,book.pending,book.div_due,
-                              book.curve[-1:] or [],book.realized,book.fees,len(book.fills)]))
+    state=[book.day,book.cash,book.lots,book.pending,book.div_due,
+           book.curve[-1:] or [],book.realized,book.fees,len(book.fills)]
+    if not book.legacy:
+        state.extend([book.volume,book.benchmark_base,book.benchmark_units,book.benchmark_income,
+                      book.observe,book.bars,sorted(book.deferred),book.unit,book.high,book.dd,
+                      book.benchmark_last,book.benchmark_block,book.benchmark_checked])
+    return digest(sim.public(state))
 
 
 def evaluate(chain,now):
@@ -289,6 +313,7 @@ def markdown(r):
     lines+=["","## 每日净值","","|日期|现金|净值|出入金|累计变化 %|回撤 %|","|---|---:|---:|---:|---:|---:|"]
     for x in r["curve"]:
         lines.append("|{date}|{cash:.3f}|{nav:.3f}|{flow:.3f}|{change:.4f}|{drawdown:.4f}|".format(**x))
+    lines+=sim.limits.audit_lines(r,show)
     return "\n".join(lines+["", "账户链头 `"+r["head"]+"`",""])
 
 
@@ -296,7 +321,7 @@ def describe(uid,book,chain,now,demo=False):
     report=book.report(now)
     result=sim.public(dict(report,id=uid,version=VERSION,demo=demo,head=chain[-1]["sha256"],
                            imported=chain[0]["payload"].get("imported"),recorded=chain[-1]["recorded"],
-                           schema=sim.SCHEMA))
+                           schema=sim.LEGACY_SCHEMA if book.legacy else sim.SCHEMA))
     result["markdown"]=markdown(result)
     return result
 
@@ -327,9 +352,12 @@ def restore(obj,uid):
     cfg=dict(items[0]["payload"]["config"],forward=False)
     parts=[]
     for e in items:
-        parts.extend(e["payload"].get("parts",[]))
+        method=e["payload"]["schema"]
+        for part in e["payload"].get("parts",[]):
+            parts.append(dict(part,schema=part.get("schema",method)))
         if e["payload"]["rows"]:
-            parts.append(dict(rows=e["payload"]["rows"],references=e["payload"].get("references",[])))
+            parts.append(dict(rows=e["payload"]["rows"],references=e["payload"].get("references",[]),
+                              schema=method))
     return dict(event([],"外部备份重演",calendar if rebuilt.calendars else "",cfg,doc["digest"]),
                 parts=parts)
 
@@ -383,7 +411,8 @@ def _dispatch(root,action,obj):
         return dict(describe(uid,b,chain,now),automatic=approved if not obj.get("at") else None)
     if action=="sim215.decisions":
         b=evaluate(store.read(p),store.now())
-        plans=[link_of(x) for x in decisions(root).values()
+        source,cost_bps=decision_source(root)
+        plans=[link_of(x,cost_bps) for x in source.values()
                if x["market"]==b.m and x.get("basis") in ("",b.cfg["basis"])
                and (not b.day or b.day<=x["date"]) and digest(x) not in b.links]
         return dict(items=sorted(plans,key=lambda x:x["date"],reverse=True))

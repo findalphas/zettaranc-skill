@@ -49,7 +49,7 @@ def industry(s, a):
             continue
         changes = [_growth(q[k],p[k]) for k in ("asp","shipments","inventory")]
         history.append(dict(start=p["date"],end=q["date"],stage=_cycle(*changes),changes=changes))
-    if not history and s["mode"] in ("live","csv","kr_public"):
+    if not history and s["mode"] in ("live","csv","kr_public","global215"):
         changes = [number(a.get(k),k,-100,10000) for k in ("asp","volume","inventory")]
         if any(x is not None for x in changes):
             history.append(dict(start="手录",end="情景",stage=_cycle(*changes),changes=changes))

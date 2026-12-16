@@ -1,0 +1,8 @@
+id,symbol,benchmark,sector,since,known_on,decision,quality,leader,fair_value,source,reason
+a,AAA.US,MKT.US,IND.US,2024-01-01,2024-01-01,focus,1,1,12,模拟名单,
+b,BBB.US,MKT.US,IND.US,2024-01-01,2024-01-01,,0,0,12,模拟名单,
+c,CCC.US,MKT.US,IND.US,2024-01-01,2024-01-01,unconfirmed,1,1,12,模拟名单,
+d,DDD.US,MKT.US,IND.US,2024-01-01,2024-01-01,watch,,,12,模拟名单,
+c,CCC.US,MKT.US,IND.US,2024-10-16,2024-10-17,reject,1,1,12,模拟名单,模拟状态变化
+c,CCC.US,MKT.US,IND.US,2025-03-19,2025-03-20,delist,1,1,12,模拟名单,模拟状态变化
+d,DDD.US,MKT.US,IND.US,2024-11-18,2024-11-19,reject,,,12,模拟名单,模拟状态变化

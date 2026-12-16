@@ -11,6 +11,7 @@ import re
 from statistics import mean, median
 
 import memory215_feed as feed
+import memory216 as review
 from casebook import VERSION, check
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +20,7 @@ CODES = {"MU.US":"美光","000660.KS":"SK 海力士","005930.KS":"三星电子",
 ALIASES = {"MU":"MU.US","000660":"000660.KS","005930":"005930.KS","DDR4":"DRAM",
            "海力士":"000660.KS","SK海力士":"000660.KS","三星":"005930.KS","美光":"MU.US"}
 TEMPLATE = "date,published,sku,unit,spot,contract,bits,stock,capacity,yield_pct\n"
+MONTHLY_TEMPLATE = "product," + TEMPLATE
 DEFAULTS = dict(price=-20, devices=0, density=25, share=0, cost_delta=-10, fixed=10,
                 variable=50, tax=25, multiple=12, multiple_delta=0, dilution=0,
                 anchor=100, shares=10, exposure=100)
@@ -78,13 +80,14 @@ def scenario(overrides=None):
                 caveat="固定费用不变、无亏损税盾。成本和变动份额为假设，单一产品的价格冲击无法直接代入基金。")
 
 
-def custom_rows(raw, day, strict):
+def custom_rows(raw, day, strict, product=None):
     if not raw:
         return []
     check(not strict, "个人 CSV 没有外部采集凭证，严格模式请清空文件")
     check(isinstance(raw,str) and len(raw)<200000, "单份 CSV 最多 200 KB")
     rd=csv.DictReader(io.StringIO(raw.lstrip("\ufeff")), strict=True)
-    check(rd.fieldnames==TEMPLATE.strip().split(","),"请使用模板列顺序")
+    columns=TEMPLATE.strip().split(",")
+    check(rd.fieldnames in (columns, ["product"]+columns),"请使用模板列顺序")
     result=[]
     identity=None
     last=""
@@ -92,35 +95,35 @@ def custom_rows(raw, day, strict):
         d,p=feed.iso(r["date"]),feed.iso(r["published"])
         check(None not in r and d<=p and d[:7]>last and len(result)<360, "每月仅一行，按月顺排，发布日期不得早于资料日")
         last=d[:7]
-        current=r["sku"],r["unit"]
-        check(all(re.fullmatch(r"[\w /×.+-]{1,55}",item) and item.strip() for item in current) and
+        check(None not in r.values(),"请核对月报列数，缺值请保留空列")
+        selected,binding=review.bind(r["sku"],r.get("product"),product)
+        current=r["sku"],r["unit"],selected
+        check(all(re.fullmatch(r"[\w /×.+-]{1,55}",item) and item.strip() for item in current[:2]) and
               identity in (None,current),"请保持同一规格、币种和计量单位")
         identity=current
         if p>=day:
             continue
         v={k:feed.number(r[k],0,100 if k=="yield_pct" else 1e15) if r[k] else None
-           for k in rd.fieldnames[4:]}
+           for k in columns[4:]}
         check(v["spot"]!=0 and v["contract"]!=0 and any(z is not None for z in v.values()), "价格必须大于零，缺项请留空")
-        result.append(dict(period=d,published=p,sku=r["sku"],unit=r["unit"],**v))
+        result.append(dict(period=d,published=p,sku=r["sku"],unit=r["unit"],product=selected,binding=binding,**v))
     out=[]
     for i,row in enumerate(result):
         prior=result[i-1] if i and result[i-1]["period"][:7]==feed.month(row["period"],-1)[:7] else {}
-        out.append(dict(row,changes={k:change(row[k],prior.get(k)) for k in rd.fieldnames[4:]}))
+        out.append(dict(row,changes={k:change(row[k],prior.get(k)) for k in columns[4:]}))
     return out
 
 
 def lead_test(spot, contract):
     """同步和滞后 1、2、3 月，不补空，不选择最优窗口。"""
     out=[]
+    windows=list(review.lag_windows(spot, contract))
     for lag in range(4):
-        pairs=[]
-        for k,a in sorted(spot.items()):
-            b=contract.get(feed.month(k,lag)[:7])
-            if a is not None and b is not None:
-                pairs.append((a,b))
+        detail=[x for x in windows if x["lag"]==lag]
+        pairs=[(x["spot"],x["contract"]) for x in detail]
         fell=[b for a,b in pairs if a<0]
         others=[b for a,b in pairs if a>=0]
-        out.append(dict(lag=lag,pairs=len(pairs),declines=len(fell),follow=sum(y<0 for y in fell),
+        out.append(dict(lag=lag,windows=detail,pairs=len(pairs),declines=len(fell),follow=sum(y<0 for y in fell),
                         flat=sum(y==0 for y in fell), opposite=sum(y>0 for y in fell),
                         decline_mean=mean(fell) if fell else None, other_n=len(others),
                         other_mean=mean(others) if others else None))
@@ -305,7 +308,17 @@ def cycle(prices, custom, day, product):
                         {r["period"][:7]:r["changes"]["contract"] for r in custom})
         label="自备同规格 · "+custom[-1]["sku"]
         note="自备数据按月计算，假设规格与单位一致，未确认外部采集时间。"
-    return dict(spot=ap,contract=bp,comparison=label,phase=phase,note=note,lead=tests)
+    last=custom[-1]["period"] if custom else None
+    age=(date.fromisoformat(day)-date.fromisoformat(last)).days if last else None
+    stale=bool(last and age>review.MAX_AGE)
+    historical=phase
+    if stale:
+        phase="供需未定"
+        note+=f" 自备月报已过期（{age} 天），历史阶段仅供复核。"
+    if custom and custom[-1]["binding"]=="旧模板手选":
+        note+=" 旧模板未声明品类，按本次手选产品解释，建议补 product 列。"
+    return dict(spot=ap,contract=bp,comparison=label,phase=phase,note=note,lead=tests,
+                sample_end=last,age=age,stale=stale,historical_phase=historical)
 
 
 def report(root, q, day, product=None, strict=False, demo=False, inputs=None, custom="", stress=None, market=None):
@@ -327,7 +340,8 @@ def report(root, q, day, product=None, strict=False, demo=False, inputs=None, cu
         if s not in sources:
             sources.append(s)
         return sources.index(s)+1
-    manual=custom_rows(custom,day,strict)
+    manual=custom_rows(custom,day,strict,product)
+    check(not custom or manual,"资料日之前没有已发布的自备数据，请检查日期")
     prices=observations(db["prices"],day,strict,product,cite)
     conditions=cycle(prices,manual,day,product)
     history=[]
@@ -356,12 +370,7 @@ def report(root, q, day, product=None, strict=False, demo=False, inputs=None, cu
         check(isinstance(stress,dict) and set(stress)<=set(feed.NAMES),"未知基金成分")
         shock={k:feed.number(v,-100,1000) for k,v in stress.items()}
     for period,r in sorted(ledger.items()):
-        parts=r["components"]
-        exposed={k:v for k,v in (shock or {}).items() if k in parts}
-        holdings.append(dict(period=period,components=parts,selected=r["selected"],mapped=r["mapped"],count=r["count"],
-                             affected=sum(parts[k]["combined"] for k in exposed) if exposed else None,
-                             contribution=sum(parts[k]["combined"]*v/100 for k,v in exposed.items()) if exposed else None,
-                             cite=cite(_source(r["ref"],period))))
+        holdings.append(review.holding(r,shock,day,cite(_source(r["ref"],period))))
     if symbol=="DRAM.US":
         check(not inputs,"请在公司研究中使用单股盈利假设")
         economic=None
@@ -372,17 +381,25 @@ def report(root, q, day, product=None, strict=False, demo=False, inputs=None, cu
         if r["period"]<=day and visible(r["ref"],day,strict):
             evidence.append({**{k:v for k,v in r.items() if k!="ref"},"cite":cite(_source(r["ref"],r["period"]))})
     evidence.sort(key=lambda x:x["period"],reverse=True)
+    historical=review.archive(root,day,product,strict,history,cite,visible,_source,elasticity)
+    if historical.get("warning"):
+        warnings.append(historical["warning"])
     pressure=balance(product,market)
     facts=[]
     risks=list(warnings)
     if symbol=="DRAM.US":
         if holdings:
             x=holdings[-1]
-            if (date.fromisoformat(day)-date.fromisoformat(x["period"])).days>31:
-                risks.append("持仓表与查询日相差超过一个月，不能视为当前基金仓位。")
+            if x["stale"]:
+                risks.append(f'持仓表相距 {x["age"]} 天，超过七天，仅按历史持仓演练，不代表当前仓位。')
+            if x["unmatched"]:
+                risks.append("所填冲击在该期没有映射，未计入贡献："+"、".join(x["unmatched"])+"。")
+            if shock and x["omitted"]:
+                risks.append("未设置冲击的映射成分："+"、".join(x["omitted"])+"，不按零收益解释。")
             facts.append(f'{x["period"]} 持仓表三大厂合计 {x["selected"]:.2f}%，已识别权益与互换净敞口 {x["mapped"]:.2f}%。〔{x["cite"]}〕')
             if x["contribution"] is not None:
-                facts.append(f'自设冲击覆盖 {x["affected"]:.2f}% 经济权重，已指定成分合计贡献 {x["contribution"]:+.2f} 个百分点。')
+                facts.append(f'冲击对象净敞口 {x["affected"]:.2f}%，占已映射绝对敞口 {value(x["coverage"])}%，'
+                             f'已指定成分合计贡献 {x["contribution"]:+.2f} 个百分点。')
         else:
             risks.append("无可用持仓表，不能测算基金集中度。")
         risks.append("直接持股、存托凭证和互换按发行人合并。抵押品、费用、汇率和冲击未指定的成分未纳入情景。")
@@ -433,8 +450,10 @@ def report(root, q, day, product=None, strict=False, demo=False, inputs=None, cu
     if evidence and product=="HBM":
         risks.append("已核材料未提供三家厂商同口径的量产良率与逐客户成交价。测试和量产、晶圆与封装良率需分别验证。")
     risks.append(conditions["note"])
-    if not manual:
-        risks.append("缺少同规格连续的出货、库存、产能和良率验证，整条产业链阶段仍待核。")
+    if not manual or conditions["stale"] or len(manual)<2 or any(
+            r[k] is None for r in manual[-2:] for k in ("bits","stock","capacity","yield_pct")) or (
+            manual[-2]["period"][:7]!=feed.month(manual[-1]["period"],-1)[:7]):
+        risks.append("缺少近期同规格连续的出货、库存、产能和良率验证，整条产业链阶段仍待核。")
     risks.append("需求、供给、竞争和产品升级同时变化。企业的量价联动不等于可识别的需求价格弹性。")
     if strict:
         risks.append("严格日截点排除首发日未知、当日才公告或尚未在此前采集的资料。")
@@ -444,6 +463,7 @@ def report(root, q, day, product=None, strict=False, demo=False, inputs=None, cu
              if symbol in company else bool(prices or manual or (hbm and product=="HBM")))
     result=dict(version=VERSION,symbol=symbol,product=product,day=day,strict=strict,demo=demo,
                 status="部分可核" if present else "对象证据不足",facts=facts,risks=risks,sources=sources,
+                historical=historical,
                 prices=prices,cycle=conditions,company=company,history=history,elasticity=data,auxiliary=manual,
                 user_elasticity=personal,scenario=economic,market=pressure,terminal=evidence,hbm=hbm,fund=holdings,stress=shock,updates=updates)
     result["fingerprint"]=feed.digest(feed.serial(result))
@@ -453,12 +473,33 @@ def report(root, q, day, product=None, strict=False, demo=False, inputs=None, cu
 def summary(root,q,day,strict=False,demo=False):
     if not isinstance(q,str) or issuer(q) not in set(CODES)|set(PRODUCTS):
         return dict(symbol=q,day=day,product=None,status="未覆盖",facts=[],risks=["该对象不在存储专题内。"],sources=[])
-    result=report(root,q,day,strict=strict,demo=demo)
+    return _compact(report(root,q,day,strict=strict,demo=demo))
+
+
+def _compact(result):
+    result=dict(result)
     ids=list(dict.fromkeys(int(x) for s in result["facts"] for x in re.findall("〔([0-9]+)〕",s)))
     result["sources"]=[result["sources"][n-1] for n in ids]
     result["facts"]=[re.sub(r"〔([0-9]+)〕",lambda t:f"〔{ids.index(int(t[1]))+1}〕",s) for s in result["facts"]]
     keep=("symbol","day","product","status","facts","risks","sources","fingerprint")
     return {k:result[k] for k in keep}
+
+
+def record(root,q,day,strict=False,demo=False,product=None):
+    """为同一份研究记录提供可序列化的证据快照。基金档案仅作对照，不合并至可下单仓位。"""
+    if not isinstance(q,str) or issuer(q) not in set(CODES)|set(PRODUCTS):
+        return dict(summary(root,q,day,strict,demo),strict=strict,fund=None,cycle=None,historical=[])
+    report_data=report(root,q,day,product=product,strict=strict,demo=demo)
+    latest=None
+    if report_data["symbol"]=="DRAM.US" and report_data["fund"]:
+        x=report_data["fund"][-1]
+        ref=report_data["sources"][x["cite"]-1]
+        latest={k:x[k] for k in ("period","selected","mapped","components","stale","age")}
+        latest.update({k:ref[k] for k in ("collected","published","url","sha256")})
+        latest.update(source_scope="已识别持股、存托凭证和互换的净敞口。仅作档案回看。",eligible=False)
+    return dict(_compact(report_data),strict=strict,fund=latest,
+                cycle={k:report_data["cycle"][k] for k in ("phase","comparison","note")},
+                historical=report_data["historical"]["groups"])
 
 
 def markdown(r):
@@ -474,6 +515,7 @@ def markdown(r):
                  for x in c["lead"])
     parts+=["","## 降价与出货","",f'历史降价季度 {e["count"]} 个，量增 {e["up"]} 次，量价齐跌 {e["both_down"]} 次，'
             f'量价相乘未降 {e["offset"]} 次。同期出货和均价的对数变化比中位数 {value(e["median"])}。']
+    parts+=review.notes(r["historical"])
     b=r["market"]
     parts+=["","## 终端需求和供给情景","",f'需求 {sign(b["demand"])}，可交付供应 {sign(b["supply"])}，增速相差 {value(b["gap"])} 个百分点。',
             b["caveat"],"参数 "+json.dumps(b["inputs"],ensure_ascii=False),"",
@@ -541,7 +583,7 @@ def main():
             args.out.mkdir(exist_ok=False,parents=True)
             (args.out/"report.md").write_bytes(r["markdown"].encode("utf8"))
             (args.out/"report.json").write_bytes(feed.serial(r))
-            (args.out/"template.csv").write_bytes(TEMPLATE.encode("utf-8-sig"))
+            (args.out/"template.csv").write_bytes(MONTHLY_TEMPLATE.encode("utf-8-sig"))
     except (OSError, ValueError, csv.Error) as e:
         cli.error(str(e))
 

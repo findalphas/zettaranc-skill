@@ -2,6 +2,28 @@
 
 [项目首页](../README.md) · [首次安装](getting-started.md) · [工作台操作指南](workbench.md) · [按日期查纪要](knowledge-library.md)
 
+## V2.16 从研究到复核
+
+以下是本机模拟模式的实际截图。个股与前瞻均为教学数据，产业和历史验证引用随版公开资料。另有[窄屏示例](assets/workbench/mobile216.png)。
+
+[从首页开始](workbench.md) · [保存与比较报告](records-216.md)
+
+![工作台的五个入口](assets/workbench/home216.png)
+
+![研究报告先读五问](assets/workbench/research216.png)
+
+[选股和入场对照](factor-216.md) · [六大产业专题](sectors-216.md)
+
+![四组实验](assets/workbench/experiment216.png)
+
+![产业证据与压力情景](assets/workbench/sectors216.png)
+
+[事前登记](prospect-216.md) · [独立判读](blind-216.md)
+
+![连续前瞻观察](assets/workbench/prospect216.png)
+
+![独立盲测](assets/workbench/blind216.png)
+
 ## 六地研究、行业与账户
 
 来自 V2.15.0 的模拟研究页面。公司和账户采用虚构练习数据，存储与历史验证展示随版公开研究。另有[手机宽度示例](assets/workbench/global215-mobile.png)。

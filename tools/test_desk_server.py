@@ -82,6 +82,20 @@ class LoopbackTests(Fixture):
             if url=="/":
                 self.assertNotIn("unsafe-inline",headers.get("Content-Security-Policy"))
 
+    def test_216_routes_and_personal_boundary(self):
+        for name in ("factor216.js","records216.js","prospect216.js","blind216.js","sectors216.js","work216.css"):
+            self.assertIn(name,server.PAGES)
+            self.assertTrue((BASE/"tools"/"desk"/name).is_file())
+        code,_,body=self.request("/api/blind216.info",body={"demo":True})
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(body)["market"],10)
+        self.assertEqual(self.request("/api/records216.list",body={"demo":True})[0],400)
+        self.assertEqual(self.request("/api/records216.list",body={"demo":False})[0],200)
+        self.assertEqual(self.request("/api/records216.list",body={"demo":False},
+                                     headers={"X-Desk-Key":"no"})[0],403)
+        self.assertEqual(self.request("/api/factor216.run",body={"demo":True})[0],200)
+        self.assertEqual(self.request("/local/records216/"+"0"*64+".json")[0],404)
+
     def test_personal_data_not_routed(self):
         for path in ("/local/workbench/preferences.json","/private/sample.json","/docs/extra.md",
                      "/reader/preferences.json","/desk/server.py","/api/desk.state"):

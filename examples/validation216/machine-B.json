@@ -1,0 +1,107 @@
+{
+  "answers": {
+    "154fab019874": {
+      "counter": "原话语境",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "等待",
+      "why": "环境"
+    },
+    "1e4b1fa3babb": {
+      "counter": "时限或防线",
+      "signal": "无新增",
+      "status": "失效",
+      "view": "否决",
+      "why": "防线"
+    },
+    "3df5cda9eb99": {
+      "counter": "量价不符",
+      "signal": "B1",
+      "status": "无前序",
+      "view": "关注",
+      "why": "推进和回撤"
+    },
+    "3e3791f372f0": {
+      "counter": "行业环境",
+      "signal": "B1",
+      "status": "无前序",
+      "view": "等待",
+      "why": "推进和回撤"
+    },
+    "45faada84a0b": {
+      "counter": "时限或防线",
+      "signal": "B3",
+      "status": "仍有效",
+      "view": "关注",
+      "why": "前序与时限"
+    },
+    "78c550a5e116": {
+      "counter": "时限或防线",
+      "signal": "无新增",
+      "status": "到期",
+      "view": "等待",
+      "why": "前序与时限"
+    },
+    "825db03877a1": {
+      "counter": "量价不符",
+      "signal": "无新增",
+      "status": "失效",
+      "view": "否决",
+      "why": "防线"
+    },
+    "89bb47e99596": {
+      "counter": "缺少日线",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "等待",
+      "why": "J 值"
+    },
+    "aa3c216567f5": {
+      "counter": "量价不符",
+      "signal": "B1",
+      "status": "无前序",
+      "view": "关注",
+      "why": "推进和回撤"
+    },
+    "b499d22c90c8": {
+      "counter": "涨幅过热",
+      "signal": "无新增",
+      "status": "无前序",
+      "view": "否决",
+      "why": "过热"
+    },
+    "c7b0b3b36a49": {
+      "counter": "量价不符",
+      "signal": "B2",
+      "status": "仍有效",
+      "view": "关注",
+      "why": "量能"
+    },
+    "d71e3ef03f21": {
+      "counter": "缺少日线",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "等待",
+      "why": "证据不足"
+    },
+    "f034eb5f08e7": {
+      "counter": "涨幅过热",
+      "signal": "信息不足",
+      "status": "信息不足",
+      "view": "否决",
+      "why": "过热"
+    },
+    "f9dcaff5a4fb": {
+      "counter": "时限或防线",
+      "signal": "无新增",
+      "status": "失效",
+      "view": "否决",
+      "why": "防线"
+    }
+  },
+  "batch": "6e1b101936ac577fb188405e",
+  "schema": "blind-216-v1",
+  "sha256": "d696f1c8b254a6f7b6f843c78101f555814f7f035ab5d24945ff61af9618d8b1",
+  "slot": "B",
+  "stamp": "24310c61888531745fe5fcf188dbbccced9a0e726e57d8c62f552a61117c480e"
+}

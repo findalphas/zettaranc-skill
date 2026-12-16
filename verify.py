@@ -32,6 +32,7 @@ for script in ("dossier.py","cohort.py","paper.py","market.py","analyze.py","cas
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
         raise SystemExit("版本不符")
 extra = sorted(scripts.glob("test_*215*.py")) + sorted((root/"tools").glob("test_*215*.py"))
+extra += sorted(scripts.glob("test_*216*.py")) + sorted((root/"tools").glob("test_*216*.py"))
 for suite in (*extra,"test_evidence_214.py","test_note_pool.py",root/"tools"/"test_public_markets.py","test_dossier.py","test_thesis.py","test_paper.py","test_cohort.py",root/"tools"/"test_v2_audit.py",
               "test_market.py","test_review.py","test_casebook.py","test_study.py","test_portfolio.py",
               "test_scan.py","test_tracking.py","test_schedule_review.py","test_workflow.py",

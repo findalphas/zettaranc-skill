@@ -6,6 +6,7 @@ import io
 import re
 from casebook import VERSION
 import global_store215 as store
+from global_filings215 import SHARE_FILINGS
 import global_model215 as model
 from global_feeds215 import calendar_day, need, local_day
 from global_model215 import fmt,growth
@@ -41,9 +42,11 @@ def earnings_revisions(rows,older,batch):
         known[target(item)]=item
     for x in rows:
         if "eps" in x:
-            x["revision30"]=growth(x["eps"],x.get("eps_30"))
+            x["revision30"]=model.eps_change(x["eps"],x.get("eps_30"))
+            if x.get("eps_30") is not None and x["eps"] is not None:
+                x["change30"]=x["eps"]-x["eps_30"]
             old=known.get(target(x),{})
-            key="forecast" if x["provider"]=="Yahoo" else "estimates"
+            key=x.get("source_key","forecast" if x["provider"]=="Yahoo" else "estimates")
             if old and (key not in batch["sources"] or key not in older["sources"] or
                         store.decode_time(older["sources"][key]["received"])>=store.decode_time(batch["sources"][key]["received"])):
                 old={}
@@ -52,6 +55,61 @@ def earnings_revisions(rows,older,batch):
                 x["change_batch"]=x["eps"]-old["eps"]
         if x.get("prior") is not None and x.get("actual") is not None:
             x["surprise"]=x["actual"]-x["prior"]
+
+
+def compare_shares(batch,day,annual,quarters,facts):
+    """区别在外股数与稀释加权股数。仅核对同主体、同期间、同单位。"""
+    filings=[]
+    security=batch["identity"]
+    for x in SHARE_FILINGS:
+        if x["symbol"]!=security["symbol"] or x["published"]>day:
+            continue
+        seen=store.decode_time(x["received"])
+        if seen>store.decode_time(batch["collected"]) or local_day(seen.timestamp(),security)>day:
+            continue
+        filings.append(dict(x,value=x["issued"]-x["treasury"]))
+    for x in facts:
+        if x.get("unit")!="shares" or (x["tag"],x.get("interval")) not in (("ordinary_end","point"),("diluted_mean","FY")):
+            continue
+        src=batch["sources"].get("facts")
+        if not src or day_of(batch,"facts")>day:
+            continue
+        filings.append(dict(symbol=security["symbol"],period=x["period"],published=x["filed"],provider="SEC",
+                            url=src["url"],unit="shares",kind=x["tag"],value=x["value"],accession=x.get("accession"),
+                            received=src["received"],sha256=src["sha256"]))
+    matches=[]
+    if annual:
+        for x in filings:
+            field="shares" if x["kind"]=="ordinary_end" else "diluted"
+            for item in [annual[-1]]+[q for q in quarters if q["period"]>annual[-1]["period"]]:
+                if x["period"]==item["period"] and x["period"]>=annual[-1]["period"] and item.get(field) is not None:
+                    latest=not any(y["kind"]==x["kind"] and y["period"]==x["period"] and
+                                   y["published"]>x["published"] for y in filings)
+                    gap=mismatch(x["value"],item[field])
+                    matches.append(dict(x,base=item[field],change=gap,latest=latest,
+                                        conflict=latest and (gap is None or abs(gap)>1)))
+    return matches
+
+
+def disclosure_versions(facts):
+    """相同指标、单位及会计区间内，列出所有有金额差异的申报。"""
+    groups={}
+    for row in facts:
+        key=tuple(row.get(k) for k in ("tag","interval","start","period","unit"))
+        groups.setdefault(key,[]).append(row)
+    revisions=[]
+    for items in groups.values():
+        items=sorted(items,key=lambda x:(x["filed"],x.get("accession","")))
+        if len({x["value"] for x in items})<=1:
+            continue
+        first,last=items[0],items[-1]
+        ambiguous=len({x["value"] for x in items if x["filed"]==last["filed"]})>1
+        revisions.append(dict(tag=first["tag"],period=first["period"],start=first.get("start"),
+                              interval=first["interval"],unit=first.get("unit"),first=first["filed"],
+                              first_value=first["value"],latest=last["filed"],
+                              latest_value=None if ambiguous else last["value"],
+                              ambiguous=ambiguous,accessions=[x.get("accession") for x in items]))
+    return revisions
 
 
 def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=False):
@@ -101,14 +159,16 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
     alerts.sort(key=lambda x:x["day"],reverse=True)
     supplements=[x for key in ("monthly","income","balance") for x in data.get(key,[]) if x["published"]<=day]
     supplements.sort(key=lambda x:x["period"],reverse=True)
-    forecasts=[dict(x) for key in ("forecast","estimates") for x in data.get(key,[]) if day_of(batch,key)<=day]
+    forecasts=[dict(x,source_key=key) for key in ("forecast","estimates") for x in data.get(key,[]) if day_of(batch,key)<=day]
     earnings_revisions(forecasts,older,batch)
     if any(x.get("visibility")=="采集日" for x in supplements):
         notes.append("港股累计采用利润表的报表币种与营运收入，缺独立发布日期，按实际采集日使用。")
     if not forecasts and asset=="EQUITY":
         notes.append("未取得适用的分析师预期。情景参数由使用者设定。")
-    if any(x.get("revision30") is not None and x["revision30"]<0 for x in forecasts):
+    if any(x.get("change30") is not None and x["change30"]<0 for x in forecasts):
         notes.append("至少一个预测期间出现 30 天 EPS 下修，先核实盈利下行风险。")
+    if any("change30" in x and x.get("revision30") is None for x in forecasts):
+        notes.append("EPS 预期基数非正或转亏，只列 30 天绝对变动。")
     if asset=="ETF":
         notes.append("基金应核对成分、权重、互换和集中度，不计算单一企业盈利倍数。")
     if asset=="UNKNOWN":
@@ -119,6 +179,9 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
         notes.append("未取得 SEC 申报。可单独授权 SEC 直连，或导入从 EDGAR 下载的 submissions 和 companyfacts。")
     facts=[x for x in data.get("facts",[]) if x["filed"]<=day and x["period"]<=day]
     facts.sort(key=lambda x:(x["filed"],x["period"]),reverse=True)
+    revisions=disclosure_versions(facts)
+    if revisions:
+        notes.append("SEC 同期同指标存在多个金额版本。保留各申报原值，先查更正或口径变化。")
     calendar=annual[-1] if annual else {}
     rate,fxday=None,None
     if calendar.get("currency")==s["currency"]:
@@ -137,9 +200,12 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
     opts=model.settings(parameters or {})
     price_model=dict(scenarios=[],assumptions=opts)
     if not historical and not split and asset=="EQUITY":
-        price_model=model.valuation(annual,opts,current,rate,forecasts,notes,quarterly,supplements)
+        price_model=model.valuation(annual,opts,current,rate,forecasts,notes,quarterly,supplements,day=day)
         price_model["fx_day"]=fxday
     checks=[]
+    share_checks=compare_shares(batch,day,annual,quarterly,facts)
+    if any(x["conflict"] for x in share_checks):
+        notes.append("公告与行情源的同口径股数不一致，保留两份证据，不按倍数修正，暂停每股估值。")
     if annual:
         vs=next((x for x in supplements if x["period"]==calendar["period"] and x["currency"]==calendar["currency"]),None)
         if vs and not calendar.get("partial"):
@@ -149,18 +215,34 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
                 if v1 is not None and v2 is not None:
                     checks.append(dict(metric=key,base=v1,external=v2,period=calendar["period"],
                                        change=mismatch(v2,v1),source="当地披露"))
-        for record in facts:
-            if record["interval"]!="FY" or record["tag"]!="sales" or calendar["currency"]!="USD":
+        for key in ("sales","income","eps"):
+            if calendar.get(key) is None or calendar["currency"]!="USD":
                 continue
-            if abs((date.fromisoformat(record["period"])-date.fromisoformat(calendar["period"])).days)<=10:
-                checks.append(dict(metric="sales",base=calendar.get("sales"),external=record["value"],period=record["period"],
-                                   change=mismatch(record["value"],calendar.get("sales")),source="SEC 申报 "+record["filed"]))
+            rows=[x for x in facts if x["interval"]=="FY" and
+                  x["tag"] in (("sales","alt_sales") if key=="sales" else (key,)) and
+                  abs((date.fromisoformat(x["period"])-date.fromisoformat(calendar["period"])).days)<=10]
+            if not rows:
+                continue
+            filed=rows[0]["filed"]
+            variants=set()
+            for record in rows:
+                if record["filed"]!=filed or record["value"] in variants:
+                    continue
+                variants.add(record["value"])
+                checks.append(dict(metric=key,base=calendar[key],external=record["value"],period=record["period"],
+                                   change=mismatch(record["value"],calendar[key]),source="SEC 申报 "+filed,
+                                   accession=record.get("accession"),tag=record["tag"]))
                 if record["period"]!=calendar["period"]:
                     notes.append("SEC 财年截止日与行情服务的月末口径不同，已保留两个日期。")
-                break
-    if any((x["change"] is not None and abs(x["change"])>1) or (x["base"]==0 and x["external"]!=0) for x in checks):
-        notes.append("来源间同类字段差异超过 1%，检查合并范围和版本，暂停以差异字段形成估值。")
-        price_model=dict(scenarios=[],assumptions=opts)
+            if len(variants)>1:
+                notes.append("SEC 最新同日申报有互相冲突的金额，暂停估值。")
+    if (any((x["change"] is not None and abs(x["change"])>1) or (x["base"]==0 and x["external"]!=0) for x in checks)
+            or any(x["conflict"] for x in share_checks)
+            or any(len({x["external"] for x in checks if x.get("tag") and x["metric"]==k})>1
+                   for k in ("sales","income","eps"))):
+        msg="来源间同类字段差异超过 1% 或版本有冲突，检查合并范围和版本，暂停估值。"
+        notes.append(msg)
+        price_model=dict(scenarios=[],assumptions=opts,blocked=price_model.get("blocked",[])+[msg])
         for x in forecasts:
             x.pop("model_delta",None)
             x.pop("forward_pe",None)
@@ -179,7 +261,7 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
         method,hits=study_evidence.knowledge(dict(symbol=security,day=day,strict=strict,market=s["region"],
                                                  asset="etf" if asset=="ETF" else "stock"),state.get("signal"))
         evidence=dict(method=method,mentions=hits)
-    answer=dict(version=VERSION,demo=demo,symbol=security,day=day,identity=s,asset=asset,name=raw.get("name"),
+    answer=dict(version=VERSION,valuation_policy=2,disclosure_versions=revisions,share_checks=share_checks,demo=demo,symbol=security,day=day,identity=s,asset=asset,name=raw.get("name"),
                 benchmark=batch["benchmark"],batch=store.digest(batch),collected=batch["collected"],strict=strict,
                 historical=historical,source=batch["sources"],issues=batch["issues"],signal=state,
                 rows=len(bars),market_rows=len(market),from_day=bars[0]["date"] if bars else None,
@@ -208,9 +290,16 @@ def render(r):
     lines.extend(["","## 预期与业绩差异",""])
     for x in r["estimates"]:
         lines.append(f"- {x['provider']} {x['target']} {x['currency']} · 收入预期 {fmt(x.get('sales'))}，EPS 预期 {fmt(x.get('eps',x.get('prior')))}，实际 {fmt(x.get('actual'))}，30 天修订 {fmt(x.get('revision30'))}%。")
+        if "change30" in x:
+            lines.append(f"  - 30 天绝对变动 {fmt(x['change30'])} {x['currency']}"+("，仅看绝对额。" if x.get("revision30") is None else "。"))
     labels=dict(growth="收入增速 %",margin="净利率 %",dilution="股数变化 %",pe="市盈率",stress="收入变化百分点",margin_stress="净利率变化百分点",discount="折现率 %",terminal="永续增速 %")
     lines.extend(["","## 下一年度情景","",
         "参数为演练假设。"+ "，".join(labels[k]+"="+("沿用年报" if v is None else str(v)) for k,v in r["model"]["assumptions"].items())])
+    m=r["model"]
+    if m.get("target"):
+        lines.append(f"基期 {m['period']}，目标财年末 {m['target']}（按基期推算）。每股模型采用{m['profit_basis']}。")
+        for item in m["share_history"]:
+            lines.append(f"- 期末股数 {item['period']} · {fmt(item['shares'])}，相对基期 {fmt(item['change'])}%。")
     segment=r["model"].get("bridge")
     if segment and segment["months"]:
         lines.append(f"截至 {segment['through']}，已披露收入 {fmt(segment['reported'])}，净利 {fmt(segment['earned'])}。剩余期间以{segment['basis']}为基础，假设只作用于未报告部分。")
@@ -231,6 +320,18 @@ def render(r):
         for x in r["alerts"][:10]:
             title=re.sub(r"[<>\[\]*\x60]","",x["title"])
             lines.append(f"- {x['day']} {x['kind']} · {title} {x['url']}")
+    if r.get("share_checks"):
+        lines.extend(["","## 公告股数核对",""])
+        for x in r["share_checks"]:
+            label="期末在外普通股" if x["kind"]=="ordinary_end" else "全年稀释加权股数"
+            lines.append(f"- {x['period']} {label} · {x['provider']} {x['published']} · 行情源 {fmt(x['base'])} 股，披露 {fmt(x['value'])} 股。{x['url']}")
+            lines.append(f"  - 采集 {x['received']} · SHA-256 {x['sha256']}")
+            if "issued" in x:
+                lines.append(f"  - 已发 {fmt(x['issued'])} 股减库存 {fmt(x['treasury'])} 股。期内平均 {fmt(x['average_ytd'])} 股另列。")
+    if r.get("disclosure_versions"):
+        lines.extend(["","## SEC 同期披露金额变化",""])
+        for x in r["disclosure_versions"]:
+            lines.append(f"- {x['period']} {x['tag']} {x['unit']} · {x['first']} 首见 {fmt(x['first_value'])}，{x['latest']} 最新 {fmt(x['latest_value'])}。")
     if r["industry"]:
         lines.extend(["","## 存储专题",""]+["- "+x for x in r["industry"]["facts"]+r["industry"]["risks"]])
         lines.extend(["- "+x["title"]+" "+x["url"] for x in r["industry"]["sources"]])

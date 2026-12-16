@@ -126,10 +126,42 @@ def for_study(root,values):
     return args
 
 
+def handoff(report,parameters):
+    """仅传递重放条件，不接受客户端报告正文或估算结果。"""
+    return dict(symbol=report["symbol"],batch=report["batch"],day=report["day"],
+                strict=report["strict"],parameters=parameters or {},fingerprint=report["fingerprint"])
+
+
 def attachment(root,values):
-    report=research(root,dict(demo=False,q=values["q"],batch=values["global_batch_id"],day=values["day"]))
-    return dict(batch=report["batch"],fingerprint=report["fingerprint"],collected=report["collected"],
-                summary=report["markdown"],issues=report["issues"])
+    """原件由本地批次验证。收盘日和资料日不同时保留两份，不借用次日数据。"""
+    day=values["day"]
+    ref=values.get("origin_review")
+    request=dict(demo=False,q=values["q"],batch=values["global_batch_id"],day=day)
+    original=None
+    if ref is not None:
+        need(isinstance(ref,dict) and ref.get("batch")==request["batch"] and ref.get("symbol")==request["q"]
+             and type(ref.get("strict")) is bool and isinstance(ref.get("parameters"),dict),
+             "公司报告与当前证券或批次不符，请从公司研究页重新带入")
+        origin_day=calendar_day(ref.get("day"))
+        if ref["strict"] or origin_day!=day:
+            need(values.get("confirm_review") is True,"请先确认一键研究按收盘日回看，并单独保存原报告")
+        request["parameters"]=ref["parameters"]
+        original=research(root,dict(request,day=origin_day,strict=ref["strict"]))
+        need(original["fingerprint"]==ref.get("fingerprint") and original["signal"].get("last")==day,
+             "公司报告的参数、日期、数据或版本已变化，请重新生成并核对")
+    elif "parameters" in values:
+        request["parameters"]=values["parameters"]
+    else:
+        request["strict"]=values.get("strict",False)
+    report=original if original and original["day"]==day else research(root,request)
+    result=dict(batch=report["batch"],fingerprint=report["fingerprint"],collected=report["collected"],
+                summary=report["markdown"],issues=report["issues"],report=report)
+    if original:
+        result.update(origin_fingerprint=original["fingerprint"],origin_day=original["day"],
+                      origin_strict=original["strict"],review_confirmed=values.get("confirm_review") is True)
+        if original is not report:
+            result["original"]=original
+    return result
 
 
 def dispatch(root,action,obj):
@@ -142,7 +174,8 @@ def dispatch(root,action,obj):
         module.loader.exec_module(checker)
         item=research(root,obj)
         return dict(document=json.dumps(item,ensure_ascii=False,indent=2,allow_nan=False),
-                    audit=checker.check(item),labels=store.CODE_NAMES)
+                    audit=checker.check(item),labels=store.CODE_NAMES,
+                    handoff=None if item["demo"] else handoff(item,obj.get("parameters")))
     if action=="global215.report":
         return research(root,obj)
     if action=="global215.csv":

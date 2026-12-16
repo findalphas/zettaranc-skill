@@ -1,0 +1,1483 @@
+{
+  "content": {
+    "schema": 1,
+    "hynix": [
+      {
+        "period": "2006-03-31",
+        "DRAM": [
+          null,
+          -9
+        ],
+        "NAND": [
+          null,
+          -29
+        ],
+        "note": "DRAM 约数。位元增幅未分项量化。",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-first-quarter-of-fy2006/",
+          "collected": "2026-12-16T16:43:40.035506+00:00",
+          "sha256": "024f3649ad943bee6edf02f9666818031b55f8e9eafd22d61ba0ef62bf1f2063",
+          "published": "2006-04-20",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2006-06-30",
+        "DRAM": [
+          20,
+          1
+        ],
+        "NAND": [
+          84,
+          -44
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-second-quarter-of-fy2006/",
+          "collected": "2026-12-16T16:43:39.656490+00:00",
+          "sha256": "545f9f9e1198043d287ed4be189d1124e4902770c104c3d93c5592321d80096b",
+          "published": "2006-07-20",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2006-09-30",
+        "DRAM": [
+          14,
+          9
+        ],
+        "NAND": [
+          46,
+          -24
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-third-quarter-of-fy2006/",
+          "collected": "2026-12-16T16:43:40.329204+00:00",
+          "sha256": "8d0269086366e20f23b1d0e58c6de0e68baebee952d46094fdae24c0c7ec2ae4",
+          "published": "2006-10-26",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2006-12-31",
+        "DRAM": [
+          31,
+          9
+        ],
+        "NAND": [
+          27,
+          -11
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-fourth-quarter-of-fy2006/",
+          "collected": "2026-12-16T16:43:41.024564+00:00",
+          "sha256": "aa2e89aafa0f282ace0f298e2cfee9fb2315413ee6cad8388a2f7b008b88a2bc",
+          "published": "2007-01-31",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2007-03-31",
+        "DRAM": [
+          45,
+          -27
+        ],
+        "NAND": [
+          0,
+          -44
+        ],
+        "note": "DRAM 收入公告增幅 4%，与位元和均价乘积有差异。",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-first-quarter-of-fy2007/",
+          "collected": "2026-12-16T16:43:41.458892+00:00",
+          "sha256": "d44924fb174ca0fef80a9dbe8774835d74a4f0b6d4e59e432b221b7c29c8c1f1",
+          "published": "2007-04-26",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2007-06-30",
+        "DRAM": [
+          21,
+          -43
+        ],
+        "NAND": [
+          null,
+          25
+        ],
+        "note": "NAND 位元小幅下降，缺精确值。",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-second-quarter-of-fy2007/",
+          "collected": "2026-12-16T16:43:41.237663+00:00",
+          "sha256": "b6e14b8fa72c60efca1ac5944749bea67143c8754506e83e78d1561687fe37a7",
+          "published": "2007-07-27",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2007-09-30",
+        "DRAM": [
+          17,
+          3
+        ],
+        "NAND": [
+          92,
+          -6
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-third-quarter-of-fy2007/",
+          "collected": "2026-12-16T16:43:41.801629+00:00",
+          "sha256": "51eb43a8659c5c3ad7c5abcacc607fe75425f382bec013dc44547981b4875ce4",
+          "published": "2007-10-18",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2007-12-31",
+        "DRAM": [
+          7,
+          -35
+        ],
+        "NAND": [
+          43,
+          -34
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-fourth-quarter-of-fy2007/",
+          "collected": "2026-12-16T16:43:41.856897+00:00",
+          "sha256": "7609ed6d89e53ef203c5a09ea0876ea54d5667097355d5397ccc9fd1bcea21b1",
+          "published": "2008-02-01",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2008-06-30",
+        "DRAM": [
+          12,
+          9
+        ],
+        "NAND": [
+          -15,
+          3
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-second-quarter-of-fy2008/",
+          "collected": "2026-12-16T16:43:42.818457+00:00",
+          "sha256": "0935fe60cfe0d1f51d791b84b58e23b4a43f6f972a23a20ef0257b847e96899d",
+          "published": "2008-07-31",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2008-09-30",
+        "DRAM": [
+          20,
+          -11
+        ],
+        "NAND": [
+          -14,
+          -23
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-third-quarter-of-fy2008/",
+          "collected": "2026-12-16T16:43:42.944278+00:00",
+          "sha256": "6e480658a12da6e3f167207da6896a46023c7ab81b105bf24f5042732cb0fdc3",
+          "published": "2008-10-30",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2008-12-31",
+        "DRAM": [
+          0,
+          -43
+        ],
+        "NAND": [
+          -37,
+          -18
+        ],
+        "note": "DRAM 位元持平。",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-fourth-quarter-of-fy2008/",
+          "collected": "2026-12-16T16:43:43.048711+00:00",
+          "sha256": "e08b03615c7d01c4cfc401574821736ee033465c56d342c03364d1fdb872ca02",
+          "published": "2009-02-05",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2009-03-31",
+        "DRAM": [
+          -2,
+          -7
+        ],
+        "NAND": [
+          -4,
+          10
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-first-quarter-of-fy2009/",
+          "collected": "2026-12-16T16:43:44.296499+00:00",
+          "sha256": "940e5bc2f7ee97f1ddbfd75ba465c662fbba76f0f448b8ddd3c741f23185fc0b",
+          "published": "2009-04-24",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2009-06-30",
+        "DRAM": [
+          10,
+          20
+        ],
+        "NAND": [
+          40,
+          23
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-second-quarter-of-fy2009/",
+          "collected": "2026-12-16T16:43:43.973033+00:00",
+          "sha256": "f3de627aca0db37304037888de7aa04b44deec28d4bffd34082a2669fd8167ad",
+          "published": "2009-07-24",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2009-09-30",
+        "DRAM": [
+          12,
+          26
+        ],
+        "NAND": [
+          5,
+          4
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-third-quarter-of-fy2009/",
+          "collected": "2026-12-16T16:43:43.875530+00:00",
+          "sha256": "485ac46882747213a0692e0e43ad4c7ff85718df600293422da54b94e80ae84d",
+          "published": "2009-10-23",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2009-12-31",
+        "DRAM": [
+          12,
+          26
+        ],
+        "NAND": [
+          37,
+          -5
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-fourth-quarter-of-fy2009/",
+          "collected": "2026-12-16T16:43:44.705754+00:00",
+          "sha256": "c2d5a7bc1c941edb5676d29b2a928d59af51bb51e7d707b87666e0e2ad6ffaa1",
+          "published": "2010-01-21",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2010-03-31",
+        "DRAM": [
+          6,
+          3
+        ],
+        "NAND": [
+          0,
+          -8
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-the-results-for-the-first-quarter-of-fy2010/",
+          "collected": "2026-12-16T16:43:44.739475+00:00",
+          "sha256": "70a26b63c3dd453895e39495892fe5ac671d1b7e2ae9b67f09fc6b3fe53ea778",
+          "published": "2010-04-22",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2010-06-30",
+        "DRAM": [
+          7,
+          6
+        ],
+        "NAND": [
+          22,
+          -6
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-second-quarter-2010-results/",
+          "collected": "2026-12-16T16:43:45.475896+00:00",
+          "sha256": "776d463fad25514f35f48f06670863c94be31cdc9a75e15d8010e44a692740cd",
+          "published": "2010-07-22",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2010-09-30",
+        "DRAM": [
+          2,
+          -9
+        ],
+        "NAND": [
+          42,
+          -23
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-third-quarter-2010-results/",
+          "collected": "2026-12-16T16:43:46.518241+00:00",
+          "sha256": "a0e3fd3f8d11f2f621bf82b07da99fde91cb2f908eb22a8adc2da9a6cda50e7e",
+          "published": "2010-10-28",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2010-12-31",
+        "DRAM": [
+          18,
+          -28
+        ],
+        "NAND": [
+          32,
+          -12
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-fiscal-year-2010-and-fourth-quarter-results/",
+          "collected": "2026-12-16T16:43:45.890086+00:00",
+          "sha256": "ec229a11db8e7b2356c2c761fa3941823fcb380cf84a23c21439db11e96a3ba1",
+          "published": "2011-01-27",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2011-03-31",
+        "DRAM": [
+          15,
+          -13
+        ],
+        "NAND": [
+          15,
+          0
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-first-quarter-2011-results/",
+          "collected": "2026-12-16T16:43:46.942856+00:00",
+          "sha256": "3431d5f35f7dca6802e5554f3e5c1548d5b5664d8331777f8fa10eb566690093",
+          "published": "2011-04-28",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2011-06-30",
+        "DRAM": [
+          0,
+          -1
+        ],
+        "NAND": [
+          36,
+          -19
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-second-quarter-2011-results/",
+          "collected": "2026-12-16T16:43:46.909567+00:00",
+          "sha256": "cf97629eefb87fd29397275b0d22518c6d658365b3fabfc5a447e76413f4a16f",
+          "published": "2011-07-21",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2011-09-30",
+        "DRAM": [
+          9,
+          -29
+        ],
+        "NAND": [
+          16,
+          -14
+        ],
+        "note": "公司提及存货减记 1,320 亿韩元。",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-third-quarter-2011-results/",
+          "collected": "2026-12-16T16:43:48.026820+00:00",
+          "sha256": "eaf7ef398a63d679cc59ba86e77b1090994aa66c68f13b86004a4faa887806b5",
+          "published": "2011-10-27",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2011-12-31",
+        "DRAM": [
+          30,
+          -19
+        ],
+        "NAND": [
+          24,
+          -17
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/hynix-semiconductor-inc-reports-fiscal-year-2011-and-fourth-quarter-results/",
+          "collected": "2026-12-16T16:43:49.287243+00:00",
+          "sha256": "bece6528eab3fd885a33bd3d02a0b9ae62e173eed480319f7c1100a4f7d0a917",
+          "published": "2012-02-02",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2012-03-31",
+        "DRAM": [
+          9,
+          -10
+        ],
+        "NAND": [
+          2,
+          -16
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2012-results/",
+          "collected": "2026-12-16T16:43:48.366591+00:00",
+          "sha256": "2476ceb9d4f7eaf613bcf9ab1ff3371a0ab877f612fee0ce827f6ffbe92d03d7",
+          "published": "2012-04-26",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2012-06-30",
+        "DRAM": [
+          7,
+          7
+        ],
+        "NAND": [
+          9,
+          -19
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2012-results/",
+          "collected": "2026-12-16T16:43:49.352692+00:00",
+          "sha256": "962e451f9a923ae083c4744fa7300cfa8e7bee8d534af4354396b3add2c32e32",
+          "published": "2012-07-26",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2012-09-30",
+        "DRAM": [
+          -5,
+          -8
+        ],
+        "NAND": [
+          5,
+          4
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2012-results/",
+          "collected": "2026-12-16T16:43:49.371093+00:00",
+          "sha256": "27d9b27243beecd1e49378588cc2a787f16bfc1e0af388276238bea45005acff",
+          "published": "2012-10-24",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2012-12-31",
+        "DRAM": [
+          28,
+          -10
+        ],
+        "NAND": [
+          19,
+          6
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fourth-quarter-and-fiscal-year-2012-results/",
+          "collected": "2026-12-16T16:43:50.733802+00:00",
+          "sha256": "86b67baa26d5e3aa00d5b810e7c3ca8b6766a9f767eaf721bfac9b3101866a5e",
+          "published": "2013-01-30",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2013-03-31",
+        "DRAM": [
+          3,
+          4
+        ],
+        "NAND": [
+          -1,
+          -5
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2013-results/",
+          "collected": "2026-12-16T16:43:50.680660+00:00",
+          "sha256": "5aa202d0250c59a2384f140ff91f0a4468e6c6c00dd0a7fb8b197db1fe8f687d",
+          "published": "2013-04-24",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2013-06-30",
+        "DRAM": [
+          20,
+          16
+        ],
+        "NAND": [
+          29,
+          5
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2013-results/",
+          "collected": "2026-12-16T16:43:50.953752+00:00",
+          "sha256": "579a652d644427d309db960806bf48b1a8b16961c8ea15aad828dd81b7c9fc50",
+          "published": "2013-07-25",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2013-09-30",
+        "DRAM": [
+          -2,
+          5
+        ],
+        "NAND": [
+          11,
+          -6
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2013-results/",
+          "collected": "2026-12-16T16:43:51.941621+00:00",
+          "sha256": "dff71d77e861a1b924eee9894414437406c111cf1fea6b9f94f8ca6fb7ba25d3",
+          "published": "2013-10-29",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2013-12-31",
+        "DRAM": [
+          -13,
+          1
+        ],
+        "NAND": [
+          -14,
+          -5
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2013-and-fourth-quarter-results/",
+          "collected": "2026-12-16T16:43:52.418029+00:00",
+          "sha256": "7f07c48071f464351106874af1109b5ab543d6985506f03fb3c8ceca69eb937e",
+          "published": "2014-01-28",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2014-03-31",
+        "DRAM": [
+          20,
+          0
+        ],
+        "NAND": [
+          -8,
+          -14
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2014-results/",
+          "collected": "2026-12-16T16:43:51.970075+00:00",
+          "sha256": "6cfe446d6c6f211cb57a83cabc91237dbfda1b7ec7b3660cd808104294dbdbac",
+          "published": "2014-04-24",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2014-06-30",
+        "DRAM": [
+          13,
+          -5
+        ],
+        "NAND": [
+          54,
+          -19
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2014-results/",
+          "collected": "2026-12-16T16:43:53.283756+00:00",
+          "sha256": "3a825bd0c4cdb29f96acd46c01b6e3f3a2bc7fb6f4b0bf2ec282c5e0b6f7e554",
+          "published": "2014-07-24",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2014-09-30",
+        "DRAM": [
+          7,
+          0
+        ],
+        "NAND": [
+          26,
+          -2
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2014-results/",
+          "collected": "2026-12-16T16:43:53.154023+00:00",
+          "sha256": "229f712c75dff336b149385ede19b9587ddb2e3403b67741aa4a5c062247b7a3",
+          "published": "2014-10-23",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2014-12-31",
+        "DRAM": [
+          18,
+          -3
+        ],
+        "NAND": [
+          30,
+          -8
+        ],
+        "note": "",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2014-and-fourth-quarter-results/",
+          "collected": "2026-12-16T16:43:54.088992+00:00",
+          "sha256": "777bc1a6a3308f5404bfea888f722eec5645ad79230d7f80838163f1b9c05b86",
+          "published": "2015-01-28",
+          "title": "海力士 · 季度公告"
+        }
+      },
+      {
+        "period": "2021-03-31",
+        "DRAM": [
+          4,
+          null
+        ],
+        "NAND": [
+          21,
+          null
+        ],
+        "note": "仅有位元出货增幅。",
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2021-results/",
+          "collected": "2026-12-16T14:47:41.144998+00:00",
+          "sha256": "141cd63fd88cbed9879d14d403bc78a541aee1d2b4bce068e0ea1c0a614c18a2",
+          "title": "海力士 · 季度公告",
+          "published": "2021-04-28"
+        }
+      },
+      {
+        "period": "2023-09-30",
+        "DRAM": [
+          20,
+          10
+        ],
+        "NAND": [
+          null,
+          null
+        ],
+        "note": "公告称 DRAM 出货量，未明确位元口径。本季仅列示。",
+        "unit_unknown": true,
+        "ref": {
+          "url": "https://news.skhynix.com/en/sk-hynix-reports-third-quarter-2023-financial-results/",
+          "collected": "2026-12-16T14:47:50.036884+00:00",
+          "sha256": "304e94d79101a719a1bab589a01c458c146c924fd5668344fb264502a4c7aea6",
+          "title": "海力士 · 季度公告",
+          "published": "2023-10-26"
+        }
+      }
+    ],
+    "micron": [
+      {
+        "period": "2011-09-01",
+        "year": 2011,
+        "DRAM": {
+          "asp": -39,
+          "bits": 19,
+          "revenue": -28,
+          "cost": -23
+        },
+        "NAND": {
+          "asp": -12,
+          "bits": 50,
+          "revenue": 31,
+          "cost": 2
+        },
+        "inventory": 2080.0,
+        "sales": 8788.0,
+        "capex": 2550.0,
+        "gross": 1758.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2011-10-25",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312511000189/mu-912011x10k.htm",
+          "collected": "2026-12-16T16:49:26.549060+00:00",
+          "manual": true,
+          "sha256": "7389ee2e444d5928adb68833184271e41c3257094a7e93536b4e558df40db6d4"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2011-10-25",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2012-08-30",
+        "year": 2012,
+        "DRAM": {
+          "asp": -45,
+          "bits": 59,
+          "revenue": -12,
+          "cost": -32
+        },
+        "NAND": {
+          "asp": -55,
+          "bits": 164,
+          "revenue": 19,
+          "cost": -54
+        },
+        "inventory": 1812.0,
+        "sales": 8234.0,
+        "capex": 1699.0,
+        "gross": 968.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2012-10-29",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312512000156/a2012q4.htm",
+          "collected": "2026-12-16T16:49:26.549200+00:00",
+          "manual": true,
+          "sha256": "89b8583e99e831c5f84c6d66689ed345d8a38d6c0d393c146ed024e13e3b991a"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2012-10-29",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2013-08-29",
+        "year": 2013,
+        "DRAM": {
+          "asp": -11,
+          "bits": 55,
+          "revenue": 37,
+          "cost": -25
+        },
+        "NAND": {
+          "asp": -18,
+          "bits": 40,
+          "revenue": 15,
+          "cost": -22
+        },
+        "inventory": 2649.0,
+        "sales": 9073.0,
+        "capex": 1244.0,
+        "gross": 1847.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2013-10-28",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312513000228/a2013q4.htm",
+          "collected": "2026-12-16T16:49:26.549303+00:00",
+          "manual": true,
+          "sha256": "dd74af3c9235b9b4ce3ad663e579b1031cfeac0bf3409aa55bd5d499e1a5883b"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2013-10-28",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2014-08-28",
+        "year": 2014,
+        "DRAM": {
+          "asp": 6,
+          "bits": 142,
+          "revenue": 156,
+          "cost": -20
+        },
+        "NAND": {
+          "asp": -23,
+          "bits": 65,
+          "revenue": 27,
+          "cost": -23
+        },
+        "inventory": 2455.0,
+        "sales": 16358.0,
+        "capex": 2658.0,
+        "gross": 5437.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2014-10-27",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312514000195/a2014q4.htm",
+          "collected": "2026-12-16T16:49:26.549398+00:00",
+          "manual": true,
+          "sha256": "7af9fb588cbdf5eb8d3b8c33e6020148039d50d38cf4737945ca32c794b92335"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2014-10-27",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2015-09-03",
+        "year": 2015,
+        "DRAM": {
+          "asp": -11,
+          "bits": 4,
+          "revenue": -7,
+          "cost": -12
+        },
+        "NAND": {
+          "asp": -17,
+          "bits": 45,
+          "revenue": 20,
+          "cost": -10
+        },
+        "inventory": 2340.0,
+        "sales": 16192.0,
+        "capex": 4021.0,
+        "gross": 5215.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2015-10-27",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312515000112/a2015q4.htm",
+          "collected": "2026-12-16T16:49:26.549490+00:00",
+          "manual": true,
+          "sha256": "4b7a9c148be671b41ca03e4254c9007c1f2b1009fe374f434902a5941804011b"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2015-10-27",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2016-09-01",
+        "year": 2016,
+        "DRAM": {
+          "asp": -35,
+          "bits": 7,
+          "revenue": -30,
+          "cost": -17
+        },
+        "NAND": {
+          "asp": -20,
+          "bits": 8,
+          "revenue": -14,
+          "cost": -16
+        },
+        "inventory": 2889.0,
+        "sales": 12399.0,
+        "capex": 5817.0,
+        "gross": 2505.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2016-10-28",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312516000269/a2016q4.htm",
+          "collected": "2026-12-16T16:49:26.549582+00:00",
+          "manual": true,
+          "sha256": "d30b48f7cceb64c388fdcbdcea5406e40ac167fbe83a3c98ea11849f762e2b0d"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2016-10-28",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2017-08-31",
+        "year": 2017,
+        "DRAM": {
+          "asp": 19,
+          "bits": 52,
+          "revenue": 80,
+          "cost": -21
+        },
+        "NAND": {
+          "asp": -9,
+          "bits": 65,
+          "revenue": 50,
+          "cost": -26
+        },
+        "inventory": 3123.0,
+        "sales": 20322.0,
+        "capex": 4734.0,
+        "gross": 8436.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2017-10-26",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312517000131/a2017q4.htm",
+          "collected": "2026-12-16T16:49:26.549675+00:00",
+          "manual": true,
+          "sha256": "6579b458a4d764e67f8ad948bb3384bcec4d60cd3af2f6c0153f371bf03471c1"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2017-10-26",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2018-08-30",
+        "year": 2018,
+        "DRAM": {
+          "asp": "约 +35%",
+          "bits": "约 +20%",
+          "revenue": 64,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "下降",
+          "bits": "约 +40%",
+          "revenue": 26,
+          "cost": null
+        },
+        "inventory": 3595.0,
+        "sales": 30391.0,
+        "capex": 8879.0,
+        "gross": 17891.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2018-10-15",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312518000092/a2018q4.htm",
+          "collected": "2026-12-16T16:49:26.549770+00:00",
+          "manual": true,
+          "sha256": "4f5a527db0f41227370ac9529418ac089770b303c0518d8fc8ae5306a96cbbaa"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2018-10-15",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2019-08-29",
+        "year": 2019,
+        "DRAM": {
+          "asp": "约 −30%",
+          "bits": null,
+          "revenue": -28,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "降四成多（中段）",
+          "bits": "显著增加",
+          "revenue": -12,
+          "cost": null
+        },
+        "inventory": 5118.0,
+        "sales": 23406.0,
+        "capex": 9780.0,
+        "gross": 10702.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2019-10-17",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312519000094/a2019q4.htm",
+          "collected": "2026-12-16T16:49:26.549863+00:00",
+          "manual": true,
+          "sha256": "aeedde04937bcf90ddf21d1818b6d47a9a1a8320145743a2fbca44c5f3cc5dbd"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2019-10-17",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2020-09-03",
+        "year": 2020,
+        "DRAM": {
+          "asp": "降三成多（中段）",
+          "bits": "增三成多（低段）",
+          "revenue": -14,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "降个位数高段",
+          "bits": "增两成多（中段）",
+          "revenue": 14,
+          "cost": null
+        },
+        "inventory": 5607.0,
+        "sales": 21435.0,
+        "capex": 8223.0,
+        "gross": 6552.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2020-10-19",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312520000082/mu-20200903.htm",
+          "collected": "2026-12-16T16:49:26.549953+00:00",
+          "manual": true,
+          "sha256": "3f3f607ea2f635ccc8dcad6ce490bed1f578dce5d064a98d12ccd7e451fe8270"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2020-10-19",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2021-09-02",
+        "year": 2021,
+        "DRAM": {
+          "asp": "增个位数高段",
+          "bits": "增两成多（高段）",
+          "revenue": 38,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "降一成多（低段）",
+          "bits": "增两成多（高段）",
+          "revenue": 14,
+          "cost": null
+        },
+        "inventory": 4487.0,
+        "sales": 27705.0,
+        "capex": 10030.0,
+        "gross": 10423.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2021-10-08",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000065/mu-20210902.htm",
+          "collected": "2026-12-16T16:49:26.550042+00:00",
+          "manual": true,
+          "sha256": "ee6fe9398fe0b5faed27522b3520b40db76a7fa680c7b73c66f64c0803433923"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2021-10-08",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2022-09-01",
+        "year": 2022,
+        "DRAM": {
+          "asp": null,
+          "bits": "略增逾一成",
+          "revenue": 12,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "增个位数低段",
+          "bits": "增个位数高段",
+          "revenue": 11,
+          "cost": null
+        },
+        "inventory": 6663.0,
+        "sales": 30758.0,
+        "capex": 12067.0,
+        "gross": 13898.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2022-10-07",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm",
+          "collected": "2026-12-16T16:49:26.550130+00:00",
+          "manual": true,
+          "sha256": "a4ba03c70bc6c48c6b003cf625ca685c07dc276ed7ffe21b78ebf3a64d248f01"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2022-10-07",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2023-08-31",
+        "year": 2023,
+        "DRAM": {
+          "asp": "降四成多（高段）",
+          "bits": "降个位数高段",
+          "revenue": -51,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "降五成多（低段）",
+          "bits": "增个位数高段",
+          "revenue": -46,
+          "cost": null
+        },
+        "inventory": 8387.0,
+        "sales": 15540.0,
+        "capex": 7676.0,
+        "gross": -1416.0,
+        "ref": {
+          "title": "美光 · 10-K 产品分析",
+          "published": "2023-10-06",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000054/mu-20230831.htm",
+          "collected": "2026-12-16T16:49:26.550218+00:00",
+          "manual": true,
+          "sha256": "6594ac6169067e9674a81a9fdf95f98c4472f377ccf4fcc3221a2fd8acd81c47"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2023-10-06",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2024-08-29",
+        "year": 2024,
+        "DRAM": {
+          "asp": "增一成多（低段）",
+          "bits": "增四成多（中段）",
+          "revenue": 60,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "增三成多（低段）",
+          "bits": "增三成多（低段）",
+          "revenue": 72,
+          "cost": null
+        },
+        "inventory": 8875.0,
+        "sales": 25111.0,
+        "capex": 8386.0,
+        "gross": 5613.0,
+        "ref": {
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+          "collected": "2026-12-16T14:47:43.982015+00:00",
+          "sha256": "02e9ad8ed4e094d799115190243553f735d3b8296942152ee35e2cfb040549ba",
+          "title": "美光 · 10-K 产品分析",
+          "published": "2024-10-04"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2024-10-04",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2025-08-28",
+        "year": 2025,
+        "DRAM": {
+          "asp": "增四成多（低段）",
+          "bits": "增一成多（中段）",
+          "revenue": 62,
+          "cost": null
+        },
+        "NAND": {
+          "asp": null,
+          "bits": "增一成多（高段）",
+          "revenue": 18,
+          "cost": null
+        },
+        "inventory": 8355.0,
+        "sales": 37378.0,
+        "capex": 15857.0,
+        "gross": 14873.0,
+        "ref": {
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+          "collected": "2026-12-16T14:47:28.213629+00:00",
+          "sha256": "9ff4bc5ff7e950c88e4a5f2a3ca671aa926c688fa897802315ef88fd614ae3ed",
+          "title": "美光 · 10-K 产品分析",
+          "published": "2025-10-03"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2025-10-03",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      },
+      {
+        "period": "2026-09-03",
+        "year": 2026,
+        "DRAM": {
+          "asp": "约 +180%",
+          "bits": "增两成多（中段）",
+          "revenue": 252,
+          "cost": null
+        },
+        "NAND": {
+          "asp": "约 +200%",
+          "bits": "增两成多（中段）",
+          "revenue": 274,
+          "cost": null
+        },
+        "inventory": 10372.0,
+        "sales": 133188.0,
+        "capex": 30712.0,
+        "gross": 107504.0,
+        "ref": {
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+          "collected": "2026-12-16T14:48:03.591570+00:00",
+          "sha256": "128f6d051c172791b77429f62e4f913f2a52768cdd4162340159d9fa33cb8e39",
+          "title": "美光 · 10-K 产品分析",
+          "published": "2026-10-09"
+        },
+        "sec": {
+          "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+          "collected": "2026-12-16T14:47:11.693270+00:00",
+          "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f",
+          "published": "2026-10-09",
+          "title": "美光 · SEC XBRL 合并报表"
+        }
+      }
+    ],
+    "events": [
+      {
+        "period": "2019-08-01",
+        "product": "DRAM",
+        "window": "2019-07",
+        "context": "回顾",
+        "topic": "现货与合约背离",
+        "observation": "自月初现货均价涨 24%，主流 DDR4 8GB 合约环比跌 10.5%。现货市场体量小，未消化高库存。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20190801-10168.html",
+          "collected": "2026-12-16T16:46:45.502854+00:00",
+          "sha256": "666a2f02505413cd837c67eef7446115c81bc0713c7e275e925f0e5f65ed94ce",
+          "published": "2019-08-01",
+          "title": "TrendForce · 2019-07 DRAM"
+        }
+      },
+      {
+        "period": "2019-12-16",
+        "product": "DRAM",
+        "window": "2019-12",
+        "context": "观察与预期",
+        "topic": "现货回暖",
+        "observation": "现货反弹，研究机构预计合约最快次年一季度回升。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20191216-10206.html",
+          "collected": "2026-12-16T16:46:40.556374+00:00",
+          "sha256": "e03ad80a337dbc8276db0d417423acee359101d3a8c5292fdf2b49e24aa9422b",
+          "published": "2019-12-16",
+          "title": "TrendForce · 2019-12 DRAM"
+        }
+      },
+      {
+        "period": "2020-05-13",
+        "product": "DRAM",
+        "window": "2020Q1",
+        "context": "季度回顾",
+        "topic": "价格回升，出货下降",
+        "observation": "行业均价环比约涨 0%–5%，物流影响出货，行业收入反降 4.6%。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20200513-10308.html",
+          "collected": "2026-12-16T16:47:26.671679+00:00",
+          "sha256": "4730021cf0fd5aee708819a4af06db458013493dbfe1b60937543afdda2146cf",
+          "published": "2020-05-13",
+          "title": "TrendForce · 2020Q1 DRAM"
+        }
+      },
+      {
+        "period": "2021-08-10",
+        "product": "DRAM",
+        "window": "2021-08",
+        "context": "观察与预期",
+        "topic": "现货率先走弱",
+        "observation": "PC 模组现货从 5 月 20 日至 8 月 3 日累计跌 32%，三季度合约仍较上季涨 3%–8%。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20210810-10890.html",
+          "collected": "2026-12-16T16:46:51.463295+00:00",
+          "sha256": "35a4a98cf59d8d9787e19cd9484884f34ed64d468a10116220f044b4531f324c",
+          "published": "2021-08-10",
+          "title": "TrendForce · 2021-08 DRAM"
+        }
+      },
+      {
+        "period": "2021-10-12",
+        "product": "DRAM",
+        "window": "2021Q4",
+        "context": "预期",
+        "topic": "合约下行预期",
+        "observation": "当时预计四季度合约环比下跌 3%–8%，采购趋弱、现货先跌。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20211012-10965.html",
+          "collected": "2026-12-16T16:46:49.393878+00:00",
+          "sha256": "7175e29417b762339196f0b812218bd36800c965d5d1f49590e7e73d57d8782d",
+          "published": "2021-10-12",
+          "title": "TrendForce · 2021Q4 DRAM"
+        }
+      },
+      {
+        "period": "2022-02-17",
+        "product": "DRAM",
+        "window": "2021Q4",
+        "context": "季度回顾",
+        "topic": "价格和出货转弱",
+        "observation": "PC 厂商库存超过十周，多数厂商出货回落。行业产值环比降 5.8%，未给出同规格 PC 合约跌幅。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20220217-11128.html",
+          "collected": "2026-12-16T16:47:28.060330+00:00",
+          "sha256": "755d34a5a7f8c241942954e0718c9cb3815d6aede53a2b89fc40cdd79dc9a721",
+          "published": "2022-02-17",
+          "title": "TrendForce · 2021Q4 DRAM"
+        }
+      },
+      {
+        "period": "2022-11-09",
+        "product": "DRAM",
+        "window": "2022Q4",
+        "context": "季中判断",
+        "topic": "合约让价反压现货",
+        "observation": "四季度多数合约在 10 月敲定，整体均价环比降幅估 18%–23%。合约让价也在向现货传导。",
+        "ref": {
+          "url": "https://www.trendforce.com/news/2022/11/09/4q22-dram-contract-price-drop-expanded-to-1823-also-spot-market-has-no-luck-to-escape-from-the-recession/",
+          "collected": "2026-12-16T16:46:47.979519+00:00",
+          "sha256": "9fe9dd1cad59ed38d6eff0134e44af2e336db1d7a24fe25ba1ac901341319ae8",
+          "published": "2022-11-09",
+          "title": "TrendForce · 2022Q4 DRAM"
+        }
+      },
+      {
+        "period": "2023-03-02",
+        "product": "DRAM",
+        "window": "2022Q4",
+        "context": "季度回顾",
+        "topic": "库存累积，厂商争夺份额",
+        "observation": "服务器 DDR4、DDR5 合约环比分别跌 23%–28%、30%–35%。行业收入降 32.5%。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20230302-11588.html",
+          "collected": "2026-12-16T16:47:26.907600+00:00",
+          "sha256": "4e293f02f5e1da7662478ca572b592e1cc7106d25336f553d6343778e3564cf2",
+          "published": "2023-03-02",
+          "title": "TrendForce · 2022Q4 DRAM"
+        }
+      },
+      {
+        "period": "2023-03-17",
+        "product": "NAND",
+        "window": "2022Q4",
+        "context": "季度回顾",
+        "topic": "降价幅度超过出货增幅",
+        "observation": "合约下跌 20%–25%，混合均价降 22.8%，位元出货增 5.3%，行业收入降 25%。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20230317-11618.html",
+          "collected": "2026-12-16T16:47:50.544376+00:00",
+          "sha256": "76d97658f38fae8760f93bfddca7fa4ef5794ca2e2fd6f840590cb89cf3db45c",
+          "published": "2023-03-17",
+          "title": "TrendForce · 2022Q4 NAND"
+        }
+      },
+      {
+        "period": "2023-03-28",
+        "product": "DRAM",
+        "window": "2023Q1",
+        "context": "季末观察",
+        "topic": "价格延续下跌",
+        "observation": "整体均价环比跌 20%，供应商库存仍高。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20230328-11626.html",
+          "collected": "2026-12-16T16:47:53.051388+00:00",
+          "sha256": "fd82e3c36561667b0df73b5d5efe2e38f00ed684d659eba3acad31d614a01350",
+          "published": "2023-03-28",
+          "title": "TrendForce · 2023Q1 DRAM"
+        }
+      },
+      {
+        "period": "2023-06-01",
+        "product": "NAND",
+        "window": "2023Q1",
+        "context": "季度回顾",
+        "topic": "增量未抵消跌价",
+        "observation": "行业均价环比跌 15%，位元出货增 2.1%，行业收入降 16.1%。各指标并非严格同口径。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20230601-11698.html",
+          "collected": "2026-12-16T16:47:49.259763+00:00",
+          "sha256": "c18b8851c596bf0c72ca883165633853319f3424cace4d4dc9f4a6578ce5b8fa",
+          "published": "2023-06-01",
+          "title": "TrendForce · 2023Q1 NAND"
+        }
+      },
+      {
+        "period": "2023-07-05",
+        "product": "DRAM",
+        "window": "2023Q3",
+        "context": "预期",
+        "topic": "减产，预计跌幅收窄",
+        "observation": "库存仍高，当时预计三季度整体均价环比下跌 0%–5%。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20230705-11743.html",
+          "collected": "2026-12-16T16:47:52.620575+00:00",
+          "sha256": "af514164d128e665a77fcf2f938ba749c584a9a16d453aec634918cab4d5d5c0",
+          "published": "2023-07-05",
+          "title": "TrendForce · 2023Q3 DRAM"
+        }
+      },
+      {
+        "period": "2024-03-05",
+        "product": "DRAM",
+        "window": "2023Q4",
+        "context": "季度回顾",
+        "topic": "量价回升",
+        "observation": "行业收入环比增 29.6%，研究机构提及补库存与供应调整。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20240305-12060.html",
+          "collected": "2026-12-16T16:47:52.632526+00:00",
+          "sha256": "c4ddcee8013ff934ea66fd48dffdd97f42fd3946fd45497479a7fab634f0ef8e",
+          "published": "2024-03-05",
+          "title": "TrendForce · 2023Q4 DRAM"
+        }
+      },
+      {
+        "period": "2024-06-13",
+        "product": "DRAM",
+        "window": "2024Q1",
+        "context": "季度回顾",
+        "topic": "合约上涨与出货下降并存",
+        "observation": "主流合约上涨，行业收入环比增 5.1%，三大厂出货下降。",
+        "ref": {
+          "url": "https://www.trendforce.com/presscenter/news/20240613-12188.html",
+          "collected": "2026-12-16T16:47:50.787983+00:00",
+          "sha256": "7536143c88e2b3689b0c08de3327aa8192242f0f951e2f577885642e3cbdf7f2",
+          "published": "2024-06-13",
+          "title": "TrendForce · 2024Q1 DRAM"
+        }
+      }
+    ]
+  },
+  "sha256": "50ecabfe5575ccffe73afcd26f68bf615dde5f234298ed5928493e88358a5102"
+}

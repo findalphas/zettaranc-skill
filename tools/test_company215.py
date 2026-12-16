@@ -87,6 +87,22 @@ class CompanyAudit(unittest.TestCase):
         self.r["actions"].append(dict(day="2026-07-15", kind="splits"))
         self.changed("估值")
 
+    def test_fiscal_year_completed(self):
+        self.r["day"]="2027-01-05"
+        self.changed("业务")
+
+    def test_unreconciled_stock(self):
+        self.r["quarterly"]=[dict(period="2026-09-30",currency="USD",shares=80e6)]
+        self.changed("业务")
+
+    def test_profit_attribution(self):
+        self.r["annual"][-1]["common"]=46e6
+        self.changed("业务")
+
+    def test_eps_crossed_zero(self):
+        self.r["estimates"][0].update(eps=-.5,eps_30=.5,revision30=-200,change30=-1)
+        self.changed("预期")
+
     def test_broken_json(self):
         self.assertFalse(audit.check({})["ok"])
 

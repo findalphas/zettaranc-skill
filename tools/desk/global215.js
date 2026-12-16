@@ -32,9 +32,9 @@
     if(!list.length)return text("没有适用这一资料日的预期。请保留新批次，之后可查看同一目标期的变化。");
     const known=list.filter(x=>x.actual!=null||x.prior!=null);
     const pending=list.filter(x=>x.actual==null&&x.prior==null);
-    return stack(pending.length?table(["来源","预测期","币种","收入预期（百万）","EPS 低值","EPS 均值","EPS 高值","EPS 人数","7 天前","30 天前","60 天前","90 天前","30 天修订","上调 / 下调","上批 EPS","两批变动","远期 PE","模型偏离"],
+    return stack(pending.length?table(["来源","预测期","币种","收入预期（百万）","EPS 低值","EPS 均值","EPS 高值","EPS 人数","7 天前","30 天前","60 天前","90 天前","30 天绝对变化","30 天修订","上调 / 下调","上批 EPS","两批变动","远期 PE","模型偏离"],
       pending.map(x=>[x.provider,x.target,x.currency,money(x.sales),fmt(x.low),fmt(x.eps),fmt(x.high),x.analysts??"—",
-        fmt(x.eps_7),fmt(x.eps_30),fmt(x.eps_60),fmt(x.eps_90),pct(x.revision30),(x.up??"—")+" / "+(x.down??"—"),fmt(x.prior_batch),fmt(x.change_batch),fmt(x.forward_pe),pct(x.model_delta)])):null,
+        fmt(x.eps_7),fmt(x.eps_30),fmt(x.eps_60),fmt(x.eps_90),fmt(x.change30),pct(x.revision30),(x.up??"—")+" / "+(x.down??"—"),fmt(x.prior_batch),fmt(x.change_batch),fmt(x.forward_pe),pct(x.model_delta)])):null,
       known.length?fold("历史盈利与预期差",table(["截至","币种","预期","实际","每股差额"],known.map(x=>[x.target,x.currency,fmt(x.prior),fmt(x.actual),fmt(x.surprise)])),true):null,
       text("预期为数据源当次展示值。历史盈利可能经过调整，和法定稀释 EPS 分开看。公司业绩预告、机构预测也分别列示。"));
   }
@@ -55,11 +55,19 @@
         table(["折现率","原币每股","交易币每股","终值占比"],m.cash_sensitivity.map(x=>[pct(x.discount),fmt(x.local),fmt(x.quote),pct(x.terminal_pct)])))):null,
       text("压力与改善的倍数分别较基准降、升 20%。现金流折现将同一增速用于全年自由现金流。三种情景是可编辑假设，不代表市场预测。"));
   }
+  // 地址栏只放指纹。服务端用本机资料、原参数和日期重新核验完整报告。
+  Desk.companyStudy=(q,pack)=>{
+    const ref=pack.handoff, r=JSON.parse(pack.document);
+    if(!ref||q!==ref.symbol||r.fingerprint!==ref.fingerprint||!pack.audit.ok)
+      throw Error("请先核对公司报告及复算结果。");
+    sessionStorage.setItem("company-"+ref.fingerprint,JSON.stringify(ref));
+    go("lab",{q,batch:r.batch,day:r.signal.last,review:r.fingerprint});
+  };
   function view(r,pack){
     const audit=pack.audit;
     const t=r.signal;
     const fact=(title,field)=>card(title,fmt(field),r.identity.currency);
-    const q=r.symbol,day=r.day,canLab=["CN","HK","US","KR"].includes(r.identity.region)&&r.identity.suffix!=="KQ";
+    const q=r.symbol,day=r.day,canLab=["CN","HK","US","KR","TW","JP"].includes(r.identity.region);
     const notes=Object.entries(r.issues).map(([k,v])=>(pack.labels[k]||k)+" · "+v);
     const sources=Object.values(r.source);
     const missing=notes.length?alert(notes.join("。")):null;
@@ -73,11 +81,11 @@
         card("量价阶段",t.stage,t.signal),card("价格回撤",pct(t.drawdown),"最近最多 252 根收盘")),
       r.historical?alert("本批次采集晚于资料日。历史收盘与报表期间只供回看，未使用后来取得的预期。"):null,
       missing,output(r,pack.document),
-      fold(audit.ok?"报告数字复算一致":"复算出现差异，请先核对",stack(
+      fold(audit.ok?"数字与业务条件复算一致":"复算出现差异，请先核对",stack(
         text(Object.entries(audit.counts).map(([k,n])=>k+" "+n+" 项").join("，")),
         audit.errors.map(x=>alert(x)),audit.limits.map(x=>text(x))),!audit.ok),
       !r.demo?row(
-        canLab&&r.rows?btn("带入一键研究",()=>go("lab",{q,batch:r.batch,day:t.last}),"primary"):null,
+        canLab&&r.rows?btn("带入一键研究",()=>Desk.companyStudy(q,pack),"primary"):null,
         material?btn("打开存储产业研究",()=>go("memory215",{q,day})):null,
         btn("连续模拟账户",()=>go("sim215",{q,day})),btn("查看历史验证",()=>go("universe215"))):null,
       text("批次 "+r.batch.slice(0,16)+" · 报告 "+r.fingerprint.slice(0,16)+" · "+r.rows+" 根标的日线 / "+r.market_rows+" 根基准日线"))),
@@ -99,9 +107,19 @@
           r.supplements.map(x=>[x.period,x.kind,x.currency,x.published,money(x.sales),money(x.income),money(x.assets),money(x.liabilities),fmt(x.basic_eps)]))):null,
         r.checks.length?fold("来源差异",table(["指标","来源","期间","主表（百万）","复核（百万）","差异"],
           r.checks.map(x=>[x.metric,x.source,x.period,money(x.base),money(x.external),pct(x.change)])),true):null,
+        r.share_checks?.length?fold("公告股数对照",table(["期间","口径","披露日","行情商股数","公告股数","差异","版本","来源"],r.share_checks.map(x=>[
+          x.period,x.kind==="ordinary_end"?"期末在外普通股":"稀释加权股数",x.published,fmt(x.base),fmt(x.value),pct(x.change),
+          x.conflict?"冲突待核":x.latest?"最新":"旧版",link(x.url,x.provider)])),true):null,
+        r.disclosure_versions?.length?fold("SEC 同期金额变更",table(["期间","指标","口径","首见日期","首见金额","最新日期","最新金额"],r.disclosure_versions.map(x=>[
+          x.period,x.tag,x.unit,x.first,fmt(x.first_value),x.latest,x.ambiguous?"同日冲突":fmt(x.latest_value)])),true):null,
         r.facts.length?fold("SEC 版本记录 · 最近 80 条",table(["申报日","报告期","表格","指标","数值","单位","申报编号"],r.facts.slice(0,80).map(x=>[x.filed,x.period,x.form,x.tag,fmt(x.value),x.unit,x.accession]))):null)),
       r.asset==="ETF"?null:panel("分析师预期与修订",forecasts(r.estimates)),
-      r.asset==="ETF"?null:panel("下一年度盈利与估值",model(r)),
+      r.asset==="ETF"?null:panel("下一年度盈利与估值",stack(
+        r.model.target?text("年报 "+r.model.period+" · 目标财年末 "+r.model.target+"（按上年末推算） · "+r.model.profit_basis):null,
+        r.model.share_history?.length?fold("检查股数变化",stack(
+          text("基期股数 "+fmt(r.model.share_anchor)+" 股，优先对比普通股期末数。单季变化超过 5% 须核对后再估值。"),
+          table(["季末","期末股数","相对基期"],r.model.share_history.map(x=>[x.period,fmt(x.shares),pct(x.change)]))),!!r.model.blocked?.length):null,
+        r.model.blocked?.map(msg=>alert(msg)),model(r))),
       panel("公告、公司行动与来源",stack(
         fold("公告或新闻 · "+r.alerts.length,stack(r.alerts.length?r.alerts.slice(0,50).map(x=>row(text(x.day),tag(x.kind),link(x.url,x.title))):text("暂无匹配项。"),text("仅预览最近 50 条，导出 JSON 可查完整批次。"))),
         fold("公司行动 · "+r.actions.length,stack(text("历史价格已按拆股调整。请勿重复计算拆并股。分红日期源自行情服务，请核实派付日。"),

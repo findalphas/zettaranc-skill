@@ -232,6 +232,142 @@ class Engine(unittest.TestCase):
             run([bar(8),plan(21,lot=10)])
 
 
+class Controls(unittest.TestCase):
+    def test_same_personal_budget_at_gap(self):
+        import paper_plans
+        cfg=dict(capital=10000,risk_pct=2,cap_pct=20,cost_bps=0,horizon=1)
+        p=dict(symbol=A,date=DAY,close=100,stop=95,passed=True,basis="raw",signal="B3",
+               environment="偏强",benchmark="REF.US",source="模拟",lot=1,market="US",
+               days=[NEXT,"2026-06-10"],horizon=1,sector="模拟",mode="补录",reason="",channel="一键研究")
+        sample=dict(position=dict(nav=10000,risk_pct=2,shares=0,cap=20),
+                    assumptions=dict(used_risk=100,cap_pct=20,overlap=0))
+        p["allowance"]=paper_plans.allowance(p,sample,cfg)
+        self.assertEqual(p["allowance"]["planned"],20)
+        quotes={A:{NEXT:dict(o=120,c=120,flag="open")}}
+        single=paper_plans.track(p,quotes,cfg,NEXT)
+        row=desk.linked(p,engine.Account(CFG))
+        r=run([bar(8),row,bar(9,120)],risk=2,cap=20)
+        self.assertEqual(single["filled"],4)
+        self.assertEqual(r["fills"][0]["qty"],single["filled"])
+        self.assertEqual(r["risk"],100)
+        self.assertEqual(r["orders"][0]["open_check"]["reason"],"个人剩余风险")
+        self.assertEqual(r["controls"]["observed"],1)
+
+    def test_personal_cash_and_highest_cost(self):
+        link=dict(channel="一键研究",id="test",close=100,
+                  limits=dict(planned=20,budget=500,allocation=2000,cost_bps=10))
+        r=run([bar(8),plan(link=link),bar(9,125)])
+        self.assertEqual(r["fills"][0]["qty"],15)
+        self.assertEqual(r["orders"][0]["open_check"]["reason"],"个人剩余配置金额")
+        r=run([bar(8),plan(link=link),bar(9,125)],fee=1000)
+        self.assertEqual(r["fills"][0]["qty"],9)  # 每股 125×1.1−95×0.9=52
+
+    def test_exit_locked_stress_and_strict_gate(self):
+        a,b="600001.SH","600002.SH"
+        rows=[bar(8,10,a),item("seed",8,a,qty=400,cost=10,stop=9.5),
+              bar(9,9,a,flag="limit_down"),bar(9,10,b),plan(400,b,9,9.5),
+              bar(10,8.1,a,flag="limit_down"),bar(10,10,b,close=11)]
+        opts=dict(market="CN",cash=6000,cap=40,sector_cap=80,risk=2)
+        r=run(rows,strict=True,**opts)
+        self.assertEqual(r["pending"],[a])
+        self.assertEqual(r["controls"]["blocked"],3240)
+        self.assertEqual(r["risk"],648)
+        self.assertEqual(r["controls"]["stress"][1]["loss"],648)
+        self.assertFalse(r["fills"])
+        self.assertEqual(r["controls"]["mean"],10)
+        self.assertEqual(r["curve"][-1]["gain"],-360)
+        self.assertEqual(r["positions"][0]["locked"],"跌停")
+        # 即使风险额度充足，严格模式也不得在受阻时新增。
+        opts.update(risk=100)
+        self.assertFalse(run(rows,strict=True,**opts)["fills"])
+        ordinary=run(rows,strict=False,blocked_shock=30,**opts)
+        self.assertEqual(ordinary["positions"][0]["risk"],972)
+        self.assertEqual(ordinary["fills"][0]["qty"],300)
+
+    def test_block_only_at_open(self):
+        rows=[bar(8),item("seed",qty=20,cost=100,stop=95),bar(8,100,B),
+              plan(20,B),item("bar",9,flag="halt"),bar(9,100,B)]
+        r=run(rows,strict=True)
+        self.assertFalse(r["fills"])
+        self.assertEqual(r["risk"],400)
+        self.assertIn("受阻",r["orders"][0]["open_check"]["reason"])
+
+    def test_benchmark_actions_not_cash(self):
+        rows=[bar(8,100,B),bar(9,50,B)]
+        r=run(rows,benchmark=B)
+        self.assertIsNone(r["excess"])
+        self.assertEqual(r["controls"]["benchmark_block"],NEXT)
+        r=run(rows+[item("split",9,B,ratio=2),item("dividend",10,B,amount=1),bar(10,49,B)],benchmark=B)
+        self.assertEqual(r["cash"],10000)
+        self.assertEqual(r["received"],0)
+        self.assertEqual(r["excess"],0)
+        self.assertEqual(r["controls"]["benchmark_units"],2)
+        self.assertEqual(r["controls"]["benchmark_income"],2)
+        with self.assertRaises(ValueError):
+            run(rows+[item("split",9,B,ratio=2)],basis="split",benchmark=B)
+        with self.assertRaises(ValueError):
+            run(rows+[item("split",9,B,ratio=1)],benchmark=B)
+        self.assertEqual(run(rows+[item("split",9,B,ratio=1,note="已核实")],benchmark=B)["excess"],50)
+
+    def test_benchmark_gap_not_zero(self):
+        r=run([bar(8,100,B),bar(9,110,B),item("tick",10,None),bar(11,120,B)],benchmark=B)
+        self.assertEqual(r["controls"]["gap_days"],1)
+        self.assertEqual(r["controls"]["cash_gap"],1000)
+        self.assertIsNone(r["curve"][-1]["cash_gap"])
+        self.assertEqual(r["curve"][-1]["excess"],-20)
+
+    def test_odd_lot_after_reverse_split(self):
+        a="600001.SH"
+        first=[bar(8,10,a),item("seed",8,a,qty=400,cost=10,stop=9.5)]
+        later=[item("split",9,a,ratio=0.5),bar(9,20,a)]
+        r=run(first+[item("sell",8,a,qty=100)]+later,market="CN")
+        self.assertFalse(r["fills"])
+        self.assertEqual(r["positions"][0]["qty"],200)
+        self.assertIn("取消",r["orders"][0]["state"])
+        r=run(first+[item("sell",8,a,qty=200)]+later,market="CN")
+        self.assertEqual(r["fills"][0]["qty"],100)
+        r=run(first+[item("sell",8,a)]+later,market="CN")
+        self.assertEqual(r["fills"][0]["qty"],200)
+
+    def test_previous_volume_only_and_sell_carry(self):
+        for today in (20,200000):
+            r=run([dict(bar(8),volume=150),plan(),dict(bar(9),volume=today)],participation=10)
+            self.assertEqual(r["fills"][0]["qty"],15)
+        r=run([bar(8),plan(),bar(9)],participation=10)
+        self.assertFalse(r["fills"])
+        self.assertIn("成交量",r["orders"][0]["state"])
+        r=run([dict(bar(8),volume=150),item("seed",qty=20,cost=100,stop=95),item("sell"),
+               dict(bar(9),volume=60),bar(10)],participation=10)
+        self.assertEqual([f["qty"] for f in r["fills"]],[15,5])
+        self.assertEqual(r["curve"][1]["held_back"],500)
+        self.assertFalse(r["positions"])
+        self.assertEqual(r["controls"]["blocked"],0)
+        self.assertEqual(r["audit"]["residual"],0)
+
+    def test_auto_exit_partial_multiple_days(self):
+        rows=[dict(bar(8),volume=300),plan(20,days=1),dict(bar(9),volume=100),
+              dict(bar(10),volume=20),dict(bar(11),volume=500),bar(12)]
+        r=run(rows,participation=10)
+        self.assertEqual([f["qty"] for f in r["fills"]],[20,10,2,8])
+        self.assertFalse(r["pending"])
+        self.assertEqual(r["audit"]["residual"],0)
+
+    def test_weights_and_cash_flows(self):
+        r=run([bar(8),item("seed",qty=100,cost=100,stop=95),bar(9,110),
+               item("cash",9,None,amount=10000)],cap=20,sector_cap=30)
+        self.assertEqual(r["curve"][-1]["gain"],1000)
+        self.assertEqual(r["curve"][-1]["day_pct"],5)
+        self.assertEqual(r["curve"][-1]["concentration"],2)
+        self.assertTrue(r["controls"]["stocks"][0]["over"])
+        self.assertAlmostEqual(r["curve"][-1]["cash_pct"],100*20/31)
+        self.assertEqual(r["controls"]["sectors"][0]["amount"],11000)
+
+    def test_input_limits(self):
+        for cfg in (dict(participation=-1),dict(participation=101),dict(blocked_shock=0),dict(blocked_shock=101)):
+            with self.assertRaises(ValueError):
+                engine.Account(cfg)
+
+
 class Calendar(unittest.TestCase):
     def test_six_cash_markets(self):
         pairs=[("US",A,1),("TW","2330.TW",1000),("HK","0700.HK",500),("CN","601138.SH",100),
@@ -339,6 +475,54 @@ class Ledger(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.call("export",demo=True)
         self.assertEqual(self.call("show",demo=True)["id"],"DEMO")
+
+    def test_frozen_2151_account_then_new_batch(self):
+        # 摘要由原版独立产生。旧风险值保留，新增批次使用新规则。
+        rows=[bar(8),plan(),bar(9,100,close=90),bar(10,80,flag="limit_down")]
+        events=[]
+        for i,(payload,effect) in enumerate([
+                (desk.event([],"建立账户",config=CFG),"8fc07cc7ce144d783520265c1da5ad9ab68402b2af84e11ea35ccca97475c2a9"),
+                (desk.event(rows,"演练"),"66a267800288ff283b1dce8a97e2ebd36027475b1e1ae35d1dd50b198f39079e")]):
+            legacy=dict(payload,version="2.15.1",schema="continuous-1",effect=effect)
+            events=paper_store.extend(events,legacy,NOW-timedelta(seconds=2-i))
+        self.assertEqual(events[-1]["sha256"],"f7c1cf77548547259ee5e817115de18291b55a9366307b7bc1e9e6d6a8438a88")
+        self.now.return_value=NOW
+        path=desk.path(self.root,"UNIT")
+        path.parent.mkdir(parents=True)
+        path.write_bytes(paper_store._encode(events))
+        old=self.call("show")
+        self.assertEqual(old["risk"],0)
+        self.assertTrue(old["legacy"])
+        self.assertEqual(old["legacy_batches"],1)
+        backup=self.call("export")
+        fresh=self.save(id="OLD",backup=json.dumps(backup))
+        self.assertEqual(fresh["curve"],old["curve"])
+        after=self.save(head=old["head"],rows=[item("bar",11,flag="halt")])
+        self.assertEqual(after["risk"],320)
+        self.assertEqual(after["curve"][:-1],old["curve"])
+        self.assertFalse(after["legacy"])
+        self.assertEqual(self.call("show",at=old["recorded"])["risk"],0)
+        self.assertEqual(paper_store.read(path)[:2],events)
+        restored=self.save(id="COPY",backup=json.dumps(self.call("export")))
+        self.assertEqual(restored["curve"],after["curve"])
+        self.assertEqual(restored["risk"],after["risk"])
+
+    def test_legacy_order_without_personal_amount_stops(self):
+        old=dict(desk.event([bar(8),plan(link=dict(channel="一键研究",id="old",close=100))],
+                            "演练",config=CFG),schema=engine.LEGACY_SCHEMA,version="2.15.1")
+        chain,b=desk.append([],None,old,NOW-timedelta(seconds=1))
+        _,b=desk.append(chain,b,desk.event([bar(9)],"升级"),NOW)
+        self.assertFalse(b.fills)
+        self.assertIn("旧计划缺个人预算",b.orders[0]["state"])
+
+    def test_legacy_approval_requires_confirmation(self):
+        self.init(forward=True)
+        chain=paper_store.read(desk.path(self.root,"UNIT"))
+        approval=desk.path(self.root,"UNIT",True)
+        approval.parent.mkdir(parents=True,exist_ok=True)
+        approval.write_bytes(chain[0]["sha256"].encode())
+        self.assertFalse(self.call("show")["automatic"])
+        self.assertTrue(self.call("auto",enabled=True,head=chain[-1]["sha256"],confirmed=True)["enabled"])
 
     def test_import_restore_and_verify(self):
         head=self.init(forward=True)

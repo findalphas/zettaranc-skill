@@ -2,7 +2,7 @@
 
 [回到首页](../README.md) · [五个练习](acceptance-215.md) · [安装技能与其他系统](getting-started.md) · [界面预览](previews.md)
 
-1. 下载[完整项目](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.15.1.zip)。在文件资源管理器右键选「全部解压」，放到自己可以写入的普通文件夹。不要在压缩包内启动。
+1. 下载[完整项目](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.16.0.zip)。在文件资源管理器右键选「全部解压」，放到自己可以写入的普通文件夹。不要在压缩包内启动。
 2. 进入能看到 `README.md`、`Open.cmd`、`VERSION` 和 `tools` 的同一层。双击 **Open.cmd**。只在有权使用、来源可信且系统允许运行脚本的电脑上操作。
 3. 已有 Python 3.9 或更高版本时优先使用它。没有时会显示 Python 官网地址、文件校验值和确认提示。接受下载按 `Y` 再回车，不接受直接回车退出。首次下载约 12 MB。无需管理员权限，不更改 PATH、系统执行策略或个人 Codex 技能。
 4. 浏览器打开本机研究台后选「模拟研究 → 全球数据与公司研究」。首次进入不需要填账户、密码或持仓。保留命令窗口，结束时关闭该窗口。本机网址含临时访问凭据，不要分享。

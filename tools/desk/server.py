@@ -26,7 +26,7 @@ from casebook import VERSION
 from portfolio import unique
 
 LIMIT=16*1024*1024
-PAGES={"global215.js","global215.css","memory215.js","sim215.js","universe215.js","lab.js","lab.css","app.js","app.css","home.js","chart.js","reports.js","options.js",
+PAGES={"prospect216.js","blind216.js","sectors216.js","factor216.js","records216.js","work216.css","global215.js","global215.css","memory215.js","sim215.js","universe215.js","lab.js","lab.css","app.js","app.css","home.js","chart.js","reports.js","options.js",
        "macro.js","macro.css","report-tools.js","allocation.js","allocation.css","monitor.js","monitor.css","journal.js","journal.css","compare.js","compare.css",
        "structure.js","structure.css","events.js","events.css","supply.js","supply.css","valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
@@ -79,7 +79,7 @@ class LocalServer(ThreadingHTTPServer):
                 from tools import recheck215
                 result=recheck215.published(self.root)
                 return dict(document=json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
-            if service in ("global215", "memory215", "sim215", "universe215"):
+            if service in ("prospect216", "blind216", "sectors216", "records216", "factor216", "global215", "memory215", "sim215", "universe215"):
                 from importlib import import_module
                 return import_module(service).dispatch(self.root, action, obj)
             if action.startswith("vault."):
@@ -104,6 +104,9 @@ class LocalServer(ThreadingHTTPServer):
                     automation.tick(self.root, stopped=self.stopped)
                     import global_tasks215
                     global_tasks215.tick(self.root, stopped=self.stopped)
+                    if not self.stopped.is_set():
+                        import prospect216
+                        prospect216.tick(self.root)
                     self.task_error=""
                 except Exception as exc:
                     self.task_error="本机计划检查异常，请核实配置或备份。错误类型 "+type(exc).__name__
@@ -184,7 +187,7 @@ class Handler(BaseHTTPRequestHandler):
         if not (self.allowed() and origin==self.server.url and secret.isascii() and
                 hmac.compare_digest(self.server.secret,secret)):
             return self.reply(403,{"error":"本次会话已失效。请从启动窗口重新打开工作台。"})
-        if not re.fullmatch(r"/api/[a-z]+(?:215)?\.[a-z][a-z0-9_]*",self.path) or self.headers.get_content_type()!="application/json":
+        if not re.fullmatch(r"/api/[a-z]+(?:215|216)?\.[a-z][a-z0-9_]*",self.path) or self.headers.get_content_type()!="application/json":
             return self.reply(400,{"error":"无效的本地请求。"})
         try:
             n=int(self.headers.get("Content-Length","-1"))

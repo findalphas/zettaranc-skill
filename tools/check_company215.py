@@ -2,7 +2,9 @@
 
 python -B -X utf8 tools/check_company215.py 导出目录
 python -B -X utf8 tools/check_company215.py report.json --json
-只使用导出的数字和标准库。通过表示列明的关系一致，不保证原始数据准确。
+python -B -X utf8 tools/check_company215.py --study . --json
+默认只使用导出的数字和标准库。--study 另行调用本项目工作台，离线联测本机全球批次。
+通过表示列明的关系一致，不保证原始数据准确。
 """
 import argparse
 import calendar
@@ -59,6 +61,7 @@ def _pretty(x):
 class Audit:
     def __init__(self, report):
         self.r = report
+        self.modern = report.get("valuation_policy") == 2 if isinstance(report, dict) else False
         self.errors = []
         self.limits = ["未连接数据商，无法确认原件真伪、披露完整性、外汇牌价与前批次预期。",
                        "指纹仅检验内容一致性，不构成数字签名。未重判形态、研究观点及原文。"]
@@ -78,6 +81,11 @@ class Audit:
     def timeline(self):
         r = self.r
         self.eq("指纹", "fingerprint", r["fingerprint"], _hash(r))
+        version = tuple(int(k) for k in r["version"].split(".")[:2])
+        if version >= (2, 16) or "valuation_policy" in r:
+            self.test("业务", "缺少适用的估值规则版本", self.modern)
+        if not self.modern:
+            self.limits.append("历史报告沿用当时算式，仅校验数值关系，不适用新版财务口径检查。")
         s, day, t = r["identity"], date.fromisoformat(r["day"]), r["signal"]
         self.eq("时点", "证券", r["symbol"], s["symbol"])
         collected = _instant(r["collected"])
@@ -100,10 +108,18 @@ class Audit:
             for event in t["events"]:
                 self.test("时点", "信号窗口", r["from_day"] <= event["day"] <= (event["end"] or t["last"]) <= t["last"])
         for row in r["estimates"]:
-            key = "forecast" if row["provider"] == "Yahoo" or r["demo"] else "estimates"
+            key = "forecast" if row["provider"] in ("Yahoo","教学预期") or r["demo"] else "estimates"
+            if self.modern:
+                self.eq("预期", "预期来源分组", row.get("source_key"), key)
             self.test("时点", "预期穿越", _local(_instant(r["source"][key]["received"]), s["region"]) <= day)
             if "eps" in row:
-                self.eq("预期", "30 天", row.get("revision30"), _change(row["eps"], row.get("eps_30")))
+                change = _change(row["eps"], row.get("eps_30"))
+                if self.modern:
+                    if row["eps"] is not None and row["eps"] < 0:
+                        change = None
+                    delta = row["eps"] - row["eps_30"] if row.get("eps_30") is not None and row["eps"] is not None else None
+                    self.eq("预期", "30 天绝对额", row.get("change30"), delta)
+                self.eq("预期", "30 天", row.get("revision30"), change)
                 if "prior_batch" in row:
                     self.eq("预期", "跨批次", row["change_batch"], row["eps"] - row["prior_batch"])
             if row.get("actual") is not None and row.get("prior") is not None:
@@ -162,7 +178,8 @@ class Audit:
         if stop:
             self.eq("桥接", "through", segment["through"], (complete or actual[-1])["period"])
         def amount(key):
-            values = [x.get(key) for x in actual]
+            item = "common" if self.modern and a.get("common") is not None and key == "income" else key
+            values = [x.get(item) for x in actual]
             if None in values:
                 self.limits.append("缺季度明细，使用累计数复算 " + key)
                 return complete[key]
@@ -184,6 +201,123 @@ class Audit:
         self.eq("桥接", "reference", segment["reference"], reference)
         return sales, earned, reference, fixed
 
+    def disclosures(self):
+        r = self.r
+        grouped = {}
+        for fact in r["facts"]:
+            key = tuple(fact.get(k) for k in ("tag","interval","start","period","unit"))
+            grouped.setdefault(key, []).append(fact)
+        changes = {k: rows for k, rows in grouped.items() if len({x["value"] for x in rows}) > 1}
+        listed = r["disclosure_versions"]
+        self.eq("披露", "版本变化数量", len(listed), len(changes))
+        for item in listed:
+            key = tuple(item.get(k) for k in ("tag","interval","start","period","unit"))
+            if key not in changes:
+                self.test("披露", "缺失或重复版本", False)
+                continue
+            rows = sorted(changes.pop(key), key=lambda x: (x["filed"], x.get("accession", "")))
+            first, last = rows[0], rows[-1]
+            latest = {x["value"] for x in rows if x["filed"] == last["filed"]}
+            expected = dict(first=first["filed"],latest=last["filed"],first_value=first["value"],
+                            latest_value=last["value"] if len(latest)==1 else None, ambiguous=len(latest)>1,
+                            accessions=[x.get("accession") for x in rows])
+            for name, value in expected.items():
+                self.eq("披露", name, item[name], value)
+        if r["annual"]:
+            anchor = r["annual"][-1]
+            indexed = {v["period"]:v for v in r["quarterly"] if v["period"]>anchor["period"]}
+            indexed[anchor["period"]] = anchor
+            for x in r["share_checks"]:
+                self.eq("披露","证券",x["symbol"],r["symbol"])
+                self.eq("披露","单位",x["unit"],"shares")
+                self.test("披露","披露时间",x["period"]<=x["published"]<=r["day"]
+                          and _local(_instant(x["received"]),r["identity"]["region"]).isoformat()<=r["day"]
+                          and _instant(x["received"])<=_instant(r["collected"]))
+                self.test("披露","文档",bool(re.fullmatch("[0-9a-f]{64}",x["sha256"])) and x["url"].startswith("https://"))
+                field = {"ordinary_end":"shares","diluted_mean":"diluted"}[x["kind"]]
+                self.eq("披露","主表股数",x["base"],indexed[x["period"]][field])
+                if "issued" in x:
+                    self.eq("披露","在外股数",x["value"],x["issued"]-x["treasury"])
+                    self.test("披露","发股数量异常",0<=x["treasury"]<x["issued"])
+                elif x["provider"]=="SEC":
+                    self.test("披露","SEC 股数版本",any(
+                        f.get("accession")==x.get("accession") and f["tag"]==x["kind"]
+                        and f["period"]==x["period"] and f["value"]==x["value"]
+                        and f["filed"]==x["published"] for f in r["facts"]))
+                delta = 100*(x["value"]-x["base"])/abs(x["base"]) if x["base"] else None
+                latest = max(v["published"] for v in r["share_checks"]
+                             if (x["period"],x["kind"])==(v["period"],v["kind"])) == x["published"]
+                self.eq("披露","股数差",x["change"],delta)
+                self.eq("披露","新旧版本",x["latest"],latest)
+                self.eq("披露","公告冲突",x["conflict"],latest and (delta is None or abs(delta)>1))
+        if not r["annual"] or r["annual"][-1]["currency"] != "USD":
+            return
+        a = r["annual"][-1]
+        for metric in ("sales","income","eps"):
+            if a.get(metric) is None:
+                continue
+            candidates = [row for row in r["facts"] if row["interval"]=="FY"
+                          and (row["tag"]==metric or metric=="sales" and row["tag"]=="alt_sales")
+                          and abs((date.fromisoformat(row["period"])-date.fromisoformat(a["period"])).days)<=10]
+            latest = max((x["filed"] for x in candidates), default=None)
+            expected = {x["value"] for x in candidates if x["filed"] == latest}
+            audit_rows = [x for x in r["checks"] if x.get("tag") and x["metric"] == metric]
+            self.test("披露", "SEC 最新年报核对 "+metric, {x["external"] for x in audit_rows} == expected)
+            for x in audit_rows:
+                self.test("披露", "申报原件匹配", any(
+                    row["filed"] == latest and row.get("accession") == x.get("accession")
+                    and row["period"] == x["period"] and row["tag"] == x["tag"] and row["value"] == x["external"]
+                    for row in candidates))
+
+    def business(self, a):
+        r, m = self.r, self.r["model"]
+        period = date.fromisoformat(a["period"])
+        year = period.year+1
+        end = calendar.monthrange(year,period.month)[1]
+        if period.day < calendar.monthrange(period.year,period.month)[1]:
+            end = min(period.day,end)
+        target = date(year, period.month, end)
+        current = date.fromisoformat(r["day"])
+        reasons = []
+        if any(x["conflict"] for x in r.get("share_checks",[])):
+            reasons.append("公告股数冲突")
+        if current >= target:
+            reasons.append("目标财年已到期")
+        if any(len({x["external"] for x in r["checks"] if x.get("tag") and x["metric"]==k})>1
+               for k in ("sales","income","eps")):
+            reasons.append("最新申报冲突")
+        recent = [q for q in r["quarterly"] if q["period"]>a["period"]]
+        if any(q["currency"]!=a["currency"] for q in recent) or len({_month(q["period"]) for q in recent})<len(recent):
+            reasons.append("季度币种或月份冲突")
+        anchor = a.get("shares") or a.get("diluted")
+        stock = [q for q in recent if q.get("shares") is not None]
+        if any(not anchor or anchor<=0 or q["shares"]<=0 or abs((q["shares"]-anchor)*100)>anchor*(5+1e-8) for q in stock):
+            reasons.append("股本变化待核")
+        common = a.get("common") is not None
+        profit = a.get("common" if common else "income")
+        if a.get("eps") is not None and (a.get("diluted") or 0)>0 and profit is not None:
+            if abs(a["eps"]-profit/a["diluted"]) > max(.01,abs(a["eps"])/100)+1e-9:
+                reasons.append("利润与稀释股数不匹配")
+        if reasons:
+            self.test("业务", "、".join(reasons)+"仍有可比价格或估值", not m["scenarios"]
+                      and not m.get("cash_sensitivity") and all(m.get(k) is None for k in ("trailing_pe","implied_eps","implied_margin"))
+                      and all(x.get("model_delta") is None and x.get("forward_pe") is None for x in r["estimates"]))
+            self.limits.append("已核对暂停条件 · "+"、".join(reasons))
+        if m.get("target") is None and not m["scenarios"]:
+            return
+        self.eq("业务","目标期",m.get("target"),target.isoformat())
+        self.eq("业务","股数基期",m.get("share_anchor"),anchor)
+        self.eq("业务","利润归属",m.get("profit_basis"),"普通股归属利润" if common else "净利润近似")
+        self.eq("业务","利润",m.get("profit"),profit)
+        history = m.get("share_history",[])
+        self.eq("业务","季度股本记录",len(history),len(stock))
+        for item, q in zip(history,stock):
+            self.eq("业务","股数日期",item["period"],q["period"])
+            self.eq("业务","期末股数",item["shares"],q["shares"])
+            self.eq("业务","股数偏移",item["change"],_change(q["shares"],anchor))
+        if m["scenarios"]:
+            self.test("业务","有拦截仍给估值",not m.get("blocked"))
+
     def model(self):
         r, m = self.r, self.r["model"]
         blocked = r["historical"] or r["asset"] != "EQUITY" or not r["annual"]
@@ -196,6 +330,10 @@ class Audit:
         if r["annual"]:
             a = r["annual"][-1]
             blocked |= any(v["kind"] == "splits" and v["day"] > a["period"] for v in r["actions"])
+        if self.modern:
+            self.disclosures()
+            if r["annual"]:
+                self.business(a)
         if blocked:
             self.test("估值", "应暂停估值", not m["scenarios"] and not m.get("cash_sensitivity"))
         if not m["scenarios"]:
@@ -211,7 +349,8 @@ class Audit:
         self.eq("估值", "currency", m["currency"], a["currency"])
         self.eq("估值", "period", m["period"], a["period"])
         count = share * (100 + p["dilution"]) / 100
-        base = p["margin"] if p["margin"] is not None else _ratio(a["income"], a["sales"])
+        profit_basis = a.get("common") if self.modern and a.get("common") is not None else a.get("income")
+        base = p["margin"] if p["margin"] is not None else _ratio(profit_basis, a["sales"])
         self.eq("估值", "margin", m["margin"], base)
         fx = m.get("fx")
         last = date.fromisoformat(t["last"]) if t.get("last") else None
@@ -248,7 +387,9 @@ class Audit:
                 continue
             self.eq("预期", "预期市盈率", row.get("forward_pe"), _ratio(price, row.get("eps"), 1))
             if str(int(a["period"][:4])+1) in row["target"]:
-                self.eq("预期", "模型差异", row.get("model_delta"), _change(m["scenarios"][1]["eps"], row.get("eps")))
+                eps = m["scenarios"][1]["eps"]
+                delta = None if self.modern and eps<0 else _change(eps,row.get("eps"))
+                self.eq("预期", "模型差异", row.get("model_delta"), delta)
         discounts = [p["discount"] + k for k in (-1, 0, 1) if p["discount"] + k > max(p["terminal"], 0)]
         if (a.get("fcf") or 0) <= 0:
             discounts = []
@@ -285,6 +426,10 @@ class Audit:
             has("- " + x["provider"] + " " + x["target"] + " " + x["currency"],
                 "收入预期 " + _pretty(x.get("sales")) + "，", "EPS 预期 " + _pretty(x.get("eps", x.get("prior"))) + "，",
                 "实际 " + _pretty(x.get("actual")) + "，", "30 天修订 " + _pretty(x.get("revision30")) + "%")
+            if self.modern and "change30" in x:
+                has("  - 30 天绝对变动 " + _pretty(x["change30"]) + " " + x["currency"])
+        if self.modern and m.get("target"):
+            has("基期 " + m["period"], "目标财年末 " + m["target"], m["profit_basis"])
         labels = dict(growth="收入增速 %", margin="净利率 %", dilution="股数变化 %", pe="市盈率",
                       stress="收入变化百分点", margin_stress="净利率变化百分点", discount="折现率 %", terminal="永续增速 %")
         params = next(x for x in lines if x.startswith("参数为演练假设。")).split("。", 1)[1].split("，")
@@ -372,16 +517,108 @@ def check(report, folder=None):
     return dict(ok=not audit.errors, counts=audit.counts, errors=audit.errors, limits=audit.limits)
 
 
+def study(project):
+    """仅复制指定目录中的已存全球批次。在临时目录调用工作台并重开快照，不登记交易。"""
+    from tempfile import TemporaryDirectory
+    from shutil import copyfile
+    code = Path(__file__).resolve().parents[1]
+    sys.path[:0] = [str(code), str(code / "zettaranc-research" / "scripts")]
+    import global215 as app
+    import global_store215 as store
+    import records216
+    from tools.desk import lab
+
+    project = Path(project).resolve()
+    catalog = app.catalog(project)
+    errors = []
+    counts = {"证券": len(catalog), "批次": 0, "重开": 0, "分日原件": 0, "只读": 0, "估值": 0, "停算": 0, "基金": 0}
+    results = []
+    if not catalog:
+        errors.append("未找到全球批次，请指定含 local/global215 的项目根目录。")
+    with TemporaryDirectory(prefix="study-check-") as folder:
+        root = Path(folder).resolve()
+        data = Path("zettaranc-research/data")
+        (root/data).mkdir(parents=True)
+        for name in ("public-facts.json", "memory215.json", "memory216.json", "sectors216.json"):
+            copyfile(code/data/name, root/data/name)
+        for item in catalog:
+            symbol = item.get("symbol")
+            if not symbol:
+                errors.append(item.get("error", "批次身份未核"))
+                continue
+            try:
+                batches = list(store.history(project, app.identify(symbol)))
+                for b in batches:
+                    store.save(root, b)
+            except (ValueError, OSError, TypeError, LookupError) as exc:
+                errors.append(symbol+" · "+str(exc))
+                continue
+            for number, b in enumerate(batches):
+                key = store.digest(b)
+                counts["批次"] += 1
+                try:
+                    # 以非默认净利率做参数传递检查。其数值只为联测，不能用作盈利预测。
+                    params = {"margin": 4.25}
+                    a = dict(q=symbol, demo=False, batch=key, strict=True, parameters=params)
+                    origin = app.research(root, a)
+                    audit = check(origin)
+                    store.need(audit["ok"], "原件复算异常 "+" ".join(audit["errors"][:3]))
+                    origin_day = origin["day"]
+                    close_day = origin["signal"].get("last")
+                    store.need(close_day, "批次缺收盘日，无法联测")
+                    ref = app.handoff(origin, params)
+                    values = dict(q=symbol, demo=False, mode="global215", batch=key, day=close_day,
+                                  origin_review=ref, confirm_review=True)
+                    r = lab.handle("lab.study", values, root)
+                    saved = records216.dispatch(root, "records216.save",
+                                                dict(demo=False, confirmed=True, fingerprint=r["fingerprint"]))
+                    opened = records216.dispatch(root, "records216.open", dict(demo=False, id=saved["id"]))
+                    store.need(opened["report"] == r == json.loads(opened["document"]), "快照重开不符")
+                    g = opened["report"]["global_review"]
+                    report, decision = g["report"], r["decision"]
+                    audit = check(report)
+                    store.need(audit["ok"], "收盘日复算异常 "+" ".join(audit["errors"][:3]))
+                    store.need(report["batch"] == key == g["batch"], "批次不符")
+                    store.need(r["symbol"] == report["symbol"] == symbol and
+                               r["day"] == report["day"] == close_day and
+                               r["price"] == report["signal"].get("close") == origin["signal"]["close"],
+                               "证券、资料日或价格不符")
+                    store.need(g.get("original", report) == origin and decision["origin"] == ref["fingerprint"]
+                               and decision["financial"] == report["fingerprint"], "原件或指纹不符")
+                    model = report["model"]
+                    store.need(decision["parameters"] == model["assumptions"] and
+                               model["assumptions"]["margin"] == params["margin"], "参数丢失")
+                    value = next((v["quote_value"] for v in model["scenarios"] if v["name"] == "基准"), None)
+                    store.need(r["valuation"]["value"] == value, "一键研究和公司估值不一致")
+                    status = "基金" if r["asset"] == "etf" else "估值" if value is not None else "停算"
+                    counts[status] += 1
+                    counts["重开"] += 1
+                    counts["只读"] += int(r["read_only"])
+                    counts["分日原件"] += int(origin_day != close_day)
+                    results.append(dict(symbol=symbol, latest=number == 0, batch=key, origin_day=origin_day,
+                                        day=close_day, close=r["price"], value=value, status=status,
+                                        read_only=r["read_only"], reasons=r["valuation"].get("blocked", [])))
+                except (ArithmeticError, ValueError, OSError, TypeError, LookupError, AttributeError) as exc:
+                    errors.append(symbol+" "+key[:12]+" · "+str(exc))
+    return dict(ok=not errors, counts=counts, errors=errors, studies=results,
+                limits=["仅联测本机全球批次和内置专题。4.25% 为验证传参的假设，结果不可用于投资判断。"
+                        "同一证券的不同批次分别计数。未联网、未导入个人持仓、未登记模拟交易。"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", help="导出目录、JSON 文件或 -（标准输入）")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--study", action="store_true", help="将 path 视为本机项目根目录，联测所有全球批次和快照重开")
     args = parser.parse_args()
     path = Path(args.path)
     folder = path if path.is_dir() else None
     try:
-        data = sys.stdin.buffer.read() if args.path == "-" else ((folder / "report.json") if folder else path).read_bytes()
-        result = check(json.loads(data), folder)
+        if args.study:
+            result = study(path)
+        else:
+            data = sys.stdin.buffer.read() if args.path == "-" else ((folder / "report.json") if folder else path).read_bytes()
+            result = check(json.loads(data), folder)
     except (ValueError, OSError, RecursionError) as exc:
         parser.error(str(exc))
     if args.json:

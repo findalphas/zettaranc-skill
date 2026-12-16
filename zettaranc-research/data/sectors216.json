@@ -1,0 +1,1820 @@
+{
+  "format": 1,
+  "topics": {
+    "compute": {
+      "title": "AI GPU 与 ASIC",
+      "aliases": [
+        "GPU",
+        "ASIC",
+        "算力",
+        "人工智能芯片"
+      ],
+      "tickers": [
+        [
+          "NVDA",
+          "英伟达",
+          "NVIDIA"
+        ],
+        [
+          "AMD",
+          "超威"
+        ],
+        [
+          "AVGO",
+          "博通",
+          "Broadcom"
+        ]
+      ],
+      "flow": "服务器投产 → 单机卡数 → 封装与内存配套 → 交付 → 毛利",
+      "watch": "看同一客户预算里的 GPU 与定制芯片替代，核对库存、开工、代工和网络收入。",
+      "counter": "若供应承诺增速超过有效订单，或系统已交付却迟迟不能上线，重算库存减值及算力回报。"
+    },
+    "optics": {
+      "title": "光通信",
+      "aliases": [
+        "光模块",
+        "光通信",
+        "硅光",
+        "CPO"
+      ],
+      "tickers": [
+        [
+          "LITE",
+          "Lumentum"
+        ],
+        [
+          "COHR",
+          "Coherent"
+        ],
+        [
+          "AAOI"
+        ],
+        [
+          "AMZN",
+          "亚马逊",
+          "Amazon"
+        ],
+        [
+          "NVDA",
+          "英伟达",
+          "NVIDIA"
+        ]
+      ],
+      "flow": "集群规模 → 每卡光口 → 光源合格率 → 模块验收 → 回款",
+      "watch": "核对速率与端口数量、光电替代方式、单端或双端口径，再查稼动率与应收。",
+      "counter": "若速率提高但端口需求下降、良率爬升慢或客户改用铜互联，扩产未必带来增量利润。"
+    },
+    "tools": {
+      "title": "半导体设备及材料",
+      "aliases": [
+        "设备",
+        "材料",
+        "光刻机",
+        "磷化铟",
+        "InP",
+        "衬底"
+      ],
+      "tickers": [
+        [
+          "ASML",
+          "阿斯麦"
+        ],
+        [
+          "AXTI",
+          "AXT"
+        ]
+      ],
+      "flow": "资本预算 → 设备订单或衬底许可 → 验收与交付 → 折旧及利润",
+      "watch": "设备核对新机、服务、产品结构和验收。衬底核对出口许可、产线良率及融资股数。",
+      "counter": "订单推迟、出口受限、认购新增股数拖累每股回报时，分别下调交付或每股收益假设。"
+    },
+    "package": {
+      "title": "先进封装及载板",
+      "aliases": [
+        "封装",
+        "先进封装",
+        "载板",
+        "CoWoS",
+        "ABF",
+        "OSAT"
+      ],
+      "tickers": [
+        [
+          "AMKR",
+          "安靠",
+          "Amkor"
+        ],
+        [
+          "4062.T",
+          "揖斐电",
+          "IBIDEN",
+          "4062"
+        ]
+      ],
+      "flow": "芯片排产 → 封装面积 → 载板与产线 → 良率 → 交货",
+      "watch": "比较封测先进产品和电子分部的范围，逐项排除手机、传统封装及其他非 AI 业务。",
+      "counter": "若大尺寸带来的单位面积产出下降抵消新增投片，或客户改变封装形式，按实际交付复核。"
+    },
+    "foundry": {
+      "title": "晶圆代工",
+      "aliases": [
+        "代工",
+        "晶圆代工",
+        "Foundry"
+      ],
+      "tickers": [
+        [
+          "TSM",
+          "台积电",
+          "台積電",
+          "2330",
+          "2330.TW",
+          "TSMC"
+        ],
+        [
+          "UMC",
+          "联电",
+          "聯電",
+          "2303",
+          "2303.TW"
+        ],
+        [
+          "GFS",
+          "格芯",
+          "GlobalFoundries"
+        ]
+      ],
+      "flow": "设计定案 → 晶圆投片 → 稼动率 → 约当片出货 → 单位经济性",
+      "watch": "先进与成熟制程分开。核对收入币种、约当片、节点组合、汇率和海外厂成本。",
+      "counter": "若出货增而毛利下降，检查低价节点占比、低良率、折旧及新厂爬坡，不能只看营收。"
+    },
+    "power": {
+      "title": "数据中心电力与基础设施",
+      "aliases": [
+        "电力",
+        "数据中心",
+        "基础设施",
+        "供电",
+        "液冷",
+        "PPA"
+      ],
+      "tickers": [
+        [
+          "VRT",
+          "维谛",
+          "Vertiv"
+        ],
+        [
+          "CEG",
+          "Constellation"
+        ],
+        [
+          "MSFT",
+          "微软",
+          "Microsoft"
+        ],
+        [
+          "GOOG",
+          "谷歌",
+          "GOOGL",
+          "Google",
+          "Alphabet"
+        ],
+        [
+          "EQIX",
+          "Equinix"
+        ]
+      ],
+      "flow": "规划负载 → 可用电力 → 并网 → 供配电及散热设备验收 → 回款",
+      "watch": "分开跟踪购电合同、核准、建设、并网和上架。以 IT 负载核实 PUE 及设备交付时点。",
+      "counter": "若有购电协议却未并网，或设备已备货但验收推迟，重算收入确认与现金占用。"
+    }
+  },
+  "rows": [
+    {
+      "key": "amd",
+      "sect": "compute",
+      "codes": [
+        "AMD"
+      ],
+      "period": "2025-10-05",
+      "published": "2025-10-06",
+      "kind": "认股权证",
+      "title": "AMD 与 OpenAI · 8-K",
+      "pair": [
+        "",
+        "签发"
+      ],
+      "table": [
+        [
+          "最多可购",
+          "百万股",
+          null,
+          160
+        ],
+        [
+          "行权价",
+          "美元/股",
+          null,
+          0.01
+        ]
+      ],
+      "note": "权证分批归属，取决于采购及股价等条件。",
+      "risk": "满额归属、即时收入与即时摊薄都不能据此确认。",
+      "url": "https://www.sec.gov/Archives/edgar/data/2488/000119312525230895/d28189d8k.htm",
+      "index": "https://www.sec.gov/Archives/edgar/data/2488/000119312525230895/0001193125-25-230895-index.htm",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "0c3104e4c2da8193980cd19fb909d7202e269f0381f399de43901d7dd51dc683"
+    },
+    {
+      "key": "avgo",
+      "sect": "compute",
+      "codes": [
+        "AVGO"
+      ],
+      "period": "2025-11-02",
+      "published": "2025-12-11",
+      "kind": "季报",
+      "title": "博通 · Q4 FY25",
+      "pair": [
+        "Q4 FY24",
+        "Q4 FY25"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          14054,
+          18015
+        ],
+        [
+          "AI 半导体同比",
+          "%",
+          null,
+          74
+        ]
+      ],
+      "note": "对照合并收入和管理层给出的 AI 业务增速。",
+      "risk": "公司还经营基础软件，AI 半导体中含网络业务，无法单列定制 ASIC。",
+      "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2025",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "f45021fafe61c3f53d579e101bbd40c485a44e584c14be7673127ce5f53240b3"
+    },
+    {
+      "key": "nv",
+      "sect": "compute",
+      "codes": [
+        "NVDA"
+      ],
+      "period": "2026-01-25",
+      "published": "2026-02-25",
+      "kind": "季报",
+      "title": "英伟达 · Q4 FY26",
+      "pair": [
+        "Q4 FY25",
+        "Q4 FY26"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          39331,
+          68127
+        ],
+        [
+          "毛利率",
+          "%",
+          73,
+          75
+        ],
+        [
+          "数据中心收入",
+          "十亿美元",
+          null,
+          62.3
+        ]
+      ],
+      "note": "数据中心是主要收入来源。",
+      "risk": "数据中心含网络和计算平台，不能把全部收入除以显卡价格估算卡数。",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026/",
+      "collected": "2026-12-16T16:56:37.641453+00:00",
+      "response_sha256": "2192ac6621509a96df4804b034eb4c1eab41520f3dac427c2b9f02ef791f7d51",
+      "sha256": "40a9b69ff53f2f3dd2f90f009692a976ca61928ae666d89c417493327b857e72"
+    },
+    {
+      "key": "nvpre",
+      "sect": "compute",
+      "codes": [
+        "NVDA"
+      ],
+      "period": "2026-01-25",
+      "published": "2026-02-25",
+      "kind": "采购承诺",
+      "title": "英伟达 · FY26 10-K 注 12",
+      "pair": [
+        "",
+        "财年末"
+      ],
+      "table": [
+        [
+          "库存采购及长期供应、产能义务",
+          "十亿美元",
+          null,
+          95.2
+        ],
+        [
+          "合并库存",
+          "十亿美元",
+          null,
+          21.4
+        ]
+      ],
+      "note": "会计师在关键审计事项列出两项余额。",
+      "risk": "义务含不同交付期限，不能当成现金预付、库存或单家供应商订单。",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "index": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "b2c6ce567b1f0fab58bc89cbeb3dbf88c7f9b217f25bec9c9af28638bd745cfa"
+    },
+    {
+      "key": "avgoQ",
+      "sect": "compute",
+      "codes": [
+        "AVGO"
+      ],
+      "period": "2026-08-02",
+      "published": "2026-09-02",
+      "kind": "季报",
+      "title": "博通 · Q3 FY26",
+      "pair": [
+        "",
+        "Q3 FY26"
+      ],
+      "table": [
+        [
+          "AI 半导体收入",
+          "十亿美元",
+          null,
+          16.7
+        ],
+        [
+          "合并收入",
+          "十亿美元",
+          null,
+          29.6
+        ],
+        [
+          "AI 半导体同比",
+          "%",
+          null,
+          221
+        ]
+      ],
+      "note": "披露了 AI 半导体收入，可与总收入核对构成。",
+      "risk": "单列的是业务口径，不能视作来自某一家云厂商的 ASIC 采购。",
+      "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-third-quarter-fiscal-year-2026-financial",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "d0ad57e9a6d31c336ef6411aab496cdbc6aba307d5bc747b5274c22ba1e26f00"
+    },
+    {
+      "key": "nvQ",
+      "sect": "compute",
+      "codes": [
+        "NVDA"
+      ],
+      "period": "2026-10-25",
+      "published": "2026-11-17",
+      "kind": "季报",
+      "title": "英伟达 · Q3 FY27",
+      "pair": [
+        "Q3 FY26",
+        "Q3 FY27"
+      ],
+      "table": [
+        [
+          "营收",
+          "十亿美元",
+          57,
+          115.8
+        ],
+        [
+          "毛利率",
+          "%",
+          73.4,
+          74.8
+        ],
+        [
+          "数据中心收入",
+          "十亿美元",
+          null,
+          107.6
+        ]
+      ],
+      "note": "按新闻稿十亿美元精度复算，同比可能与未舍入值有差异。",
+      "risk": "收入增长还需对照存货、采购承诺及回款周期。",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+      "collected": "2026-12-16T16:56:35.977115+00:00",
+      "response_sha256": "7b6d449e2d8b9f772907a631e180cb1e12f3b963b039514b6b92c852691bbc10",
+      "sha256": "0c8f433aeedf6fb1e92c3bab189090b82a432788bf6e619c4de85612f0179b5e"
+    },
+    {
+      "key": "nvsec",
+      "sect": "compute",
+      "codes": [
+        "NVDA"
+      ],
+      "period": "2026-10-25",
+      "published": "2026-12-09",
+      "kind": "预付资产与采购承诺",
+      "title": "英伟达 · Q3 FY27 10-Q 承诺及或有事项",
+      "pair": [
+        "",
+        "10 月 25 日"
+      ],
+      "table": [
+        [
+          "部分供应商预付资产",
+          "十亿美元",
+          null,
+          8
+        ],
+        [
+          "供应与产能承诺",
+          "十亿美元",
+          null,
+          390
+        ]
+      ],
+      "note": "同一文件区分账上预付资产和跨年供应承诺，涉及存储及制造等环节。",
+      "risk": "供应商未逐家列明，余额不能推算当期流量。范围、期限有差异，两项不相加，也不计算预付比例。",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+      "index": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101-index.htm",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "ff614b8e7f8199949e55cefe525bce80791ef323ed0edd58036ce06589e65c98"
+    },
+    {
+      "key": "aaoi1",
+      "sect": "optics",
+      "codes": [
+        "AAOI",
+        "AMZN"
+      ],
+      "period": "2025-03-13",
+      "published": "2025-03-13",
+      "kind": "认股权证",
+      "title": "AAOI 与 Amazon · 8-K",
+      "pair": [
+        "",
+        "授予"
+      ],
+      "table": [
+        [
+          "最多可购",
+          "股",
+          null,
+          7945399
+        ],
+        [
+          "初始已归属",
+          "股",
+          null,
+          1324233
+        ],
+        [
+          "其余归属关联的累计采购上限",
+          "十亿美元",
+          null,
+          4
+        ]
+      ],
+      "note": "除初始归属外，剩余份额与客户自主采购挂钩。",
+      "risk": "采购门槛不构成最低采购义务，归属不等于已经行权。",
+      "url": "https://www.sec.gov/Archives/edgar/data/1158114/000168316825001580/appliedopto_8k.htm",
+      "index": "https://www.sec.gov/Archives/edgar/data/1158114/000168316825001580/0001683168-25-001580-index.htm",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "a7e7da67f0bcc81e2d31df0a5529ec6b5222da290d50895b9fc8b3f9d24dc7ac"
+    },
+    {
+      "key": "litepre",
+      "sect": "optics",
+      "codes": [
+        "NVDA",
+        "LITE"
+      ],
+      "period": "2026-03-02",
+      "published": "2026-03-02",
+      "kind": "采购承诺",
+      "title": "英伟达与 Lumentum · 光学产能协议",
+      "pair": [
+        "",
+        "公告"
+      ],
+      "table": [
+        [
+          "另列投资",
+          "十亿美元",
+          null,
+          2
+        ]
+      ],
+      "note": "非排他协议含数十亿美元量级采购承诺和未来产能获取权。投资性质另见公司备案。",
+      "risk": "采购总额没有精确披露。投资与同日 8-K 对应同一笔款项，不重复累计。",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-strategic-partnership-with-lumentum-to-develop-state-of-the-art-optics-technology",
+      "collected": "2026-12-16T16:56:52.097445+00:00",
+      "response_sha256": "1349a45c5a6d9e80263f30e2a5ac75a6fd0c678243bcab89010b8c5cb8a837d0",
+      "sha256": "b3e3b5473c3c9f4cc2e157db51aa44c5a700445387a90f27f1e93acd2b183cc7"
+    },
+    {
+      "key": "liteeq",
+      "sect": "optics",
+      "codes": [
+        "LITE",
+        "NVDA"
+      ],
+      "period": "2026-03-02",
+      "published": "2026-03-02",
+      "kind": "可转换优先股",
+      "title": "Lumentum · 8-K",
+      "pair": [
+        "",
+        "发行"
+      ],
+      "table": [
+        [
+          "A 系列优先股",
+          "股",
+          null,
+          2876415
+        ],
+        [
+          "发行价",
+          "美元/股",
+          null,
+          695.31
+        ],
+        [
+          "投资总额",
+          "十亿美元",
+          null,
+          2
+        ]
+      ],
+      "note": "英伟达现金认购可转换优先股。",
+      "risk": "融资改善资金来源，普通股股东仍需核对转换、优先权、资本支出及现金流。",
+      "url": "https://www.sec.gov/Archives/edgar/data/1633978/000119312526085412/d41019d8k.htm",
+      "index": "https://www.sec.gov/Archives/edgar/data/1633978/000119312526085412/0001193125-26-085412-index.htm",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "034f145a8f2f39d05e029e73a5be98ad87b96612f662f044c2cee3fa821f9c05"
+    },
+    {
+      "key": "cohrpre",
+      "sect": "optics",
+      "codes": [
+        "NVDA",
+        "COHR"
+      ],
+      "period": "2026-03-02",
+      "published": "2026-03-02",
+      "kind": "采购承诺",
+      "title": "英伟达与 Coherent · 光学产能协议",
+      "pair": [
+        "",
+        "公告"
+      ],
+      "table": [
+        [
+          "另列投资",
+          "十亿美元",
+          null,
+          2
+        ]
+      ],
+      "note": "非排他协议包含数十亿美元量级采购承诺和产能获取权。",
+      "risk": "采购额未精确披露。投资与同日 8-K 对应同一笔款项，不能再计为预付款。",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-and-coherent-announce-strategic-partnership-to-develop-optics-technology-to-scale-next-generation-data-center-architecture",
+      "collected": "2026-12-16T16:56:50.824915+00:00",
+      "response_sha256": "455f02384f1f23bd688b398fa6f95d194cbcb7b522e6897f7cb8fa74c36191fc",
+      "sha256": "f8ea939b4939087858cae97ee4641a37f95d39d825e04e0a2d674913dc12b5bd"
+    },
+    {
+      "key": "cohreq",
+      "sect": "optics",
+      "codes": [
+        "COHR",
+        "NVDA"
+      ],
+      "period": "2026-03-02",
+      "published": "2026-03-02",
+      "kind": "普通股",
+      "title": "Coherent · 8-K",
+      "pair": [
+        "",
+        "发行"
+      ],
+      "table": [
+        [
+          "新发普通股",
+          "股",
+          null,
+          7788161
+        ],
+        [
+          "发行价",
+          "美元/股",
+          null,
+          256.8
+        ],
+        [
+          "投资总额",
+          "十亿美元",
+          null,
+          2
+        ]
+      ],
+      "note": "英伟达以私募方式认购普通股。",
+      "risk": "普通股增发扩大股本，投资现金并非经营收入。",
+      "url": "https://www.sec.gov/Archives/edgar/data/820318/000119312526084366/d42735d8k.htm",
+      "index": "https://www.sec.gov/Archives/edgar/data/820318/000119312526084366/0001193125-26-084366-index.htm",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "24ad96ee0bb5b38cde0530746bb3a5457b1292de80d459cfca95d95b30766f49"
+    },
+    {
+      "key": "lumentum",
+      "sect": "optics",
+      "codes": [
+        "LITE"
+      ],
+      "period": "2026-06-27",
+      "published": "2026-08-11",
+      "kind": "季报",
+      "title": "Lumentum · Q4 FY26",
+      "pair": [
+        "Q4 FY25",
+        "Q4 FY26"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          480.7,
+          1006.3
+        ],
+        [
+          "毛利率",
+          "%",
+          33.3,
+          47.4
+        ],
+        [
+          "营业利润率",
+          "%",
+          -1.7,
+          27.8
+        ],
+        [
+          "稀释每股收益",
+          "美元",
+          2.96,
+          -84.65
+        ]
+      ],
+      "note": "营收和营业利润率改善的同时，部分可转债权益化产生一次性非现金债务清偿损失。",
+      "risk": "稀释每股收益转负，须区分经营变化和融资损益。禁止将增长归因于当季单一协议。",
+      "url": "https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-Fourth-Quarter-and-Full-Fiscal-Year-2026-Results/default.aspx",
+      "collected": "2026-12-16T16:56:37.333352+00:00",
+      "response_sha256": "1b8b73257511421821db4c0b7d95501218ebe2414dc29ba294a812d9eaeae824",
+      "sha256": "5344f0c3c37c8cb60c1243d22bed111d1c52ca56937725c135f6afc6751dc519"
+    },
+    {
+      "key": "cohr",
+      "sect": "optics",
+      "codes": [
+        "COHR"
+      ],
+      "period": "2026-06-30",
+      "published": "2026-08-12",
+      "kind": "年报",
+      "title": "Coherent · FY26 分部",
+      "pair": [
+        "FY25",
+        "FY26"
+      ],
+      "table": [
+        [
+          "数据中心与通信收入",
+          "百万美元",
+          3755.2,
+          5274.6
+        ],
+        [
+          "工业收入",
+          "百万美元",
+          2054.9,
+          1843.6
+        ]
+      ],
+      "note": "数据中心与通信增长，工业分部下降。",
+      "risk": "数据中心与通信没有细分出单一产品或客户。不能用集团利润率推断新光模块利润率。",
+      "url": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-fourth-quarter-and-full-year-fiscal-2026",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "3d9cc21328132cecb618ac9f56bffe3809028967a9e9c299cc65437a7a89c904"
+    },
+    {
+      "key": "asml",
+      "sect": "tools",
+      "codes": [
+        "ASML"
+      ],
+      "period": "2025-12-31",
+      "published": "2026-01-28",
+      "kind": "年报",
+      "title": "ASML · 2025 全年",
+      "pair": [
+        "2024",
+        "2025"
+      ],
+      "table": [
+        [
+          "净销售额",
+          "百万欧元",
+          28263,
+          32667
+        ],
+        [
+          "净订单额",
+          "百万欧元",
+          18899,
+          28035
+        ],
+        [
+          "售出新光刻机",
+          "台",
+          380,
+          300
+        ],
+        [
+          "毛利率",
+          "%",
+          51.3,
+          52.8
+        ]
+      ],
+      "note": "订单与销售增长同时出现新机销量下降。",
+      "risk": "销售含服务和产品组合，不能用集团净销售额除以新机销量当作设备单价。",
+      "url": "https://www.asml.com/news/press-releases/2026/q4-2025-financial-results",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "6965de899176df63eb7440436657a1e731f033526109145a35f7b00aa62afc5d"
+    },
+    {
+      "key": "ax",
+      "sect": "tools",
+      "codes": [
+        "AXTI"
+      ],
+      "period": "2025-12-31",
+      "published": "2026-02-19",
+      "kind": "年报",
+      "title": "AXT · FY25",
+      "pair": [
+        "2024",
+        "2025"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          99.4,
+          88.3
+        ],
+        [
+          "毛利率",
+          "%",
+          24,
+          12.7
+        ]
+      ],
+      "note": "公司同时披露四季度获得的出口许可低于预期。",
+      "risk": "衬底需求和实际可发货量可能背离，公司收入还包括其他材料。",
+      "url": "https://investors.axt.com/Investors/news/news-details/2026/AXT-Inc--Announces-Fourth-Quarter-and-Fiscal-Year-2025-Financial-Results/default.aspx",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "f7740e22bea7e4049311ecca5f0f830215d6027dfad6b785fa73d9d41778115d"
+    },
+    {
+      "key": "axcap",
+      "sect": "tools",
+      "codes": [
+        "AXTI"
+      ],
+      "period": "2026-04-21",
+      "published": "2026-04-21",
+      "kind": "公开增发定价",
+      "title": "AXT · 融资定价",
+      "pair": [
+        "",
+        "基础发行"
+      ],
+      "table": [
+        [
+          "拟发行股数",
+          "股",
+          null,
+          8560311
+        ],
+        [
+          "发行价",
+          "美元/股",
+          null,
+          64.25
+        ]
+      ],
+      "note": "公告为公开融资定价，可按发行股数和价格复核预计毛额。",
+      "risk": "基础发行未含超额配售及发行费。融资定价不能证明客户预付、最终募资额或持股回报。",
+      "url": "https://investors.axt.com/Investors/news/news-details/2026/AXT-Announces-Pricing-of-550-Million-Public-Offering-of-Common-Stock/default.aspx",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "27f65fd6d68412145b7f5e606bdb188a0ecc84b41b77c29010b6014ff900ffab"
+    },
+    {
+      "key": "asml3",
+      "sect": "tools",
+      "codes": [
+        "ASML"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-14",
+      "kind": "季报",
+      "title": "ASML · Q3 2026",
+      "pair": [
+        "Q2 2026",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "净销售额",
+          "百万欧元",
+          9326,
+          11662
+        ],
+        [
+          "售出新光刻机",
+          "台",
+          86,
+          113
+        ],
+        [
+          "毛利率",
+          "%",
+          54,
+          57.5
+        ]
+      ],
+      "note": "本季新机与收入环比同增。",
+      "risk": "季度验收时点能改变销量，不能把环比当作全年增速。",
+      "url": "https://investor.asml.com/news-releases/news-release-details/asml-reports-eu11.7-billion-total-net-sales-and-eu5.0-billion-net-income-q3-2026",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "81183bbdf50205900732809559eb76b87b3010347f39229465b9519317df2bd7"
+    },
+    {
+      "key": "axQ",
+      "sect": "tools",
+      "codes": [
+        "AXTI"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-29",
+      "kind": "季报",
+      "title": "AXT · Q3 2026",
+      "pair": [
+        "Q3 2025",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          28,
+          73.4
+        ],
+        [
+          "毛利率",
+          "%",
+          22.3,
+          56
+        ],
+        [
+          "归母净利润",
+          "百万美元",
+          -1.9,
+          25.7
+        ]
+      ],
+      "note": "经营由亏转盈，亏损基期只计算金额差。",
+      "risk": "合并业绩不能证明某个客户预付锁货，盈利恢复也不能抵消任意买入估值。",
+      "url": "https://investors.axt.com/Investors/news/news-details/2026/AXT-Inc--Announces-Third-Quarter-2026-Financial-Results/default.aspx",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "9a4f19effba6f40a1c845a741e7fd3c8624cf38f6006e1c8e7b705fb12994806"
+    },
+    {
+      "key": "amkr",
+      "sect": "package",
+      "codes": [
+        "AMKR"
+      ],
+      "period": "2025-12-31",
+      "published": "2026-02-09",
+      "kind": "年报",
+      "title": "Amkor · FY25",
+      "pair": [
+        "FY24",
+        "FY25"
+      ],
+      "table": [
+        [
+          "先进产品销售",
+          "百万美元",
+          5175,
+          5556
+        ],
+        [
+          "总销售",
+          "百万美元",
+          6318,
+          6708
+        ],
+        [
+          "毛利率",
+          "%",
+          14.8,
+          14
+        ]
+      ],
+      "note": "先进产品收入增长而公司毛利率下滑。",
+      "risk": "先进产品包括倒装、存储、晶圆级处理及相关测试，不能当作纯 AI 先进封装。",
+      "url": "https://ir.amkor.com/static-files/1e199e2d-d9ab-45e4-9a12-aee8a68b901c",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "1fedbc991ce0f14e9376608072f86d1a711a881df3d03427c8c3439458fa7133"
+    },
+    {
+      "key": "sub",
+      "sect": "package",
+      "codes": [
+        "4062.T"
+      ],
+      "period": "2026-03-31",
+      "published": "2026-05-11",
+      "kind": "年报",
+      "title": "揖斐电 · 2026 年 3 月期分部附注",
+      "pair": [
+        "2025 年 3 月期",
+        "2026 年 3 月期"
+      ],
+      "table": [
+        [
+          "电子分部对外销售",
+          "百万日元",
+          197223,
+          243316
+        ],
+        [
+          "电子分部利润",
+          "百万日元",
+          26847,
+          45248
+        ]
+      ],
+      "note": "用电子分部作为载板相关业务观察窗口。",
+      "risk": "分部还包含其他产品，不能当作 ABF 载板园区单独利润。对外销售不含内部交易。",
+      "url": "https://www.ibiden.com/ir/items/ConsolidatedFinancialResultsFY2025.pdf",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "9eb093f1ff1ee28d0639a92dd9e9b7cdef4e91f39ed8406129442797b90448b4"
+    },
+    {
+      "key": "amkrQ",
+      "sect": "package",
+      "codes": [
+        "AMKR"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-26",
+      "kind": "季报",
+      "title": "Amkor · Q3 2026",
+      "pair": [
+        "Q3 2025",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "先进产品销售",
+          "百万美元",
+          1684,
+          1632
+        ],
+        [
+          "总销售",
+          "百万美元",
+          1987,
+          1991
+        ],
+        [
+          "计算业务占比",
+          "%",
+          19,
+          26
+        ],
+        [
+          "毛利率",
+          "%",
+          14.3,
+          18.3
+        ]
+      ],
+      "note": "计算业务占比上升，先进产品收入同比下滑。",
+      "risk": "计算业务含电脑、存储与基础设施，终端分类与工艺分类交叉，二者不能相加。",
+      "url": "https://ir.amkor.com/static-files/f3bab1a5-97b1-42fe-a1d8-c2f293d2cef2",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "ebe7c8251e4d8234393e749569d473f132eebaa040d2558a8c3390c16bb0f3b3"
+    },
+    {
+      "key": "amkorpre",
+      "sect": "package",
+      "codes": [
+        "AMKR"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-27",
+      "kind": "递延收入及客户预收",
+      "title": "Amkor · 10-Q 注 10",
+      "pair": [
+        "2025 年末",
+        "2026 年 9 月末"
+      ],
+      "table": [
+        [
+          "流动项递延收入及客户预收",
+          "千美元",
+          69611,
+          127452
+        ]
+      ],
+      "note": "应计费用附注列示合并项目期末余额。",
+      "risk": "含递延收入，未拆出特定客户或长期项。不得与英伟达的预付资产配对。",
+      "url": "https://www.sec.gov/Archives/edgar/data/1047127/000104712726000052/amkr-20260930.htm",
+      "index": "https://www.sec.gov/Archives/edgar/data/1047127/000104712726000052/0001047127-26-000052-index.htm",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "e7aff3a2b0710beed05f3f598125e13e711f2b4fbb8047c7bc0dea3be96e6be8"
+    },
+    {
+      "key": "tsm",
+      "sect": "foundry",
+      "codes": [
+        "TSM"
+      ],
+      "period": "2025-12-31",
+      "published": "2026-01-15",
+      "kind": "季报",
+      "title": "台积电 · Q4 2025",
+      "pair": [
+        "Q4 2024",
+        "Q4 2025"
+      ],
+      "table": [
+        [
+          "12 英寸约当出货",
+          "千片",
+          3418,
+          3961
+        ],
+        [
+          "营收",
+          "十亿新台币",
+          868.46,
+          1046.09
+        ],
+        [
+          "毛利率",
+          "%",
+          59,
+          62.3
+        ]
+      ],
+      "note": "出货和营收同比增长。",
+      "risk": "营收包含晶圆外业务，平均收入还受汇率与节点组合影响。",
+      "url": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-01/00fe50f72b38d74e6b9b066398f020f337cd4e9d/4Q25%20Management%20Report.pdf",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "bd5832638b1b9b65ef05dbaa1f6027750ef9f6ce233b2cad32710dc0f1e57f4f"
+    },
+    {
+      "key": "umc2",
+      "sect": "foundry",
+      "codes": [
+        "UMC"
+      ],
+      "period": "2026-06-30",
+      "published": "2026-07-29",
+      "kind": "季报",
+      "title": "联电 · Q2 2026",
+      "pair": [
+        "",
+        "Q2 2026"
+      ],
+      "table": [
+        [
+          "稼动率",
+          "%",
+          null,
+          85
+        ],
+        [
+          "营收",
+          "亿新台币",
+          null,
+          687.3
+        ],
+        [
+          "毛利率",
+          "%",
+          null,
+          32.5
+        ],
+        [
+          "22/28 纳米晶圆营收占比",
+          "%",
+          null,
+          37
+        ]
+      ],
+      "note": "公司披露稼动率和成熟节点结构。",
+      "risk": "结构占比的分母是晶圆收入，不可直接乘以合并营收。",
+      "url": "https://www.umc.com/zh-TW/News/press_release/Content/investor/20260729",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "672bdfe73cd0901add95af05807aa95dfe795fa3577603b6f12bd95088aee39a"
+    },
+    {
+      "key": "tsmQ",
+      "sect": "foundry",
+      "codes": [
+        "TSM"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-15",
+      "kind": "季报",
+      "title": "台积电 · Q3 2026",
+      "pair": [
+        "Q2 2026",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "12 英寸约当出货",
+          "千片",
+          4336,
+          4476
+        ],
+        [
+          "营收",
+          "十亿新台币",
+          1270.38,
+          1494.24
+        ],
+        [
+          "毛利率",
+          "%",
+          67.7,
+          66.4
+        ]
+      ],
+      "note": "出货与营收环比增加，但毛利率下降。",
+      "risk": "即使收入增长快于片数，单位收入改善也未必转成更高毛利率。",
+      "url": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/qr/phase4_reports/2026-10/f53a64fd40fc0b453f94e077e5aba8cad506f27b/3Q26%20ManagementReport.pdf",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "9e1ae2fb64bb80732dc624754237bb4d544d0204c5c38083a19efac89a833c32"
+    },
+    {
+      "key": "umc",
+      "sect": "foundry",
+      "codes": [
+        "UMC"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-28",
+      "kind": "季报",
+      "title": "联电 · Q3 2026",
+      "pair": [
+        "",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "稼动率",
+          "%",
+          null,
+          92
+        ],
+        [
+          "营收",
+          "亿新台币",
+          null,
+          742.4
+        ],
+        [
+          "毛利率",
+          "%",
+          null,
+          34
+        ],
+        [
+          "22/28 纳米晶圆营收占比",
+          "%",
+          null,
+          35
+        ]
+      ],
+      "note": "公司披露成熟节点和稼动率，可与上一季同口径比较。",
+      "risk": "稼动率为公司整体，不能用于判定单一先进节点或客户占用。",
+      "url": "https://www.umc.com/zh-TW/News/press_release/Content/investor/20261028",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "8b2f9865c6d3a2ae4614a3bdab7fc91bab8d383d0b03f805f2dfdfc4d6719779"
+    },
+    {
+      "key": "gfs",
+      "sect": "foundry",
+      "codes": [
+        "GFS"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-11-04",
+      "kind": "季报",
+      "title": "格芯 · Q3 2026",
+      "pair": [
+        "Q3 2025",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          1688,
+          1899
+        ],
+        [
+          "毛利率",
+          "%",
+          24.8,
+          30.1
+        ]
+      ],
+      "note": "披露的会计毛利率与收入同比改善。",
+      "risk": "采用报告毛利率，避免混入调整口径。产品和客户结构与先进逻辑代工不同。",
+      "url": "https://investors.gf.com/news-releases/news-release-details/globalfoundries-reports-third-quarter-2026-financial-results",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "61a52ed0b660ee8fff05ec826908a0e2a0cc7411d7f8a70b9127c3e19acd9178"
+    },
+    {
+      "key": "msft",
+      "sect": "power",
+      "codes": [
+        "CEG",
+        "MSFT"
+      ],
+      "period": "2024-09-20",
+      "published": "2024-09-20",
+      "kind": "购电协议",
+      "title": "Constellation 与微软 · Crane 重启计划",
+      "pair": [
+        "",
+        "宣布"
+      ],
+      "table": [
+        [
+          "期限",
+          "年",
+          null,
+          20
+        ],
+        [
+          "计划恢复功率约",
+          "MW",
+          null,
+          835
+        ]
+      ],
+      "note": "长期购电协议支持电站重启计划。",
+      "risk": "项目需审批和并网。规划功率不能视为当时已通电容量或股东现金流。",
+      "url": "https://www.constellationenergy.com/news/2024/Constellation-to-Launch-Crane-Clean-Energy-Center-Restoring-Jobs-and-Carbon-Free-Power-to-The-Grid.html",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "2b82f584659596bf3f64746dd9ab291800b4fea48a39a726ccca525f5798d434"
+    },
+    {
+      "key": "goog",
+      "sect": "power",
+      "codes": [
+        "GOOG"
+      ],
+      "period": "2025-08-18",
+      "published": "2025-08-18",
+      "kind": "购电与开发安排",
+      "title": "Google、Kairos 与 TVA · 首个项目",
+      "pair": [
+        "",
+        "宣布"
+      ],
+      "table": [
+        [
+          "首期规划",
+          "MW",
+          null,
+          50
+        ],
+        [
+          "系列合作上限",
+          "MW",
+          null,
+          500
+        ]
+      ],
+      "note": "TVA 与 Kairos 的安排服务于 Google 数据中心所在电网。",
+      "risk": "首期是总体计划的一部分，不能把两项相加或当作已并网。",
+      "url": "https://blog.google/company-news/outreach-and-initiatives/sustainability/google-first-advanced-nuclear-reactor-project-with-kairos-power-and-tennessee-valley-authority/",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "74791f395a73d46c907860991ae1abad747e00bdd8bb7e8df870a3b18ecc544e"
+    },
+    {
+      "key": "vrt",
+      "sect": "power",
+      "codes": [
+        "VRT"
+      ],
+      "period": "2025-12-31",
+      "published": "2026-02-11",
+      "kind": "季报",
+      "title": "Vertiv · Q4 2025",
+      "pair": [
+        "Q4 2024",
+        "Q4 2025"
+      ],
+      "table": [
+        [
+          "净销售",
+          "百万美元",
+          2346,
+          2880
+        ],
+        [
+          "营业利润",
+          "百万美元",
+          457,
+          580
+        ],
+        [
+          "在手订单",
+          "十亿美元",
+          null,
+          15
+        ]
+      ],
+      "note": "在手订单以期末余额披露，营收与营业利润为季度流量。",
+      "risk": "订单可能延迟或取消，不能据此推算季度收入或已上架算力。",
+      "url": "https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-Fourth-Quarter-with-Organic-Orders-Growth-of-252-and-Diluted-EPS-Growth-of-200-Adjusted-Diluted-EPS-37/",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "41bab74941e6d3dad700d1065ba856cb124dd6910b176f5f069f266f54cb608d"
+    },
+    {
+      "key": "vrtQ",
+      "sect": "power",
+      "codes": [
+        "VRT"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-28",
+      "kind": "季报",
+      "title": "Vertiv · Q3 2026",
+      "pair": [
+        "Q3 2025",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "净销售",
+          "百万美元",
+          2676,
+          4313
+        ],
+        [
+          "营业利润",
+          "百万美元",
+          517,
+          984
+        ],
+        [
+          "有机销售同比",
+          "%",
+          null,
+          55
+        ]
+      ],
+      "note": "公司披露销售增长中还包括并购贡献。",
+      "risk": "基础设施供应商的收入不等于电厂售电量，也不能代表所有项目的并网进度。",
+      "url": "https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-Third-Quarter-2026-with-Net-Sales-Growth-of-61-Organic-Orders-Growth-over-100-and-Diluted-EPS-Growth-of-91-Adjusted-Diluted-EPS-Growth-of-78-Raises-Full-Year-2026-Guidance-Across-All-Key-Metrics/",
+      "collected": "2026-12-16T17:04:32.945712+00:00",
+      "sha256": "f0a40c1c214b2bdd175e1b802a86e3bb08415d005fe178fe8cc91c26c4349eca"
+    },
+    {
+      "key": "amdQ",
+      "sect": "compute",
+      "codes": [
+        "AMD"
+      ],
+      "period": "2026-09-26",
+      "published": "2026-11-03",
+      "kind": "季报",
+      "title": "AMD · Q3 2026",
+      "pair": [
+        "Q3 2025",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "数据中心收入",
+          "百万美元",
+          4341,
+          8546
+        ],
+        [
+          "数据中心营业利润",
+          "百万美元",
+          1074,
+          2882
+        ],
+        [
+          "毛利率",
+          "%",
+          52,
+          54
+        ]
+      ],
+      "note": "数据中心收入与分部营业利润同比改善。毛利率取公司合并 GAAP 口径。",
+      "risk": "分部收入含 CPU 等多类产品，增长不能直接归因于与 OpenAI 的权证安排。",
+      "url": "https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results",
+      "collected": "2026-12-16T17:07:27.089713+00:00",
+      "response_sha256": "0f63b7a71278320bf3ea5762474c1be0142074ec76f2420e400f9e725f7ecc8d",
+      "sha256": "7b588baab6afae891e91ad657fc5cc92b65062a7b8d04dd608997a1429af8965"
+    },
+    {
+      "key": "lite27",
+      "sect": "optics",
+      "codes": [
+        "LITE"
+      ],
+      "period": "2026-09-26",
+      "published": "2026-11-02",
+      "kind": "季报",
+      "title": "Lumentum · Q1 FY27",
+      "pair": [
+        "Q1 FY26",
+        "Q1 FY27"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          533.8,
+          1262.6
+        ],
+        [
+          "毛利率",
+          "%",
+          34,
+          51
+        ],
+        [
+          "营业利润率",
+          "%",
+          1.3,
+          28.5
+        ],
+        [
+          "稀释每股收益",
+          "美元",
+          0.05,
+          3.54
+        ]
+      ],
+      "note": "合并经营和每股收益同比改善，上季大额非现金损失不能直线外推。",
+      "risk": "客户结构及融资成本仍需逐项核对，不能用单季利润年化代表可持续收益。",
+      "url": "https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-First-Quarter-of-Fiscal-Year-2027-Financial-Results/default.aspx",
+      "collected": "2026-12-16T17:07:27.205695+00:00",
+      "response_sha256": "d9a83172ed23ea52abfcca3b95f31ce4cceec3851ecf43f4fb3255b8187ac2fa",
+      "sha256": "3d2560046fcd81988e2030e90470566837a7c39792785ed0df7acd61fb1d5f34"
+    },
+    {
+      "key": "cohr27",
+      "sect": "optics",
+      "codes": [
+        "COHR"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-11-04",
+      "kind": "季报",
+      "title": "Coherent · Q1 FY27 分部",
+      "pair": [
+        "Q1 FY26",
+        "Q1 FY27"
+      ],
+      "table": [
+        [
+          "数据中心与通信收入",
+          "百万美元",
+          1090,
+          1951.7
+        ],
+        [
+          "工业收入",
+          "百万美元",
+          491.4,
+          418.6
+        ]
+      ],
+      "note": "数据中心与通信扩张且集团收入愈加依赖该业务。",
+      "risk": "工业分部同比下降。光通信需求不能直接推定具体光源和封装厂订单。",
+      "url": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results",
+      "collected": "2026-12-16T17:08:26.761922+00:00",
+      "sha256": "1209170ed4a351146dc1cee9203199222444e0587d21a4f7e981d8f856557280"
+    },
+    {
+      "key": "eqix",
+      "sect": "power",
+      "codes": [
+        "EQIX"
+      ],
+      "period": "2026-09-30",
+      "published": "2026-10-28",
+      "kind": "季报",
+      "title": "Equinix · Q3 2026",
+      "pair": [
+        "Q3 2025",
+        "Q3 2026"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          2316,
+          2571
+        ],
+        [
+          "经常性收入",
+          "百万美元",
+          2215,
+          2442
+        ],
+        [
+          "营业利润",
+          "百万美元",
+          474,
+          600
+        ]
+      ],
+      "note": "机房运营商收入与营业利润增长，可以与电力及基础设施厂商分开核对。",
+      "risk": "收入增长还可能来自定价或并购。不能将其当作新增并网容量。",
+      "url": "https://investor.equinix.com/news-events/press-releases/detail/1128/equinix-reports-third-quarter-results-and-raises-2026",
+      "collected": "2026-12-16T17:07:27.177137+00:00",
+      "response_sha256": "c536db157a5d6001be84ee80703277627c229fa53fc1d798d90ec7037f80153b",
+      "sha256": "526f70fd597f3b38a26f0802205aee737a96162a3e01e46b953e4b6162fecb4d"
+    },
+    {
+      "key": "nv22",
+      "sect": "compute",
+      "codes": [
+        "NVDA"
+      ],
+      "period": "2022-07-31",
+      "published": "2022-08-24",
+      "kind": "季报",
+      "title": "英伟达 · Q2 FY23",
+      "pair": [
+        "Q2 FY22",
+        "Q2 FY23"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          6507,
+          6704
+        ],
+        [
+          "毛利率",
+          "%",
+          64.8,
+          43.5
+        ]
+      ],
+      "note": "公司提到渠道库存调整。当季收入同比小幅增长，毛利率大幅下滑。",
+      "risk": "当年游戏业务及渠道环境与后续 AI 服务器不同，不能把跌幅直接套用。",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2023",
+      "collected": "2026-12-16T17:08:36.588662+00:00",
+      "response_sha256": "3131bab838b25e5596be08187710e77772f5500374a1e36be8f3a66825624418",
+      "sha256": "11866a83c755b3b96b68fcbba75db190ea59d0b0f8384b9a9e96527b24856a6c"
+    },
+    {
+      "key": "lite23",
+      "sect": "optics",
+      "codes": [
+        "LITE"
+      ],
+      "period": "2023-07-01",
+      "published": "2023-08-17",
+      "kind": "季报",
+      "title": "Lumentum · Q4 FY23",
+      "pair": [
+        "Q4 FY22",
+        "Q4 FY23"
+      ],
+      "table": [
+        [
+          "营收",
+          "百万美元",
+          422.1,
+          370.8
+        ],
+        [
+          "毛利率",
+          "%",
+          43,
+          24.2
+        ],
+        [
+          "稀释每股收益",
+          "美元",
+          0.49,
+          -0.88
+        ]
+      ],
+      "note": "当时管理层提到客户去库存，营业表现和每股业绩转弱。",
+      "risk": "产品代际和客户组合会变化。不能假设以前周期的毛利率是未来底部。",
+      "url": "https://investor.lumentum.com/financial-news-releases/news-details/2023/Lumentum-Announces-Fiscal-Fourth-Quarter-and-Full-Year-2023-Results/default.aspx",
+      "collected": "2026-12-16T17:08:37.513217+00:00",
+      "response_sha256": "a39b90ef836f179836c7cbdf086185f0dfdc3d00ae6e22dcdad58b5602efaebd",
+      "sha256": "c337b3f35b41543ea5d95bc15f1d6c28b87110ac81a994821c4988a193940a66"
+    },
+    {
+      "key": "asml21",
+      "sect": "tools",
+      "codes": [
+        "ASML"
+      ],
+      "period": "2024-12-31",
+      "published": "2025-01-29",
+      "kind": "年报",
+      "title": "ASML · 2024 全年",
+      "pair": [
+        "2023",
+        "2024"
+      ],
+      "table": [
+        [
+          "净销售额",
+          "百万欧元",
+          27559,
+          28263
+        ],
+        [
+          "净订单额",
+          "百万欧元",
+          20040,
+          18899
+        ],
+        [
+          "毛利率",
+          "%",
+          51.3,
+          51.3
+        ]
+      ],
+      "note": "收入略增而新订单净额下降。",
+      "risk": "设备的下单和验收存在时差，单年订单变化不能替代当期利润。",
+      "url": "https://www.asml.com/news/press-releases/2025/q4-2024-financial-results",
+      "collected": "2026-12-16T17:11:17.341615+00:00",
+      "sha256": "3fd76cf9c1e9842803cf1c33a1ea86a9feeac3b9a054f966622787e7d6ec2452"
+    },
+    {
+      "key": "amkr23",
+      "sect": "package",
+      "codes": [
+        "AMKR"
+      ],
+      "period": "2023-12-31",
+      "published": "2024-02-05",
+      "kind": "年报",
+      "title": "Amkor · FY23",
+      "pair": [
+        "FY22",
+        "FY23"
+      ],
+      "table": [
+        [
+          "先进产品销售",
+          "百万美元",
+          5368,
+          5033
+        ],
+        [
+          "总销售",
+          "百万美元",
+          7092,
+          6503
+        ],
+        [
+          "毛利率",
+          "%",
+          18.8,
+          14.5
+        ]
+      ],
+      "note": "先进产品与整体收入同比回落。",
+      "risk": "产品升级也会受到下游需求放缓和固定成本摊销影响。",
+      "url": "https://ir.amkor.com/static-files/ed8b5243-c695-4fec-ab56-8c577329a620",
+      "collected": "2026-12-16T17:11:17.341615+00:00",
+      "sha256": "400829da1188a124214ada42bede0cc5e18c8b20f1b84602145bd1cbf4024a40"
+    },
+    {
+      "key": "tsm23",
+      "sect": "foundry",
+      "codes": [
+        "TSM"
+      ],
+      "period": "2023-06-30",
+      "published": "2023-07-20",
+      "kind": "季报",
+      "title": "台积电 · Q2 2023",
+      "pair": [
+        "Q2 2022",
+        "Q2 2023"
+      ],
+      "table": [
+        [
+          "12 英寸约当出货",
+          "千片",
+          3799,
+          2916
+        ],
+        [
+          "营收",
+          "十亿新台币",
+          534.14,
+          480.84
+        ],
+        [
+          "毛利率",
+          "%",
+          59.1,
+          54.1
+        ]
+      ],
+      "note": "约当片数降幅大于营收降幅，毛利率仍同比回落。",
+      "risk": "每片合并收入存在产品组合效应，不能据此推定单一工艺涨价。",
+      "url": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/qr/phase4_reports/2023-07/2e2a9800157e3792623694196d1d71504313c375/2Q23ManagementReport.pdf",
+      "collected": "2026-12-16T17:11:17.341615+00:00",
+      "sha256": "d8cd81abe6225c8433f40a3658707d68be21bc9dca8af9f2f6d6f51c7ab9ba81"
+    },
+    {
+      "key": "vrt22",
+      "sect": "power",
+      "codes": [
+        "VRT"
+      ],
+      "period": "2021-12-31",
+      "published": "2022-02-23",
+      "kind": "季报",
+      "title": "Vertiv · Q4 2021",
+      "pair": [
+        "Q4 2020",
+        "Q4 2021"
+      ],
+      "table": [
+        [
+          "营业利润",
+          "百万美元",
+          120,
+          -4
+        ],
+        [
+          "在手订单",
+          "十亿美元",
+          null,
+          3.2
+        ],
+        [
+          "订单同比",
+          "%",
+          null,
+          51
+        ]
+      ],
+      "note": "公司披露材料与运费通胀压力。在手订单创新高，季度营业利润却转负。",
+      "risk": "收入与利润可能背离。订单无法抵御未能向客户转嫁的全部成本。",
+      "url": "https://investors.vertiv.com/news/news-details/2022/Vertivs-Fourth-Quarter-Challenged-by-Inflationary-and-Supply-Chain-Pressures-Expect-Pricing-Actions-Taken-to-Generate-Strong-Second-Half-2022-and-Provide-Momentum-Into-2023/default.aspx",
+      "collected": "2026-12-16T17:11:17.341615+00:00",
+      "sha256": "6174945be88f7207d9bb703c6ab0613f4d09deafba819a7e614bc4b9b40e40b4"
+    }
+  ]
+}

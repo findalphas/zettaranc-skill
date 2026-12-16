@@ -22,10 +22,14 @@
   }
   register("home",async ctx=>{
     const r=ctx.report,list=r?.rows||[],series=ctx.history.slice().reverse();
+    const guide=div("welcome216",div("",h("strong",null,ctx.demo?"从一份研究报告开始":"继续上次的研究"),
+      sub(ctx.demo?"先看关注理由、反证和执行条件。演练不联网，不会写入个人持仓。":"重开快照保留原判断。新研究可从已存批次或本地日线开始。")),
+      row(btn(ctx.demo?"试读研究报告":"打开研究快照",()=>go(ctx.demo?"lab":"records216"),"primary"),
+        btn(ctx.demo?"看历史对照":"连续前瞻观察",()=>go(ctx.demo?"factor216":"prospect216"))));
     const intro=div("row between",row(tag(ctx.demo?"模拟数据":"本地归档",ctx.demo?"warn":"good"),
       plain(ctx.demo?"五日模拟复盘 · 非真实行情":ctx.day?"复盘日 "+ctx.day:"尚未生成报告","muted")),
-      row(btn([icon("global215",16),"全球数据与公司研究"],()=>go("global215"),"primary"),btn([icon("lab",16),"一键研究"],()=>go("lab")),btn([icon("plus",16),"管理股票池"],()=>go("pools")),btn([icon("reports",16),ctx.demo?"查看日报":"生成日报"],()=>go("reports",ctx.demo?{open:ctx.day}:{}),"primary")));
-    if(!list.length)return stack(intro,failures(r),missing(ctx));
+      row(btn([icon("global215",16),"全球数据与公司研究"],()=>go("global215")),btn([icon("plus",16),"管理股票池"],()=>go("pools")),btn([icon("reports",16),ctx.demo?"查看日报":"生成日报"],()=>go("reports",ctx.demo?{open:ctx.day}:{}),"primary")));
+    if(!list.length)return stack(guide,intro,failures(r),missing(ctx));
     const last=series.at(-1),previous=series.at(-2);
     function card(title,key,glyph,number,hint,ink){
       return div("stat",div("stat-label",icon(glyph,16),title),div("metric",number),sub(hint),
@@ -54,7 +58,7 @@
     }
     await pick(list[0]);
     const movements=(r.tracking?.changes||[]).filter(x=>x.terminal||x.current?.signal||x.observations?.length);
-    return stack(intro,overview,
+    return stack(guide,intro,overview,
       div("split",panel("行情复盘",chart),panel("自选动态",watch,btn(["查看市场",icon("right",14)],()=>go("markets"),"quiet"))),
       failures(r),panel("信号与风险",stockTable(list),sub("研究分仅用于排序")),
       movements.length?panel("与上期比较",movements.slice(0,8).map(x=>div("row",plain(x.symbol,"strong"),tag(x.status),plain(x.summary,"muted")))):null);

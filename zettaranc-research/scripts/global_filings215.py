@@ -35,6 +35,16 @@ def sec(raw,s):
     return rows
 
 
+# 逐项摘录 JPX 第 2 页普通股表。单位为股，不调整也不替换行情商记录。
+SHARE_FILINGS=(
+    dict(symbol="6723.T",period="2026-09-30",published="2026-10-29",provider="JPX · 瑞萨电子三季报第 2 页",
+         url="https://www2.jpx.co.jp/disc/67230/140120261028557610.pdf#page=2",unit="shares",kind="ordinary_end",
+         issued=1870614885,treasury=40410807,average_ytd=1822159499,
+         received="2026-12-16T16:47:00.443865+00:00",
+         sha256="2ea1c4bbf3c4a809a8096193177654a1fa850d29f2fd82e0fe31cd32983abb32"),
+)
+
+
 def sec_id(raw,s):
     match={int(r["cik_str"]) for r in json.loads(raw).values() if r["ticker"]==s["code"]}
     need(len(match)==1,"未匹配到唯一 CIK")
@@ -48,11 +58,12 @@ def sec_facts(raw,s,cik,identity):
          int(doc["cik"])==int(cik)==int(identity["cik"]),"SEC 发行人不一致")
     names={"RevenueFromContractWithCustomerExcludingAssessedTax":"sales","Revenues":"alt_sales",
            "NetIncomeLoss":"income","EarningsPerShareDiluted":"eps","InventoryNet":"inventory",
+           "CommonStockSharesOutstanding":"ordinary_end","WeightedAverageNumberOfDilutedSharesOutstanding":"diluted_mean",
            "OperatingIncomeLoss":"operating","Assets":"assets","StockholdersEquity":"equity",
            "NetCashProvidedByUsedInOperatingActivities":"ocf","PaymentsToAcquirePropertyPlantAndEquipment":"capex"}
     rows=[]
     for key,tag in names.items():
-        unit="USD/shares" if tag=="eps" else "USD"
+        unit="shares" if tag in ("ordinary_end","diluted_mean") else "USD/shares" if tag=="eps" else "USD"
         lines=doc["facts"].get("us-gaap",{}).get(key,{}).get("units",{}).get(unit,[])
         for x in lines:
             if x.get("form") not in ("10-K","10-K/A","10-Q","10-Q/A"):
