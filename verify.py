@@ -36,7 +36,7 @@ for suite in ("test_market.py","test_review.py","test_casebook.py","test_study.p
               "test_note_versions.py","test_rule_review.py","test_knowledge.py","test_atlas_terms.py",
               "test_atlas_evidence.py","test_atlas.py","test_trading_calendar.py","test_note_replay.py",
               "test_report_evidence.py","test_provenance.py",root/"tools"/"test_local_backup.py",
-              root/"tools"/"test_start.py",root/"tools"/"test_desk_pools.py",
+              root/"tools"/"test_originals.py",root/"tools"/"test_start.py",root/"tools"/"test_desk_pools.py",
               root/"tools"/"test_desk_library.py",root/"tools"/"test_desk_research.py",
               root/"tools"/"test_desk_server.py"):
     subprocess.run(py+[str(scripts/suite)], check=True)

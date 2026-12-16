@@ -1,0 +1,86 @@
+# Z 哥研究台与知识图谱预览
+
+[项目首页](../README.md) · [首次安装](getting-started.md) · [工作台操作指南](workbench.md) · [按日期查纪要](knowledge-library.md)
+
+9 个工作台页面和 1 张窄屏首页均来自 V2.3.1 内置的**模拟研究**。行情、持仓和验证结果仅供演练。双击 `Start.cmd`，选择 2026 年 6 月 12 日的“五日模拟复盘”，即可对照查看。
+
+桌面截图放在 `docs/assets/workbench/`，宽度均为 2160 像素。下表可直接打开原图，向下浏览可查看每页说明。
+
+| 研究 | 查证与复盘 | 设置与图谱 |
+| --- | --- | --- |
+| [今日首页](assets/workbench/home.png) | [知识中心](assets/workbench/knowledge.png) | [设置与任务](assets/workbench/settings.png) |
+| [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
+| [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
+| [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 今日首页
+
+先看有效标的、在途信号和当日失效数量。点击自选列表中的代码，切换左侧的量价图。
+
+![今日首页的复盘指标、K 线、自选动态和信号列表](assets/workbench/home.png)
+
+## 市场研究
+
+并排查看三个市场的基准、板块相对强弱和市场内标的，切换顶部标签可单独查看某个市场。
+
+![市场研究的三地基准和板块相对强弱](assets/workbench/markets.png)
+
+## 股票池
+
+点击“填入示例”，再点“预览清单”。示例把 DRAM.US 识别为 ETF，把 MU.US 识别为股票，方便检查品种、基准和行业。
+
+![股票池示例清单及两条解析结果](assets/workbench/pools.png)
+
+## 个股研究
+
+选择 SIM.US 和“25 日”，把图中的标记与下方的证据、反证和阶段假设对照阅读。切换到 6 月 10 日和 11 日，可回看一次信号失效。
+
+![个股研究的量价标记、证据与反证、阶段假设](assets/workbench/stock.png)
+
+## 持仓管理
+
+按复盘日期重算模拟账本，逐项核对现金、成本和可用数量。图中展示港币账户。
+
+![内置港币模拟账户和持仓成本](assets/workbench/portfolio.png)
+
+## 知识中心
+
+搜索 B2，选中“B2战法”，从右侧查看关联规则和原段出处。
+
+![知识中心的 B2 搜索结果、关联规则和原文入口](assets/workbench/knowledge.png)
+
+## 历史验证
+
+用内置样本运行一次验证，核对训练期、样本外区间和分组结果。留意样本不足的提示。
+
+![历史验证的时间范围和模拟样本外分组结果](assets/workbench/study.png)
+
+## 报告中心
+
+点击“打开周报”，再点“核验归档”。图中的“校验通过”表示归档通过一致性检查，交易判断仍需结合反证复核。
+
+![报告中心的模拟周报、核验状态和逐日变化](assets/workbench/reports.png)
+
+## 设置与任务
+
+输入 2026 年 12 月 24 日查询交易日历，比较各市场的交易状态和收盘时间。详见[交易日历说明](trading-calendar.md)。
+
+![设置与任务中的三地交易日历查询示例](assets/workbench/settings.png)
+
+## 窄屏首页
+
+浏览器窗口较窄时，点击左上角菜单展开导航。下图展示 390 像素宽的浏览器视口。
+
+![窄屏下的今日首页和行情复盘图](assets/workbench/mobile.png)
+
+## 交互知识图谱
+
+按[交互图谱指南](atlas.md)搜索术语、筛选日期并回到纪要原段。
+
+![交互知识图谱预览](assets/atlas-preview.png)
+
+## 核心投资逻辑总图
+
+[查看 6480 × 9510 高清原图](assets/Z哥核心投资逻辑知识图谱.png) · [读图说明](knowledge-map.md) · [初版留档](assets/map-v1.png)
+
+![Z 哥核心投资逻辑知识图谱预览](assets/map-preview.png)

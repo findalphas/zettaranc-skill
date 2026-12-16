@@ -97,7 +97,12 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 22)
+        self.assertEqual(index.count('href="pages/'), 24)
+        self.assertIn("工作台图库", index)
+        original = (self.tmp/"pages/20260819.html").read_text("utf8")
+        self.assertIn('id="src-W295"', original)
+        self.assertIn("2026.08.19", original)
+        self.assertIn('20260819.html#src-W295', (self.tmp/"pages/originals.html").read_text("utf8"))
         self.assertIn('href="atlas.html"',index)
         self.assertIn("CheckKnowledge.cmd",index)
         pages = {f: f.read_text("utf8") for f in self.tmp.rglob("*.html")}
@@ -159,7 +164,7 @@ class StartTests(unittest.TestCase):
         paths.add(ROOT / "SHA256SUMS")
         for path in paths:
             if path.suffix == ".md":
-                for url in re.findall(r'\]\(([^)]+)\)', path.read_text("utf8")):
+                for url in re.findall(r'(?<!\\)\]\(([^)]+)\)', path.read_text("utf8")):
                     if not url.startswith(("https://","http://")):
                         dest = url.split("#",1)[0]
                         ref = (path.parent / dest).resolve() if dest else path

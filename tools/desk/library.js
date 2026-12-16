@@ -103,7 +103,8 @@
         box("lib-controls",field("检索词",key),field("资料类型",type),run),
         dateOptions,
         result.adoption?note(result.adoption):null),
-        anchor("打开公开图谱 ↗","/reader/atlas.html"));
+        row(!timed?anchor("离线原文目录 ↗","/reader/pages/originals.html"):null,
+          anchor("打开公开图谱 ↗","/reader/atlas.html")));
       if (!result.items.length) return stack(head,empty("当前范围没有匹配资料","试试 B2、队长、688981 或 20260415:W2，也可以放宽日期和类型限制。"));
       const list=box("lib-results",result.items.map(i=>{
         const b=btn(i.label,()=>show("search",{offset:result.offset, selected:i.id}),"quiet");
@@ -123,6 +124,7 @@
           n.day?sub("讨论 "+day(n.day)):null,n.cut?sub("资料日 "+day(n.cut)):null),
         h("p",{},n.detail),n.warning?note(n.warning):null,n.note && n.note!==n.warning?sub(n.note):null);
       const links=[source(n.link),source(n.source),source(n.site,"知识库"),source(n.git,"固定版本")].filter(Boolean);
+      if (result.original) links.unshift(anchor("查离线原文与缺口 ↗",result.original));
       if (links.length) rows.append(row(...links));
       if (n.batch) rows.append(sub("采纳 "+when(n.imported_at)+" · 批次 "+n.batch));
       for (const s of n.receipts||[]) rows.append(sub("候选 "+s.candidate+" · 发现 "+when(s.discovered_at)+" · 审核 "+when(s.reviewed_at)));

@@ -116,7 +116,7 @@ def archived(folder, *, period=False):
     day = obj["as_of"]
     freq = obj.get("frequency")
     check(not freq or period and freq in ("week","month"), "归档类型不符")
-    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", VERSION),
+    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", "2.3.0", VERSION),
           "归档日期或版本不符")
     if obj["version"] not in PRIOR:
         lock = obj["evidence_lock"]

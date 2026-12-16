@@ -16,6 +16,8 @@ div.scroll{overflow:auto}table{border-collapse:collapse;min-width:100%;font-size
 th{background:#134c4d;color:white;white-space:nowrap}tr:nth-child(even){background:#edf2ed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.grid a{background:#fff;border-top:3px solid #22645c;padding:18px;color:#153f42;text-decoration:none;display:block}
 .grid strong{display:block;font-size:19px}.grid a:hover{background:#e7f3ed}img{width:100%;max-height:270px;object-fit:cover;object-position:top;display:block}
+img.preview{max-height:none;max-width:100%;width:auto;margin:1em auto;cursor:zoom-in}
+.original{white-space:pre-wrap;margin:.5em 0;line-height:1.9}
 """
 
 def page(title, body, home, version):
@@ -82,6 +84,9 @@ def render(text, source, urls, jump=None):
                 return escape(label)
             if anchor:
                 href += "#" + quote(anchor)
+        if match[0].startswith("!") and href.startswith("../../../docs/assets/") and href.endswith(".png"):
+            return (f'<a href="{escape(href)}"><img class="preview" loading="lazy" '
+                    f'src="{escape(href)}" alt="{escape(label)}"></a>')
         return f'<a href="{escape(href)}">{escape(label)}</a>'
 
     def inline(s):
@@ -132,6 +137,10 @@ def render(text, source, urls, jump=None):
         elif re.match(r"^#{1,5} ", s):
             n = len(s.split(" ")[0])
             body.append(f"<h{n}>{inline(s[n+1:])}{badge}</h{n}>")
+        elif s.startswith("> 　"):
+            # 原始资料只解开本项目的排版转义，绝不激活文章中嵌入的链接和 HTML。
+            value = escape(unescape(re.sub(r'\\([\\*_\[\]~|#\x60])',r'\1',s[3:])))
+            body.append(f'<p class="original">{value}</p>')
         elif s.startswith(">"):
             body.append("<blockquote>"+inline(s.lstrip("> "))+"</blockquote>")
         elif s.strip():
@@ -149,12 +158,17 @@ def build(root, local, version):
     for folder in ("docs","examples/reports","zettaranc-research/references","zettaranc-research/data/notes"):
         files.extend(sorted((root/folder).rglob("*.md")))
     files.extend([root/"zettaranc-research"/"data"/"terms.md",root/"LICENSE.md"])
+    skill = root/"zettaranc-research"
+    files.extend(sorted((skill/"data/originals").glob("*.md")))
     urls = {p: "p%d.html" % i for i,p in enumerate(files)}
+    urls[skill/"references/originals.md"] = "originals.html"
+    for path in files:
+        if path.parent in (skill/"data/notes", skill/"data/originals"):
+            urls[path] = path.stem + ".html"
     for folder, types in (("docs/assets", {".png"}), ("zettaranc-research/data", {".csv", ".json"})):
         for item in (root/folder).rglob("*"):
             if item.suffix in types and item.is_file() and item.resolve() == item:
                 urls[item] = "../../../" + quote(item.relative_to(root).as_posix())
-    skill = root/"zettaranc-research"
     if str(skill/"scripts") not in sys.path:
         sys.path.insert(0,str(skill/"scripts"))
     from atlas_graph import compile_graph
@@ -191,7 +205,9 @@ def build(root, local, version):
     content += """<h2>第一条指令</h2><blockquote>使用 $zettaranc-research，离线复盘模拟数据。
     对比 6 月 10 日和 11 日的 SIM.US，解释原防线何时失效，给我报告位置。不要联网或下单。</blockquote>
     <h2>查纪要与研究依据</h2>"""
-    content += cards([("查阅指南","按日期与段号核对原意","docs/knowledge-library.md"),
+    content += cards([("原文归档","查看原文、资料日期与缺口","docs/originals.md"),
+                      ("工作台图库","九个页面与窄屏预览","docs/previews.md"),
+                      ("查阅指南","按日期与段号核对原意","docs/knowledge-library.md"),
                       ("直播日历","60 份整理稿与 86 份摘要","zettaranc-research/references/calendar.md"),
                       ("名词大全","290 组称呼与代码","zettaranc-research/references/glossary.md"),
                       ("核心逻辑","配置仓与动态仓","zettaranc-research/references/core.md"),

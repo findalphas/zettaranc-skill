@@ -12,6 +12,12 @@ from tools.desk import library
 
 
 class LibraryTests(unittest.TestCase):
+    def test_originals_respect_cutoff(self):
+        self.assertEqual(library.original_link("W295"), "/reader/pages/20260819.html#src-W295")
+        self.assertTrue(library.original_link("20260819:W1").endswith("20260819.html#offline-sources"))
+        self.assertEqual(library.original_link("W224"), "/reader/pages/W224.html#src-W224")
+        self.assertEqual(self.call("query",demo=True,q="W295",end="20260820")["original"], "")
+
     def setUp(self):
         tmp=TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

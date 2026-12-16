@@ -108,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
             file=root/"tools/desk/index.html"
         elif path.startswith("/desk/") and path[6:] in PAGES:
             file=root/"tools/desk"/path[6:]
-        elif re.fullmatch(r"/reader/(?:index|atlas|pages/p\d+)\.html",path):
+        elif re.fullmatch(r"/reader/(?:index|atlas|pages/(?:p\d+|originals|[0-9]{8}|[WCKR][0-9]{3}))\.html",path):
             file=root/"local/starter"/path[8:]
             reader=True
         elif path=="/reader/demo-"+VERSION+"/":

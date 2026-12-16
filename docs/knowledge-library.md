@@ -1,5 +1,7 @@
 # 从直播纪要查证一项判断
 
+[原文归档与缺口](originals.md) · [逐条核对归档状态](../zettaranc-research/references/originals.md) · [打开 2026 年 8 月 19 日的资料页正文](../zettaranc-research/data/notes/20260819.md#src-W295)
+
 [交互知识图谱](atlas.md)可从术语反查段落，也可从段号反查引用它的观点。使用中心的纪要、名词表和来源目录都提供图谱入口。
 
 [使用中心入门](getting-started.md) · [逐场日历](../zettaranc-research/references/calendar.md) · [名词大全](../zettaranc-research/references/glossary.md) · [资料来源](../zettaranc-research/references/sources.md)

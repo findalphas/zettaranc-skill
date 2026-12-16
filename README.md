@@ -1,12 +1,16 @@
 # zettaranc-skill
 
-**V2.3.0 · 本地研究工作台**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+**V2.3.1 · 原文归档与工作台预览**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
 
 **先试一遍**　顶部选 2026-06-10，打开 SIM.US，查看 B3 防线。切到次日，检查失效与反证，再到报告中心打开周报。旧用户升级前可双击 **BackupLocal.cmd** 备份，恢复用 **RestoreLocal.cmd**。
 
 [工作台中文操作指南](docs/workbench.md) ｜ [第一次安装](docs/getting-started.md) ｜ [日常中文指令](docs/daily-use.md)
 
 [复核与重放](docs/reliability.md) ｜ [跨年交易日历](docs/trading-calendar.md) ｜ [备份与恢复](docs/local-backup.md) ｜ [版本记录与后续规划](ROADMAP.md)
+
+[工作台预览图库](docs/previews.md) ｜ [原文归档说明](docs/originals.md) ｜ [来源正文与缺口目录](zettaranc-research/references/originals.md) ｜ [示例 · 20260819 的 W295 原文](zettaranc-research/data/notes/20260819.md#src-W295)
+
+![模拟研究工作台首页](docs/assets/workbench/home.png)
 
 ## 从一个称呼或观点追到出处
 

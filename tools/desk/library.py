@@ -12,6 +12,21 @@ import note_versions
 from lookup import date, load
 
 
+@lru_cache(maxsize=1)
+def _archive():
+    return load("originals.json")
+
+
+def original_link(uid):
+    record = _archive().get(uid)
+    if record:
+        return "/reader/pages/" + record["path"].split("/")[-1][:-3] + ".html#src-" + uid
+    day = uid.partition(":")[0]
+    if re.fullmatch(r"\d{8}", day) and day in _public_graph()["nodes"]:
+        return f"/reader/pages/{day}.html#offline-sources"
+    return ""
+
+
 def _value(data, key, maximum=300, *, optional=False):
     value = data.get(key, "")
     if not isinstance(value, str) or len(value) > maximum or "\0" in value:
@@ -91,6 +106,7 @@ def _query(data, home, updates):
             links = atlas.neighbors(graph, uid)
         related = [dict(brief(item["id"]), **item) for item in links]
         result.update(selected=info["node"], context=info["context"],
+                      original=original_link(uid) if not end and uid in _public_graph()["nodes"] else "",
                       in_public_graph=not end and uid in _public_graph()["nodes"],
                       related=related, linked=info["total"])
     return result

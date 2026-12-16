@@ -35,6 +35,7 @@ class LoopbackTests(Fixture):
         super().setUp()
         for name in ("tools/desk/index.html","tools/desk/app.js","docs/guide.md",
                      "docs/extra.md","local/starter/pages/p10.html","local/starter/atlas.html",
+                     "local/starter/pages/20260819.html","local/starter/pages/originals.html",
                      "local/starter/index.html","local/workbench/preferences.json","private/sample.json"):
             file=self.root/name
             file.parent.mkdir(parents=True,exist_ok=True)
@@ -69,6 +70,8 @@ class LoopbackTests(Fixture):
         for url,target in [("/","tools/desk/index.html"),("/desk/app.js","tools/desk/app.js"),
                            ("/docs/guide.md","docs/guide.md"),("/reader/index.html","local/starter/index.html"),
                            ("/reader/pages/p10.html","local/starter/pages/p10.html"),
+                           ("/reader/pages/20260819.html","local/starter/pages/20260819.html"),
+                           ("/reader/pages/originals.html","local/starter/pages/originals.html"),
                            ("/reader/atlas.html","local/starter/atlas.html")]:
             status,headers,body=self.request(url)
             self.assertEqual(status,200,url)
