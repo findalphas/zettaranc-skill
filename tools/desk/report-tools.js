@@ -74,7 +74,7 @@
   }
 
   // 共用日期、可见截止和批次选择。条件变化后清空旧结果，迟到的请求不得覆盖新查询。
-  async function queryPage(ctx,{kind,label,guide,example,queryLabel,dayLabel,action,title,presets},report) {
+  async function queryPage(ctx,{kind,label,guide,example,queryLabel,dayLabel,action,title,presets,query},report) {
     const root=div(kind+" report-page stack"),verifier=verifierBox(kind,label);
     const file=kind+"-demo.json";
     const template=h("a",{href:"/zettaranc-research/data/"+file,download:file},
@@ -105,9 +105,16 @@
     const result=div("stack");
     let seq=0,manualTime=false;
     const calculate=btn(action,run,"primary");
-    const demos=ctx.demo?div("row mc-presets",...presets.map(([name,date,hour,collected])=>{
+    // 额外参数与主查询共同失效、校验和恢复预设，避免显示上一套口径的结果。
+    const {form,controls={}}=query?query({q,day,at,calculate}):{
+      form:div("mc-query",field(queryLabel,q),field(dayLabel,day),
+        field("可用截止 · 北京时间",at),calculate)
+    };
+    const extra=Object.entries(controls),defaults=extra.map(([,c])=>c.value);
+    const demos=ctx.demo?div("row mc-presets",...presets.map(([name,date,hour,collected,symbol])=>{
       const preset=btn(name,()=>{
-        q.value=example;
+        q.value=symbol||example;
+        extra.forEach(([,c],i)=>{c.value=defaults[i];c.setCustomValidity("")});
         day.value=demoDate(date);
         at.value=day.value+"T"+hour;
         manualTime=false;
@@ -118,8 +125,7 @@
       return preset;
     })):null;
     const toolbar=panel(title,[
-      div("mc-query",field(queryLabel,q),field(dayLabel,day),
-        field("可用截止 · 北京时间",at),calculate),
+      form,
       div("row between",h("label",{class:"row muted"},strict,"仅用当时已采集的资料"),demos),
       past,verifier,message
     ],ctx.demo?[tag("模拟数据","info"),template]:sources);
@@ -141,9 +147,12 @@
     q.onkeydown=ev=>{if(ev.key==="Enter"&&!ev.isComposing) calculate.click()};
     async function run() {
       if(past&&!vintage.validity.valid) past.open=true;
-      for(const c of [q,day,at,vintage]) if(!c.reportValidity()) return;
-      if(!q.value.trim()) {q.focus();return}
+      for(const c of [q,day,at,vintage,...Object.values(controls)]) {
+        if(!c.reportValidity()) return;
+        if(c.required&&!c.value.trim()) {c.focus();return}
+      }
       const params={q:q.value.trim(),day:day.value,at:local(at.value),strict:strict.checked};
+      for(const [key,c] of extra) params[key]=c.type==="number"?c.valueAsNumber:c.value.trim();
       if(revision.value) params.revision=revision.value;
       if(vintage.value) params.vintage=local(vintage.value);
       dirty("正在核对"+label+"资料…");
@@ -154,8 +163,9 @@
         result.replaceChildren(report(r,verifier));
         message.hidden=true;
         demos?.querySelectorAll("button").forEach((b,i)=>{
-          const [,date,hour,collected]=presets[i];
-          b.setAttribute("aria-pressed",String(params.q===example&&r.day===demoDate(date)&&
+          const [,date,hour,collected,symbol]=presets[i];
+          b.setAttribute("aria-pressed",String(params.q===(symbol||example)&&r.day===demoDate(date)&&
+            extra.every(([,c],index)=>c.value===defaults[index])&&
             time(r.at)===r.day+" "+hour+":00"&&r.strict===!!collected));
         });
       } catch(e) {

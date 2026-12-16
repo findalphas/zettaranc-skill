@@ -129,7 +129,7 @@
           if(!other){documents.className="";documents.replaceChildren(documentView(text));return}
           const result=await load(other);
           if(compare.value!==other)return;
-          documents.className="compare";documents.replaceChildren(...[[selected,text],[other,result.text]].map(([d,v])=>
+          documents.className="document-compare";documents.replaceChildren(...[[selected,text],[other,result.text]].map(([d,v])=>
             stack(h("strong",null,title(d)),documentView(v))));
         };
       }

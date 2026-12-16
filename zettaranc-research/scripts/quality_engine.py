@@ -620,7 +620,7 @@ def _issues(view):
         yield f"{market} 缺 {len(set(days))} 个报价日的可见交易日历，最早 {min(days)}"
 
 
-def snapshot(dataset, day, at, strict=False):
+def snapshot(dataset, day, at, strict=False, *, local_estimates=False):
     """截至交易日且当时已知的每个自然键一条。严格模式另要求当时已采集。"""
     validate(dataset)
     if type(day) is date:
@@ -630,20 +630,26 @@ def snapshot(dataset, day, at, strict=False):
         at = at.isoformat()
     limit = _instant(at)
     _check(type(strict) is bool, "严格模式须为布尔值")
+    _check(type(local_estimates) is bool, "预测当地日选项须为布尔值")
     versions, history = {}, []
 
     def available(r):
         known = _instant(r["known"])
         if known > limit or (strict and ("collected" not in r or _instant(r["collected"]) > limit)):
             return False
-        # 预测的 date 指未来目标期；按该版发布的北京时间日期和精确时刻双重截断。
+        # 预测的 date 指未来目标期。默认沿用北京发布日，当地日须等可见身份确定后再筛。
         if r["kind"] == "estimate":
-            return known.astimezone(BEIJING).date().isoformat() <= day
+            return local_estimates or known.astimezone(BEIJING).date().isoformat() <= day
         if r["kind"] == "commitment":
             return r["date"] <= min(day, limit.astimezone(BEIJING).date().isoformat())
         return r["date"] <= day
 
     visible = [r for r in dataset["records"] if available(r)]
+    if local_estimates:
+        # 不用未来才可见的身份决定市场。先按当地发布日截断，再按自然键选版。
+        markets = {r["id"]: r["market"] for r in visible if r["kind"] == "identity"}
+        visible = [r for r in visible if r["kind"] != "estimate" or
+                   (r["id"] in markets and event_local(markets[r["id"]], r["known"]).date().isoformat() <= day)]
     for source in sorted(visible, key=lambda r: (_instant(r["known"]), _key(r))):
         key = _key(source)
         previous = versions.get(key)

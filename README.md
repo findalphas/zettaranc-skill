@@ -1,6 +1,8 @@
 # zettaranc-skill
 
-**V2.11.0 · 决策日志与复盘**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+**V2.12.0 · 多策略比较**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+
+**业绩增长、股价走强，为什么仍有反对意见？**　打开[多策略比较](docs/compare.md)，点「最新截面」，再点成长与周期交叉处的「分歧」。对照七种方法的期限和反证，查明哪些结论共用同一份数据。Z 哥体系使用项目量化代理，六种外部方法单独列示。[工作台预览](docs/assets/workbench/compare.png) ｜ [模拟报告](examples/reports/compare/latest.md) ｜ [严格采集对照](examples/reports/compare/strict.md)
 
 **当时为什么判断错了？**　打开[决策日志与复盘](docs/journal.md)，先点「仅看事前」还原当时的环境、假设、反证与失效条件，再看判断、执行和环境各自的影响。个人日志在本机保存，原判断只读，修订仅供实验。[工作台预览](docs/assets/workbench/journal.png) ｜ [事前判断](examples/reports/journal/decision.md) ｜ [失败复盘](examples/reports/journal/review.md) ｜ [实验提案](examples/reports/journal/experiment.md)
 
@@ -64,7 +66,7 @@
 
 1. Windows 用户下载完整项目并解压，双击根目录的 **Start.cmd**。它会尝试安装用户级技能链接、准备本地配置并在浏览器打开中文工作台。需要 Python 3.9 或更高版本。使用期间请保留启动窗口，结束时点侧栏的 **退出**。
 2. 在 Codex 新对话中输入下方请求。首次运行使用模拟行情，不需要账户或真实持仓。
-3. 可以先在 GitHub 直接阅读 [44 份公开示例报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
+3. 可以先在 GitHub 直接阅读 [48 份公开示例报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
 
 > 请使用 $zettaranc-research，离线对比模拟标的 SIM.US 在 6 月 10 日与 11 日的判断，说明原防线何时失效，并给我日报和周报链接。
 

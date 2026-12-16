@@ -9,6 +9,7 @@
 |先看看效果，不想安装|直接打开[模拟周报](../examples/reports/demo/week.md)和[历史回放](../examples/reports/replay.md)|
 |在自己的 Windows 电脑上使用|下载整个项目，在解压后的根目录双击 `Start.cmd`|
 |查术语、分歧或来源|打开使用中心的[交互知识图谱](atlas.md)，按 `/` 搜索|
+|核对一只股票的不同看法|打开[多策略比较](compare.md)，点「最新截面」，查看成长与周期为何得出相反判断。|
 |记录判断并追查失败原因|打开[决策日志与复盘](journal.md)，选择 FAIL-01，先看当时的材料，再对照实际执行和环境变化。|
 |检查买点表现有无衰减|打开[策略持续监测](monitor.md)，选择分段之前、近期跟踪和计划末日，查失败样本与未触发对照。|
 |复核多币种净值、盈亏来源与持仓重叠|打开[组合风险与归因](allocation.md)，对照完整账单、历史缺价与对账差异。|
@@ -67,7 +68,7 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 |`local/starter/workflow.json`|离线模拟配置，演示时与真实行情分开|
 |`local/starter/schedule.json`|时间表样例，只有手动执行或注册计划才运行|
 |`local/starter/knowledge.json`|知识来源、搜索词及检查间隔。初始化时不联网|
-|`local/starter/demo-2.11.0/`|五份日报、周报、截至演示日的月报以及配套 JSON|
+|`local/starter/demo-2.12.0/`|五份日报、周报、截至演示日的月报以及配套 JSON|
 |`local/starter/pages/`|程序生成的阅读页，每次初始化重新生成，请勿在里面保存私人资料|
 
 日常用法见[中文提问指南](daily-use.md)。想自己指定输入、生成历史案例和各类报告时，查看[分步操作及排错](report-recipes.md)。
@@ -75,7 +76,7 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 ## 5　升级、迁移与卸载
 
 - **旧版图册与原始快照。** 项目升级后先在个人研究的本机设置中查看[独立资料库](source-archive.md)。显示待迁移时，退出工作台，双击 **MigrateArchive.cmd**。只读公开正文可跳过此步。
-- **原目录升级。** 可双击 [BackupLocal.cmd](local-backup.md) 备份 local 中需要保留的私人资料，包括 `local/journal/` 的个人决策记录、`local/knowledge/` 的发现和审核记录、`local/updates/` 的增量正文和更正记录。再用 GitHub Desktop 拉取更新，重新双击 Start.cmd 更新图谱和阅读页。目录链接继续指向原项目，修改过的个人配置会保留。V2.11.0 仍可校验和汇总 2.0.0 至 2.10.0 的已发布版日报。详见[报告复核与知识重放](reliability.md)。冻结研究应保留对应版本的程序。
+- **原目录升级。** 可双击 [BackupLocal.cmd](local-backup.md) 备份 local 中需要保留的私人资料，包括 `local/journal/` 的个人决策记录、`local/knowledge/` 的发现和审核记录、`local/updates/` 的增量正文和更正记录。再用 GitHub Desktop 拉取更新，重新双击 Start.cmd 更新图谱和阅读页。目录链接继续指向原项目，修改过的个人配置会保留。V2.12.0 仍可校验和汇总 2.0.0 至 2.11.0 的已发布版日报。详见[报告复核与知识重放](reliability.md)。冻结研究应保留对应版本的程序。
 - **换目录。** 先核实技能链接指向的原文件夹。只解除当前用户技能目录内的那一个链接，再到新目录双击 Start.cmd。原仓库和 local 由你单独保管。
 - **卸载。** 可以直接告诉 Codex 下面这句话。若原来是手工复制的普通文件夹，先备份，避免误删。不会自动停止此前由你另行创建的操作系统任务。
 

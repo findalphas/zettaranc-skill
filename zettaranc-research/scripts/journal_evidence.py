@@ -13,6 +13,7 @@ import quality_engine as qe
 
 # 只接受这些项目内的报告格式。文件路径、模块名和查询参数不能由附件指定。
 REPORTS = {
+    "compare-1": ("compare", "多策略比较"),
     "monitor-1": ("monitor", "策略持续监测"),
     "allocation-1": ("allocation", "组合风险与归因"),
     "macro-1": ("macro", "宏观与市场状态"),
@@ -70,7 +71,7 @@ def _note(item, limit):
 
 
 def _schema(value):
-    check(type(value) in (str, int) and value in REPORTS, "仅支持工作台导出的七类研究报告原始 JSON")
+    check(type(value) in (str, int) and value in REPORTS, "仅支持工作台导出的八类研究报告原始 JSON")
     return REPORTS[value]
 
 
@@ -131,7 +132,9 @@ def _report_known(row):
     # 报告查询截止可能早于本机入库或原始证据的采集，取最晚时刻。
     latest = max(stamps, key=qe._instant)
     try:
-        local_day = qe._instant(row["report_at"]).astimezone(qe.BEIJING).date()
+        stamp = qe._instant(row["report_at"])
+        local_day = (qe.event_local(row["market"], stamp) if row["schema"] == "compare-1"
+                     else stamp.astimezone(qe.BEIJING)).date()
     except OverflowError as exc:
         raise ValueError("报告截止时刻无法换算为北京时间") from exc
     check(qe._day(row["day"]) <= local_day, "报告资料日晚于所填截止时刻")
@@ -157,6 +160,8 @@ def _report(root, item, demo):
     mode = "模拟研究" if demo else "个人研究"
     row.update(kind="report", title=f"{label} · {uid}", source=f"{mode} · V{r['version']} · 原模块已复算",
                text=_summary(r), report_at=r["at"], collected=collected)
+    if name == "compare":
+        row["market"] = r["identity"]["market"]
     row["known"] = _report_known(row)
     return row
 
@@ -164,6 +169,8 @@ def _report(root, item, demo):
 def _check_row(row, limit):
     kind = row["kind"]
     extra = NOTE if kind == "note" else REPORT if kind == "report" else set()
+    if kind == "report" and row.get("schema") == "compare-1":
+        extra = REPORT | {"market"}
     check(set(row) == COMMON | extra | {"sha256"}, "冻结证据的字段缺失或不受支持")
     qe._string(row["title"], "证据标题", 120)
     qe._string(row["source"], "证据来源", 512)

@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [多策略比较](assets/workbench/compare.png) | [操作指南](compare.md) | [模拟报告](../examples/reports/compare/latest.md) |
 | [决策日志与复盘](assets/workbench/journal.png) | [操作指南](journal.md) | [只读案例](../zettaranc-research/data/journal-demo.json) |
 | [策略持续监测](assets/workbench/monitor.png) | [操作指南](monitor.md) | [监测模板](../zettaranc-research/data/monitor-demo.json) |
 | [组合风险与归因](assets/workbench/allocation.png) | [操作指南](allocation.md) | [组合模板](../zettaranc-research/data/allocation-demo.json) |
@@ -22,6 +23,12 @@
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
 | [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 多策略比较 · V2.12.0
+
+同一只模拟股票的七张判断卡与 21 对关系。点矩阵上半区的「分歧」核对双方证据，下半区数字表示共同引用的记录数。
+
+![多策略比较总览与分歧矩阵](assets/workbench/compare.png)
 
 ## 决策日志与复盘 · V2.11.0
 

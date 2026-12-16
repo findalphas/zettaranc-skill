@@ -320,6 +320,113 @@ class LoopbackTests(Fixture):
         self.assertEqual(listed["errors"][0]["id"], "BAD-02")
         self.journal("run", dict(demo=False, id="BAD-02"), 400)
 
+    def comparison(self, **options):
+        query = dict(demo=True, q="900091.SH", benchmark="900099.SH", sector="900098.SH", product="DRAM",
+                     cost_bps=25, budget_bps=100, stress_pct=8, day="2026-06-12", at="2026-06-12T23:00:00+08:00")
+        query.update(options)
+        code, _, raw = self.request("/api/compare.run", body=query)
+        self.assertEqual(code, 200, raw[:240])
+        return json.loads(raw)
+
+    def test_compare_routes_and_template(self):
+        for name in ("compare.js", "compare.css"):
+            path = self.root/"tools/desk"/name
+            path.write_bytes((BASE/"tools/desk"/name).read_bytes())
+            code, headers, raw = self.request("/desk/"+name)
+            self.assertEqual(code, 200)
+            self.assertEqual(headers.get_content_type(), "text/javascript" if name.endswith(".js") else "text/css")
+            self.assertEqual(raw, path.read_bytes())
+        rel = "zettaranc-research/data/compare-demo.json"
+        path = self.root/rel
+        path.parent.mkdir(parents=True)
+        path.write_bytes((BASE/rel).read_bytes())
+        self.assertEqual(self.request("/"+rel)[0], 404)
+        self.app.public.add(rel)
+        self.assertEqual(self.request("/"+rel)[2], path.read_bytes())
+        self.assertEqual(self.request("/api/compare.run", body=dict(demo=True), headers={"X-Desk-Key": ""})[0], 403)
+        self.assertEqual(self.request("/api/compare.save", body=dict(demo=True))[0], 400)
+        self.assertEqual(self.request("/api/compare.list", body=dict(demo=False))[0], 200)
+        self.assertFalse((self.root/"local/quality").exists())
+
+    def test_compare_cards_and_conflicts(self):
+        r = self.comparison()
+        self.assertEqual(r["schema"], "compare-1")
+        self.assertEqual([c["key"] for c in r["cards"] if c["family"] == "proxy"], ["z"])
+        self.assertEqual(len([c for c in r["cards"] if c["family"] == "external"]), 6)
+        self.assertEqual(sum(r["counts"].values()), 7)
+        self.assertEqual({c["envelope_hash"] for c in r["cards"]}, {r["envelope_hash"]})
+        self.assertEqual(len({(p["left"], p["right"]) for p in r["pairs"]}), 21)
+        self.assertTrue(r["conflicts"])
+        self.assertEqual(r["conflicts"], [p for p in r["pairs"] if p["relation"] == "conflict"])
+        refs = {c["key"]: set(c["refs"]) for c in r["cards"]}
+        for p in r["pairs"]:
+            self.assertEqual(p["shared"], len(refs[p["left"]] & refs[p["right"]]))
+            self.assertTrue(p["reason"] and p["check"])
+
+    def test_compare_parameters_and_refusal(self):
+        r = self.comparison(cost_bps=60, budget_bps=200, stress_pct=9.4)
+        self.assertAlmostEqual(r["risk"]["ceiling"], .2)
+        p = r["performance"]
+        self.assertEqual(p["n"], 20)
+        self.assertAlmostEqual(p["excess"], p["gross"] - p["benchmark"] - .006)
+        for bad in (dict(benchmark="900091.SH"), dict(cost_bps=True), dict(stress_pct=0),
+                    dict(budget_bps=10001), dict(weights={"growth": 1}), dict(product="unknown")):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.request("/api/compare.run", body=dict(bad, demo=True))[0], 400)
+        self.assertFalse((self.root/"local/quality").exists())
+
+    def test_compare_presets_and_disclosure(self):
+        early = self.comparison(at="2026-06-12T16:00:00+08:00")
+        regular = self.comparison()
+        strict = self.comparison(strict=True)
+        self.assertFalse(strict["reading"])
+        self.assertNotEqual(regular["evidence_hash"], early["evidence_hash"])
+        self.assertNotEqual(regular["evidence_hash"], strict["evidence_hash"])
+        for result in (early, strict):
+            at = datetime.fromisoformat(result["at"])
+            for e in result["evidence"]:
+                self.assertLessEqual(datetime.fromisoformat(e["known"].replace("Z", "+00:00")), at)
+                if result["strict"]:
+                    self.assertLessEqual(datetime.fromisoformat(e["collected"].replace("Z", "+00:00")), at)
+        pull = self.comparison(q="900092.SH")
+        self.assertEqual(pull["identity"]["symbol"], "900092.SH")
+        self.assertGreaterEqual(pull["counts"]["insufficient"], 4)
+        self.assertEqual({p["relation"] for p in pull["pairs"] if "growth" in (p["left"], p["right"])}, {"missing"})
+
+    def test_compare_export_verify_and_tampering(self):
+        r = self.comparison()
+        request = dict(demo=True, report_text=r["json_text"])
+        code, _, raw = self.request("/api/compare.verify", body=request)
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(raw)["fingerprint"], r["fingerprint"])
+        self.assertEqual(self.request("/api/compare.verify", body=dict(request, demo=False))[0], 400)
+        changed = json.loads(request["report_text"])
+        changed["cards"][0]["family"] = "external"
+        changed["conflicts"] = []
+        request["report_text"] = json.dumps(changed, ensure_ascii=False)
+        self.assertEqual(self.request("/api/compare.verify", body=request)[0], 400)
+
+    def test_compare_personal_batch(self):
+        raw_data = (BASE/"zettaranc-research/data/compare-demo.json").read_text("utf8")
+        req = dict(demo=False, dataset_text=raw_data)
+        code, _, raw = self.request("/api/quality.preview", body=req)
+        self.assertEqual(code, 200)
+        req.update(confirmed=True, token=json.loads(raw)["token"])
+        with patch("quality.datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime.fromisoformat("2026-07-01T00:00:00+00:00")
+            code, _, raw = self.request("/api/quality.save", body=req)
+        self.assertEqual(code, 200)
+        revision = json.loads(raw)["revision"]
+        code, _, raw = self.request("/api/compare.list", body=dict(demo=False, vintage="2026-06-30T23:59:59Z"))
+        self.assertEqual(code, 200)
+        self.assertFalse(json.loads(raw)["revisions"])
+        result = self.comparison(demo=False, revision=revision)
+        self.assertEqual(result["revision"], revision)
+        req = dict(demo=False, report_text=result["json_text"])
+        self.assertEqual(self.request("/api/compare.verify", body=req)[0], 200)
+        self.assertEqual(self.request("/api/compare.verify", body=dict(req, demo=True))[0], 400)
+        self.assertEqual(self.request("/local/quality/"+revision+".json")[0], 404)
+
     def test_monitor_routes_and_permissions(self):
         for name in ("monitor.css","monitor.js"):
             path=self.root/"tools/desk"/name

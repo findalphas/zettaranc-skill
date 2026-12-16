@@ -9,6 +9,7 @@ import allocation
 import events
 import journal_evidence as evidence
 import macro
+import compare
 import monitor
 import quality
 import structure
@@ -104,7 +105,7 @@ class JournalEvidenceTests(unittest.TestCase):
             evidence.validate([row], AT)
 
     def test_all_supported_modules(self):
-        for module in (monitor, macro, allocation, events, structure, valuation, supply):
+        for module in (compare, monitor, macro, allocation, events, structure, valuation, supply):
             with self.subTest(module=module.__name__):
                 report = module.run(self.root, dict(demo=True))
                 row = self.freeze(attachment(report))[0]

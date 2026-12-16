@@ -425,7 +425,9 @@
          h("a",{href:"/zettaranc-research/data/allocation-demo.json",download:"allocation-demo.json"},
           icon("down",15)," 下载组合风险与归因模板"),
          h("a",{href:"/zettaranc-research/data/monitor-demo.json",download:"monitor-demo.json"},
-          icon("down",15)," 下载策略持续监测模板")]);
+          icon("down",15)," 下载策略持续监测模板"),
+         h("a",{href:"/zettaranc-research/data/compare-demo.json",download:"compare-demo.json"},
+          icon("down",15)," 下载多策略比较模板")]);
       const screens=ctx.demo||versions.length ? [header,show(),transfer] : [transfer];
       root.replaceChildren(...screens);
     }

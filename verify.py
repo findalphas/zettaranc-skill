@@ -26,7 +26,7 @@ scripts = root/"zettaranc-research"/"scripts"
 py = [sys.executable,"-B","-X","utf8"]
 for script in ("market.py","analyze.py","casebook.py","study.py","portfolio.py",
                "workflow.py","schedule_review.py","knowledge.py","rule_review.py","atlas.py",
-               "report_evidence.py","quality.py","valuation.py","supply.py","events.py","structure.py","macro.py","allocation.py","monitor.py","journal.py",root/"tools"/"automation.py",root/"tools"/"source_archive.py",
+               "report_evidence.py","quality.py","valuation.py","supply.py","events.py","structure.py","macro.py","allocation.py","monitor.py","journal.py","compare.py",root/"tools"/"automation.py",root/"tools"/"source_archive.py",
                "evidence_layers.py",root/"start.py"):
     version = subprocess.check_output(py+[str(scripts/script),"--version"],encoding="utf8")
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
@@ -44,6 +44,7 @@ for suite in ("test_market.py","test_review.py","test_casebook.py","test_study.p
               "test_attribution.py","test_exposure_risk.py","test_account_data.py","test_allocation.py",
               "test_monitor_data.py","test_monitor_windows.py","test_monitor_stats.py","test_monitor.py",
               "test_journal_store.py","test_journal_evidence.py","test_journal.py",
+              "test_compare_technical.py","test_compare_fundamental.py","test_compare.py",
               "test_report_evidence.py","test_provenance.py",root/"tools"/"test_local_backup.py",
               root/"tools"/"test_archive_integrity.py",root/"tools"/"test_source_archive.py",
               root/"tools"/"test_originals.py",root/"tools"/"test_start.py",root/"tools"/"test_desk_pools.py",

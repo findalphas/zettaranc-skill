@@ -14,6 +14,8 @@ FIELDS = {"demo", "q", "benchmark", "day", "at", "strict", "revision", "vintage"
 
 class ResearchReport:
     """实际入口定义复算用的查询字段及帮助文字。"""
+    fields = FIELDS
+
     def add_query(self, parser):
         raise NotImplementedError
 
@@ -74,7 +76,7 @@ class ResearchReport:
                 report = json.loads(a.verify.read_text("utf-8-sig"), object_pairs_hook=unique)
                 print(quality.encoded(self.verify_report(quality.ROOT, report)).decode())
                 return
-            result = self.run(quality.ROOT, {k: v for k, v in vars(a).items() if k in FIELDS and v is not None})
+            result = self.run(quality.ROOT, {k: v for k, v in vars(a).items() if k in self.fields and v is not None})
             output = result["markdown"] if a.format == "md" else quality.encoded(result).decode()
             if a.out:
                 with a.out.open("x", encoding="utf8", newline="\n") as f:
