@@ -19,6 +19,7 @@ STATEMENT = ESTIMATE + " equity cfo capex ebitda cash debt minority preferred sh
 FINANCE = "currency unit standard scope "
 SUPPLY = "spot contract asp shipments inventory capacity capex unit_cost"
 INSTRUMENTS = ("prepayment", "expansion", "contract", "warrant", "financing")
+EVENT_CATEGORIES = ("announcement", "news", "earnings", "call", "policy", "contract", "financing")
 BEIJING = timezone(timedelta(hours=8))
 FIELDS = {
     "identity": "symbol market currency name aliases state asset",
@@ -29,6 +30,8 @@ FIELDS = {
     "estimate": FINANCE + ESTIMATE,
     "supply": "product spec currency volume_unit " + SUPPLY,
     "commitment": "deal customer product instrument status currency amount new_shares strike terms",
+    "event": "event role category headline detail metric unit actual direction related",
+    "expectation": "event metric unit value",
     "calendar": "market open close timezone",
     "holding": "members",
     "flow": "subscription redemption currency",
@@ -69,6 +72,24 @@ def _instant(value):
         return quotes.instant(value)
     except (ValueError, OverflowError) as exc:
         raise ValueError("无效的时刻或时区") from exc
+
+
+def event_local(market, known):
+    """事件用交易所当地的自然日。美股切换日 02:00 前沿用前一日时差。"""
+    _check(isinstance(market, str) and market in MARKETS, "事件所属市场无效")
+    stamp = known if isinstance(known, datetime) else _instant(known)
+    _check(stamp.utcoffset() is not None, "事件时刻须带时区")
+    try:
+        utc = stamp.astimezone(timezone.utc)
+        day = utc.date()
+        zone = quotes.zone(market, day)
+        if market == "US" and day.month in (3, 11):
+            prior = quotes.zone(market, day - timedelta(days=1))
+            if zone != prior and utc < datetime.combine(day, datetime.min.time(), prior) + timedelta(hours=2):
+                zone = prior
+        return utc.astimezone(zone)
+    except OverflowError as exc:
+        raise ValueError("事件时间超出当地日历范围") from exc
 
 
 def _number(x, label, *, positive=False, nonnegative=False):
@@ -139,14 +160,48 @@ def _holding(row):
 
 def _calendar(row):
     market, closing = row["market"], row["close"]
+    opening = row.get("start")
     _check(market == row["id"] and market in MARKETS, "日历 ID 与市场不符")
     _check(row["timezone"] == MARKETS[market][0], "日历时区与市场不符")
     _check(type(row["open"]) is bool, "开市状态须为布尔值")
     if row["open"]:
-        _check(isinstance(closing, str) and re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", closing),
+        clock = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
+        _check(isinstance(closing, str) and re.fullmatch(clock, closing),
                "收市时刻须为交易所当地时间 HH:MM")
+        if "start" in row:
+            _check(isinstance(opening, str) and re.fullmatch(clock, opening) and opening < closing,
+                   "开市时刻须为交易所当地时间 HH:MM 且早于收市")
     else:
-        _check(closing in (None, ""), "休市日不应指定收市时刻")
+        _check(opening in (None, "") and closing in (None, ""), "休市日不应指定开市或收市时刻")
+
+
+def _event_key(value):
+    _check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", _string(value, "事件编号")),
+           "事件编号格式错误")
+
+
+def _event(row):
+    _event_key(row["event"])
+    _string(row["metric"], "事件指标")
+    _string(row["unit"], "事件单位", 64)
+    if row["kind"] == "expectation":
+        if row["value"] is None:
+            _check("reason" in row, "预期缺失须说明原因")
+        else:
+            _number(row["value"], "预期值")
+        return
+    _check(row["role"] in ("release", "repost", "revision", "withdrawn"), "事件来源类型无效")
+    _check(row["category"] in EVENT_CATEGORIES, "事件类别无效")
+    _check(row["direction"] in ("higher", "lower", "neutral"), "指标方向无效")
+    _string(row["headline"], "事件标题", 256)
+    _string(row["detail"], "事件内容", 2048)
+    if row["actual"] is not None:
+        _number(row["actual"], "实际值")
+    links = row["related"]
+    _check(isinstance(links, list) and len(links) <= 100, "关联事件须为最多 100 项的数组")
+    for event in links:
+        _event_key(event)
+    _check(row["event"] not in links and len(links) == len(set(links)), "关联事件不能重复或指向自身")
 
 
 def _finance(row):
@@ -209,6 +264,8 @@ def _validate_row(row):
     allowed = required | OPTIONAL
     if kind == "bar":
         allowed.update(("open", "high", "low", "volume"))
+    elif kind == "calendar":
+        allowed.add("start")
     _check(required <= row.keys() <= allowed, kind + " 字段缺失或存在未识别字段")
     _id(row["id"])
     _day(row["date"])
@@ -225,6 +282,8 @@ def _validate_row(row):
         _bar(row)
     elif kind == "calendar":
         _calendar(row)
+    elif kind in ("event", "expectation"):
+        _event(row)
     elif kind == "holding":
         _holding(row)
     elif kind in ("statement", "estimate"):
@@ -251,6 +310,10 @@ def _validate_row(row):
 
 
 def _key(row):
+    if row["kind"] in ("event", "expectation"):
+        # 同一事件跨日追踪。转载单列，不覆盖正式披露；相同时刻不同渠道可分别留痕。
+        channel = row["source"] if row.get("role") == "repost" else ""
+        return row["kind"], row["id"], row["event"], channel
     if row["kind"] in ("supply", "commitment"):
         # 规格调整是一次整月修订。交易的状态变更另记生效日，同日修订保留原编号。
         return row["kind"], row["id"], row["date"], row.get("deal", row["product"])
@@ -264,7 +327,7 @@ def validate(dataset):
     _check(isinstance(dataset, dict) and set(dataset) == {"schema", "records"}
            and type(dataset["schema"]) is int and dataset["schema"] == 1
            and isinstance(dataset["records"], list), "数据集须为 schema=1 和 records 数组")
-    observed, identities, deals = set(), {}, {}
+    observed, identities, deals, releases = set(), {}, {}, {}
     for i, row in enumerate(dataset["records"], 1):
         try:
             known = _validate_row(row)
@@ -278,10 +341,25 @@ def validate(dataset):
                 ref = row["id"], row["deal"]
                 pair = row["instrument"], _norm(row["customer"])
                 _check(deals.setdefault(ref, pair) == pair, "同一供应商的交易编号不得变更客户或交易类型")
+            if row.get("role") == "release":
+                ref = row["id"], row["event"]
+                _check(ref not in releases, "同一证券和事件只能有一次首发，后续请标为转载、修订或撤回")
+                releases[ref] = known
         except ValueError as exc:
             raise ValueError(f"第 {i} 条 · {exc}") from exc
     for i, row in enumerate(dataset["records"], 1):
         if row["kind"] == "calendar":
+            continue
+        if row["kind"] in ("event", "expectation"):
+            _check(row["id"] in identities, f"第 {i} 条 · 请先提供证券身份以核验事件的交易所日期")
+            known = _instant(row["known"])
+            local = event_local(identities[row["id"]][0], known)
+            _check(local.date().isoformat() == row["date"], f"第 {i} 条 · 事件与预期的日期须为本版公布的交易所当地日期")
+            first = releases.get((row["id"], row["event"]))
+            if first and row.get("role") == "repost":
+                _check(known >= first, f"第 {i} 条 · 转载时刻不能早于正式首发")
+            if first and row.get("role") in ("revision", "withdrawn"):
+                _check(known > first, f"第 {i} 条 · 修订和撤回应晚于正式首发")
             continue
         if row["id"] not in identities:
             if row["kind"] == "supply":
@@ -324,6 +402,7 @@ def _issues(view):
     identities = _latest(view, "identity")
     sessions = {(r["market"], r["date"]): r for r in view["records"] if r["kind"] == "calendar"}
     seen, active, gaps = {}, {}, defaultdict(list)
+    releases = {(r["id"], r["event"]) for r in view["history"] if r.get("role") == "release"}
     for item in identities.values():
         if item["state"] == "delisted":
             yield item["id"] + " 已退市，历史记录仅供复核"
@@ -341,6 +420,8 @@ def _issues(view):
         if kind == "identity":
             seen[uid] = row
             continue
+        if kind == "event" and (uid, row["event"]) not in releases:
+            yield f"{uid} {row['event']} 缺当时可见的正式首发，不能用转载或更正代替"
         identity = seen.get(uid)
         if not identity:
             yield f"{uid} {day} 缺当时可用的证券身份"

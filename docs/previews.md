@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [事件与预期差](assets/workbench/events.png) | [操作指南](events.md) | [事件模板](../zettaranc-research/data/events-demo.json) |
 | [产业链与供需](assets/workbench/supply.png) | [操作指南](supply.md) | [供需模板](../zettaranc-research/data/supply-demo.json) |
 | [财务与估值](assets/workbench/valuation.png) | [操作指南](valuation.md) | [估值模板](../zettaranc-research/data/valuation-demo.json) |
 | [自动化中心](assets/workbench/automation.png) | [任务指南](automation.md) | [备份与恢复](local-backup.md) |
@@ -16,6 +17,12 @@
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
 | [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 事件与预期差 · V2.6.0
+
+[核对事前预期和公告后反转](events.md)。图中标的与基准均使用模拟复权收盘，首发前最后一次收盘设为 100。
+
+![模拟业绩首发与价格窗口](assets/workbench/events.png)
 
 ## 产业链与供需 · V2.5.0
 

@@ -116,6 +116,42 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(self.api("view", args)["revision"], revision)
 
 
+    def test_events_template_and_market_coverage(self):
+        template = q.parse(q.DEMO.with_name("events-demo.json").read_bytes())
+        preview = self.api("preview", dict(demo=False, dataset=template))
+        self.assertFalse(preview["issues"])
+        self.assertTrue(all("虚构" in r["source"] and "虚构" in r["license"] for r in template["records"]))
+        self.assertEqual(preview["counts"], dict(identity=3, bar=57, calendar=26, event=12, expectation=5))
+        self.assertEqual({r["category"] for r in template["records"] if r["kind"] == "event"},
+                         {"announcement", "news", "earnings", "call", "policy", "contract", "financing"})
+        key = self.submit(template)
+        args = dict(demo=False, revision=key, q="NOVA.US", day="2026-06-12", at="2026-06-13T06:00:00+08:00")
+        full = self.api("view", args)
+        self.assertEqual(full["identity"]["id"], "NOVA")
+        self.assertEqual(sum(r.get("role") == "release" for r in full["history"]), 6)
+        self.assertFalse(any(r["id"] == "ORBIT" for r in full["history"]))
+        self.assertEqual([r["actual"] for r in full["records"] if r.get("role") == "revision"], [1.44])
+        self.assertEqual([r["value"] for r in full["history"] if r["kind"] == "expectation"], [.9, 1, 1.2, 1.48])
+        other = self.api("view", dict(args, q="ORBIT.US"))
+        self.assertEqual([r["value"] for r in other["records"] if r["kind"] == "expectation"], [None])
+        self.assertEqual([r["event"] for r in other["records"] if r.get("role") == "withdrawn"], ["E7"])
+        market = self.api("view", dict(args, q="BASE.US"))
+        self.assertEqual(market["identity"]["id"], "BENCH")
+        self.assertEqual(self.submit(template), key)
+
+    def test_events_template_publication_and_collection(self):
+        template = q.parse(q.DEMO.with_name("events-demo.json").read_bytes())
+        args = dict(demo=False, revision=self.submit(template), q="NOVA", day="2026-06-03",
+                    at="2026-06-04T04:20:00+08:00")
+        def entries(**changes):
+            return [r for r in self.api("view", dict(args, **changes))["history"]
+                    if r.get("event") == "E1" and r["kind"] == "event"]
+        self.assertFalse(entries(at="2026-06-04T04:09:59+08:00"))
+        self.assertFalse(entries(day="2026-06-02"))
+        self.assertEqual([r["role"] for r in entries(strict=True)], ["repost", "repost"])
+        self.assertEqual([r["role"] for r in entries()], ["release", "repost", "repost"])
+        self.assertEqual(entries(strict=True, at="2026-06-04T04:40:00+08:00"), entries())
+
     def test_supply_template_historical_weights_and_equities(self):
         template = q.parse(q.DEMO.with_name("supply-demo.json").read_bytes())
         result = self.api("preview", dict(demo=False, dataset=template))

@@ -131,6 +131,32 @@ class LoopbackTests(Fixture):
                 self.assertNotIn(app.server_port,server.BROWSER_RESERVED)
                 self.assertEqual(app.server_port,app.socket.getsockname()[1])
 
+    def test_event_replay_and_mode_boundary(self):
+        query=dict(demo=True,q="NOVA.US",benchmark="BASE.US")
+        code,_,data=self.request("/api/events.run",body=query)
+        self.assertEqual(code,200)
+        result=json.loads(data)
+        self.assertEqual(result["counts"]["events"],6)
+        self.assertEqual(json.loads(result["json_text"])["fingerprint"],result["fingerprint"])
+        body=dict(demo=True,report_text=result["json_text"])
+        verified=self.request("/api/events.verify",body=body)
+        self.assertEqual(verified[0],200)
+        self.assertTrue(json.loads(verified[2])["verified"])
+        self.assertEqual(self.request("/api/events.verify",body=dict(body,demo=False))[0],400)
+        self.assertEqual(self.request("/api/events.run",body=query,headers={"X-Desk-Key":""})[0],403)
+        self.assertEqual(self.request("/api/events.run",body=dict(query,demo=False))[0],400)
+        self.assertFalse((self.root/"local/quality").exists())
+
+    def test_event_history_cutoff(self):
+        query=dict(demo=True,q="NOVA.US",strict=True,day="2026-06-03",at="2026-06-04T04:20:00+08:00")
+        code,_,data=self.request("/api/events.run",body=query)
+        self.assertEqual(code,200)
+        study=json.loads(data)
+        self.assertEqual(study["pending"],["E1"])
+        self.assertNotIn("E1",[i["event"] for i in study["events"]])
+        self.assertEqual(self.request("/api/events.list",body={"demo":False})[0],200)
+        self.assertEqual(self.request("/api/events.save",body=query)[0],400)
+
     def test_supply_personal_isolation_and_report(self):
         q=dict(demo=True,q="DRAM.US",product="DRAM")
         code,_,data=self.request("/api/supply.run",body=q)

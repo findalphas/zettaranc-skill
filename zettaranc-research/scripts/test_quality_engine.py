@@ -408,5 +408,130 @@ class SupplyTests(unittest.TestCase):
                 snapshot(dict(self.deal, **changes))
 
 
+class EventTests(unittest.TestCase):
+    def setUp(self):
+        self.stock = equity(collected="2025-01-01T12:00Z")
+        self.release = row("event", event="A1", category="earnings", role="release",
+                           headline="模拟首发", detail="教学样本", metric="每股利润", unit="美元/股",
+                           direction="higher", actual=2, related=[])
+        self.expect = row("expectation", event="A1", metric="每股利润", unit="美元/股", value=1.7,
+                          known="2025-12-31T19:00Z")
+
+    def test_formal_chain_reposts_and_related_ids(self):
+        revision = dict(self.release, date="2026-01-02", known="2026-01-02T14:00Z",
+                        role="revision", actual=1.85)
+        withdrawn = dict(revision, known="2026-01-02T15:00Z", role="withdrawn", actual=None)
+        repost = dict(self.release, role="repost", known="2025-12-31T21:31:00Z")
+        other = dict(self.release, event="A2", related=["A1"], actual=None)
+        items = [self.stock, self.release, other, repost, dict(repost, source="独立转载渠道"),
+                 revision, withdrawn]
+        view = snapshot(*items)
+        self.assertEqual(view, snapshot(*reversed(items)))
+        self.assertEqual(len(view["history"]), 7)
+        self.assertEqual(len(view["records"]), 5)
+        self.assertEqual(sum(r.get("role") == "repost" for r in view["records"]), 2)
+        self.assertEqual(sum(r.get("role") == "release" for r in view["history"]), 2)
+        last = view["records"][-1]
+        self.assertEqual((last["role"], last["version"]), ("withdrawn", 3))
+        self.assertIsNone(last["actual"])
+        self.assertEqual(last["first_known"], self.release["known"])
+        self.assertEqual(last["previous_known"], revision["known"])
+        self.assertEqual(snapshot(*items, day="2025-12-31"), snapshot(*items[:-2]))
+        self.assertEqual(snapshot(*items, at=revision["known"]), snapshot(*items[:-1]))
+
+    def test_strict_partial_evidence_does_not_promote_reposts(self):
+        release = dict(self.release, collected="2025-12-31T21:55Z")
+        repost = dict(self.release, role="repost", known="2025-12-31T21:31Z",
+                      collected="2025-12-31T21:32Z")
+        now = "2025-12-31T21:35Z"
+        view = snapshot(self.stock, release, repost, at=now, strict=True)
+        self.assertEqual(view, snapshot(self.stock, repost))
+        self.assertIn("缺当时可见的正式首发", str(view["issues"]))
+        self.assertFalse(snapshot(self.stock, release, repost, at=now)["issues"])
+        self.assertFalse(snapshot(self.stock, release, repost, at=release["collected"], strict=True)["issues"])
+
+    def test_one_official_publication_per_security_and_sequence(self):
+        second = dict(self.release, known="2026-01-02T14:00Z", date="2026-01-02")
+        with self.assertRaisesRegex(ValueError, "首发"):
+            snapshot(self.stock, second, self.release)
+        for role in ("revision", "repost", "withdrawn"):
+            with self.assertRaisesRegex(ValueError, "首发"):
+                snapshot(self.stock, dict(self.release, role=role), second)
+        batch = snapshot(self.stock, self.release, equity("B", "ALT.US"), dict(second, id="B"))
+        self.assertEqual(len(batch["records"]), 4)
+        repost = dict(self.release, role="repost")
+        self.assertEqual(len(snapshot(self.stock, self.release, repost)["records"]), 3)
+        with self.assertRaisesRegex(ValueError, "重复"):
+            snapshot(self.stock, repost, dict(repost, headline="同渠道时刻冲突"))
+
+    def test_expectation_cross_day_revisions_and_simultaneous_conflict(self):
+        later = dict(self.expect, date="2026-01-02", known="2026-01-02T09:00:00-05:00", value=1.9)
+        other = dict(self.expect, event="A2", value=None, reason="未见可核预期")
+        with self.assertRaisesRegex(ValueError, "重复"):
+            snapshot(self.stock, later, dict(later, known="2026-01-02T14:00Z", source="另一份预期"))
+        items = [self.stock, self.expect, other, self.release, later]
+        self.assertEqual(snapshot(*items, at="2026-01-02T13:59:59.999999Z"), snapshot(*items[:-1]))
+        view = snapshot(*items)
+        self.assertEqual([r["value"] for r in view["history"] if r["kind"] == "expectation"], [1.7, None, 1.9])
+        self.assertEqual(view["records"][-1]["version"], 2)
+        self.assertIn("未见可核预期", str(view["issues"]))
+
+    def test_exchange_date_and_timestamp_must_agree(self):
+        for r in (self.release, self.expect):
+            early = dict(r, known="2026-01-01T12:59:59+08:00")
+            self.assertEqual(snapshot(self.stock, early)["records"][-1]["date"], "2025-12-31")
+            with self.assertRaisesRegex(ValueError, "当地日期"):
+                snapshot(self.stock, dict(early, known="2026-01-01T13:00:00+08:00"))
+            with self.assertRaisesRegex(ValueError, "证券身份"):
+                snapshot(early)
+        korea = equity("K", "000123.KS", market="KR", currency="KRW")
+        local = dict(self.release, id="K", known="2025-12-30T15:00Z")
+        self.assertEqual(snapshot(korea, local)["records"][-1]["date"], "2025-12-31")
+
+    def test_ny_daylight_saving_transition_and_naive_clocks(self):
+        for stamp, local in [("03-08T04:30", "03-07T23:30:00-05:00"),
+                             ("03-08T06:59", "03-08T01:59:00-05:00"),
+                             ("03-08T07:00", "03-08T03:00:00-04:00"),
+                             ("11-01T04:30", "11-01T00:30:00-04:00"),
+                             ("11-01T05:30", "11-01T01:30:00-04:00"),
+                             ("11-01T06:30", "11-01T01:30:00-05:00")]:
+            known = "2026-" + stamp + "Z"
+            self.assertEqual(engine.event_local("US", known).isoformat(), "2026-" + local)
+            self.assertEqual(engine.event_local("US", engine._instant(known)).isoformat(), "2026-" + local)
+        for item in (datetime(2026, 1, 1), "2026-01-01T10:00", "2006-01-01T11:30Z"):
+            with self.assertRaises(ValueError):
+                engine.event_local("US", item)
+
+    def test_event_fields_and_numerical_bounds(self):
+        for r in (self.release, self.expect):
+            field = "actual" if r["kind"] == "event" else "value"
+            for bad in ("123", True, float("nan"), float("inf")):
+                with self.assertRaises(ValueError):
+                    snapshot(self.stock, dict(r, **{field: bad}))
+            for value in (0, -1):
+                snapshot(self.stock, dict(r, **{field: value}))
+            for changes in (dict(event="A/B"), dict(unit=""), dict(metric=None), dict(extra=1)):
+                with self.assertRaises(ValueError):
+                    snapshot(self.stock, dict(r, **changes))
+        with self.assertRaisesRegex(ValueError, "预期缺失"):
+            snapshot(self.stock, dict(self.expect, value=None))
+        for change in (dict(related=["A1"]), dict(related=["A2", "A2"]), dict(related=[{}]),
+                       dict(related="A3"), dict(category="tweet"), dict(direction="long"),
+                       dict(detail=""), dict(headline=" "), dict(role="final")):
+            with self.assertRaises(ValueError):
+                snapshot(self.stock, dict(self.release, **change))
+
+    def test_calendar_optional_start_and_early_close(self):
+        cal = row("calendar", "US", market="US", timezone="America/New_York", open=True, close="13:00")
+        self.assertNotIn("start", snapshot(cal)["records"][0])
+        self.assertEqual(snapshot(dict(cal, start="09:30"))["records"][0]["start"], "09:30")
+        snapshot(dict(cal, open=False, start=None, close=None))
+        for start in ("14:00", "12:60", "13:00", "9:30", None, 4):
+            with self.assertRaises(ValueError):
+                snapshot(dict(cal, start=start))
+        with self.assertRaises(ValueError):
+            snapshot(dict(cal, open=False, start="09:00", close=None))
+
+
 if __name__ == "__main__":
     unittest.main()

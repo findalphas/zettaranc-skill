@@ -4,7 +4,7 @@
          row,div,stack,plain,switchMode} = window.Desk;
   const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务指标",
     statement:"财报整表",estimate:"年度预测",supply:"供需月报",commitment:"合约与融资",
-    calendar:"日历",holding:"成分",flow:"申赎"};
+    event:"事件披露",expectation:"市场预期",calendar:"日历",holding:"成分",flow:"申赎"};
   const status = {trading:"交易",suspended:"停牌",missing:"缺失"};
   const sub = (...args) => div("sub",...args);
   const strong = value => h("strong",null,value);
@@ -59,8 +59,9 @@
       panel("身份沿革",listing(["生效日","代码 / 名称","市场","币种","别名","状态","可用时刻"],ids,
         r=>[date(r.date),[strong(r.symbol),sub(r.name)],r.market,r.currency,r.aliases?.join("、")||"—",state(r),point(r)]),
         tag("稳定编号 "+res.identity.id,"info")),
-      panel("交易日历",listing(["日期","市场","交易状态","收盘 · 当地","时区","可用时刻","来源与说明"],days,
-        r=>[date(r.date),r.market,r.open ? tag("开市","good") : tag("休市"),r.close||"—",
+      panel("交易日历",listing(["日期","市场","交易状态","开盘 / 收盘 · 当地","时区","可用时刻","来源与说明"],days,
+        r=>[date(r.date),r.market,r.open ? tag("开市","good") : tag("休市"),
+          r.open?(r.start||"—")+" / "+r.close:"—",
           r.timezone,point(r),[r.source,sub(r.reason)]],"缺少该市场的日历，无法确认交易状态"),
         sub("仅列出资料中已登记的交易日与休市日")));
   }
@@ -155,6 +156,29 @@
         sub("按生效日列示历史状态。已签署与已支付可能属于同一笔，不能累加金额。横线表示未披露或不适用。")));
   }
 
+  const roles={release:"正式首发",repost:"转载",revision:"修订",withdrawn:"撤回"};
+  const categories={announcement:"公告",news:"新闻",earnings:"业绩",call:"电话会",
+    policy:"政策",contract:"合同",financing:"再融资"};
+  function disclosure(r) {
+    return details([r.event,categories[r.category],roles[r.role]].join(" · "),
+      strong(r.headline),div("",r.detail),sub(r.metric+" · "+number(r.actual)+" "+r.unit),
+      sub("指标方向 "+({higher:"越高越好",lower:"越低越好",neutral:"中性"})[r.direction]),
+      sub("关联编号 "+(r.related.join("、")||"—")));
+  }
+  function disclosures(res) {
+    const all=[...res.history].reverse(), events=all.filter(r=>r.kind==="event");
+    const forecasts=all.filter(r=>r.kind==="expectation");
+    const first=events.filter(r=>r.role==="release").length;
+    return stack(
+      panel("披露与转载",listing(["当地日期","事件与内容","版本","本版可用 · 北京","采集 · 北京","来源与说明"],
+        events,r=>[date(r.date),disclosure(r),changed(r),point(r),time(r.collected),[r.source,sub(r.reason)]]),
+        sub("正式首发 "+first+" 项。转载保留来源，修订和撤回沿用原编号。")),
+      panel("预期沿革",listing(["当地日期","事件 / 指标","预期值 / 单位","版本","本版可用 · 北京","来源与说明"],
+        forecasts,r=>[date(r.date),[strong(r.event),sub(r.metric)],number(r.value)+" "+r.unit,
+          changed(r),point(r),[r.source,sub(r.reason)]]),
+        sub("此处列出全部可见版本。请到「事件与预期差」核查首发前的可比预期。")));
+  }
+
   function summary(r) {
     switch(r.kind) {
       case "identity": return [r.symbol,r.name,r.state==="delisted"?"退市":"上市"].join(" · ");
@@ -165,10 +189,12 @@
       case "estimate": return financeDetails(r);
       case "supply": return supplyDetails(r);
       case "commitment": return terms(r);
+      case "event": return disclosure(r);
+      case "expectation": return [r.event,r.metric,number(r.value)+" "+r.unit].join(" · ");
       case "holding": return r.members ? details(r.members.length+" 项成分",
         ...r.members.map(m=>div("row between",m.id,share(m.weight)))) : "缺少成分";
       case "flow": return "申购 "+number(r.subscription)+" / 赎回 "+number(r.redemption)+" "+r.currency;
-      case "calendar": return r.open ? "收盘 "+r.close+" "+r.timezone : "休市";
+      case "calendar": return r.open ? (r.start?"开盘 "+r.start+" · ":"")+"收盘 "+r.close+" "+r.timezone : "休市";
     }
   }
 
@@ -197,6 +223,7 @@
     const pages=[];
     if(r.asset==="etf") pages.push(["ETF 成分与申赎",()=>fund(res,jump)]);
     if(res.records.some(x=>x.kind==="supply"||x.kind==="commitment")) pages.push(["产业资料",()=>industry(res)]);
+    if(res.records.some(x=>x.kind==="event"||x.kind==="expectation")) pages.push(["事件资料",()=>disclosures(res)]);
     pages.push(["行情与财务",()=>prices(res)],["身份与日历",()=>identityPage(res)],["修订与来源",()=>history(res)]);
     const controls=pages.map(([label,render],i)=>btn(label,()=>{
       controls.forEach((b,n)=>{b.classList.toggle("active",n===i);b.setAttribute("aria-pressed",String(n===i))});
@@ -304,7 +331,9 @@
          h("a",{href:"/zettaranc-research/data/valuation-demo.json",download:"valuation-demo.json"},
           icon("down",15)," 下载财报与预测模板"),
          h("a",{href:"/zettaranc-research/data/supply-demo.json",download:"supply-demo.json"},
-          icon("down",15)," 下载产业链与供需模板")]);
+          icon("down",15)," 下载产业链与供需模板"),
+         h("a",{href:"/zettaranc-research/data/events-demo.json",download:"events-demo.json"},
+          icon("down",15)," 下载事件与预期差模板")]);
       const screens=ctx.demo||versions.length ? [header,show(),transfer] : [transfer];
       root.replaceChildren(...screens);
     }

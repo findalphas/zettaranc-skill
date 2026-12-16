@@ -2,6 +2,8 @@
 
 [安装与首次使用](getting-started.md) · [中文对话示例](daily-use.md) · [公开报告目录](../examples/reports/README.md)
 
+**事件与预期差报告**　打开[事件与预期差](events.md)，输入证券和可选基准，按资料日与可用截止重算。在 **证据与导出** 下载报告，比较[盘后业绩反转](../examples/reports/events/reversal.md)和[盘前再融资](../examples/reports/events/financing.md)。报告保留所有可见事件。
+
 **产业链与供需报告**　从[产业链与供需](supply.md)选择基金或供应商、产品、资料日和可用时间。重算后在 **证据与导出** 保存 Markdown 与 JSON。可对照[基金模拟报告](../examples/reports/supply/fund.md)和[供应商模拟报告](../examples/reports/supply/supplier.md)。
 
 **财务估值报告**　从[财务与估值](valuation.md)选择证券、日期和利润口径。调整假设后，到 **证据与导出** 同时保存 Markdown 和 JSON。展开 **复核已导出的报告**，选择原始 JSON，按原版本核对结果。

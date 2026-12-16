@@ -11,8 +11,8 @@ MULTIPLES = dict(pe="PE", pb="PB", ps="PS", ev_ebitda="EV/EBITDA", forward_pe="é
 
 
 def _text(value):
-    safe = escape(str(value), quote=False).replace("|", "&#124;")
-    return re.sub(r"([\\*`_\[\]#!~])", r"\\\1", safe)
+    safe = escape(str(value), quote=False)
+    return re.sub(r"([\\*`_\[\]#!~])", r"\\\1", safe).replace("|", "&#124;")
 
 
 def _number(value, digits=2):
