@@ -20,6 +20,8 @@ FINANCE = "currency unit standard scope "
 SUPPLY = "spot contract asp shipments inventory capacity capex unit_cost"
 INSTRUMENTS = ("prepayment", "expansion", "contract", "warrant", "financing")
 EVENT_CATEGORIES = ("announcement", "news", "earnings", "call", "policy", "contract", "financing")
+MACRO_METRICS = ("rate", "fx", "credit", "liquidity", "risk")
+PANEL_KINDS = ("macro", "exposure")
 BEIJING = timezone(timedelta(hours=8))
 FIELDS = {
     "identity": "symbol market currency name aliases state asset",
@@ -34,6 +36,8 @@ FIELDS = {
     "expectation": "event metric unit value",
     "universe": "members",
     "tape": "method currency turnover net_flow band_low band_high holders",
+    "macro": "metric name unit direction value max_age release",
+    "exposure": "members",
     "calendar": "market open close timezone",
     "holding": "members",
     "flow": "subscription redemption currency",
@@ -53,8 +57,8 @@ def _string(s, label, length=128):
     return s
 
 
-def _id(s):
-    _check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", _string(s, "证券 ID")), "证券 ID 格式错误")
+def _id(s, label="证券 ID"):
+    _check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", _string(s, label)), label + " 格式错误")
 
 
 def _day(value):
@@ -287,6 +291,44 @@ def _commitment(row):
     _check(row["status"] != "paid" or row["amount"] != 0, "实付金额须大于零，未披露请用 null")
 
 
+def _macro(row):
+    _check(row["metric"] in MACRO_METRICS, "宏观指标须为 rate、fx、credit、liquidity 或 risk")
+    _string(row["name"], "宏观指标名称")
+    _string(row["unit"], "宏观指标单位", 32)
+    _check(type(row["direction"]) is int and row["direction"] in (-1, 1), "指标方向须为整数 -1 或 1")
+    _check(type(row["max_age"]) is int and 1 <= row["max_age"] <= 366, "有效天数须为 1 至 366 的整数")
+    # 原始时区的日期与观测日比较。不同版本的先后顺序另按 UTC 计算。
+    _check(row["known"][:10] >= row["date"], "宏观指标的披露不能早于当地观测日")
+    release = row["release"]
+    _check(release in ("first", "revision", "withdrawn"), "宏观披露须标为首发、修订或撤回")
+    _check(release == "first" or "reason" in row, "修订或撤回须说明原因")
+    _check(release != "withdrawn" or row["value"] is None, "撤回的宏观指标须将数值置为 null")
+    if row["value"] is None:
+        _check("reason" in row, "宏观指标缺失须说明原因")
+    else:
+        _number(row["value"], "宏观指标数值")
+
+
+def _exposure(row):
+    members = row["members"]
+    _check(isinstance(members, list) and len(members) <= 40 and (members or "reason" in row),
+           "暴露表须为至多 40 项的列表，空表须说明原因")
+    seen = set()
+    for m in members:
+        _check(isinstance(m, dict) and set(m) == {"market", "style", "sector", "weights", "thesis"},
+               "暴露表每项须含市场、风格、行业、方向及研究假设")
+        _check(isinstance(m["market"], str) and m["market"] in MARKETS, "暴露表市场不受支持")
+        key = (m["market"], _norm(_string(m["style"], "风格")), _norm(_string(m["sector"], "行业")))
+        _check(key not in seen, "同一暴露表中市场、风格与行业组合重复")
+        seen.add(key)
+        _string(m["thesis"], "研究假设", 512)
+        weights = m["weights"]
+        _check(isinstance(weights, dict) and set(weights) == set(MACRO_METRICS),
+               "须逐一填写五项宏观指标的暴露方向")
+        _check(all(type(x) is int and x in (-1, 0, 1) for x in weights.values()),
+               "暴露方向须为整数 -1、0 或 1")
+
+
 def _validate_row(row):
     _check(isinstance(row, dict) and COMMON <= row.keys(), "缺少编号、日期、时刻、来源或类型")
     kind = _string(row["kind"], "记录类型")
@@ -298,7 +340,7 @@ def _validate_row(row):
     elif kind == "calendar":
         allowed.add("start")
     _check(required <= row.keys() <= allowed, kind + " 字段缺失或存在未识别字段")
-    _id(row["id"])
+    _id(row["id"], "宏观面板编号" if kind in PANEL_KINDS else "证券 ID")
     _day(row["date"])
     known = _instant(row["known"])
     _string(row["source"], "资料来源", 1024)
@@ -321,6 +363,10 @@ def _validate_row(row):
         _universe(row)
     elif kind == "tape":
         _tape(row)
+    elif kind == "macro":
+        _macro(row)
+    elif kind == "exposure":
+        _exposure(row)
     elif kind in ("statement", "estimate"):
         _finance(row)
     elif kind in ("supply", "commitment"):
@@ -363,6 +409,7 @@ def validate(dataset):
            and type(dataset["schema"]) is int and dataset["schema"] == 1
            and isinstance(dataset["records"], list), "数据集须为 schema=1 和 records 数组")
     observed, identities, deals, releases = set(), {}, {}, {}
+    definitions, firsts, panels = {}, {}, set()
     sessions = defaultdict(list)
     for i, row in enumerate(dataset["records"], 1):
         try:
@@ -370,6 +417,15 @@ def validate(dataset):
             key = (_key(row), known)
             _check(key not in observed, "同一记录的可用时刻重复或冲突")
             observed.add(key)
+            if row["kind"] in PANEL_KINDS:
+                panels.add(row["id"])
+            if row["kind"] == "macro":
+                ref = key[0]
+                definition = tuple(row[k] for k in ("name", "unit", "direction", "max_age"))
+                _check(definitions.setdefault(ref, definition) == definition, "同日同项修订不得更换指标口径")
+                if row["release"] == "first":
+                    _check(ref not in firsts, "同日同项只能有一次首发")
+                    firsts[ref] = known
             if row["kind"] == "calendar":
                 sessions[row["market"], row["date"]].append((known, row))
             if row["kind"] == "identity":
@@ -388,6 +444,12 @@ def validate(dataset):
     for i, row in enumerate(dataset["records"], 1):
         if row["kind"] == "calendar":
             continue
+        if row["kind"] in PANEL_KINDS:
+            if row["kind"] == "macro" and row["release"] != "first":
+                first = firsts.get(_key(row))
+                _check(first is None or _instant(row["known"]) > first, f"第 {i} 条 · 修订或撤回须晚于首发")
+            continue
+        _check(row["id"] not in panels, f"第 {i} 条 · 宏观面板编号不能与证券编号共用")
         if row["kind"] in ("universe", "tape"):
             _check(row["id"] in identities, f"第 {i} 条 · 缺样本池基准或资金资料所属证券的身份")
             market, asset = identities[row["id"]]
@@ -479,6 +541,10 @@ def _issues(view):
             yield f"{uid} {day} · {row['reason']}"
         if kind == "calendar":
             continue
+        if kind in PANEL_KINDS:
+            if kind == "macro" and not row["first_known"]:
+                yield f"{uid} {day} {row['name']} 缺当时可见的首发，不能用修订或撤回代替"
+            continue
         if kind == "identity":
             seen[uid] = row
             continue
@@ -552,9 +618,11 @@ def snapshot(dataset, day, at, strict=False):
     for source in sorted(visible, key=lambda r: (_instant(r["known"]), _key(r))):
         key = _key(source)
         previous = versions.get(key)
+        # 只有修订可见时，首发时间仍未知。版本号只计该截点可见的记录。
+        initial = source["known"] if source.get("release", "first") == "first" else None
         row = dict(deepcopy(source), sha256=quotes.digest(source),
                    version=previous["version"] + 1 if previous else 1,
-                   first_known=previous["first_known"] if previous else source["known"],
+                   first_known=previous["first_known"] if previous else initial,
                    previous_known=previous["known"] if previous else None)
         versions[key] = row
         history.append(row)

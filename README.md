@@ -1,6 +1,8 @@
 # zettaranc-skill
 
-**V2.7.0 · 市场结构与资金行为**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+**V2.8.0 · 宏观与市场状态**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+
+**复核宏观判断**　打开[宏观与市场状态](docs/macro.md)，对照利率、汇率、信用、流动性和风险偏好。在模拟的信用利差修订前后，查看美股半导体与港股互联网的假设为何出现不同结果。真实数据需自行导入。[发布时差](examples/reports/macro/partial.md) ｜ [采集滞后](examples/reports/macro/collected.md) ｜ [修订复核](examples/reports/macro/revision.md)
 
 **检验突破和回踩**　打开[市场结构与资金行为](docs/structure.md)，逐日核对广度、板块领涨、个股资金和筹码区间。比较建仓、洗盘、拉升、出货四种假设及反证。内置模拟样例，个人研究需导入资料。[假突破](examples/reports/structure/breakout.md) ｜ [洗盘转弱](examples/reports/structure/pullback.md) ｜ [证据冲突](examples/reports/structure/conflict.md)
 
@@ -56,7 +58,7 @@
 
 1. Windows 用户下载完整项目并解压，双击根目录的 **Start.cmd**。它会尝试安装用户级技能链接、准备本地配置并在浏览器打开中文工作台。需要 Python 3.9 或更高版本。使用期间请保留启动窗口，结束时点侧栏的 **退出**。
 2. 在 Codex 新对话中输入下方请求。首次运行使用模拟行情，不需要账户或真实持仓。
-3. 可以先在 GitHub 直接阅读 [32 份公开示例报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
+3. 可以先在 GitHub 直接阅读 [35 份公开示例报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
 
 > 请使用 $zettaranc-research，离线对比模拟标的 SIM.US 在 6 月 10 日与 11 日的判断，说明原防线何时失效，并给我日报和周报链接。
 

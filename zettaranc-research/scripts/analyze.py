@@ -12,7 +12,7 @@ from note_history import norm, proof, timeline, articles
 from review import review, summary
 import casebook
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 
 
 def add_review_options(p):

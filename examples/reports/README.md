@@ -2,7 +2,9 @@
 
 [项目首页](../../README.md) · [如何生成这些报告](../../docs/report-recipes.md) · [中文提问](../../docs/daily-use.md)
 
-这里保留 23 份历史整理稿，另附 V2.4.0 的两份模拟估值报告、V2.5.0 的两份模拟供需报告、V2.6.0 的两份模拟事件报告和 V2.7.0 的三份结构研究报告。
+这里保留 23 份历史整理稿，另附 V2.4.0 的两份模拟估值报告、V2.5.0 的两份模拟供需报告、V2.6.0 的两份模拟事件报告、V2.7.0 的三份结构研究报告和 V2.8.0 的三份模拟宏观报告。
+
+[发布时差](macro/partial.md) · [采集滞后](macro/collected.md) · [修订复核](macro/revision.md) · [宏观复算步骤](../../docs/macro.md)
 
 [假突破](structure/breakout.md) · [洗盘转弱](structure/pullback.md) · [证据冲突](structure/conflict.md) · [结构复算步骤](../../docs/structure.md)
 

@@ -5,6 +5,7 @@
   const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务指标",
     statement:"财报整表",estimate:"年度预测",supply:"供需月报",commitment:"合约与融资",
     event:"事件披露",expectation:"市场预期",universe:"市场样本池",tape:"资金与筹码",
+    macro:"宏观指标",exposure:"风格与行业暴露",
     calendar:"日历",holding:"成分",flow:"申赎"};
   const status = {trading:"交易",suspended:"停牌",missing:"缺失"};
   const sub = (...args) => div("sub",...args);
@@ -202,8 +203,26 @@
           number(r.band_low)+" / "+number(r.band_high),number(r.holders),changed(r),point(r),[r.source,sub(r.reason)]]),
       sub("筹码区间按原始股价记录，不能填入历史复盘 CSV 中的价区持仓占比。横线表示资料缺失。"));
   }
+  const releases={first:"首发",revision:"修订",withdrawn:"撤回"};
+  const metrics={rate:"利率",fx:"汇率",credit:"信用",liquidity:"流动性",risk:"风险偏好"};
+  function mapping(r) {
+    return details(r.members.length+" 项暴露",r.members.map(m=>div("",
+      strong([m.market,m.style,m.sector].join(" · ")),div("",m.thesis),
+      sub(Object.entries(metrics).map(([k,v])=>v+" "+(m.weights[k]>0?"+1":m.weights[k])).join(" ／ ")))));
+  }
+  function macro(res) {
+    return stack(panel("宏观观测值",listing(["观测日","维度 / 指标","数值","偏支持方向","有效天数","披露","本版可用 · 北京","来源与说明"],
+      visible(res,"macro"),r=>[date(r.date),[metrics[r.metric],sub(r.name)],number(r.value)+" "+r.unit,
+        r.direction===1?"指标上升":"指标下降",r.max_age,releases[r.release],point(r),[r.source,sub(r.reason)]]),
+      sub("查看当时的最新值。首次公布值和各次修订可在「修订与来源」逐条核对。")),
+    panel("跨市场风格与行业",listing(["生效日","假设与权重方向","版本","本版可用 · 北京","来源与说明"],
+      visible(res,"exposure"),r=>[date(r.date),mapping(r),changed(r),point(r),[r.source,sub(r.reason)]]),
+      sub("展开查看各维度方向。+1 为同向，-1 为反向，0 表示不纳入该项。")));
+  }
   function summary(r) {
     switch(r.kind) {
+      case "macro": return [metrics[r.metric],r.name,releases[r.release],number(r.value)+" "+r.unit].join(" · ");
+      case "exposure": return mapping(r);
       case "identity": return [r.symbol,r.name,r.state==="delisted"?"退市":"上市"].join(" · ");
       case "action": return event(r)+" "+number(r.value);
       case "bar": return [status[r.status],"原始 "+number(r.close),"复权 "+number(r.adjusted)].join(" · ");
@@ -243,23 +262,25 @@
 
   function overview(res,strict,jump) {
     const r=res.identity;
-    if(!r) return warnings(res.issues)||div("note caution","当前截点没有可查的证券身份。请核对生效日、可用时刻及采集记录。");
+    if(!r&&!res.panel) return warnings(res.issues)||div("note caution","当前截点没有可查的证券或面板。请核对生效日、可用时刻及采集记录。");
     const content=div("stack"), tabs=div("tabs");
     const pages=[];
     if(res.records.some(x=>x.kind==="universe"||x.kind==="tape")) pages.push(["市场结构资料",()=>structure(res)]);
-    if(r.asset==="etf") pages.push(["ETF 成分与申赎",()=>fund(res,jump)]);
+    if(r?.asset==="etf") pages.push(["ETF 成分与申赎",()=>fund(res,jump)]);
     if(res.records.some(x=>x.kind==="supply"||x.kind==="commitment")) pages.push(["产业资料",()=>industry(res)]);
     if(res.records.some(x=>x.kind==="event"||x.kind==="expectation")) pages.push(["事件资料",()=>disclosures(res)]);
-    pages.push(["行情与财务",()=>prices(res)],["身份与日历",()=>identityPage(res)],["修订与来源",()=>history(res)]);
+    if(res.panel) pages.push(["宏观资料",()=>macro(res)]);
+    else pages.push(["行情与财务",()=>prices(res)],["身份与日历",()=>identityPage(res)]);
+    pages.push(["修订与来源",()=>history(res)]);
     const controls=pages.map(([label,render],i)=>btn(label,()=>{
       controls.forEach((b,n)=>{b.classList.toggle("active",n===i);b.setAttribute("aria-pressed",String(n===i))});
       content.replaceChildren(render());
     }));
     tabs.append(...controls);
     controls[0].click();
-    const aliases=r.aliases?.length ? " · 别名 "+r.aliases.join("、") : "";
+    const aliases=r?.aliases?.length ? " · 别名 "+r.aliases.join("、") : "";
     return stack(div("dq-overview",
-      div("dq-identity",
+      res.panel?div("dq-identity",row(h("h2",null,res.panel),tag("宏观面板","info"))):div("dq-identity",
         row(h("h2",null,r.symbol),strong(r.name),tag(r.asset==="etf"?"ETF":"股票","info"),state(r)),
         sub([r.id,r.market,r.currency].join(" · ")+aliases)),
       div("dq-facts",
@@ -313,7 +334,8 @@
       const strict=params.strict===true;
       const versions=data.revisions;
       const q=input(data.q||"",{list:"dq-names",placeholder:"代码、名称、别名或编号",maxLength:100,autocomplete:"off"});
-      const names=h("datalist",{id:"dq-names"},data.instruments.map(i=>h("option",{value:i.id},i.symbol+" · "+i.name)));
+      const names=h("datalist",{id:"dq-names"},data.instruments.map(i=>h("option",{value:i.id},i.symbol+" · "+i.name)),
+        (data.panels||[]).map(id=>h("option",{value:id},"宏观面板")));
       const day=input(data.day,{type:"date",required:true});
       const at=input(time(data.at).replace(" ","T"),{type:"datetime-local",step:1,required:true});
       const collected=input("",{type:"checkbox",checked:strict});
@@ -333,7 +355,7 @@
         ["调仓前","CHIP.US","2026-06-10"],["调仓后","CHIP.US","2026-06-12"],["个股修订","MEM.US","2026-06-12"]
       ].map(([label,code,value])=>btn(label,()=>reload({q:code,day:value,at:dayEnd(value)+"+08:00",strict}),"small"))) : null;
       const header=panel("按历史截点核对",stack(
-        div("dq-query",field("证券或别名",q),field("生效日截止",day),field("可用截止 · 北京时间",at),query),
+        div("dq-query",field("证券或面板编号",q),field("生效日截止",day),field("可用截止 · 北京时间",at),query),
         names,
         div("row between",h("label",{class:"row muted"},collected,"严格模式 · 只查当时已采集的资料"),presets),
         dirty),ctx.demo ? tag("模拟样例 · 非真实行情","info") : row(tag("本机版本"),digest(data.revision)));
@@ -361,7 +383,9 @@
          h("a",{href:"/zettaranc-research/data/events-demo.json",download:"events-demo.json"},
           icon("down",15)," 下载事件与预期差模板"),
          h("a",{href:"/zettaranc-research/data/structure-demo.json",download:"structure-demo.json"},
-          icon("down",15)," 下载市场结构与资金行为模板")]);
+          icon("down",15)," 下载市场结构与资金行为模板"),
+         h("a",{href:"/zettaranc-research/data/macro-demo.json",download:"macro-demo.json"},
+          icon("down",15)," 下载宏观与市场状态模板")]);
       const screens=ctx.demo||versions.length ? [header,show(),transfer] : [transfer];
       root.replaceChildren(...screens);
     }

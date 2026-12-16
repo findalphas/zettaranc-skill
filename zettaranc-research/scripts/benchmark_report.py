@@ -1,4 +1,4 @@
-"""带同市场基准的只读报告共用命令行和复核入口。"""
+"""证券及宏观只读报告共用命令行和复核入口。"""
 import argparse
 import json
 from pathlib import Path
@@ -12,7 +12,14 @@ from valuation import select_version
 FIELDS = {"demo", "q", "benchmark", "day", "at", "strict", "revision", "vintage"}
 
 
-class BenchmarkReport:
+class ResearchReport:
+    """实际入口定义复算用的查询字段及帮助文字。"""
+    def add_query(self, parser):
+        raise NotImplementedError
+
+    def query(self, report):
+        raise NotImplementedError
+
     def __init__(self, kind, template, run, description):
         self.kind = kind
         self.template = template
@@ -22,16 +29,11 @@ class BenchmarkReport:
     def verify_report(self, root, report):
         check(isinstance(report, dict) and report.get("schema") == self.kind + "-1" and report.get("version") == VERSION,
               "请使用原项目版本及相应的 JSON 报告")
-        check((FIELDS - {"q"}) <= report.keys() and report.get("revision") and isinstance(report.get("identity"), dict),
-              "报告缺少查询条件或版本")
-        benchmark = report["benchmark"]
-        check(benchmark is None or (isinstance(benchmark, dict) and isinstance(benchmark.get("id"), str)), "基准身份缺失")
-        args = {k: report[k] for k in FIELDS - {"q", "benchmark"}}
-        args.update(q=report["identity"].get("id"), benchmark=benchmark["id"] if benchmark else "")
+        args = self.query(report)
         result = self.run(root, args)
         check(quality.encoded(result) == quality.encoded(report), "复算与原报告不一致，请检查输入版本、条件和文件完整性")
         return dict(verified=True, fingerprint=result["fingerprint"], revision=result["revision"],
-                    id=result["identity"]["id"], day=result["day"])
+                    id=args["q"], day=result["day"])
 
     def handle(self, action, obj, root):
         if action == self.kind + ".list":
@@ -56,9 +58,7 @@ class BenchmarkReport:
         parser = argparse.ArgumentParser(description=self.description)
         parser.add_argument("--version", action="version", version="zettaranc-research " + VERSION)
         parser.add_argument("--demo", action="store_true", help="使用内置模拟数据")
-        parser.add_argument("--q", help="证券代码、名称或稳定 ID")
-        parser.add_argument("--benchmark", help="同市场基准，留空可只看标的")
-        parser.add_argument("--day", help="交易所当地资料日 YYYY-MM-DD")
+        self.add_query(parser)
         parser.add_argument("--at", help="可见截止，含时区")
         parser.add_argument("--strict", action="store_true", help="限制实际采集时间")
         parser.add_argument("--revision", default="", help="资料完整版本指纹")
@@ -84,3 +84,19 @@ class BenchmarkReport:
                 print(output)
         except (OSError, ValueError, TypeError, KeyError, ArithmeticError, RecursionError) as exc:
             parser.error(str(exc))
+
+
+class BenchmarkReport(ResearchReport):
+    def add_query(self, parser):
+        parser.add_argument("--q", help="证券代码、名称或稳定 ID")
+        parser.add_argument("--benchmark", help="同市场基准，留空可只看标的")
+        parser.add_argument("--day", help="交易所当地资料日 YYYY-MM-DD")
+
+    def query(self, report):
+        check((FIELDS - {"q"}) <= report.keys() and report.get("revision") and isinstance(report.get("identity"), dict),
+              "报告缺少查询条件或版本")
+        benchmark = report["benchmark"]
+        check(benchmark is None or (isinstance(benchmark, dict) and isinstance(benchmark.get("id"), str)), "基准身份缺失")
+        args = {k: report[k] for k in FIELDS - {"q", "benchmark"}}
+        args.update(q=report["identity"].get("id"), benchmark=benchmark["id"] if benchmark else "")
+        return args

@@ -131,6 +131,69 @@ class LoopbackTests(Fixture):
                 self.assertNotIn(app.server_port,server.BROWSER_RESERVED)
                 self.assertEqual(app.server_port,app.socket.getsockname()[1])
 
+    def test_macro_assets_and_session_boundary(self):
+        for name in ("macro.js","macro.css","report-tools.js"):
+            path=self.root/"tools"/"desk"/name
+            path.write_bytes((BASE/"tools"/"desk"/name).read_bytes())
+            code,headers,raw=self.request("/desk/"+name)
+            self.assertEqual(code,200)
+            self.assertEqual(headers.get_content_type(),"text/css" if name.endswith(".css") else "text/javascript")
+            self.assertEqual(raw,path.read_bytes())
+        query=dict(demo=True,q="GLOBAL")
+        self.assertEqual(self.request("/api/macro.run",body=query,headers={"X-Desk-Key":""})[0],403)
+        self.assertEqual(self.request("/api/macro.run",body=dict(query,demo=False))[0],400)
+        self.assertEqual(self.request("/api/macro.list",body=dict(demo=False))[0],200)
+        self.assertFalse((self.root/"local/quality").exists())
+
+    def test_macro_verify_mode_and_tampering(self):
+        code,_,raw=self.request("/api/macro.run",body=dict(demo=True,q="GLOBAL"))
+        self.assertEqual(code,200)
+        result=json.loads(raw)
+        self.assertEqual(result["first"]["status"],"偏支持")
+        self.assertEqual(result["latest"]["status"],"方向冲突")
+        req=dict(demo=True,report_text=result["json_text"])
+        code,_,raw=self.request("/api/macro.verify",body=req)
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(raw)["fingerprint"],result["fingerprint"])
+        self.assertEqual(self.request("/api/macro.verify",body=dict(req,demo=False))[0],400)
+        report=json.loads(req["report_text"])
+        report["latest"]["status"]="偏支持"
+        req["report_text"]=json.dumps(report)
+        self.assertEqual(self.request("/api/macro.verify",body=req)[0],400)
+
+    def test_macro_strict_at_collection_delay(self):
+        query=dict(demo=True,q="GLOBAL",day="2026-06-12",at="2026-06-12T22:15:00+08:00")
+        for strict,status in [(True,"偏支持"),(False,"方向冲突")]:
+            code,_,raw=self.request("/api/macro.run",body=dict(query,strict=strict))
+            self.assertEqual(code,200)
+            report=json.loads(raw)
+            self.assertEqual(report["latest"]["status"],status)
+            self.assertEqual(report["history"][-1]["latest"],status)
+            self.assertEqual("信用" in report["revisions"],not strict)
+
+    def test_macro_quality_roundtrip(self):
+        dataset=(BASE/"zettaranc-research/data/macro-demo.json").read_text("utf8")
+        body=dict(demo=False,dataset_text=dataset)
+        code,_,raw=self.request("/api/quality.preview",body=body)
+        self.assertEqual(code,200)
+        body.update(confirmed=True,token=json.loads(raw)["token"])
+        code,_,raw=self.request("/api/quality.save",body=body)
+        self.assertEqual(code,200)
+        query=dict(demo=False,q="GLOBAL",day="2026-06-12",at="2026-06-12T21:00:00+08:00",
+                   revision=json.loads(raw)["revision"])
+        code,_,raw=self.request("/api/quality.view",body=query)
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(raw)["panel"],"GLOBAL")
+        code,_,raw=self.request("/api/macro.run",body=query)
+        self.assertEqual(code,200)
+        study=json.loads(raw)
+        self.assertEqual(study["latest"]["status"],"偏支持")
+        self.assertEqual(study["revision"],query["revision"])
+        self.assertFalse(study["demo"])
+        req=dict(demo=False,report_text=study["json_text"])
+        self.assertEqual(self.request("/api/macro.verify",body=req)[0],200)
+        self.assertEqual(self.request("/api/macro.verify",body=dict(req,demo=True))[0],400)
+
     def test_structure_report_and_isolation(self):
         query=dict(demo=True,q="PEAK.US",benchmark="MKT.US")
         code,_,raw=self.request("/api/structure.run",body=query)

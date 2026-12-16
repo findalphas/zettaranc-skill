@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from casebook import VERSION, check
 from portfolio import unique
-from quality_engine import validate, snapshot, resolve, lookthrough
+from quality_engine import PANEL_KINDS, _issues, validate, snapshot, resolve, lookthrough
 
 ROOT = Path(__file__).resolve().parents[2]
 BEIJING = timezone(timedelta(hours=8))
@@ -136,15 +136,40 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
     for row in sorted(visible, key=lambda r: r["date"]):
         if row["kind"] == "identity":
             latest[row["id"]] = row
-    identity = resolve(snap, q.strip()) if q.strip() else next(iter(latest.values()), None)
+    panels = sorted({r["id"] for r in visible if r["kind"] in PANEL_KINDS})
+    q = q.strip()
+    panel = q if q in panels else ""
+    if not q and not latest and panels:
+        panel = panels[0]
+    identity = None
+    if not panel:
+        check(not q or latest, "截点内找不到该证券或宏观面板，请核对编号与可见时刻")
+        identity = resolve(snap, q) if q else next(iter(latest.values()), None)
+
     def wanted(r):
+        if panel:
+            return r["kind"] in PANEL_KINDS and r["id"] == panel
         return identity and (r["market"] == identity["market"] if r["kind"] == "calendar" else r["id"] == identity["id"])
+
     records = [r for r in visible if wanted(r)]
     history = [r for r in snap["history"] if wanted(r)]
-    issues = list(snap["issues"])
+    # 面板之间不共享缺报与修订说明。证券仍在整个证券批次内诊断，保留成分依赖。
+    if panel:
+        issues = list(_issues(dict(records=records, history=history)))
+    elif panels:
+        securities = {key: [r for r in snap[key] if r["kind"] not in PANEL_KINDS]
+                      for key in ("records", "history")}
+        issues = list(_issues(securities))
+    else:
+        issues = list(snap["issues"])
     exposure = None
-    if not identity:
-        issues.append("截点内没有可核实的证券身份，请检查资料日期和采集时间")
+    if panel:
+        if not any(r["kind"] == "macro" for r in records):
+            issues.append("当前面板缺可见的宏观观测值")
+        if not any(r["kind"] == "exposure" for r in records):
+            issues.append("当前面板缺可见的市场、风格与行业暴露表")
+    elif not identity:
+        issues.append("截点内没有可核实的证券身份或宏观面板，请检查资料日期和采集时间")
     else:
         if identity["asset"] == "etf":
             exposure = lookthrough(snap, identity["id"])
@@ -154,7 +179,8 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
             issues.append("快照缺少当日日历，请查交易日历。未按工作日推断开市")
         if not any(r["kind"] == "bar" for r in records):
             issues.append("当前截点无可见行情，不能据此计算信号")
-    return dict(day=day, at=at, q=q.strip() or (identity or {}).get("id",""), strict=strict,
+    return dict(day=day, at=at, q=q or panel or (identity or {}).get("id",""), strict=strict,
+                panel=panel, panels=panels,
                 identity=identity, instruments=list(latest.values()), records=records, history=history,
                 issues=list(dict.fromkeys(issues)), exposure=exposure,
                 counts=dict(Counter(r["kind"] for r in visible)),
@@ -174,7 +200,7 @@ def view(root, args):
         revision, dataset, versions = load(root, args.get("revision", ""), vintage)
     meta = dict(revision=revision, revisions=versions)
     if dataset is None:
-        return dict(**meta, day=day, at=at, q="", identity=None, instruments=[], records=[], history=[],
+        return dict(**meta, day=day, at=at, q="", identity=None, instruments=[], panel="", panels=[], records=[], history=[],
                     exposure=None, counts={}, issues=["当前范围没有个人数据快照，请先预览并导入完整文件"])
     return dict(**meta, **inspect_dataset(dataset, day, at, args.get("q", ""), args.get("strict", False)))
 
