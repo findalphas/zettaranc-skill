@@ -1,5 +1,7 @@
 # Z 哥研究台操作指南
 
+**数据质量**　[离线示例、按截点查证、导入和重看旧版](quality.md) · [市场来源与使用范围](market-sources.md)
+
 [九个工作台页面和窄屏预览](previews.md) ｜ [按日期查离线原文](originals.md)
 
 [第一次安装](getting-started.md) ｜ [用中文请 Codex 操作](daily-use.md) ｜ [核对日报](reliability.md) ｜ [备份与恢复](local-backup.md)

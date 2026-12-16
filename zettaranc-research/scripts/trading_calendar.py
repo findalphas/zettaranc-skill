@@ -11,8 +11,17 @@ from urllib.parse import urlsplit
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data" / "trading-calendar.json"
 ENV = "ZETTARANC_CALENDAR"
-MARKETS = ("CN", "HK", "US")
+MARKETS = ("CN", "HK", "US", "KR")
 KINDS = ("closed", "short", "exceptional")
+
+
+class MissingCalendar(ValueError):
+    """需逐年核定的市场没有可用年表。"""
+
+
+def _kinds(region):
+    # 韩国开年首日只推迟开盘，考试日开盘和收盘均延后一小时。
+    return KINDS + ("late_open", "late_close") if region == "KR" else KINDS
 
 
 def _require(ok, message):
@@ -40,14 +49,14 @@ def _read(path):
         _require(isinstance(years, dict) and years, "缺少年度表")
         for year, table in years.items():
             _require(re.fullmatch("[0-9]{4}", year) and 2007 <= int(year) <= 2100, "年度无效")
-            _require(isinstance(table, dict) and set(table) == set(KINDS) | {"sources"}, "年度字段不齐")
+            _require(isinstance(table, dict) and set(table) == set(_kinds(region)) | {"sources"}, "年度字段不齐")
             sources = table["sources"]
             _require(isinstance(sources, list) and sources, "缺少核定来源")
             for url in sources:
                 _require(isinstance(url, str) and url.startswith("https://")
                          and urlsplit(url).hostname and "@" not in urlsplit(url).netloc, "来源须为公开 HTTPS 地址")
             seen = set()
-            for kind in KINDS:
+            for kind in _kinds(region):
                 _require(isinstance(table[kind], list), "日期须为列表")
                 for raw in table[kind]:
                     try:
@@ -58,7 +67,7 @@ def _read(path):
                     _require(day not in seen, "日期重复或状态冲突")
                     seen.add(day)
             _require(table["closed"], "须提供完整年度休市日")
-            _require(region != "CN" or not table["short"], "暂不支持沪深半日市")
+            _require(region not in ("CN", "KR") or not table["short"], "暂不支持沪深或韩国半日市")
     return data
 
 
@@ -79,7 +88,7 @@ def _load(override):
     raw = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
     years = {region: tuple(sorted(map(int, tables))) for region, tables in markets.items()}
     dates = {(region, date.fromisoformat(day)): kind for region, tables in markets.items()
-             for table in tables.values() for kind in KINDS for day in table[kind]}
+             for table in tables.values() for kind in _kinds(region) for day in table[kind]}
     return data["version"], sha256(raw).hexdigest(), years, dates
 
 
@@ -97,8 +106,10 @@ def covered(region, year):
 
 
 def session(region, day):
-    """周末固定休市。缺年度表的工作日仅能按工作日近似处理。"""
+    """韩国缺表日期一律待核，其他市场保留旧版工作日近似处理。"""
     _, _, years, dates = _current()
+    if region == "KR" and day.year not in years[region]:
+        return "unverified"
     if day.weekday() >= 5:
         return "weekend"
     if day.year not in years[region]:
@@ -110,6 +121,8 @@ def warning(region, start, end):
     missing = [str(y) for y in range(start.year, end.year + 1) if not covered(region, y)]
     if not missing:
         return ""
+    if region == "KR":
+        return f"KR 缺少 {'、'.join(missing)} 年休市表，暂停使用该年度日线，请先核实并补表"
     return f"{region} 缺少 {'、'.join(missing)} 年休市表，仅按工作日估计，须核对休市与半日市或补充交易日历"
 
 

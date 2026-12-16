@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.15",
+  "version": "2026.12.16",
   "markets": {
     "CN": {
       "2025": {
@@ -141,6 +141,44 @@
         "exceptional": [],
         "sources": [
           "https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/cc_SEHK_CT_077_2026.pdf"
+        ]
+      }
+    },
+    "KR": {
+      "2026": {
+        "closed": [
+          "2026-01-01",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-03-02",
+          "2026-05-01",
+          "2026-05-05",
+          "2026-05-25",
+          "2026-06-03",
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09",
+          "2026-12-25",
+          "2026-12-31"
+        ],
+        "short": [],
+        "exceptional": [],
+        "late_open": ["2026-01-02"],
+        "late_close": ["2026-11-19"],
+        "sources": [
+          "https://global.krx.co.kr/contents/GLB/06/0602/0602010201/GLB0602010201T1.jsp",
+          "https://regulation.krx.co.kr/contents/RGL/03/03020401/RGL03020401.jsp",
+          "https://www.kasa.go.kr/prog/plcyBrf/brief/kor/sub01_01_04/view.do?plcyBrfNo=202",
+          "https://www.mpm.go.kr/innovation2016/NewsPolicy/Newspolicy/index.jsp?cntId=4250&mode=view",
+          "https://mnd.go.kr/bbs/mnd/11066/I_13195409/download.do",
+          "https://www.hanwhawm.com/main/bbs/noticeViewPop.cmd?mode=center&nn_id=67985",
+          "https://kind.krx.co.kr/external/2026/11/05/000141/20261105000216/99303.htm",
+          "https://kind.krx.co.kr/external/2026/11/05/000145/20261104001119/70780.htm",
+          "https://traderda.com/market/market-holidays"
         ]
       }
     },

@@ -36,10 +36,11 @@ def load_plan(path):
         check(region in MARKETS and (daily or task in PERIODS), "市场或任务类型不支持")
         check(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", job["time"]), "时刻应为 HH:MM")
         if task == "pre":
-            check(region != "US" and job["time"] < "09:30", "盘前任务仅支持沪深及香港开盘前")
+            check(region in ("CN","HK") and job["time"] < "09:30", "盘前任务仅支持沪深及香港开盘前")
         for key in ("live", "strict"):
             check(type(job.get(key, False)) is bool, "开关需要布尔值")
         check(not (job.get("live") and job.get("strict")), "严格复盘不允许联网")
+        check(region != "KR" or not job.get("live"), "韩国行情仅支持自备 CSV")
         for key in ("out", "config") if daily else ("out",):
             check(isinstance(job[key], str) and job[key].strip(), "路径不能为空")
             job[key] = (path.parent / job[key]).resolve()
@@ -53,6 +54,14 @@ def load_plan(path):
 
 def slot(job, now):
     """按北京时间确定触发窗口，报告日期按交易所当地日。"""
+    try:
+        return _slot(job, now)
+    except trading_calendar.MissingCalendar as exc:
+        return dict(name=job["name"], market=job["market"], task=job["task"], status="calendar_unknown",
+                    live=job.get("live", False), strict=job.get("strict", False), warning=str(exc))
+
+
+def _slot(job, now):
     now = now.astimezone(BEIJING)
     day = now.date()
     task, region = job["task"], job["market"]

@@ -97,7 +97,7 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 24)
+        self.assertEqual(index.count('href="pages/'), 25)
         self.assertIn("工作台图库", index)
         original = (self.tmp/"pages/20260819.html").read_text("utf8")
         self.assertIn('id="src-W295"', original)

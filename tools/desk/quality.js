@@ -1,0 +1,253 @@
+(() => {
+  "use strict";
+  const {register,api,h,btn,field,select,input,table,panel,tag,toast,confirm,icon,
+         row,div,stack,plain,switchMode} = window.Desk;
+  const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务",
+    calendar:"日历",holding:"成分",flow:"申赎"};
+  const status = {trading:"交易",suspended:"停牌",missing:"缺失"};
+  const sub = (...args) => div("sub",...args);
+  const strong = value => h("strong",null,value);
+  const date = value => plain(value || "—","nowrap");
+  const number = x => x == null ? "—" : x.toLocaleString("zh-CN",{maximumSignificantDigits:15});
+  const share = x => x == null ? "—" : number(x*100)+"%";
+  const digest = hash => hash ? h("code",{title:hash},hash.slice(0,12)) : "—";
+  const values = counts => Object.keys(kinds).filter(k=>counts[k])
+    .map(k=>tag(kinds[k]+" "+counts[k]));
+  const details = (label,...nodes) => h("details",{class:"dq-detail"},h("summary",null,label),stack(nodes));
+  const bj = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",
+    day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+  const time = iso => iso ? bj.format(new Date(iso)) : "未记录";
+  const visible = (res,kind) => res.records.filter(r=>r.kind===kind).sort((a,b)=>b.date.localeCompare(a.date));
+  const point = record => div("dq-time",time(record.known));
+  const state = r => r.state==="delisted" ? tag("已退市","bad") : tag("已上市","good");
+  const changed = r => tag("第 "+r.version+" 版",r.version>1 ? "info" : "");
+  const event = r => r.action==="split" ? "拆并股" : "分红";
+  const dayEnd = day => day+"T23:59:59";
+  const local = value => (value.length===16 ? value+":00" : value)+"+08:00";
+
+  function listing(labels,rows,format,fallback="该截点暂无可见记录") {
+    if(!rows.length) return div("dq-none",fallback);
+    const outer = div("stack"), limit=15;
+    function page(offset) {
+      const slice=rows.slice(offset,offset+limit);
+      const content=table(labels,slice.map(format));
+      content.setAttribute("tabindex","0");
+      content.setAttribute("aria-label",labels.join("、"));
+      const prev=btn("上一页",()=>page(offset-limit),"small");
+      const next=btn("下一页",()=>page(offset+limit),"small");
+      prev.disabled=offset===0;
+      next.disabled=offset+limit>=rows.length;
+      outer.replaceChildren(content);
+      if(rows.length>limit) outer.append(div("row end",prev,
+        sub((offset+1)+"–"+(offset+slice.length)+" / "+rows.length),next));
+    }
+    page(0);
+    return outer;
+  }
+
+  function warnings(issues,label="待核事项") {
+    if(!issues.length) return null;
+    return div("note caution",h("details", {open:issues.length<=3},
+      h("summary",null,label+" · "+issues.length),
+      h("ul",null,issues.map(msg=>h("li",null,msg)))));
+  }
+
+  function identityPage(res) {
+    const ids=visible(res,"identity"), days=visible(res,"calendar");
+    return stack(
+      panel("身份沿革",listing(["生效日","代码 / 名称","市场","币种","别名","状态","可用时刻"],ids,
+        r=>[date(r.date),[strong(r.symbol),sub(r.name)],r.market,r.currency,r.aliases?.join("、")||"—",state(r),point(r)]),
+        tag("稳定编号 "+res.identity.id,"info")),
+      panel("交易日历",listing(["日期","市场","交易状态","收盘 · 当地","时区","可用时刻","来源与说明"],days,
+        r=>[date(r.date),r.market,r.open ? tag("开市","good") : tag("休市"),r.close||"—",
+          r.timezone,point(r),[r.source,sub(r.reason)]],"缺少该市场的日历，无法确认交易状态"),
+        sub("仅列出资料中已登记的交易日与休市日")));
+  }
+
+  function prices(res) {
+    const bars=visible(res,"bar"), actions=visible(res,"action"), reports=visible(res,"financial");
+    return stack(
+      panel("原始价与复权价",listing(["交易日","状态","原始收盘","复权收盘","开盘 / 最高 / 最低","成交量","可用时刻","说明"],bars,
+        r=>[date(r.date),tag(status[r.status],r.status==="trading"?"good":"warn"),number(r.close),
+          number(r.adjusted),[r.open,r.high,r.low].map(number).join(" / "),number(r.volume),point(r),r.reason||"—"],
+        "该证券在截点内没有日线，不能推定为停牌或沿用前一日收盘价"),sub("各期价格按来源所列口径展示")),
+      panel("公司行动",listing(["生效日","事件","数值","可用时刻","来源","说明"],actions,
+        r=>[date(r.date),event(r),number(r.value),point(r),r.source,r.reason||"—"])),
+      panel("财务披露",listing(["报告期","指标","数值","币种","版本","首次可用","本版可用","说明"],reports,
+        r=>[date(r.date),r.metric,number(r.value),r.currency||"—",changed(r),time(r.first_known),point(r),r.reason||"—"]),
+        sub("只列截至所选时刻已可用的版本，可在「修订与来源」查看历史值")));
+  }
+
+  function fund(res,jump) {
+    const holdings=visible(res,"holding"), flow=visible(res,"flow"), exposure=res.exposure;
+    const names=new Map(res.instruments.map(r=>[r.id,r]));
+    const weights=Object.entries(exposure?.weights||{}).map(([id,weight])=>({id,weight}));
+    function composition(members) {
+      return listing(["成分 / 编号","占基金权重"],[...members].sort((a,b)=>b.weight-a.weight),m=>{
+        const id=names.get(m.id);
+        const label=id ? [btn(id.symbol,()=>jump(m.id),"text"),sub(id.name+" · "+m.id)] : [strong(m.id),sub("身份待核")];
+        return [label,div("dq-track",h("progress",{max:1,value:m.weight,"aria-label":m.id+" 权重"}),share(m.weight))];
+      },"该截点未取得可核实的成分");
+    }
+    return stack(div("grid2",
+      panel("直接成分",composition(holdings[0]?.members||[]),sub(holdings[0] ? "生效日 "+holdings[0].date : "尚无披露")),
+      panel("穿透权重",stack(composition(weights),warnings(exposure?.issues||[])),
+        exposure ? tag("未覆盖 "+share(exposure.uncovered),exposure.uncovered>0?"warn":"good") : tag("未计算","warn"))),
+      panel("历次成分披露",listing(["生效日","成分数","可用时刻","版本","查看明细","来源与说明"],holdings,r=>[
+        date(r.date),r.members?.length??"—",point(r),changed(r),
+        details("成分与权重",...(r.members||[]).map(m=>div("row between",m.id,strong(share(m.weight))))),[r.source,sub(r.reason)]]),
+        sub("历史列表保留当期编号和权重，修改上方日期可以重算当期穿透")),
+      panel("申购与赎回",listing(["日期","申购","赎回","净流入","币种","可用时刻","来源与说明"],flow,r=>[
+        date(r.date),number(r.subscription),number(r.redemption),
+        number(r.subscription==null||r.redemption==null ? null : r.subscription-r.redemption),
+        r.currency,point(r),[r.source,sub(r.reason)]]),sub("净流入按同币种申购减赎回计算")));
+  }
+
+  function summary(r) {
+    switch(r.kind) {
+      case "identity": return [r.symbol,r.name,r.state==="delisted"?"退市":"上市"].join(" · ");
+      case "action": return event(r)+" "+number(r.value);
+      case "bar": return [status[r.status],"原始 "+number(r.close),"复权 "+number(r.adjusted)].join(" · ");
+      case "financial": return r.metric+" "+number(r.value)+" "+(r.currency||"");
+      case "holding": return r.members ? details(r.members.length+" 项成分",
+        ...r.members.map(m=>div("row between",m.id,share(m.weight)))) : "缺少成分";
+      case "flow": return "申购 "+number(r.subscription)+" / 赎回 "+number(r.redemption)+" "+r.currency;
+      case "calendar": return r.open ? "收盘 "+r.close+" "+r.timezone : "休市";
+    }
+  }
+
+  function history(res) {
+    const list=div("stack"), filter=select([["","全部类别"],...Object.entries(kinds)],"",{"aria-label":"筛选资料类别"});
+    const items=[...res.history].sort((a,b)=>Date.parse(b.known)-Date.parse(a.known));
+    function update() {
+      const selected=items.filter(r=>!filter.value||filter.value===r.kind);
+      list.replaceChildren(listing(["生效日","类别 / 版本","当版内容","本版可用","来源与缺失说明","追溯"],selected,
+        r=>[date(r.date),[kinds[r.kind],sub(changed(r))],summary(r),point(r),
+          [r.source,r.reason?sub(r.reason):null],
+          details("查看",sub("首次可用 "+time(r.first_known)),sub("上一版 "+time(r.previous_known)),
+            sub("采集 "+time(r.collected)),sub("授权 "+(r.license||"未记录")),sub("SHA-256 ",r.sha256||"未记录"))]));
+    }
+    filter.onchange=update;
+    update();
+    return panel("全部可见版本",stack(
+      sub("同一项按可用时间保留初版与后续修订。可用、采集及导入时刻均按北京时间显示。"),
+      list,sub("截面指纹 ",res.fingerprint||"—"),sub("整批数据指纹 ",res.revision||"—")),filter);
+  }
+
+  function overview(res,strict,jump) {
+    const r=res.identity;
+    if(!r) return warnings(res.issues)||div("note caution","当前截点没有可查的证券身份。请核对生效日、可用时刻及采集记录。");
+    const content=div("stack"), tabs=div("tabs");
+    const pages=[];
+    if(r.asset==="etf") pages.push(["ETF 成分与申赎",()=>fund(res,jump)]);
+    pages.push(["行情与财务",()=>prices(res)],["身份与日历",()=>identityPage(res)],["修订与来源",()=>history(res)]);
+    const controls=pages.map(([label,render],i)=>btn(label,()=>{
+      controls.forEach((b,n)=>{b.classList.toggle("active",n===i);b.setAttribute("aria-pressed",String(n===i))});
+      content.replaceChildren(render());
+    }));
+    tabs.append(...controls);
+    controls[0].click();
+    const aliases=r.aliases?.length ? " · 别名 "+r.aliases.join("、") : "";
+    return stack(div("dq-overview",
+      div("dq-identity",
+        row(h("h2",null,r.symbol),strong(r.name),tag(r.asset==="etf"?"ETF":"股票","info"),state(r)),
+        sub([r.id,r.market,r.currency].join(" · ")+aliases)),
+      div("dq-facts",
+        div("",sub("生效日截止"),strong(res.day)),
+        div("",sub(strict?"采集与可用截止 · 北京":"可用截止 · 北京"),strong(time(res.at))),
+        div("",sub("当期记录"),strong(res.records.length)),
+        div("",sub("历史修订"),strong(res.history.filter(row=>row.version>1).length)))),
+      warnings(res.issues||[],"截点内全库待核事项"),tabs,content);
+  }
+
+  function upload(reload) {
+    const file=input("",{type:"file",accept:".json,application/json","aria-label":"选择数据质量 JSON"}),
+      preview=div("stack");
+    file.onchange=()=>preview.replaceChildren();
+    const check=btn("预览差异",async()=>{
+      preview.replaceChildren();
+      const selected=file.files[0];
+      if(!selected) return toast("请先选择 JSON 文件");
+      if(selected.size>2*1024*1024) return toast("文件超过 2 MiB，请检查数据范围","error");
+      let dataset_text;
+      try {dataset_text=new TextDecoder("utf-8",{fatal:true}).decode(await selected.arrayBuffer())}
+      catch {return toast("无法读取文件，请使用 UTF-8 编码的 JSON","error")}
+      if(selected!==file.files[0]||!file.isConnected) return;
+      const result=await api("quality.preview",{dataset_text});
+      if(selected!==file.files[0]||!file.isConnected) return;
+      const save=btn("确认保存",async()=>{
+        if(!await confirm("保存数据版本","将本批 "+result.count+" 条记录保存到本机，加入 "+result.added+
+          " 条，移出 "+result.removed+" 条。仍可回看之前保存的版本。","保存版本")) return;
+        if(selected!==file.files[0]||!save.isConnected) return toast("所选文件有变化，请重新预览","warn");
+        const saved=await api("quality.save",{dataset_text,token:result.token,confirmed:true});
+        if(!save.isConnected) return;
+        preview.replaceChildren();
+        toast("已保存 "+saved.count+" 条记录");
+        await reload({revision:saved.revision});
+      },"primary");
+      preview.replaceChildren(row(strong("本批 "+result.count+" 条"),tag("加入 "+result.added,"info"),
+        tag("移出 "+result.removed,result.removed?"warn":""),values(result.counts)),
+        warnings(result.issues||[])||sub("校验已通过，请核对更新范围。"),
+        result.added||result.removed ? row(save,sub("确认后才写入本机。")) : sub("与最新入库内容相同，无需重复保存。"));
+    });
+    return stack(row(file,check),sub("请上传完整的 UTF-8 JSON，最多 5,000 条、2 MiB。避免写入账户、密钥和私人信息。"),preview);
+  }
+
+  register("quality",async ctx=>{
+    const root=div("quality stack");
+    let epoch=0;
+    async function reload(params) {
+      const seq=++epoch;
+      const data=await api("quality.view",params);
+      if(seq!==epoch) return;
+      const strict=params.strict===true;
+      const versions=data.revisions;
+      const q=input(data.q||"",{list:"dq-names",placeholder:"代码、名称、别名或编号",maxLength:100,autocomplete:"off"});
+      const names=h("datalist",{id:"dq-names"},data.instruments.map(i=>h("option",{value:i.id},i.symbol+" · "+i.name)));
+      const day=input(data.day,{type:"date",required:true});
+      const at=input(time(data.at).replace(" ","T"),{type:"datetime-local",step:1,required:true});
+      const collected=input("",{type:"checkbox",checked:strict});
+      const active=()=>({day:day.value,at:local(at.value),q:q.value.trim(),revision:data.revision,
+        vintage:params.vintage,strict:collected.checked});
+      const dirty=sub("条件已修改，点击「重算截面」后更新结果。");
+      dirty.hidden=true;
+      let linked=at.value===dayEnd(day.value);
+      day.oninput=()=>{if(linked&&day.value) at.value=dayEnd(day.value)};
+      at.oninput=()=>{linked=at.value===dayEnd(day.value)};
+      for(const control of [day,at,q,collected]) control.addEventListener("input",()=>{dirty.hidden=false;epoch++});
+      const query=btn("重算截面",()=>{
+        if(day.reportValidity()&&at.reportValidity()) return reload(active());
+      },"primary");
+      q.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing) query.click()};
+      const presets=ctx.demo ? row(...[
+        ["调仓前","CHIP.US","2026-06-10"],["调仓后","CHIP.US","2026-06-12"],["个股修订","MEM.US","2026-06-12"]
+      ].map(([label,code,value])=>btn(label,()=>reload({q:code,day:value,at:dayEnd(value)+"+08:00",strict}),"small"))) : null;
+      const header=panel("按历史截点核对",stack(
+        div("dq-query",field("证券或别名",q),field("生效日截止",day),field("可用截止 · 北京时间",at),query),
+        names,
+        div("row between",h("label",{class:"row muted"},collected,"严格模式 · 只查当时已采集的资料"),presets),
+        dirty),ctx.demo ? tag("模拟样例 · 非真实行情","info") : row(tag("本机版本"),digest(data.revision)));
+      const pointInTime={day:data.day,at:data.at,strict};
+      const show=()=>overview(data,strict,uid=>reload({...pointInTime,q:uid,revision:data.revision,vintage:params.vintage}));
+      const vintage=input(params.vintage ? time(params.vintage).replace(" ","T") : "",
+        {type:"datetime-local",step:1,required:true,"aria-label":"本机入库截止"});
+      const historyTools=div("row dq-vintage",field("本机入库截止 · 北京时间",vintage),
+        btn("查入库版本",()=>vintage.reportValidity()&&reload({...pointInTime,vintage:local(vintage.value)})),
+        btn("返回最新版",()=>reload(pointInTime)));
+      const transfer=panel(ctx.demo ? "模拟数据模板" : "导入与版本",
+        ctx.demo ? row(sub("模拟数据仅供练习，切换至个人研究可导入自己的数据。"),
+          btn("切换到个人研究",()=>switchMode(false),"small")) :
+          stack(!params.vintage ? upload(reload) : sub("限定入库时间后只回看历史版本。返回最新版后可继续导入。"),
+            historyTools,versions.length ? listing(["导入时刻 · 北京","版本指纹","记录数","操作"],versions,
+            v=>[time(v.imported),digest(v.revision),v.count,v.revision===data.revision ? tag("查看中","good") :
+              btn("回看",()=>reload({...pointInTime,revision:v.revision,vintage:params.vintage}),"small")]) :
+            warnings(data.issues)),
+        h("a",{href:"/zettaranc-research/data/quality-demo.json",download:"quality-demo.json"},
+          icon("down",15)," 下载模拟 JSON 模板"));
+      const screens=ctx.demo||versions.length ? [header,show(),transfer] : [transfer];
+      root.replaceChildren(...screens);
+    }
+    await reload(ctx.demo ? {q:"CHIP.US"} : {});
+    return root;
+  });
+})();

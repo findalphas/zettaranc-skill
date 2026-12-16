@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const {h,div,btn,register,row,stack,plain,table,field,select,panel,api,signed,tag,go,fmt,empty,quote,spark,icon}=Desk;
-  const market={CN:"沪深",HK:"香港",US:"美国"};
+  const market={CN:"沪深",HK:"香港",US:"美国",KR:"韩国"};
   const sub=(...v)=>div("sub",...v);
   const explain=x=>String(x??"").replaceAll("False","未通过").replaceAll("True","通过");
   const stockLink=r=>btn(r.symbol,()=>go("stock",{id:r.id}),"text");

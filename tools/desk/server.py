@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 import webbrowser
 from datetime import datetime
 
+import quality
 from . import archive, library, pools, research
 from .preferences import Preferences
 from casebook import VERSION
@@ -17,7 +18,7 @@ from portfolio import unique
 
 LIMIT=16*1024*1024
 PAGES={"app.js","app.css","home.js","chart.js","reports.js","options.js",
-       "pools.js","library.js","research.js","library.css","research.css","pools.css"}
+       "quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -49,7 +50,7 @@ class LocalServer(ThreadingHTTPServer):
                 self.stopped.set()
                 threading.Thread(target=self.shutdown,daemon=True).start()
                 return dict(closed=True)
-            module={"desk":archive,"pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
+            module={"desk":archive,"quality":quality,"pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
             if not module:
                 raise ValueError("不支持的操作。")
             return module.handle(action,obj,self.root)

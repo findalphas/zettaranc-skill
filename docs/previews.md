@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [数据质量](assets/workbench/quality.png) | [按时点查证](quality.md) | [市场来源](market-sources.md) |
 | [今日首页](assets/workbench/home.png) | [知识中心](assets/workbench/knowledge.png) | [设置与任务](assets/workbench/settings.png) |
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
@@ -66,6 +67,12 @@
 输入 2026 年 12 月 24 日查询交易日历，比较各市场的交易状态和收盘时间。详见[交易日历说明](trading-calendar.md)。
 
 ![设置与任务中的三地交易日历查询示例](assets/workbench/settings.png)
+
+## 数据质量中心 · V2.3.2
+
+[按日期查证调仓和修订](quality.md)。同一只模拟股票通过直接和间接持仓合计 40%，未披露部分单列。
+
+![数据质量与基金穿透](assets/workbench/quality.png)
 
 ## 窄屏首页
 

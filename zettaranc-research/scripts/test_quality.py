@@ -1,0 +1,99 @@
+"""在隔离目录验收质量中心的文件、工作台与命令行。"""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import quality as q
+
+
+class QualityTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.data = q.parse(q.DEMO.read_bytes())
+        self.args = {"demo": False, "dataset_text": json.dumps(self.data, ensure_ascii=False)}
+
+    def api(self, name, data):
+        return q.handle("quality."+name, data, self.root)
+
+    def submit(self, data):
+        obj = dict(demo=False, dataset=data)
+        result = self.api("preview", obj)
+        return self.api("save", dict(obj, confirmed=True, token=result["token"]))["revision"]
+
+    def test_read_only_demo_and_cli(self):
+        result = self.api("view", dict(demo=True, q="CHIP.US"))
+        self.assertEqual(result["exposure"]["weights"], {"MEMORY": .4, "KOREA": .4, "HKSTOCK": .15})
+        cmd = [sys.executable, "-B", "-X", "utf8", q.__file__, "--demo", "--q", "CHIP.US"]
+        copy = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(copy["fingerprint"], result["fingerprint"])
+        with self.assertRaises(ValueError):
+            self.api("preview", dict(self.args, demo=True))
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_strict_collection_time(self):
+        params = dict(demo=True, q="MEMORY", at="2026-06-12T10:30:00+08:00")
+        def revenue(strict):
+            view = self.api("view", dict(params,strict=strict))
+            return next(r["value"] for r in view["records"] if r["kind"]=="financial")
+        early = self.api("view", params)
+        self.assertNotIn("template", early)
+        self.assertEqual(early["fingerprint"], self.api("view", dict(params, at="2026-06-12T02:30:00Z"))["fingerprint"])
+        self.assertEqual(revenue(False), 68)
+        self.assertEqual(revenue(True), 75)
+
+    def test_preview_confirmation_and_race(self):
+        preview = self.api("preview", self.args)
+        self.assertFalse((self.root/"local").exists())
+        with self.assertRaises(ValueError):
+            self.api("save", dict(self.args, token=preview["token"]))
+        answer = self.api("save", dict(self.args, confirmed=True, token=preview["token"]))
+        with self.assertRaises(ValueError):
+            self.api("save", dict(self.args, confirmed=True, token=preview["token"]))
+        self.assertEqual(self.submit(self.data), answer["revision"])
+        self.assertEqual(len(q.load(self.root)[2]), 1)
+
+    def test_archive_version_and_vintage(self):
+        rev = self.submit(self.data)
+        imported = q.load(self.root)[2][0]["imported"]
+        self.data["records"].pop()
+        self.assertEqual(q.preview(self.root, self.data)["removed"], 1)
+        later = self.submit(self.data)
+        self.assertNotEqual(rev, later)
+        self.assertEqual(q.view(self.root, {"vintage":imported})["revision"], rev)
+        self.assertIsNone(q.view(self.root, {"vintage":"2001-01-01T00:00:00Z"})["identity"])
+        self.assertEqual(len(q.load(self.root, rev)[1]["records"]), len(self.data["records"])+1)
+        with self.assertRaises(ValueError):
+            q.view(self.root, {"revision":"../archive"})
+
+    def test_failed_import_retains_previous_version(self):
+        rev = self.submit(self.data)
+        self.data["records"].pop()
+        with patch.object(Path, "replace", side_effect=OSError("介质已满")):
+            with self.assertRaises(OSError):
+                self.submit(self.data)
+        self.assertEqual(q.load(self.root)[0], rev)
+        self.assertFalse((self.root/"local/quality/.import-lock").exists())
+
+    def test_detect_modification(self):
+        rev = self.submit(self.data)
+        q._file(self.root, rev+".json").write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError, "指纹"):
+            q.view(self.root, {})
+
+    def test_invalid_inputs_and_duplicate_keys(self):
+        for text in ('{"schema":1,"schema":2}', '{"schema":1,"records":[]}', "x" * (q.LIMIT+1)):
+            with self.assertRaises(ValueError):
+                self.api("preview", {"demo":False, "dataset_text":text})
+        for kw in (dict(at="2026-06-10T09:00"), dict(day="2026-02-30"), dict(strict=1)):
+            with self.assertRaises(ValueError):
+                q.view(self.root,dict(kw, demo=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

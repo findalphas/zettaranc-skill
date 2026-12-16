@@ -4,7 +4,7 @@
   const basisOptions = [
     ["split","拆股调整"], ["total","总回报复权"], ["qfq","前复权 ‧ 沪深"], ["raw","原始价 ‧ 仅 CSV"]
   ];
-  const market = {US:"美国",HK:"香港",CN:"沪深"};
+  const market = {US:"美国",HK:"香港",CN:"沪深",KR:"韩国"};
   const labels = ["代码","基准","行业代码","类型","行业名称"];
   const keys = ["symbol","benchmark","sector","kind","label"];
   const div = (cls, ...children) => h("div",{class:cls}, ...children);
@@ -200,7 +200,7 @@
     return panel(pool?"编辑股票池":"新建股票池",div("stack",
       div("grid2",field("股票池名称",name),field("价格口径",basis)),
       field("证券清单",text,"每行一只，可只填代码。完整列顺序为代码、基准、行业代码、类型、行业名称。删除整行即可移除该证券。"),
-      note("同一池使用一个市场，例如 601138.SH、0700.HK 或 DRAM.US 分池录入。类型填 EQUITY 或 ETF。"),
+      note("沪深、香港、美国、韩国分池录入。类型填 EQUITY 或 ETF。韩国代码用六位数字加 .KS 或 .KQ，须填同市场基准，仅使用本地 CSV。"),
       div("row",file,note("支持 TXT、CSV 或自选配置 JSON。CSV 可含表头 symbol,benchmark,sector,kind,label。")),
       div("row",...controls),entry,result));
   }

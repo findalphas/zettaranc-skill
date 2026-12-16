@@ -1,0 +1,87 @@
+.quality .dq-query {
+  display:grid;
+  grid-template-columns:minmax(158px,1.25fr) minmax(152px,.8fr) minmax(238px,1.1fr) auto;
+  align-items:end;
+  gap:12px;
+}
+.quality .dq-query button {min-height:39px}
+.quality .dq-vintage {align-items:end;border-top:1px solid var(--line);padding-top:14px}
+.quality .dq-overview {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:18px 20px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-left:4px solid var(--accent);
+  border-radius:12px;
+}
+.quality .dq-identity {min-width:0}
+.quality .dq-identity h2 {font-size:21px;letter-spacing:.01em}
+.quality .dq-identity .sub {margin-top:4px}
+.quality .dq-facts {
+  display:flex;
+  flex-wrap:wrap;
+  column-gap:20px;
+  row-gap:9px;
+  font-size:14px;
+}
+.quality .dq-facts>div {min-width:0}
+.quality .dq-facts strong {display:block;margin-top:3px}
+.quality .dq-track {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  white-space:nowrap;
+  font-weight:600;
+}
+.quality .dq-track progress {
+  display:block;
+  width:clamp(78px,8vw,145px);
+  height:9px;
+  border:0;
+  border-radius:4px;
+  background:#e2edeb;
+  accent-color:var(--accent);
+}
+.quality progress::-webkit-progress-bar {background:#e2edeb;border-radius:4px}
+.quality progress::-webkit-progress-value {background:var(--accent);border-radius:4px}
+.quality progress::-moz-progress-bar {background:var(--accent);border-radius:4px}
+.quality .dq-detail {min-width:78px}
+.quality summary {color:var(--accent);font-weight:600}
+.quality .note summary {color:inherit}
+.quality .note ul {max-height:220px;overflow:auto;margin-top:7px}
+.quality .dq-detail>.stack {margin-top:7px;gap:6px;min-width:160px;max-height:230px;overflow:auto}
+.quality .dq-detail .row {gap:7px;align-items:baseline}
+.quality .dq-none {border:1px dashed var(--line);border-radius:8px;padding:15px;color:var(--muted);font-size:13px}
+.quality .dq-time {min-width:85px}
+.quality .panel-body table td {vertical-align:middle}
+.quality .tablewrap {max-height:520px}
+.quality .tablewrap:focus-visible {outline-offset:-3px}
+.quality .panel-body th {position:sticky;top:0}
+.quality .panel-body td:first-child {overflow-wrap:anywhere}
+.quality input[type=file] {width:23rem;max-width:100%}
+.quality .tablewrap td .sub {margin-top:3px}
+.quality .panel-head>.row {min-width:0}
+.quality .panel-head .tag {white-space:normal}
+@media (max-width:810px) {
+  .quality .dq-query {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quality .dq-query button {min-height:40px}
+  .quality .dq-overview {padding:14px}
+  .quality .dq-facts {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);width:100%;gap:10px}
+  .quality .grid2 table {min-width:0}
+  .quality .grid2 td:first-child {padding-left:8px}
+  .quality .dq-track {flex-wrap:wrap;gap:5px}
+  .quality .dq-track progress {width:85px}
+}
+@media (max-width:590px) {
+  .quality .dq-query {grid-template-columns:minmax(0,1fr)}
+  .quality .dq-overview {gap:11px}
+  .quality .dq-query input {font-size:16px}
+  .quality .dq-facts strong {font-size:13px}
+  .quality .tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quality .tabs button {min-height:38px;padding-inline:7px}
+  .quality .panel-head>.row {width:100%}
+}

@@ -102,7 +102,7 @@ def _preview(data):
         except ValueError as exc:
             raise ValueError(f"第 {index} 行 · {exc}") from exc
     check(0 < len(normalized) <= MAX_ROWS, f"请填写 1 至 {MAX_ROWS} 只证券")
-    check(len(regions)==1, "一个池只使用一种市场日历，请将沪深、香港、美国拆开保存")
+    check(len(regions)==1, "一个池只使用一种市场日历，请将沪深、香港、美国、韩国拆开保存")
     region = regions.pop()
     check(basis != "qfq" or region == "CN", "前复权行情仅支持沪深")
     return dict(name=name,basis=basis,market=region,rows=list(normalized.values()),
@@ -304,6 +304,7 @@ def generate(root,pool_id,day,out,mode,portfolio_id=""):
     check(mode in ("csv","cache","live"),"行情来源无效")
     check(str(date.fromisoformat(day))==day,"请输入 YYYY-MM-DD 交易日")
     state = _get(root,pool_id)
+    check(state["market"]!="KR" or mode=="csv", "韩国行情仅支持已导入的 CSV")
     rows = state["rows"]
     workflow.destination(out,day)
     when = available(state["market"],date.fromisoformat(day))

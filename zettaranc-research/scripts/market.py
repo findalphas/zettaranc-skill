@@ -50,6 +50,8 @@ def parser():
 def universe(args):
     target, region, _ = identity(args.symbol)
     default = MARKETS[region][2]
+    if region == "KR" and not args.benchmark:
+        raise ValueError("韩国股票池须明确提供同市场基准及本地 CSV")
     if default == target:
         default = {"CN":"510500.SH","HK":"2828.HK","US":"VTI.US"}[region]
     roles = dict(stock=target, market=identity(args.benchmark or default)[0])
@@ -61,6 +63,8 @@ def universe(args):
 
 
 def get_bundle(args, roles, end, at):
+    if identity(roles["stock"])[1] == "KR":
+        raise ValueError("韩国行情仅支持本地 CSV，请在工作台股票池导入或使用 manifest 复盘")
     use_qfq = args.basis == "qfq"
     provider = "腾讯行情" if use_qfq else "Yahoo Finance"
     folder = args.cache/(("qfq_" if use_qfq else "")+"_".join(roles.values()))

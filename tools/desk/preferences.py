@@ -15,10 +15,11 @@ from . import archive, pools
 
 
 def calendar(region, when):
-    check(region in ("CN","HK","US"),"市场不受支持")
+    check(region in trading_calendar.MARKETS,"市场不受支持")
     d=date.fromisoformat(archive.day(when))
-    instant=available(region,d)
-    return dict(day=when,session=trading_calendar.session(region,d),
+    session=trading_calendar.session(region,d)
+    instant=None if session=="unverified" else available(region,d)
+    return dict(day=when,session=session,
                 ready=instant.astimezone(archive.BEIJING).strftime("%Y-%m-%d %H:%M") if instant else None)
 
 
@@ -49,6 +50,7 @@ class Preferences:
         selected=next((p for p in pools.handle("pool.list",dict(demo=False),self.root)["pools"]
                        if p["id"]==cfg["pool"]),None)
         check(selected, "请先选择已保存的股票池。")
+        check(selected["market"] != "KR" or cfg["mode"]=="csv", "韩国仅使用已导入的 CSV。")
         check(cfg["mode"]=="csv" or selected["basis"]!="raw","原始价股票池仅支持 CSV。")
         job=dict(name=selected["name"],market=selected["market"],task="close",
                  time=cfg["time"],live=cfg["mode"]=="live")

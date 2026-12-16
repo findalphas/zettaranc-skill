@@ -11,9 +11,9 @@ import tempfile
 
 sys.dont_write_bytecode = True
 from engine import PROFILES, indicators, load_bars, pct, signals
-from quotes import identity, instant, localday, MARKETS
+from quotes import available, identity, instant, localday, MARKETS
 
-VERSION = "2.3.1"
+VERSION = "2.3.2"
 BOOK_VERSION = "1.4.0"  # 延续 V1.4 的案例存储与默认形态口径
 SCALE = {"r5":5, "r20":12, "bias":6, "dd":8, "j":30, "ratio":.7}
 BASES = ("total","split","qfq","raw")
@@ -78,6 +78,13 @@ def load_series(entry,root):
                 observed_at=instant(meta["observed_at"]).isoformat(),
                 delisted=iso(entry["delisted"]) if entry.get("delisted") else None)
     bars = {k:load_bars(p,date.max) for k,p in paths.items()}
+    if region == "KR":
+        check(not audit and meta["basis"] != "qfq", "韩国仅支持自备 CSV，不使用腾讯前复权")
+        observed = instant(meta["observed_at"])
+        for d in sorted({r["date"] for seq in bars.values() for r in seq}):
+            ready = available(region, date.fromisoformat(d))
+            check(ready, "韩国行情包含非交易日 " + d)
+            check(observed >= ready, "韩国快照采集早于日线可见时间 " + d)
     rows = bars["stock"]
     check(len(rows)>=91,meta["id"]+" 少于 91 根日线")
     check(max(x[-1]["date"] for x in bars.values() if x)<=str(localday(region,instant(meta["observed_at"]))),

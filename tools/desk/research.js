@@ -95,7 +95,7 @@
 
   function addEntry(target,day) {
     const kinds=select(Object.entries(ledgerNames),"deposit");
-    const currency=select(["USD","CNY","HKD"].map(s=>[s,s]),"USD");
+    const currency=select(["USD","CNY","HKD","KRW"].map(s=>[s,s]),"USD");
     const controls={date:input(day,{type:"date"}),type:kinds,currency,
       book:select(Object.entries(books),"core"),basis:select([["raw","原价"],["split","拆股调整"]],"raw")};
     const labels={date:"日期",type:"类型",currency:"币种",id:"唯一编号",amount:"金额",symbol:"证券代码",

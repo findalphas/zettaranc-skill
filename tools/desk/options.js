@@ -6,10 +6,10 @@
   const stack=(...children)=>box("stack",...children);
   const sub=(...children)=>box("sub",...children);
   const note=(...children)=>box("note",...children);
-  const markets={CN:"沪深",HK:"香港",US:"美国"};
+  const markets={CN:"沪深",HK:"香港",US:"美国",KR:"韩国"};
   const sources={csv:"导入的 CSV",cache:"本地行情缓存",live:"联网采集行情"};
   const sessions={regular:"正常交易",short:"半日市",weekend:"周末",closed:"节假日休市",
-                  exceptional:"临时休市",unverified:"休市表待核"};
+                  exceptional:"临时休市",unverified:"休市表待核",late_open:"延后开盘",late_close:"开收盘均延后"};
   const status={early:"等待窗口",due:"执行窗口内",missed:"已过窗口",rest:"休市跳过",
                 calendar_unknown:"缺少休市表"};
   const stamp=s=>s.replace("T"," ").slice(0,16);
@@ -42,7 +42,7 @@
     return panel("交易日历",stack(row(field("交易所当地日期",day),btn("查询日历",check,"primary")),
       board,h("details",{},h("summary",{},"核查日历版本与补表"),
         sub("当前版本 "+info.version+" · SHA-256 "+info.sha256),
-        sub("补充年度或临时休市请按项目 docs/trading-calendar.md 操作，重新启动后再核对。"))),
+        sub("韩国行情只使用本地 CSV。补充年度或临时休市请按项目 docs/trading-calendar.md 操作，重新启动后再核对。"))),
       tag("V"+info.version));
   }
 
@@ -86,6 +86,9 @@
     }
     function reset() {
       revision++;
+      const csvOnly=selected()?.market==="KR"||selected()?.basis==="raw";
+      for (const option of mode.options) option.disabled=csvOnly&&option.value!=="csv";
+      if (csvOnly) mode.value="csv";
       preview.replaceChildren();
       saved.replaceChildren("修改后请保存偏好，或重新预览并启用。");
       scope.replaceChildren(mode.value==="live"?

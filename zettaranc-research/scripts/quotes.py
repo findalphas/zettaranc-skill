@@ -13,6 +13,7 @@ UTC = timezone.utc
 DAY = timedelta(days=1)
 MARKETS = {"CN": ("Asia/Shanghai", "CNY", "510300.SH"),
            "HK": ("Asia/Hong_Kong", "HKD", "2800.HK"),
+           "KR": ("Asia/Seoul", "KRW", None),
            "US": ("America/New_York", "USD", "SPY.US")}
 
 
@@ -33,11 +34,13 @@ def identity(code):
     if re.fullmatch(r"\d{1,5}\.HK", name):
         ticker = f"{int(name[:-3]):04d}.HK"
         return ticker, "HK", ticker
+    if re.fullmatch(r"[0-9]{6}\.(KS|KQ)", name):
+        return name, "KR", name
     base = name[:-3] if name.endswith(".US") else name
     if re.fullmatch(r"[A-Z][A-Z0-9]{0,7}([.-][A-Z])?", base):
         base = base.replace(".", "-")
         return base+".US", "US", base
-    raise ValueError("代码格式应为 601138.SH、300750.SZ、0700.HK 或 DRAM.US")
+    raise ValueError("代码格式应为 601138.SH、300750.SZ、0700.HK、DRAM.US 或六位数字加 .KS、.KQ")
 
 
 def instant(text):
@@ -48,6 +51,8 @@ def instant(text):
 
 
 def zone(region, day):
+    if region == "KR":
+        return timezone(timedelta(hours=9))
     if region != "US":
         return timezone(timedelta(hours=8))
     if day.year < 2007:
@@ -67,6 +72,14 @@ def localday(region, dt):
 
 def available(region, day):
     status = trading_calendar.session(region, day)
+    if region == "KR":
+        if status == "unverified":
+            raise trading_calendar.MissingCalendar(trading_calendar.warning(region, day, day))
+        if status in ("regular", "late_open", "late_close"):
+            # 常规 15:30 KST 收盘，保留 30 分钟等待数据。考试日收盘也推迟。
+            return datetime(day.year, day.month, day.day, 17 if status == "late_close" else 16,
+                            tzinfo=zone(region, day)).astimezone(UTC)
+        return None
     if status in ("weekend", "closed", "exceptional"):
         return None
     short = status == "short"
@@ -171,6 +184,8 @@ def tencent(code, start, end):
 
 def download(code, start, end):
     _, region, ticker = identity(code)
+    if region == "KR":
+        raise ValueError("韩国行情仅支持自备 CSV，未启用联网采集")
     def midnight(d):
         return int(datetime.combine(d, datetime.min.time(), tzinfo=zone(region,d)).timestamp())
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"

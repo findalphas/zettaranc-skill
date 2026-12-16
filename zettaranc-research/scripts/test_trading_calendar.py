@@ -31,7 +31,7 @@ class CalendarTests(unittest.TestCase):
     def test_coverage_and_legacy(self):
         info = cal.identity()
         self.assertEqual(info["years"], {"CN": [2025, 2026], "HK": [2025, 2026, 2027],
-                                         "US": [2025, 2026, 2027, 2028]})
+                                         "US": [2025, 2026, 2027, 2028], "KR": [2026]})
         self.assertRegex(info["sha256"], "^[a-f0-9]{64}$")
         info["years"]["US"].clear()
         self.assertTrue(cal.covered("US", 2027))

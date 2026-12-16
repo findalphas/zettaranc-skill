@@ -1,0 +1,364 @@
+"""离线数据质量。按生效日期、首次可用时刻和可选的本机采集时刻重建截面。"""
+from collections import defaultdict
+from copy import deepcopy
+from datetime import date, datetime
+from decimal import Decimal
+import math
+import re
+import unicodedata
+
+import quotes
+
+
+MARKETS = {k: v[:2] for k, v in quotes.MARKETS.items()}
+COMMON = {"kind", "id", "date", "known", "source"}
+OPTIONAL = {"reason", "collected", "license"}
+FIELDS = {
+    "identity": "symbol market currency name aliases state asset",
+    "bar": "close adjusted status",
+    "action": "action value",
+    "financial": "metric value currency",
+    "calendar": "market open close timezone",
+    "holding": "members",
+    "flow": "subscription redemption currency",
+}
+STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}"
+                   r"(?::[0-9]{2}(?:\.[0-9]{1,6})?)?(?:Z|[+-](?:0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)")
+
+
+def _check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _string(s, label, length=128):
+    _check(isinstance(s, str) and 0 < len(s) <= length and s == s.strip()
+           and not re.search(r"[\x00-\x1f\x7f\ud800-\udfff]", s), label + "为空、超长或含非法字符")
+    return s
+
+
+def _id(s):
+    _check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", _string(s, "证券 ID")), "证券 ID 格式错误")
+
+
+def _day(value):
+    _check(isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value),
+           "日期须为 YYYY-MM-DD")
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError("无效的日历日期") from exc
+
+
+def _instant(value):
+    _check(isinstance(value, str) and STAMP.fullmatch(value), "时刻须为带时区的 ISO 时间")
+    # 兼容 Python 3.9 对小数秒长度与 UTC 后缀的要求。
+    value = re.sub(r"\.([0-9]+)", lambda m: "." + m[1].ljust(6, "0"), value)
+    try:
+        return quotes.instant(value)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("无效的时刻或时区") from exc
+
+
+def _number(x, label, *, positive=False, nonnegative=False):
+    _check(type(x) in (int, float) and -1e100 < x < 1e100 and math.isfinite(x), label + "须为有限数值")
+    if positive:
+        _check(x > 0, label + "须大于零")
+    if nonnegative:
+        _check(x >= 0, label + "不能为负")
+
+
+def _norm(text):
+    return unicodedata.normalize("NFKC", text).strip().casefold()
+
+
+def _symbol(symbol):
+    return quotes.identity(symbol)[:2]
+
+
+def _identity(row):
+    region = row["market"]
+    _check(isinstance(region, str) and region in MARKETS, "不支持此市场")
+    _check(_symbol(_string(row["symbol"], "证券代码"))[1] == region, "证券代码与市场不符")
+    _check(row["currency"] == MARKETS[region][1], "证券币种与市场不符")
+    _check(row["asset"] in ("stock", "etf"), "证券类别无效")
+    _check(row["state"] in ("listed", "delisted"), "上市状态无效")
+    _string(row["name"], "证券名称")
+    aliases = row["aliases"]
+    _check(isinstance(aliases, list) and len(aliases) <= 100, "别名须为列表，最多 100 项")
+    _check(len({_norm(_string(a, "证券别名")) for a in aliases}) == len(aliases), "证券别名重复")
+
+
+def _bar(row):
+    status = row["status"]
+    _check(status in ("trading", "suspended", "missing"), "报价状态无效")
+    if status == "trading":
+        _number(row["close"], "原始收盘价", positive=True)
+        if row["adjusted"] is not None:
+            _number(row["adjusted"], "复权收盘价", positive=True)
+        else:
+            _check("reason" in row, "缺复权价须说明原因")
+        for name in ("open", "high", "low"):
+            if name in row:
+                _number(row[name], name, positive=True)
+        bounds = [row["close"], row.get("open", row["close"])]
+        _check(row.get("low", min(bounds)) <= min(bounds)
+               and row.get("high", max(bounds)) >= max(bounds), "原始高低价与开收盘价不符")
+    else:
+        _check("reason" in row, "停牌或缺报价须说明原因")
+        _check(all(row.get(k) is None for k in ("close", "adjusted", "open", "high", "low"))
+               and row.get("volume") in (None, 0), "停牌或缺报价不得填价格或虚构成交量")
+    if "volume" in row and (status == "trading" or row["volume"] is not None):
+        _number(row["volume"], "成交量", nonnegative=True)
+
+
+def _holding(row):
+    members = row["members"]
+    _check(isinstance(members, list) and (members or "reason" in row), "成分须为列表，空表须说明原因")
+    seen, weight = set(), Decimal(0)
+    for member in members:
+        _check(isinstance(member, dict) and set(member) == {"id", "weight"}, "成分字段错误")
+        _id(member["id"])
+        _check(member["id"] not in seen, "同一成分表中证券 ID 重复")
+        seen.add(member["id"])
+        _number(member["weight"], "成分权重", nonnegative=True)
+        weight += Decimal(str(member["weight"]))
+    _check(weight <= 1, "成分权重之和不能超过 1，请使用小数比例")
+
+
+def _calendar(row):
+    market, closing = row["market"], row["close"]
+    _check(market == row["id"] and market in MARKETS, "日历 ID 与市场不符")
+    _check(row["timezone"] == MARKETS[market][0], "日历时区与市场不符")
+    _check(type(row["open"]) is bool, "开市状态须为布尔值")
+    if row["open"]:
+        _check(isinstance(closing, str) and re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", closing),
+               "收市时刻须为交易所当地时间 HH:MM")
+    else:
+        _check(closing in (None, ""), "休市日不应指定收市时刻")
+
+
+def _validate_row(row):
+    _check(isinstance(row, dict) and COMMON <= row.keys(), "缺少编号、日期、时刻、来源或类型")
+    kind = _string(row["kind"], "记录类型")
+    _check(kind in FIELDS, "未知记录类型")
+    required = COMMON | set(FIELDS[kind].split())
+    allowed = required | OPTIONAL
+    if kind == "bar":
+        allowed.update(("open", "high", "low", "volume"))
+    _check(required <= row.keys() <= allowed, kind + " 字段缺失或存在未识别字段")
+    _id(row["id"])
+    _day(row["date"])
+    known = _instant(row["known"])
+    _string(row["source"], "资料来源", 1024)
+    if "collected" in row:
+        _check(_instant(row["collected"]) >= known, "采集时刻不能早于首次可用时刻")
+    for key in ("reason", "license"):
+        if key in row:
+            _string(row[key], key, 512)
+    if kind == "identity":
+        _identity(row)
+    elif kind == "bar":
+        _bar(row)
+    elif kind == "calendar":
+        _calendar(row)
+    elif kind == "holding":
+        _holding(row)
+    elif kind == "action":
+        _check(row["action"] in ("split", "dividend"), "公司行动须为拆并股或分红")
+        _number(row["value"], "公司行动数值", positive=True)
+    else:
+        _check(re.fullmatch(r"[A-Z]{3}", _string(row["currency"], "币种")), "请使用三位大写币种代码")
+        if kind == "financial":
+            _string(row["metric"], "财务指标")
+        for key in (("value",) if kind == "financial" else ("subscription", "redemption")):
+            if row[key] is None:
+                _check("reason" in row, "数值缺失须说明原因")
+            else:
+                _number(row[key], key, nonnegative=kind == "flow")
+    return known
+
+
+def _key(row):
+    return row["kind"], row["id"], row["date"], _norm(row.get("metric", row.get("action", "")))
+
+
+def validate(dataset):
+    """只验证原始行。相同自然键以 UTC 时刻区分修订，不依赖导入顺序。"""
+    _check(isinstance(dataset, dict) and set(dataset) == {"schema", "records"}
+           and type(dataset["schema"]) is int and dataset["schema"] == 1
+           and isinstance(dataset["records"], list), "数据集须为 schema=1 和 records 数组")
+    observed, identities = set(), {}
+    for i, row in enumerate(dataset["records"], 1):
+        try:
+            known = _validate_row(row)
+            key = (_key(row), known)
+            _check(key not in observed, "同一记录的可用时刻重复或冲突")
+            observed.add(key)
+            if row["kind"] == "identity":
+                info = (row["market"], row["asset"])
+                _check(identities.setdefault(row["id"], info) == info, "同一证券 ID 不得跨市场或变更品种")
+        except ValueError as exc:
+            raise ValueError(f"第 {i} 条 · {exc}") from exc
+    for i, row in enumerate(dataset["records"], 1):
+        if row["kind"] == "calendar":
+            continue
+        if row["id"] not in identities:
+            continue  # 分批导入时允许缺身份，按截点在诊断中揭示。
+        market, asset = identities[row["id"]]
+        if row["kind"] in ("holding", "flow"):
+            _check(asset == "etf", f"第 {i} 条 · 只有 ETF 可登记成分与申赎")
+        if row["kind"] == "flow":
+            _check(row["currency"] == MARKETS[market][1], f"第 {i} 条 · 申赎币种与基金币种不符")
+        if row["kind"] == "bar" and row["status"] == "trading":
+            day = _day(row["date"])
+            zone = quotes.zone(market, day)
+            _check(_instant(row["known"]) >= datetime.combine(day, datetime.min.time(), zone),
+                   f"第 {i} 条 · 行情可用时刻早于当地交易日")
+    return dataset
+
+
+def _latest(view, kind):
+    # records 已按生效日期排序，因此只取每个 ID 最后一项。
+    return {r["id"]: r for r in view["records"] if r["kind"] == kind}
+
+
+def _issues(view):
+    identities = _latest(view, "identity")
+    sessions = {(r["market"], r["date"]): r for r in view["records"] if r["kind"] == "calendar"}
+    seen, active, gaps = {}, {}, defaultdict(list)
+    for item in identities.values():
+        if item["state"] == "delisted":
+            yield item["id"] + " 已退市，历史记录仅供复核"
+        else:
+            key = _symbol(item["symbol"])[0]
+            if key in active:
+                yield key + " 对应多个在市证券 ID，请核实"
+            active[key] = item["id"]
+    for row in view["records"]:
+        uid, kind, day = row["id"], row["kind"], row["date"]
+        if row.get("reason"):
+            yield f"{uid} {day} · {row['reason']}"
+        if kind == "calendar":
+            continue
+        if kind == "identity":
+            seen[uid] = row
+            continue
+        identity = seen.get(uid)
+        if not identity:
+            yield f"{uid} {day} 缺当时可用的证券身份"
+            continue
+        if kind == "financial" and row["currency"] != identity["currency"]:
+            yield f"{uid} {day} 财报与证券币种不同，未换算"
+        if kind != "bar" or row["status"] != "trading":
+            continue
+        if identity["state"] == "delisted":
+            yield f"{uid} {day} 退市状态与成交报价冲突"
+        market = identity["market"]
+        session = sessions.get((market, day))
+        if not session:
+            gaps[market].append(day)
+        elif not session["open"]:
+            yield f"{uid} {day} 休市记录与成交报价冲突"
+        else:
+            local_day = _day(day)
+            zone = quotes.zone(market, local_day)
+            closing = datetime.fromisoformat(day + "T" + session["close"]).replace(tzinfo=zone)
+            if _instant(row["known"]) < closing:
+                yield f"{uid} {day} 收盘报价时间早于可见日历收市时刻，须核实"
+    for market, days in gaps.items():
+        yield f"{market} 缺 {len(set(days))} 个报价日的可见交易日历，最早 {min(days)}"
+
+
+def snapshot(dataset, day, at, strict=False):
+    """截至交易日且当时已知的每个自然键一条。严格模式另要求当时已采集。"""
+    validate(dataset)
+    if type(day) is date:
+        day = day.isoformat()
+    _day(day)
+    if isinstance(at, datetime):
+        at = at.isoformat()
+    limit = _instant(at)
+    _check(type(strict) is bool, "严格模式须为布尔值")
+    versions, history = {}, []
+    visible = [r for r in dataset["records"] if r["date"] <= day and _instant(r["known"]) <= limit
+               and (not strict or ("collected" in r and _instant(r["collected"]) <= limit))]
+    for source in sorted(visible, key=lambda r: (_instant(r["known"]), _key(r))):
+        key = _key(source)
+        previous = versions.get(key)
+        row = dict(deepcopy(source), sha256=quotes.digest(source),
+                   version=previous["version"] + 1 if previous else 1,
+                   first_known=previous["first_known"] if previous else source["known"],
+                   previous_known=previous["known"] if previous else None)
+        versions[key] = row
+        history.append(row)
+    records = sorted(versions.values(), key=lambda r: (r["date"], r["kind"] != "identity",
+                                                      _instant(r["known"]), _key(r)))
+    view = dict(records=records, history=history)
+    view["issues"] = list(dict.fromkeys(_issues(view)))
+    if not records:
+        view["issues"].append("该截点没有可见且已采集的记录" if strict else "该截点没有可见记录")
+    return view
+
+
+def resolve(view, query):
+    """稳定 ID 精确匹配优先。只使用截点可见的当前身份和明确列出的别名。"""
+    rows = _latest(view, "identity")
+    _check(isinstance(query, str) and query.strip(), "请输入证券 ID、代码、名称或别名")
+    query = query.strip()
+    if query in rows:
+        return rows[query]
+    try:
+        ticker = _symbol(query)[0]
+    except ValueError:
+        ticker = None
+    needle = _norm(query)
+    matches = [r for r in rows.values()
+               if ticker == _symbol(r["symbol"])[0]
+               or needle in {_norm(s) for s in [r["name"], r["id"], *r["aliases"]]}]
+    _check(matches, "截点内找不到该证券身份")
+    _check(len(matches) == 1, "匹配到多个证券，请改用稳定证券 ID")
+    return matches[0]
+
+
+def lookthrough(view, uid):
+    """仅使用每只基金在截点可见的最后一份整表。未识别或未披露部分保留空缺。"""
+    identities, holdings = _latest(view, "identity"), _latest(view, "holding")
+    weights, issues, cycles = defaultdict(Decimal), {}, set()
+    visits = 0
+
+    def add(key, fraction, path):
+        nonlocal visits
+        if not fraction:
+            return
+        item = identities.get(key)
+        visits += 1
+        if visits > 100000 or len(path) > 40:
+            issues["穿透层级或分支过多，未展开部分按未覆盖处理"] = None
+        elif key in path:
+            if key not in cycles:
+                issues["成分循环 " + " → ".join((*path, key))] = None
+                cycles.add(key)
+        elif item is None:
+            issues[key + " 缺当时可见的证券身份"] = None
+        elif item["state"] == "delisted":
+            issues[key + " 已退市，列为未覆盖"] = None
+        elif item["asset"] == "stock":
+            weights[key] += fraction
+        elif key not in holdings or not holdings[key]["members"]:
+            issues[key + " 缺当时可见的成分表"] = None
+        else:
+            total = Decimal(0)
+            for member in holdings[key]["members"]:
+                share = Decimal(str(member["weight"]))
+                total += share
+                add(member["id"], fraction * share, (*path, key))
+                if visits > 100000:
+                    return
+            if total < 1:
+                issues[key + " 权重未满 100%，未披露部分不摊回其他成分"] = None
+
+    add(uid, Decimal(1), ())
+    covered = sum(weights.values(), Decimal(0))
+    return dict(weights={k: float(v) for k, v in sorted(weights.items())},
+                uncovered=float(max(Decimal(0), 1-covered)), issues=list(issues))

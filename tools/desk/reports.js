@@ -61,8 +61,9 @@
     function reset(){
       const p=selected();
       mode.replaceChildren(h("option",{value:"csv"},"本地 CSV"));
-      if(p.basis!=="raw")mode.append(h("option",{value:"cache"},"已有缓存"),h("option",{value:"live"},"联网收盘行情"));
-      if(p.basis!=="raw"&&config.mode!=="live")mode.value=config.mode;
+      const csvOnly=p.basis==="raw"||p.market==="KR";
+      if(!csvOnly)mode.append(h("option",{value:"cache"},"已有缓存"),h("option",{value:"live"},"联网收盘行情"));
+      if(!csvOnly&&config.mode!=="live")mode.value=config.mode;
       date.value=p.latest||ctx.today;dates();source();
     }
     pool.onchange=reset;mode.onchange=source;date.onchange=dates;reset();
