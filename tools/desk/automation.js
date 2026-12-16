@@ -2,10 +2,10 @@
   "use strict";
   const {register,api,h,btn,field,select,input,panel,tag,toast,confirm,go,icon,row,
     div,stack,plain,switchMode} = window.Desk;
-  const kinds={close:"收盘复盘",knowledge:"知识检查",update:"资料更新",backup:"本机备份"};
+  const kinds={close:"收盘复盘",knowledge:"知识检查",update:"资料更新",backup:"运行数据备份",vault:"原始资料备份"};
   const modes={csv:"导入的 CSV",cache:"本地行情缓存",live:"联网获取行情"};
   const markets={CN:"沪深",HK:"香港",US:"美国",KR:"韩国"};
-  const glyphs={close:"reports",knowledge:"knowledge",update:"refresh",backup:"down"};
+  const glyphs={close:"reports",knowledge:"knowledge",update:"refresh",backup:"down",vault:"down"};
   const states={
     running:["执行中","info"],success:["已完成","good"],retry:["等待重试","warn"],
     failed:["执行失败","bad"],blocked:["条件不符","bad"],missed:["已过窗口","warn"],
@@ -31,7 +31,8 @@
   function effects(job) {
     if(job.kind==="knowledge") return "联网检查已配置的公开知识来源，仅保留待核结果。";
     if(job.kind==="update") return "扫描本机 local/automation/inbox 来稿，生成待核差异，不自动采纳。";
-    if(job.kind==="backup") return "复制本机资料并校验。备份未加密，可能含持仓和私人笔记，请保管好备份目录。";
+    if(job.kind==="backup") return "复制并校验 local 运行数据。备份未加密，可能含持仓和私人笔记。保存在 local 以外的原始资料需另行备份。";
+    if(job.kind==="vault") return "单独备份原始资料库，与 local 运行数据分开。副本未加密，执行时校验完整性，同一版本不重复复制。更换任一目录须重新确认。";
     return job.mode==="live" ? "执行时向行情源请求标的、基准与行业代码，生成本地复盘。":
       "只读"+modes[job.mode]+"并生成本地复盘。缺少行情时不自动联网补齐。";
   }

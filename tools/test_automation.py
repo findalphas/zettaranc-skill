@@ -89,7 +89,10 @@ class BoardTests(unittest.TestCase):
 
     def test_demo_and_preview_do_not_write(self):
         start = list(self.root.rglob("*"))
-        self.assertEqual(len(self.call("list",demo=True)["jobs"]),4)
+        jobs = self.call("list",demo=True)["jobs"]
+        self.assertEqual([item["job"]["kind"] for item in jobs],list(a.engine.KINDS))
+        self.assertFalse(any(item["job"]["active"] for item in jobs))
+        self.assertIn("未加密", "".join(jobs[-1]["warnings"]))
         self.call("preview",job=example())
         self.assertFalse(a.tick(self.root,self.now))
         self.assertEqual(list(self.root.rglob("*")),start)
@@ -191,7 +194,16 @@ class BoardTests(unittest.TestCase):
     def test_cli_read_only_demo(self):
         out = subprocess.check_output([sys.executable, "-I", "-B", "-X", "utf8",
                                        str(ROOT/"tools/automation.py"),"list","--demo"])
-        self.assertEqual(len(json.loads(out)["jobs"]),4)
+        self.assertEqual([item["label"] for item in json.loads(out)["jobs"]][-2:],
+                         ["运行数据备份","原始资料备份"])
+
+    def test_cli_vault_demo(self):
+        out = subprocess.check_output([sys.executable, "-I", "-B", "-X", "utf8",
+                                       str(ROOT/"tools/automation.py"), "preview", "--demo",
+                                       "--kind", "vault", "--time", "22:00"])
+        plan = json.loads(out)
+        self.assertEqual((plan["job"]["kind"],plan["job"]["active"],plan["network"]),("vault",False,[]))
+        self.assertIn("模拟",plan["target"])
 
 
 if __name__ == "__main__":

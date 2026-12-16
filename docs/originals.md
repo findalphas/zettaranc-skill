@@ -26,7 +26,7 @@
 
 工作台和知识图谱配图都在 [预览图库](previews.md)。文章的 2,768 处附图引用以 2,457 个图片编号关联本机图档。图片中可能含二维码、联络信息和第三方账户，公开仓库只含编号。已有本机图档时，双击根目录的 **OpenSourceImages.cmd**，按来源号或图片编号查找。仅下载公开仓库不会得到这些图片。
 
-使用 **BackupLocal.cmd** 备份 `local`，同时保留 `local/source-media/` 和 `local/source-archive/`。在另一台机器恢复后重新打开图档。请妥善保管本机快照，勿公开分享或直接运行其中的网页和脚本。删除 `local` 前先验证备份。公开 Markdown 原文随项目保存，不依赖 `local`。
+旧版 `local/source-media/` 和 `local/source-archive/` 可双击 **MigrateArchive.cmd** 迁往[独立原始资料库](source-archive.md)。之后用 **BackupArchive.cmd** 备份原件，**BackupLocal.cmd** 单独备份运行资料。请妥善保管本机快照，勿公开分享或直接运行其中的网页和脚本。公开 Markdown 原文随项目保存，不依赖 `local` 或外部库。
 
 公开版按提供者确认的权限保留资料署名、原有权利声明及来源。提取过程中统一换行和排版，省略外链、分享密钥、本机路径与私人联络信息。附图不做 OCR。详见[归属与许可](../zettaranc-research/references/upstream-license.md)。
 

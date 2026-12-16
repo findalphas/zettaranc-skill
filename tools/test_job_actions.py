@@ -1,4 +1,4 @@
-"""四种自动任务的离线回归。所有模拟网络和私有数据限制在本次测试进程及临时目录。"""
+"""五种自动任务的离线回归。所有模拟网络和私有数据限制在本次测试进程及临时目录。"""
 from datetime import timedelta
 import json
 import os
@@ -36,6 +36,13 @@ class ActionTests(unittest.TestCase):
         self.local = self.root/"local"
         self.inbox = self.local/"automation/inbox"
         self.config = self.local/"knowledge/sources.json"
+        self.vault = dict(path=str(self.root/"模拟资料"),backup_path=str(self.root/"模拟副本"),
+                          state="ready",message="模拟配置",latest="",files=2,images=1,bytes=42)
+        for key, value in (("status",self.vault),
+                           ("backup",dict(created=True,name="模拟副本",files=2,digest="f"*64))):
+            mock = patch.object(actions.source_archive,key,return_value=value)
+            setattr(self,"vault_"+key,mock.start())
+            self.addCleanup(mock.stop)
         for name in ("socket.getaddrinfo","urllib.request.urlopen"):
             guard = patch(name, side_effect=AssertionError("不得联网"))
             guard.start()
@@ -81,6 +88,7 @@ class ActionTests(unittest.TestCase):
         for mode in ("live","inbox"):
             self.assertEqual(len(knowledge.history(self.local/"knowledge"/mode)),1)
         self.assertTrue(local_backup.latest(self.root))
+        self.vault_backup.assert_called_once_with(self.root,expected_paths=(self.vault["path"],self.vault["backup_path"]))
         self.assertFalse((self.local/"updates").exists())
 
     def test_real_retry_with_safe_log(self):
@@ -258,6 +266,76 @@ class ActionTests(unittest.TestCase):
         bundle = local_backup.latest(self.root)
         self.assertIn("private-info.json",local_backup._checked(bundle))
         self.assertIn(bundle.name,result)
+
+    def test_existing_backup_permission_remains_local_only(self):
+        job = manager.normalize(self.raw("backup"))
+        scope = quotes.digest(["backup","","csv","","private/backups",[],None])
+        job.update(scope=scope,revision="",enabled_at=NOW.isoformat())
+        manager._write(self.root,"plans.json",{job["id"]:job})
+        manager._write(self.root,"approvals.json",{job["id"]:quotes.digest(job)})
+        event, = manager.tick(self.root,NOW)
+        self.assertEqual((event["kind"],event["status"]),("backup","success"))
+        self.assertTrue(local_backup.latest(self.root))
+        self.vault_status.assert_not_called()
+        self.vault_backup.assert_not_called()
+
+    def test_vault_preview_is_read_only_and_requires_ready_archive(self):
+        obj = dict(demo=False,job=self.raw("vault"))
+        plan = manager.handle("automation.preview",obj,self.root,NOW)
+        self.assertEqual((plan["network"],plan["job"]["active"],plan["blocked"]),([],False,""))
+        for key in ("path","backup_path"):
+            self.assertIn(self.vault[key],plan["target"])
+        for term in ("未加密","local","执行时核验完整性","不重复复制"):
+            self.assertIn(term,"".join(plan["warnings"]))
+        for state in ("missing","legacy","invalid"):
+            self.vault["state"] = state
+            self.assertTrue(manager.handle("automation.preview",obj,self.root,NOW)["blocked"])
+        self.vault_status.side_effect = OSError("私有路径")
+        bad = manager.handle("automation.preview",obj,self.root,NOW)
+        self.assertTrue(bad["blocked"])
+        self.assertNotIn("私有路径",str(bad))
+        self.assertFalse(list(self.root.iterdir()))
+        self.assertFalse(manager.tick(self.root,NOW))
+        self.vault_backup.assert_not_called()
+
+    def test_vault_change_either_directory_requires_confirmation(self):
+        obj = dict(demo=False,job=self.raw("vault"))
+        for key in ("path","backup_path"):
+            self.activate("vault")
+            prior = manager.handle("automation.preview",obj,self.root,NOW)
+            self.vault[key] += "-修改"
+            with self.assertRaisesRegex(ValueError,"重新预览"):
+                manager.handle("automation.enable",dict(obj,confirmed=True,token=prior["token"]),self.root,NOW)
+            event, = manager.tick(self.root,NOW)
+            self.assertEqual(event["status"],"blocked")
+            self.assertIn("重新预览",event["message"])
+            self.vault_backup.assert_not_called()
+        self.activate("vault")
+        self.assertEqual(manager.tick(self.root,NOW)[0]["status"],"success")
+        self.vault_backup.assert_called_once_with(self.root,expected_paths=(self.vault["path"],self.vault["backup_path"]))
+
+    def test_vault_new_and_unchanged_versions_do_not_include_local(self):
+        self.activate("vault")
+        self.vault.update(files=3,images=2,bytes=1024)
+        self.vault_backup.return_value.update(files=3)
+        first, = manager.tick(self.root,NOW)
+        self.assertIn("已创建",first["message"])
+        self.assertIn("3 个",first["message"])
+        self.vault.update(latest="模拟副本")
+        self.vault_backup.return_value.update(created=False)
+        second, = manager.tick(self.root,NOW+timedelta(days=1))
+        self.assertIn("未重复复制",second["message"])
+        self.assertFalse((self.root/"private/backups").exists())
+        self.assertNotIn("模拟副本",str(manager.engine.recent(self.root)))
+
+    def test_vault_errors_do_not_expose_paths_or_retry(self):
+        self.activate("vault")
+        self.vault_backup.side_effect = [ValueError("私有路径"),OSError("私有路径")]
+        for day in range(2):
+            event, = manager.tick(self.root,NOW+timedelta(days=day))
+            self.assertEqual((event["status"],event["retry_at"]),("blocked",""))
+        self.assertEqual(self.vault_backup.call_count,2)
+        self.assertNotIn("私有路径",str(manager.engine.recent(self.root)))
 
 
 if __name__=="__main__":

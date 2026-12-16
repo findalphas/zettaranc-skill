@@ -118,6 +118,19 @@ class LoopbackTests(Fixture):
             self.assertEqual(len(json.loads(result[2])["pools"]),count)
         self.assertEqual(self.request("/api/unknown.action",body={"demo":True})[0],400)
 
+    def test_vault_personal_only_and_no_static_route(self):
+        path="/api/vault.status"
+        self.assertEqual(self.request(path,body={"demo":True})[0],400)
+        self.assertEqual(self.request(path,body={"demo":False},headers={"X-Desk-Key":""})[0],403)
+        with patch.object(server.source_archive,"status",return_value={"state":"missing"}) as check:
+            status,_,data=self.request(path,body={"demo":False})
+            self.assertEqual((status,json.loads(data)),(200,{"state":"missing"}))
+            check.assert_called_once_with(self.root)
+        for op in ("open","migrate","restore","backup"):
+            self.assertEqual(self.request("/api/vault."+op,body={"demo":False})[0],400)
+        for url in ("/source-media/index.html","/private/archive.json","/../zettaranc-archive/SHA256SUMS"):
+            self.assertNotEqual(self.request(url)[0],200)
+
     def test_shutdown_requires_confirmation(self):
         path="/api/system.stop"
         self.assertEqual(self.request(path,body={"demo":False})[0],400)

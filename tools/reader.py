@@ -206,6 +206,7 @@ def build(root, local, version):
     对比 6 月 10 日和 11 日的 SIM.US，解释原防线何时失效，给我报告位置。不要联网或下单。</blockquote>
     <h2>查纪要与研究依据</h2>"""
     content += cards([("原文归档","查看原文、资料日期与缺口","docs/originals.md"),
+                      ("独立资料库","迁移原图、校验备份和恢复","docs/source-archive.md"),
                       ("工作台图库","九个页面与窄屏预览","docs/previews.md"),
                       ("查阅指南","按日期与段号核对原意","docs/knowledge-library.md"),
                       ("直播日历","60 份整理稿与 86 份摘要","zettaranc-research/references/calendar.md"),

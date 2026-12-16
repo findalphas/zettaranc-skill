@@ -2,6 +2,8 @@
 
 [使用中心入门](getting-started.md) · [知识更新与回滚](knowledge-updates.md)
 
+**此处备份项目内的 local。** 已迁出的原图和网页快照请用 [BackupArchive.cmd 与 RestoreArchive.cmd](source-archive.md) 单独保管。尚未迁移的老目录仍包含在 local 备份中。自定义资料库路径保存在 `private/archive.json`，换电脑后请重新选择。
+
 ## 双击备份
 
 1. 等待复盘、导入、审核及定时任务结束，关闭正在编辑本地文件的软件。

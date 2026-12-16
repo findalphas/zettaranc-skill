@@ -58,5 +58,6 @@ python -B -X utf8 "$S/analyze.py" "$D/examples/sh601138.csv" --market "$D/exampl
 ## 资料放在哪里
 
 - `zettaranc-research/data/notes/` 存放日期页，段号和文件指纹由[基础清单](../zettaranc-research/data/manifest.csv)管理。`references/` 保存日历、名词、规则与案例。`scripts/` 保存检索、逐日分析与更新程序。
+- 图册和网页快照请按[独立原始资料库指南](source-archive.md)单独保管。旧版用户迁移并校验之前不要清理 local。
 - `local/` 由程序按需创建，Git 默认忽略。双击 `Start.cmd` 可重建阅读页和演示。自选池、个人配置、导入批次、历史快照、案例库和真实报告需另行备份。清空前先关闭相关任务并确认备份能打开。全局技能链接指向仓库内的技能目录，清空 `local/` 不会卸载技能。
 - 想增加新资料时先读[增量更新与撤回](../zettaranc-research/references/updates.md)。`update.py` 默认只预览，写入的批次留在 `local/updates/`。`upstream.py` 需联网，仅检查公开来源变化。不要将个人目录直接提交到公开仓库。

@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 import webbrowser
 
 import quality
+from tools import source_archive
 from . import archive, automation, library, pools, research
 from .preferences import Preferences
 from casebook import VERSION
@@ -56,6 +57,8 @@ class LocalServer(ThreadingHTTPServer):
             threading.Thread(target=self.shutdown,daemon=True).start()
             return dict(closed=True)
         with self.mutex:
+            if action.startswith("vault."):
+                return source_archive.handle(action,obj,self.root)
             if action.startswith("automation."):
                 return automation.handle(action,obj,self.root)
             if action in ("settings.start","settings.preview","settings.stop"):

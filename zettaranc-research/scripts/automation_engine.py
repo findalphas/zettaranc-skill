@@ -24,7 +24,7 @@ class Busy(ValueError):
     """另一个执行或配置写入正在进行。"""
 
 
-KINDS = ("close", "knowledge", "update", "backup")
+KINDS = ("close", "knowledge", "update", "backup", "vault")
 WINDOWS = ("early", "due", "missed", "rest", "calendar_unknown", "blocked")
 FINAL = ("success", "failed", "missed", "rest")
 STORED = (*FINAL, "blocked", "calendar_unknown", "running", "retry")

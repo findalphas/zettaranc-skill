@@ -15,7 +15,7 @@ import trading_calendar
 from . import archive, pools, job_actions
 
 BEIJING = archive.BEIJING
-KINDS = {"close":"收盘复盘", "knowledge":"知识检查", "update":"资料更新", "backup":"本机备份"}
+KINDS = job_actions.LABELS
 DAY = timedelta(days=1)
 DEMO_POOL = "0123456789abcdef"
 
@@ -153,11 +153,15 @@ def schedule(job, market, now, blocked="", lookup=None):
 def _demo(job):
     kind = job["kind"]
     targets = dict(close="local/workbench/", knowledge="local/knowledge/",
-                   update="local/automation/inbox/", backup="private/backups/")
+                   update="local/automation/inbox/", backup="private/backups/",
+                   vault="模拟原始资料库 → 模拟原始资料备份目录")
+    warnings = ["演示预览，不联网、不启动任务。"]
+    if kind == "vault":
+        warnings.append(job_actions.VAULT_NOTICE)
     return dict(label=KINDS[kind]+(" · 模拟美股" if kind=="close" else ""),
                 target=targets[kind], network=(["公开资料站、订阅与搜索服务"] if kind=="knowledge" else
                 ["演示行情源"] if job["mode"]=="live" else []), revision="", scope="demo",
-                blocked="", warnings=["演示预览，不联网、不启动任务。"], market="US" if kind=="close" else "")
+                blocked="", warnings=warnings, market="US" if kind=="close" else "")
 
 
 def plan(root, raw, now, *, demo=False, saved=None, existing=False):
@@ -165,7 +169,8 @@ def plan(root, raw, now, *, demo=False, saved=None, existing=False):
     job["active"] = bool(existing and raw.get("active"))
     info = _demo(job) if demo else job_actions.inspect_job(root, job)
     if existing and not demo and (raw.get("scope") != info["scope"] or raw.get("revision") != info["revision"]):
-        info["blocked"] = info.get("blocked") or "股票池、来源或配置已变动，请重新预览确认"
+        changed = "原始资料库或备份目录已变动" if job["kind"] == "vault" else "股票池、来源或配置已变动"
+        info["blocked"] = info.get("blocked") or changed+"，请重新预览确认"
     slot, last = schedule(job, info["market"], now, info["blocked"],
                           None if demo else lambda key, day: engine.last(root, key, day))
     basis = [job, info, slot["date"], slot["start"], slot["next"], saved]
@@ -174,7 +179,8 @@ def plan(root, raw, now, *, demo=False, saved=None, existing=False):
 
 def _demo_list():
     return [dict(kind=k,time=t,pool=DEMO_POOL,mode="csv",retries=n)
-            for k,t,n in (("close","06:00",1),("knowledge","18:30",2),("update","19:00",0),("backup","21:00",1))]
+            for k,t,n in (("close","06:00",1),("knowledge","18:30",2),("update","19:00",0),
+                          ("backup","21:00",1),("vault","22:00",0))]
 
 
 def board(root, now, demo):

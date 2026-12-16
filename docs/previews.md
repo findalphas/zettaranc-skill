@@ -63,11 +63,17 @@
 
 ![报告中心的模拟周报、核验状态和逐日变化](assets/workbench/reports.png)
 
-## 自动化中心 · V2.3.3
+## 独立原始资料库 · V2.3.4
+
+在个人研究的本机设置中核验资料和备份。[使用指南](source-archive.md)包含换电脑、检查原件和指定备份恢复的步骤。图中的路径和备份名仅为示例。
+
+![原始资料库的图文统计、路径选择与异地备份入口](assets/workbench/source-archive.png)
+
+## 自动化中心 · V2.3.4
 
 [任务预览、确认、暂停和日志](automation.md)。图中仅展示演示计划，无任何真实任务。
 
-![自动化中心的四类计划和时间窗口](assets/workbench/automation.png)
+![自动化中心的五类计划和时间窗口](assets/workbench/automation.png)
 
 ## 设置与任务 · V2.3.1 历史预览
 

@@ -13,12 +13,15 @@ import knowledge
 from lookup import load
 from portfolio import unique
 from quotes import MarketUnavailable, ScopeError, digest
-from tools import local_backup
+from tools import local_backup, source_archive
 import upstream
 import workflow
 from . import archive, pools
 
-LABELS = {"close":"收盘复盘", "knowledge":"知识检查", "update":"资料更新", "backup":"本机备份"}
+LABELS = {"close":"收盘复盘", "knowledge":"知识检查", "update":"资料更新",
+          "backup":"运行数据备份", "vault":"原始资料备份"}
+VAULT_NOTICE = ("原始资料与 local 运行数据分开备份，副本未加密。预览只检查配置与状态，"
+                "执行时核验完整性，相同版本不重复复制。更换资料库或备份目录须重新预览确认。")
 TARGETS = {"close":"local/workbench/reports", "knowledge":"local/knowledge/live/runs",
            "update":"local/knowledge/inbox/runs", "backup":"private/backups"}
 TOKEN = "ZETTARANC_GITHUB_TOKEN"
@@ -116,7 +119,8 @@ def _prepare(root, job):
     try:
         _need(kind in LABELS, "未知任务类型")
         archive.safe(root,root/"local")
-        archive.safe(root,root/info["target"])
+        if kind != "vault":
+            archive.safe(root,root/info["target"])
         if kind=="close":
             _close_info(root,job,info)
         elif kind=="knowledge":
@@ -132,8 +136,18 @@ def _prepare(root, job):
             inbox = archive.safe(root,root/"local/automation/inbox")
             _need(not inbox.exists() or inbox.is_dir(), "来稿收件箱应为目录")
             info["warnings"].append("扫描 local/automation/inbox 内的 JSON，仅生成待核差异，不自动采纳")
+        elif kind=="vault":
+            info["warnings"].append(VAULT_NOTICE)
+            status = source_archive.status(root)
+            source = (status["path"], status["backup_path"])
+            info["target"] = " → ".join(source)
+            # 只在预览中显示本机目录。阻断原因会写入活动日志，避免带入路径和原始报错。
+            _need(status["state"]=="ready" and all(source), {
+                "missing":"尚未配置原始资料库或目录缺失，请先核对本机资料位置",
+                "legacy":"原始资料尚未迁出 local，请先完成迁移",
+            }.get(status["state"], "原始资料库或备份目录不可用，请检查配置与权限"))
         else:
-            info["warnings"].append("完整复制 local，副本未加密，含私人资料。请预留足够磁盘空间")
+            info["warnings"].append("完整复制 local，副本未加密，含私人资料。另存于 local 外的原始资料需单独备份")
     except Blocked as exc:
         info["blocked"] = str(exc)
     except INVALID:
@@ -257,6 +271,10 @@ def perform(root, job, slot, now):
             return _close(root,job,info,archive.day(slot["date"]))
         if kind in ("knowledge","update"):
             return _collect(root,source,now)
+        if kind=="vault":
+            result = source_archive.backup(root, expected_paths=source)
+            action = "已创建并核验副本" if result["created"] else "已核验相同版本，未重复复制"
+            return f"原始资料{action}，文件 {result['files']} 个"
         bundle = local_backup.backup(root)
         _need(bundle, "没有可备份的本机资料")
         files = local_backup._checked(bundle)
@@ -275,5 +293,6 @@ def perform(root, job, slot, now):
         message = {"close":"日报未通过核验，请检查交易日、历史报告和行情缺项",
                    "knowledge":"知识检查异常，请核实来源、待核记录和历史快照",
                    "update":"资料更新未通过，请核对 JSON、公开来源和待核历史",
-                   "backup":"备份未通过，请检查本机文件、写入锁及备份目录"}[kind]
+                   "backup":"备份未通过，请检查本机文件、写入锁及备份目录",
+                   "vault":"原始资料备份未通过，请核对资料完整性、备份目录和写入锁"}[kind]
         raise Blocked(message) from None
