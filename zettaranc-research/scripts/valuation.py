@@ -19,13 +19,13 @@ FIELDS = {"demo", "q", "day", "at", "strict", "revision", "vintage", "assumption
 RELEVANT = {"identity", "action", "bar", "statement", "estimate"}
 
 
-def _select(root, args):
+def select_version(root, args, template_file):
     check(type(args.get("demo")) is bool, "请明确选择模拟或个人研究")
     revision = args.get("revision", "")
     vintage = args.get("vintage", "")
     check(isinstance(revision, str) and isinstance(vintage, str), "版本和入库时刻应为字符串")
     if args["demo"]:
-        template = quality.parse(DEMO.read_bytes())
+        template = quality.parse(template_file.read_bytes())
         key = quality.digest(template)
         check(not vintage and revision in ("", key), "模拟研究仅使用内置模板版本")
         return key, template, [], ""
@@ -78,7 +78,7 @@ def _revisions(rows):
 
 def run(root, args):
     check(set(args) <= FIELDS, "估值查询包含未识别字段")
-    revision, dataset, _, imported = _select(root, args)
+    revision, dataset, _, imported = select_version(root, args, DEMO)
     check(dataset is not None, "指定范围没有个人快照。请先到数据质量预览并确认导入含财报的完整版本")
     demo = args["demo"]
     query = args.get("q", "GROWTH" if demo else "")
@@ -138,7 +138,7 @@ def handle(action, obj, root):
         return verify_report(root, report)
     if action == "valuation.list":
         check(set(obj) <= {"demo", "vintage", "revision"}, "版本查询字段不正确")
-        revision, _, versions, _ = _select(root, obj)
+        revision, _, versions, _ = select_version(root, obj, DEMO)
         return dict(revision=revision, revisions=versions)
     check(action == "valuation.run", "不支持的估值操作")
     result = run(root, obj)

@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [产业链与供需](assets/workbench/supply.png) | [操作指南](supply.md) | [供需模板](../zettaranc-research/data/supply-demo.json) |
 | [财务与估值](assets/workbench/valuation.png) | [操作指南](valuation.md) | [估值模板](../zettaranc-research/data/valuation-demo.json) |
 | [自动化中心](assets/workbench/automation.png) | [任务指南](automation.md) | [备份与恢复](local-backup.md) |
 | [数据质量](assets/workbench/quality.png) | [按时点查证](quality.md) | [市场来源](market-sources.md) |
@@ -15,6 +16,12 @@
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
 | [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 产业链与供需 · V2.5.0
+
+[比较基金调仓和产品量价](supply.md)。图中使用模拟成分，所选产品缺资料的公司仍占原始权重。
+
+![模拟存储基金的成分与产品](assets/workbench/supply.png)
 
 ## 财务与估值 · V2.4.0
 

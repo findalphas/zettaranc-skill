@@ -118,6 +118,33 @@ class LoopbackTests(Fixture):
             self.assertEqual(len(json.loads(result[2])["pools"]),count)
         self.assertEqual(self.request("/api/unknown.action",body={"demo":True})[0],400)
 
+    def test_retry_browser_reserved_port(self):
+        bind=server.LocalServer.server_bind
+        ports=[]
+        def reserved_first(app):
+            bind(app)
+            ports.append(app.server_port)
+            app.server_port=6697 if len(ports)==1 else app.server_port
+        with patch.object(server.LocalServer,"server_bind",reserved_first):
+            with server.LocalServer(self.root) as app:
+                self.assertGreaterEqual(len(ports),2)
+                self.assertNotIn(app.server_port,server.BROWSER_RESERVED)
+                self.assertEqual(app.server_port,app.socket.getsockname()[1])
+
+    def test_supply_personal_isolation_and_report(self):
+        q=dict(demo=True,q="DRAM.US",product="DRAM")
+        code,_,data=self.request("/api/supply.run",body=q)
+        self.assertEqual(code,200)
+        r=json.loads(data)
+        self.assertEqual(r["identity"]["asset"],"etf")
+        self.assertAlmostEqual(r["coverage"],.825)
+        payload=dict(demo=True,report_text=r["json_text"])
+        self.assertEqual(self.request("/api/supply.verify",body=payload)[0],200)
+        self.assertEqual(self.request("/api/supply.verify",body=dict(payload,demo=False))[0],400)
+        self.assertEqual(self.request("/api/supply.run",body=q,headers={"X-Desk-Key":""})[0],403)
+        self.assertEqual(self.request("/api/supply.run",body=dict(q,demo=False))[0],400)
+        self.assertFalse((self.root/"local/quality").exists())
+
     def test_valuation_routes_and_replay(self):
         q = dict(demo=True, q="CYCLE")
         status, _, data = self.request("/api/valuation.run",body=q)

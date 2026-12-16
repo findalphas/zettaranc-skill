@@ -11,6 +11,7 @@ import webbrowser
 
 import quality
 import valuation
+import supply
 from tools import source_archive
 from . import archive, automation, library, pools, research
 from .preferences import Preferences
@@ -19,7 +20,7 @@ from portfolio import unique
 
 LIMIT=16*1024*1024
 PAGES={"app.js","app.css","home.js","chart.js","reports.js","options.js",
-       "valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
+       "supply.js","supply.css","valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -35,7 +36,14 @@ class LocalServer(ThreadingHTTPServer):
         self.preferences=Preferences(self.root)
         self.task_error=""
         self.public={s.split("  ",1)[1] for s in (self.root/"SHA256SUMS").read_text("utf8").splitlines()}
-        super().__init__(("127.0.0.1",0),Handler)
+        # 部分系统的临时端口范围包含浏览器保留端口。关闭后另选，避免启动到不可打开的地址。
+        for _ in range(8):
+            super().__init__(("127.0.0.1",0),Handler)
+            if self.server_port not in BROWSER_RESERVED:
+                break
+            self.server_close()
+        else:
+            raise OSError("未得到可用的本机工作台端口，请重新启动")
         self.host="127.0.0.1:"+str(self.server_port)
         self.url="http://"+self.host
         self.entry=self.url+"/#start="+self.secret
@@ -66,7 +74,7 @@ class LocalServer(ThreadingHTTPServer):
                 raise ValueError("请移步自动化中心，重新预览并确认计划。")
             if action.startswith("settings."):
                 return self.preferences.handle(action,obj)
-            module={"desk":archive,"quality":quality,"valuation":valuation,"pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
+            module={"desk":archive,"quality":quality,"valuation":valuation,"supply":supply,"pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
             if not module:
                 raise ValueError("不支持的操作。")
             return module.handle(action,obj,self.root)
@@ -84,6 +92,9 @@ class LocalServer(ThreadingHTTPServer):
     def server_close(self):
         self.stopped.set()
         super().server_close()
+
+
+BROWSER_RESERVED = {2049,3659,4045,5060,5061,6000,6566,6665,6666,6667,6668,6669,6697,10080}
 
 
 class Handler(BaseHTTPRequestHandler):

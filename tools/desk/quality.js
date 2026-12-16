@@ -3,7 +3,7 @@
   const {register,api,h,btn,field,select,input,table,panel,tag,toast,confirm,icon,
          row,div,stack,plain,switchMode} = window.Desk;
   const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务指标",
-    statement:"财报整表",estimate:"年度预测",
+    statement:"财报整表",estimate:"年度预测",supply:"供需月报",commitment:"合约与融资",
     calendar:"日历",holding:"成分",flow:"申赎"};
   const status = {trading:"交易",suspended:"停牌",missing:"缺失"};
   const sub = (...args) => div("sub",...args);
@@ -126,6 +126,35 @@
         r.currency,point(r),[r.source,sub(r.reason)]]),sub("净流入按同币种申购减赎回计算")));
   }
 
+  const contracts={prepayment:"预付款",expansion:"客户出资扩产",contract:"长期合同",warrant:"认股权证",financing:"融资"};
+  const progress={proposed:"拟议",signed:"已签署",paid:"已付款",cancelled:"已撤回",expired:"已到期"};
+  function supplyDetails(r) {
+    return details(r.product+" · "+r.spec,sub(r.currency+" / "+r.volume_unit),
+      ...Object.entries({spot:"现货价",contract:"合约价",asp:"平均实现价",unit_cost:"单位成本",
+        shipments:"出货量",inventory:"库存",capacity:"产能",capex:"资本开支"}).map(([key,label])=>
+        div("row between",label,strong(number(r[key])))),
+      sub("数量单位为 "+r.volume_unit+"，资本开支单位为 "+r.currency+"。"));
+  }
+  function terms(r) {
+    return details([r.deal,contracts[r.instrument],progress[r.status]].join(" · "),
+      strong(r.customer+" · "+r.product),
+      sub("金额 "+number(r.amount)+" "+r.currency),
+      sub("潜在新增股数 "+number(r.new_shares)),
+      sub("行权价 "+number(r.strike)+" "+r.currency+" / 股"),
+      div("",r.terms));
+  }
+  function industry(res) {
+    const observations=visible(res,"supply"), deals=visible(res,"commitment");
+    return stack(
+      panel("供需月报",listing(["月末","产品与原值","币种 / 数量单位","实现价","出货量","版本","本版可用","来源与说明"],
+        observations,r=>[date(r.date),supplyDetails(r),r.currency+" / "+r.volume_unit,number(r.asp),
+          number(r.shipments),changed(r),point(r),[r.source,sub(r.reason)]]),
+        sub("按供应商、产品和月末取当时可见的最新整表。展开查看现货、合约价、库存、产能、成本与资本开支。")),
+      panel("合约与融资",listing(["生效日","交易与条款","客户或出资方","产品","版本","本版可用","来源与说明"],
+        deals,r=>[date(r.date),terms(r),r.customer,r.product,changed(r),point(r),[r.source,sub(r.reason)]]),
+        sub("按生效日列示历史状态。已签署与已支付可能属于同一笔，不能累加金额。横线表示未披露或不适用。")));
+  }
+
   function summary(r) {
     switch(r.kind) {
       case "identity": return [r.symbol,r.name,r.state==="delisted"?"退市":"上市"].join(" · ");
@@ -134,6 +163,8 @@
       case "financial": return r.metric+" "+number(r.value)+" "+(r.currency||"");
       case "statement":
       case "estimate": return financeDetails(r);
+      case "supply": return supplyDetails(r);
+      case "commitment": return terms(r);
       case "holding": return r.members ? details(r.members.length+" 项成分",
         ...r.members.map(m=>div("row between",m.id,share(m.weight)))) : "缺少成分";
       case "flow": return "申购 "+number(r.subscription)+" / 赎回 "+number(r.redemption)+" "+r.currency;
@@ -165,6 +196,7 @@
     const content=div("stack"), tabs=div("tabs");
     const pages=[];
     if(r.asset==="etf") pages.push(["ETF 成分与申赎",()=>fund(res,jump)]);
+    if(res.records.some(x=>x.kind==="supply"||x.kind==="commitment")) pages.push(["产业资料",()=>industry(res)]);
     pages.push(["行情与财务",()=>prices(res)],["身份与日历",()=>identityPage(res)],["修订与来源",()=>history(res)]);
     const controls=pages.map(([label,render],i)=>btn(label,()=>{
       controls.forEach((b,n)=>{b.classList.toggle("active",n===i);b.setAttribute("aria-pressed",String(n===i))});
@@ -270,7 +302,9 @@
         [h("a",{href:"/zettaranc-research/data/quality-demo.json",download:"quality-demo.json"},
           icon("down",15)," 下载模拟 JSON 模板"),
          h("a",{href:"/zettaranc-research/data/valuation-demo.json",download:"valuation-demo.json"},
-          icon("down",15)," 下载财报与预测模板")]);
+          icon("down",15)," 下载财报与预测模板"),
+         h("a",{href:"/zettaranc-research/data/supply-demo.json",download:"supply-demo.json"},
+          icon("down",15)," 下载产业链与供需模板")]);
       const screens=ctx.demo||versions.length ? [header,show(),transfer] : [transfer];
       root.replaceChildren(...screens);
     }

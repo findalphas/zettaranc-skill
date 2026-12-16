@@ -2,6 +2,8 @@
 
 [安装与首次使用](getting-started.md) · [中文对话示例](daily-use.md) · [公开报告目录](../examples/reports/README.md)
 
+**产业链与供需报告**　从[产业链与供需](supply.md)选择基金或供应商、产品、资料日和可用时间。重算后在 **证据与导出** 保存 Markdown 与 JSON。可对照[基金模拟报告](../examples/reports/supply/fund.md)和[供应商模拟报告](../examples/reports/supply/supplier.md)。
+
 **财务估值报告**　从[财务与估值](valuation.md)选择证券、日期和利润口径。调整假设后，到 **证据与导出** 同时保存 Markdown 和 JSON。展开 **复核已导出的报告**，选择原始 JSON，按原版本核对结果。
 
 **不想输入命令时**，在 Codex 中打开项目，把下表任一行的中文要求发给它，最后加上“请按 docs/report-recipes.md 实际运行，检查结果，给我本地报告链接。若数据不齐，请说明缺了什么”。涉及真实行情时明确是否允许联网。

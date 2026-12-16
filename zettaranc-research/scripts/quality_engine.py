@@ -1,4 +1,5 @@
 """离线数据质量。按生效日期、首次可用时刻和可选的本机采集时刻重建截面。"""
+from calendar import monthrange
 from collections import defaultdict
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
@@ -16,6 +17,8 @@ OPTIONAL = {"reason", "collected", "license"}
 ESTIMATE = "revenue net_income fcff"
 STATEMENT = ESTIMATE + " equity cfo capex ebitda cash debt minority preferred shares"
 FINANCE = "currency unit standard scope "
+SUPPLY = "spot contract asp shipments inventory capacity capex unit_cost"
+INSTRUMENTS = ("prepayment", "expansion", "contract", "warrant", "financing")
 BEIJING = timezone(timedelta(hours=8))
 FIELDS = {
     "identity": "symbol market currency name aliases state asset",
@@ -24,6 +27,8 @@ FIELDS = {
     "financial": "metric value currency",
     "statement": FINANCE + "period " + STATEMENT,
     "estimate": FINANCE + ESTIMATE,
+    "supply": "product spec currency volume_unit " + SUPPLY,
+    "commitment": "deal customer product instrument status currency amount new_shares strike terms",
     "calendar": "market open close timezone",
     "holding": "members",
     "flow": "subscription redemption currency",
@@ -162,6 +167,40 @@ def _finance(row):
                     nonnegative=field in ("capex", "cash", "debt", "preferred"))
 
 
+def _supply(row):
+    end = _day(row["date"])
+    _check(end.day == monthrange(end.year, end.month)[1], "供需月报的日期须为月末")
+    _check(row["product"] in ("DRAM", "NAND", "HBM"), "存储产品须为 DRAM、NAND 或 HBM")
+    _string(row["spec"], "产品规格")
+    _string(row["volume_unit"], "数量基础单位", 32)
+    for field in SUPPLY.split():
+        if row[field] is None:
+            _check("reason" in row, field + " 缺失须说明原因")
+        else:
+            price = field in ("spot", "contract", "asp")
+            _number(row[field], field, positive=price, nonnegative=not price)
+
+
+def _commitment(row):
+    if row["status"] == "paid":
+        _check(row["known"][:10] >= row["date"], "实付状态不得早于付款日，预告付款请用拟议或签署状态")
+    _check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", _string(row["deal"], "交易编号")),
+           "交易编号的格式不正确")
+    _string(row["customer"], "客户或出资方")
+    _string(row["product"], "产品")
+    _string(row["terms"], "条款", 1024)
+    instrument = row["instrument"]
+    _check(instrument in INSTRUMENTS, "客户承诺或融资类型不受支持")
+    _check(row["status"] in ("proposed", "signed", "paid", "cancelled", "expired"), "交易状态不受支持")
+    _check(instrument == "warrant" or row["strike"] is None, "行权价仅适用于认股权证，请分开登记")
+    _check(instrument in ("warrant", "financing") or row["new_shares"] is None,
+           "潜在新增股数仅适用于认股权证和融资，请分开登记")
+    for field in ("amount", "new_shares", "strike"):
+        if row[field] is not None:
+            _number(row[field], field, nonnegative=True)
+    _check(row["status"] != "paid" or row["amount"] != 0, "实付金额须大于零，未披露请用 null")
+
+
 def _validate_row(row):
     _check(isinstance(row, dict) and COMMON <= row.keys(), "缺少编号、日期、时刻、来源或类型")
     kind = _string(row["kind"], "记录类型")
@@ -190,6 +229,12 @@ def _validate_row(row):
         _holding(row)
     elif kind in ("statement", "estimate"):
         _finance(row)
+    elif kind in ("supply", "commitment"):
+        _check(re.fullmatch(r"[A-Z]{3}", _string(row["currency"], "币种")), "请使用三位大写币种代码")
+        if kind == "supply":
+            _supply(row)
+        else:
+            _commitment(row)
     elif kind == "action":
         _check(row["action"] in ("split", "dividend"), "公司行动须为拆并股或分红")
         _number(row["value"], "公司行动数值", positive=True)
@@ -206,6 +251,9 @@ def _validate_row(row):
 
 
 def _key(row):
+    if row["kind"] in ("supply", "commitment"):
+        # 规格调整是一次整月修订。交易的状态变更另记生效日，同日修订保留原编号。
+        return row["kind"], row["id"], row["date"], row.get("deal", row["product"])
     # 同一天可以同时有年报、单季和滚动十二个月；预测按目标年度跟踪修订。
     dimension = row.get("metric", row.get("action", row.get("period", "")))
     return row["kind"], row["id"], row["date"], _norm(dimension)
@@ -216,7 +264,7 @@ def validate(dataset):
     _check(isinstance(dataset, dict) and set(dataset) == {"schema", "records"}
            and type(dataset["schema"]) is int and dataset["schema"] == 1
            and isinstance(dataset["records"], list), "数据集须为 schema=1 和 records 数组")
-    observed, identities = set(), {}
+    observed, identities, deals = set(), {}, {}
     for i, row in enumerate(dataset["records"], 1):
         try:
             known = _validate_row(row)
@@ -226,17 +274,29 @@ def validate(dataset):
             if row["kind"] == "identity":
                 info = (row["market"], row["asset"])
                 _check(identities.setdefault(row["id"], info) == info, "同一证券 ID 不得跨市场或变更品种")
+            if row["kind"] == "commitment":
+                ref = row["id"], row["deal"]
+                pair = row["instrument"], _norm(row["customer"])
+                _check(deals.setdefault(ref, pair) == pair, "同一供应商的交易编号不得变更客户或交易类型")
         except ValueError as exc:
             raise ValueError(f"第 {i} 条 · {exc}") from exc
     for i, row in enumerate(dataset["records"], 1):
         if row["kind"] == "calendar":
             continue
         if row["id"] not in identities:
+            if row["kind"] == "supply":
+                _check(row["known"][:10] >= row["date"], f"第 {i} 条 · 供需月报的披露不能早于月末")
             if row["kind"] == "statement":
                 # 未知市场时退至原始披露时区，避免接受显然早于报告期末的实际值。
                 _check(row["known"][:10] > row["date"], f"第 {i} 条 · 财报不得在报告期结束前公开")
             continue  # 分批导入时允许缺身份，按截点在诊断中揭示。
         market, asset = identities[row["id"]]
+        if row["kind"] in ("supply", "commitment"):
+            _check(asset == "stock", f"第 {i} 条 · 厂商供需及合约记录仅适用于股票，基金请穿透到成分")
+        if row["kind"] == "supply":
+            end = _day(row["date"])
+            _check(_instant(row["known"]).astimezone(quotes.zone(market, end)).date() >= end,
+                   f"第 {i} 条 · 供需月报的披露不能早于当地月末")
         if row["kind"] in ("statement", "estimate"):
             _check(asset == "stock", f"第 {i} 条 · 企业财报和盈利预测仅适用于股票")
         if row["kind"] == "statement":
@@ -327,6 +387,8 @@ def snapshot(dataset, day, at, strict=False):
         # 预测的 date 指未来目标期；按该版发布的北京时间日期和精确时刻双重截断。
         if r["kind"] == "estimate":
             return known.astimezone(BEIJING).date().isoformat() <= day
+        if r["kind"] == "commitment":
+            return r["date"] <= min(day, limit.astimezone(BEIJING).date().isoformat())
         return r["date"] <= day
 
     visible = [r for r in dataset["records"] if available(r)]

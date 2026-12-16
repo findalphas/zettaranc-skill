@@ -2,7 +2,9 @@
 
 [项目首页](../../README.md) · [如何生成这些报告](../../docs/report-recipes.md) · [中文提问](../../docs/daily-use.md)
 
-这里保留 23 份历史整理稿，另附 V2.4.0 生成的两份模拟估值报告。
+这里保留 23 份历史整理稿，另附 V2.4.0 生成的两份模拟估值报告与 V2.5.0 生成的两份模拟供需报告。
+
+[存储基金穿透](supply/fund.md) · [供应商与融资](supply/supplier.md) · [供需复算步骤](../../docs/supply.md)
 
 [成长股预测下修](valuation/growth.md) · [周期股低谷](valuation/cycle.md) · [复算步骤](../../docs/valuation.md)
 

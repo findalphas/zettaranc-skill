@@ -10,6 +10,10 @@
 
 这些是模拟数据。代码可能与现实证券相似，不代表真实持仓、公告或报价。基金申购减去赎回为净申购金额，流量与持仓变动分开看。持仓穿透仅对给出的长仓权重计算，币种不同的金额不直接相加。
 
+## 产业链与供需
+
+点 **下载产业链与供需模板** 查看[模拟整批资料](../zettaranc-research/data/supply-demo.json)。产品月报及客户资金安排记录在供应商名下，ETF 通过持仓读取。可先在[产业链与供需](supply.md)演练调仓及融资。个人研究使用同一个完整快照，保存前检查是否遗漏其他历史数据。
+
 ## 财报与估值
 
 点 **下载财报与预测模板** 查看[模拟记录](../zettaranc-research/data/valuation-demo.json)。只想体验时可按[财务与估值指南](valuation.md)直接运行模拟案例。需要导入时使用个人研究的完整快照。
@@ -43,6 +47,8 @@
 |bar|`close,adjusted,status`，可加 `open,high,low,volume`。状态为 trading、suspended 或 missing。缺复权价需写原因，停牌和无报价用 null，不能填前收。|
 |action|`action,value`，拆股用 split 和每股拆分后的股数，现金分红用 dividend 和每股金额。复权价需单独提供，避免随意推算。|
 |financial|`metric,value,currency`，在指标名中写清合并口径和单位。缺值写 null 及原因。|
+|supply|厂商月报。月末、产品、规格、币种、数量单位及八项指标。相同 ID、月末和产品的修订整行替换。|
+|commitment|按供应商、协议编号和生效日登记。每项工具独立编号，付款、取消或到期保留前版。见[字段与限制](../zettaranc-research/references/supply.md)。|
 |statement|财报整表，date 为期末，period 为 FY、TTM、Q 或 YTD，另给币种、准则、合并范围、单位倍数及十二项字段。修订整行替换。|
 |estimate|date 为目标财年末，包含营收、归母净利与 FCFF。按首次公开时刻及其北京时间日期筛选，未来的目标年可见，未来发布的修订不可见。|
 |calendar|`id` 与 `market` 均为市场代码。`open` 为布尔值，`close` 为当地 HH:MM，休市用 null。`timezone` 为交易所 IANA 时区。|

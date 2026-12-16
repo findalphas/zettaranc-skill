@@ -116,5 +116,30 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(self.api("view", args)["revision"], revision)
 
 
+    def test_supply_template_historical_weights_and_equities(self):
+        template = q.parse(q.DEMO.with_name("supply-demo.json").read_bytes())
+        result = self.api("preview", dict(demo=False, dataset=template))
+        self.assertFalse(result["issues"])
+        self.assertTrue(all("虚构" in r["source"] and "虚构" in r["license"] for r in template["records"]))
+        k = self.submit(template)
+        args = dict(demo=False, revision=k, q="DRAM.US", day="2026-06-12", at="2026-06-12T10:30:00+08:00")
+        early = self.api("view", dict(args, strict=True))
+        later = self.api("view", args)
+        self.assertEqual(early["identity"]["asset"], "etf")
+        self.assertEqual(early["exposure"]["weights"], {"MU":.5,"HYNIX":.3,"SAMSUNG":.1})
+        self.assertEqual(early["exposure"]["uncovered"], .1)
+        self.assertEqual(later["exposure"]["weights"], {"MU":.325,"HYNIX":.5,"SAMSUNG":.125})
+        self.assertEqual(later["exposure"]["uncovered"], .05)
+        self.assertEqual(self.api("view", dict(args, day="2026-06-10"))["exposure"], early["exposure"])
+        self.assertEqual(self.api("view", dict(args, q="000660.KS"))["identity"]["id"], "HYNIX")
+        stock = self.api("view", dict(args, q="MU.US"))
+        self.assertEqual(stock["identity"]["asset"], "stock")
+        self.assertEqual({r["product"] for r in stock["records"] if r["kind"]=="supply"},
+                         {"DRAM","NAND","HBM"})
+        self.assertEqual({r["instrument"] for r in stock["records"] if r["kind"]=="commitment"},
+                         {"warrant","prepayment","contract","expansion","financing"})
+        self.assertEqual(k, self.submit(template))
+
+
 if __name__ == "__main__":
     unittest.main()

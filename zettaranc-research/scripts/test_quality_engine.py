@@ -298,5 +298,115 @@ class StatementTests(unittest.TestCase):
         self.assertIsNone(view["records"][-1]["net_income"])
 
 
+class SupplyTests(unittest.TestCase):
+    def setUp(self):
+        self.stock = equity()
+        self.supply = row("supply", known="2026-01-03T02:00Z", product="DRAM", spec="规格甲",
+                          currency="USD", volume_unit="GB", spot=5, contract=6, asp=5.8, shipments=2000,
+                          inventory=210, capacity=2200, capex=12000, unit_cost=3.2, collected="2026-01-04T02:00Z")
+        self.deal = row("commitment", deal="C1", customer="虚构客户甲", product="HBM",
+                        instrument="prepayment", status="signed", currency="USD",
+                        amount=10000, new_shares=None, strike=None, terms="模拟可退预付款条款")
+
+    def test_product_key_full_revision_and_visibility(self):
+        other = dict(self.supply, product="NAND")
+        revised = dict(self.supply, spec="规格乙", known="2026-01-07T09:00:00+08:00",
+                       spot=None, reason="新规格无现货", collected="2026-01-07T11:00:00+08:00")
+        rows = [self.supply, other, revised]
+        cutoff = "2026-01-07T10:30:00+08:00"
+        view = snapshot(*rows, at=cutoff)
+        self.assertEqual(view, snapshot(*reversed(rows), at=cutoff))
+        by_product = {x["product"]: x for x in view["records"]}
+        self.assertEqual(len(view["records"]), 2)
+        self.assertIsNone(by_product["DRAM"]["spot"])
+        self.assertEqual(by_product["DRAM"]["version"], 2)
+        self.assertEqual(by_product["NAND"]["version"], 1)
+        self.assertEqual(snapshot(*rows, at=cutoff, strict=True), snapshot(*rows[:2], at=cutoff, strict=True))
+        self.assertEqual(snapshot(*rows, at=revised["collected"], strict=True), view)
+        self.assertEqual(snapshot(*rows, day="2025-12-30")["history"], [])
+        self.assertEqual(snapshot(*rows, at="2026-01-03T01:59:59Z")["history"], [])
+
+    def test_month_end_and_exchange_time(self):
+        leap = dict(self.supply, date="2024-02-29")
+        snapshot(leap)
+        for invalid in (dict(leap, date="2024-02-28"), dict(leap, date="2024-02-30"),
+                        dict(self.supply, known="2025-12-30T23:59:00Z")):
+            with self.assertRaises(ValueError):
+                snapshot(invalid)
+        with self.assertRaisesRegex(ValueError, "当地月末"):
+            snapshot(self.stock, dict(self.supply, known="2025-12-31T12:59:59+08:00"))
+        snapshot(self.stock, dict(self.supply, known="2025-12-31T13:00:00+08:00"))
+
+    def test_observation_missing_and_numeric_bounds(self):
+        for field in engine.SUPPLY.split():
+            for value in (-1, True, float("nan"), float("inf"), "4", None):
+                with self.assertRaises(ValueError, msg=(field,value)):
+                    snapshot(dict(self.supply, **{field: value}))
+            snapshot(dict(self.supply, reason="缺项待核", **{field: None}))
+            zero = dict(self.supply, **{field: 0})
+            if field in ("spot", "contract", "asp"):
+                with self.assertRaises(ValueError):
+                    snapshot(zero)
+            else:
+                snapshot(zero)
+        for changes in (dict(product="OTHER"),dict(spec=""),dict(volume_unit=" "),dict(currency="usd"),
+                        dict(unknown=1)):
+            with self.assertRaises(ValueError):
+                snapshot(dict(self.supply, **changes))
+
+    def test_equity_only(self):
+        fund = dict(self.stock, asset="etf")
+        for row_data in (self.supply, self.deal):
+            with self.assertRaisesRegex(ValueError, "仅适用于股票"):
+                snapshot(fund, row_data)
+
+    def test_event_effective_day_and_latest_revision(self):
+        second = dict(self.deal, deal="C2")
+        paid = dict(self.deal, date="2026-04-15", known="2026-04-15T01:00:00Z", status="paid")
+        partial = dict(paid, known="2026-04-15T10:00:00Z", amount=5000)
+        rows = [self.deal, second, paid, partial]
+        self.assertEqual(snapshot(*rows, day="2026-04-14"), snapshot(*rows[:2]))
+        view = snapshot(*rows, day=paid["date"], at=partial["known"])
+        self.assertEqual(len(view["records"]), 3)
+        self.assertEqual(len(view["history"]), 4)
+        self.assertEqual(view["records"][-1]["amount"], 5000)
+        self.assertEqual(view["records"][-1]["previous_known"], paid["known"])
+        self.assertEqual(snapshot(*rows, at=paid["known"])["records"][-1]["amount"], 10000)
+
+    def test_deal_identity_and_conflicts(self):
+        for changed in (dict(instrument="contract"), dict(customer="虚构客户乙")):
+            for day in (self.deal["date"], "2026-01-20"):
+                event = dict(self.deal, **changed, date=day, known="2026-01-20T10:00Z")
+                with self.assertRaisesRegex(ValueError, "交易编号"):
+                    snapshot(self.deal, event)
+                snapshot(self.deal, dict(event, id="B"))
+        for item in (self.supply, self.deal):
+            changed = dict(item, source="转载同一版本")
+            with self.assertRaisesRegex(ValueError, "重复"):
+                snapshot(item, changed)
+
+    def test_instrument_fields_do_not_cross(self):
+        for instrument in ("prepayment", "expansion", "contract"):
+            for extra in [dict(strike=0), dict(new_shares=0), dict(new_shares=1, strike=1)]:
+                with self.assertRaises(ValueError):
+                    snapshot(dict(self.deal, instrument=instrument, **extra))
+        with self.assertRaises(ValueError):
+            snapshot(dict(self.deal, instrument="financing", strike=1))
+        snapshot(dict(self.deal, instrument="financing", new_shares=100))
+        snapshot(dict(self.deal, instrument="warrant", strike=0, new_shares=100, amount=None))
+
+    def test_commitment_unknown_amount_and_invalid_fields(self):
+        result = snapshot(dict(self.deal, product="晶圆代工", amount=None))
+        self.assertIsNone(result["records"][0]["amount"])
+        for key in ("amount", "new_shares", "strike"):
+            for value in (False, -1, float("nan"), float("inf"), "30"):
+                with self.assertRaises(ValueError):
+                    snapshot(dict(self.deal, instrument="warrant", **{key:value}))
+        for changes in (dict(status="rumor"),dict(instrument="sales"),dict(currency="US"),dict(terms=""),
+                        dict(deal=""),dict(customer=" "),dict(product=None),dict(fields={})):
+            with self.assertRaises(ValueError):
+                snapshot(dict(self.deal, **changes))
+
+
 if __name__ == "__main__":
     unittest.main()

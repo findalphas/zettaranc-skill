@@ -6,6 +6,7 @@
     ["markets","市场研究","M3 19h18M4 14l5-6 4 4 7-8m-6 0h6v6"],
     ["pools","股票池","m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"],
     ["stock","个股研究","M5 4v4m0 8v4M3 8h4v8H3zM12 2v3m0 7v5M10 5h4v7h-4zM19 7v4m0 7v4m-2-11h4v7h-4z"],
+    ["supply","产业链与供需","M3 4h7v5H3zM14 15h7v5h-7zM3 15h7v5H3zM10 6.5h7.5V15M6.5 9v6"],
     ["valuation","财务与估值","M4 4h16v16H4zM4 9h16M10 9v11m3-4 2-3 2 1 3-4"],
     ["portfolio","持仓管理","M3 7h18v13H3zM8 7V4h8v3m-13 5q9 3 18 0m-9 0v3"],
     ["knowledge","知识中心","M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"],
@@ -133,7 +134,7 @@
     const date=current?div("date-select",icon("date",16),select(current.dates,ctx.day,{"aria-label":"复盘日期",onchange:e=>choose(ctx.archive,e.target.value,page,page==="stock"?params:{})})):null;
     const refresh=btn(icon("refresh"),()=>render(true),"icon-btn");
     refresh.title="重新读取本地数据";refresh.setAttribute("aria-label",refresh.title);
-    $("tools").replaceChildren(...[segments,...(["valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
+    $("tools").replaceChildren(...[segments,...(["supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
   }
   async function render(retain=false){
     const seq=++generation, [raw,query]=location.hash.slice(1).split("?");
@@ -165,7 +166,7 @@
   window.Desk={register,api,h,btn,field,select,input,table,panel,empty,tag,toast,confirm,go,fmt,pct,icon,choose,signed,row,div,stack,plain,switchMode};
   document.addEventListener("DOMContentLoaded",()=>{
     for(const [i,[key,label]] of pages.entries()){
-      if([0,6,9].includes(i))$("nav").append(div("nav-group",({0:"研究",6:"查证与复盘",9:"管理"})[i]));
+      if([0,7,10].includes(i))$("nav").append(div("nav-group",({0:"研究",7:"查证与复盘",10:"管理"})[i]));
       const control=btn([icon(key,19),label],()=>go(key));control.dataset.page=key;$("nav").append(control);
     }
     $("menu").append(icon("menu"));$("menu").onclick=()=>drawer(!document.body.classList.contains("open"));
@@ -173,7 +174,7 @@
     $("skip").onclick=e=>{e.preventDefault();main.focus()};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open")){drawer(false);$("menu").focus()}});
     $("footer").append(h("a",{href:"/reader/index.html",target:"_blank",rel:"noopener"},icon("knowledge",17),"离线阅读页",div("spacer"),icon("link",14)),
-      div("row",plain("本机运行","status"),plain("v2.4.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
+      div("row",plain("本机运行","status"),plain("v2.5.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
         if(await confirm("退出工作台","关闭本地服务并停止本次会话的任务。已保存的文件会保留。","退出")){
           await api("system.stop",{confirmed:true});
           sessionStorage.clear();document.body.replaceChildren(empty("工作台已关闭","下次双击 Start.cmd 可重新打开。"));
