@@ -1,6 +1,8 @@
 # zettaranc-skill
 
-**V2.3.4 · 独立原始资料库**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+**V2.4.0 · 财务与估值**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
+
+**核对估值**　打开[财务与估值](docs/valuation.md)，用成长股回看预测下修，用周期股检查正常化利润。可调三组假设，逐年核对现金流折现、敏感性与停算原因。真实财报和预测需自行导入。[成长股模拟报告](examples/reports/valuation/growth.md) ｜ [周期股模拟报告](examples/reports/valuation/cycle.md)
 
 **保管原始资料**　[迁移、备份与恢复](docs/source-archive.md) ｜ 个人研究 → 本机设置 → 独立原始资料库。旧版图册和快照可双击 **MigrateArchive.cmd** 迁移。迁移后，清理运行目录不会影响已分离的原件。公开正文可以直接查阅，原图与快照由持有人在本机保管。
 
@@ -48,7 +50,7 @@
 
 1. Windows 用户下载完整项目并解压，双击根目录的 **Start.cmd**。它会尝试安装用户级技能链接、准备本地配置并在浏览器打开中文工作台。需要 Python 3.9 或更高版本。使用期间请保留启动窗口，结束时点侧栏的 **退出**。
 2. 在 Codex 新对话中输入下方请求。首次运行使用模拟行情，不需要账户或真实持仓。
-3. 可以先在 GitHub 直接阅读 [23 份脱敏报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
+3. 可以先在 GitHub 直接阅读 [25 份公开示例报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
 
 > 请使用 $zettaranc-research，离线对比模拟标的 SIM.US 在 6 月 10 日与 11 日的判断，说明原防线何时失效，并给我日报和周报链接。
 

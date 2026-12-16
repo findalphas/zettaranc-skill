@@ -2,18 +2,25 @@
 
 [项目首页](../README.md) · [首次安装](getting-started.md) · [工作台操作指南](workbench.md) · [按日期查纪要](knowledge-library.md)
 
-9 个工作台页面和 1 张窄屏首页均来自 V2.3.1 内置的**模拟研究**。行情、持仓和验证结果仅供演练。双击 `Start.cmd`，选择 2026 年 6 月 12 日的“五日模拟复盘”，即可对照查看。
+首批 9 个工作台页面和 1 张窄屏首页来自 V2.3.1 内置的**模拟研究**。行情、持仓和验证结果仅供演练。双击 `Start.cmd`，选择 2026 年 6 月 12 日的“五日模拟复盘”，即可对照查看。
 
-桌面截图放在 `docs/assets/workbench/`，宽度均为 2160 像素。下表可直接打开原图，向下浏览可查看每页说明。
+桌面截图放在 `docs/assets/workbench/`，后续新增的页面单独标注版本。下表可直接打开原图，向下浏览可查看每页说明。
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [财务与估值](assets/workbench/valuation.png) | [操作指南](valuation.md) | [估值模板](../zettaranc-research/data/valuation-demo.json) |
 | [自动化中心](assets/workbench/automation.png) | [任务指南](automation.md) | [备份与恢复](local-backup.md) |
 | [数据质量](assets/workbench/quality.png) | [按时点查证](quality.md) | [市场来源](market-sources.md) |
 | [今日首页](assets/workbench/home.png) | [知识中心](assets/workbench/knowledge.png) | [设置与任务](assets/workbench/settings.png) |
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
 | [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 财务与估值 · V2.4.0
+
+[核对修订和估值假设](valuation.md)。图中使用模拟财报，按北京时间 6 月 13 日早晨可见的信息复算 6 月 12 日收盘估值。
+
+![成长股倍数、三情景与敏感性](assets/workbench/valuation.png)
 
 ## 今日首页
 

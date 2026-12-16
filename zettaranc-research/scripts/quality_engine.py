@@ -1,7 +1,7 @@
 """离线数据质量。按生效日期、首次可用时刻和可选的本机采集时刻重建截面。"""
 from collections import defaultdict
 from copy import deepcopy
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import math
 import re
@@ -13,11 +13,17 @@ import quotes
 MARKETS = {k: v[:2] for k, v in quotes.MARKETS.items()}
 COMMON = {"kind", "id", "date", "known", "source"}
 OPTIONAL = {"reason", "collected", "license"}
+ESTIMATE = "revenue net_income fcff"
+STATEMENT = ESTIMATE + " equity cfo capex ebitda cash debt minority preferred shares"
+FINANCE = "currency unit standard scope "
+BEIJING = timezone(timedelta(hours=8))
 FIELDS = {
     "identity": "symbol market currency name aliases state asset",
     "bar": "close adjusted status",
     "action": "action value",
     "financial": "metric value currency",
+    "statement": FINANCE + "period " + STATEMENT,
+    "estimate": FINANCE + ESTIMATE,
     "calendar": "market open close timezone",
     "holding": "members",
     "flow": "subscription redemption currency",
@@ -138,6 +144,24 @@ def _calendar(row):
         _check(closing in (None, ""), "休市日不应指定收市时刻")
 
 
+def _finance(row):
+    """一条记录代表整张报表或整版预测。修订中的缺项不能沿用前值。"""
+    actual = row["kind"] == "statement"
+    if actual:
+        _check(row["period"] in ("FY", "TTM", "Q", "YTD"), "报告期类型须为 FY、TTM、Q 或 YTD")
+    _check(re.fullmatch(r"[A-Z]{3}", _string(row["currency"], "币种")), "请使用三位大写币种代码")
+    _check(type(row["unit"]) is int and row["unit"] in (1, 1000, 10000, 1000000, 100000000),
+           "金额与股数使用相同的单位倍数，须为 1、1000、10000、1000000 或 100000000")
+    _check(row["standard"] in ("US-GAAP", "IFRS", "CAS", "other"), "请检查财务准则")
+    _check(row["scope"] in ("consolidated", "standalone"), "财务范围须为 consolidated 或 standalone")
+    for field in (STATEMENT if actual else ESTIMATE).split():
+        if row[field] is None:
+            _check("reason" in row, field + " 缺失须说明原因")
+        else:
+            _number(row[field], field, positive=field == "shares",
+                    nonnegative=field in ("capex", "cash", "debt", "preferred"))
+
+
 def _validate_row(row):
     _check(isinstance(row, dict) and COMMON <= row.keys(), "缺少编号、日期、时刻、来源或类型")
     kind = _string(row["kind"], "记录类型")
@@ -164,6 +188,8 @@ def _validate_row(row):
         _calendar(row)
     elif kind == "holding":
         _holding(row)
+    elif kind in ("statement", "estimate"):
+        _finance(row)
     elif kind == "action":
         _check(row["action"] in ("split", "dividend"), "公司行动须为拆并股或分红")
         _number(row["value"], "公司行动数值", positive=True)
@@ -180,7 +206,9 @@ def _validate_row(row):
 
 
 def _key(row):
-    return row["kind"], row["id"], row["date"], _norm(row.get("metric", row.get("action", "")))
+    # 同一天可以同时有年报、单季和滚动十二个月；预测按目标年度跟踪修订。
+    dimension = row.get("metric", row.get("action", row.get("period", "")))
+    return row["kind"], row["id"], row["date"], _norm(dimension)
 
 
 def validate(dataset):
@@ -204,8 +232,17 @@ def validate(dataset):
         if row["kind"] == "calendar":
             continue
         if row["id"] not in identities:
+            if row["kind"] == "statement":
+                # 未知市场时退至原始披露时区，避免接受显然早于报告期末的实际值。
+                _check(row["known"][:10] > row["date"], f"第 {i} 条 · 财报不得在报告期结束前公开")
             continue  # 分批导入时允许缺身份，按截点在诊断中揭示。
         market, asset = identities[row["id"]]
+        if row["kind"] in ("statement", "estimate"):
+            _check(asset == "stock", f"第 {i} 条 · 企业财报和盈利预测仅适用于股票")
+        if row["kind"] == "statement":
+            end = _day(row["date"])
+            _check(_instant(row["known"]).astimezone(quotes.zone(market, end)).date() > end,
+                   f"第 {i} 条 · 财报首次可用时刻须晚于交易所当地报告期末")
         if row["kind"] in ("holding", "flow"):
             _check(asset == "etf", f"第 {i} 条 · 只有 ETF 可登记成分与申赎")
         if row["kind"] == "flow":
@@ -248,8 +285,9 @@ def _issues(view):
         if not identity:
             yield f"{uid} {day} 缺当时可用的证券身份"
             continue
-        if kind == "financial" and row["currency"] != identity["currency"]:
-            yield f"{uid} {day} 财报与证券币种不同，未换算"
+        if kind in ("financial", "statement", "estimate") and row["currency"] != identity["currency"]:
+            source = "预测" if kind == "estimate" else "财报"
+            yield f"{uid} {day} {source}与证券币种不同，未换算"
         if kind != "bar" or row["status"] != "trading":
             continue
         if identity["state"] == "delisted":
@@ -281,8 +319,17 @@ def snapshot(dataset, day, at, strict=False):
     limit = _instant(at)
     _check(type(strict) is bool, "严格模式须为布尔值")
     versions, history = {}, []
-    visible = [r for r in dataset["records"] if r["date"] <= day and _instant(r["known"]) <= limit
-               and (not strict or ("collected" in r and _instant(r["collected"]) <= limit))]
+
+    def available(r):
+        known = _instant(r["known"])
+        if known > limit or (strict and ("collected" not in r or _instant(r["collected"]) > limit)):
+            return False
+        # 预测的 date 指未来目标期；按该版发布的北京时间日期和精确时刻双重截断。
+        if r["kind"] == "estimate":
+            return known.astimezone(BEIJING).date().isoformat() <= day
+        return r["date"] <= day
+
+    visible = [r for r in dataset["records"] if available(r)]
     for source in sorted(visible, key=lambda r: (_instant(r["known"]), _key(r))):
         key = _key(source)
         previous = versions.get(key)

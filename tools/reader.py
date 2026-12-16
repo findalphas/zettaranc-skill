@@ -207,7 +207,7 @@ def build(root, local, version):
     <h2>查纪要与研究依据</h2>"""
     content += cards([("原文归档","查看原文、资料日期与缺口","docs/originals.md"),
                       ("独立资料库","迁移原图、校验备份和恢复","docs/source-archive.md"),
-                      ("工作台图库","九个页面与窄屏预览","docs/previews.md"),
+                      ("工作台图库","各页操作与窄屏预览","docs/previews.md"),
                       ("查阅指南","按日期与段号核对原意","docs/knowledge-library.md"),
                       ("直播日历","60 份整理稿与 86 份摘要","zettaranc-research/references/calendar.md"),
                       ("名词大全","290 组称呼与代码","zettaranc-research/references/glossary.md"),
@@ -222,6 +222,7 @@ def build(root, local, version):
                       ("复核与重放","查采纳时间、规则与日报快照","docs/reliability.md"),
                       ("交易日历","查看已核定的年份与半日市","docs/trading-calendar.md"),
                       ("数据质量","按日期复原证券、财务和基金成分","docs/quality.md"),
+                      ("财务与估值","核对财报、情景与现金流折现","docs/valuation.md"),
                       ("自动化中心","核对下次执行、访问信息与日志","docs/automation.md"),
                       ("备份与恢复","离线保留私人资料并验证副本","docs/local-backup.md")])
     content += "<h2>从报告读懂方法</h2>"

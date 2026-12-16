@@ -10,6 +10,10 @@
 
 这些是模拟数据。代码可能与现实证券相似，不代表真实持仓、公告或报价。基金申购减去赎回为净申购金额，流量与持仓变动分开看。持仓穿透仅对给出的长仓权重计算，币种不同的金额不直接相加。
 
+## 财报与估值
+
+点 **下载财报与预测模板** 查看[模拟记录](../zettaranc-research/data/valuation-demo.json)。只想体验时可按[财务与估值指南](valuation.md)直接运行模拟案例。需要导入时使用个人研究的完整快照。
+
 ## 保存自己的版本
 
 1. 下载模拟 JSON 模板，用自己的来源替换示例，或请 Codex 根据已有文件转换。切换到 **个人研究**，选择 JSON，点 **预览差异**。本机离线解析，单个文件上限 2 MiB、5,000 行记录。预览不保存。
@@ -39,9 +43,13 @@
 |bar|`close,adjusted,status`，可加 `open,high,low,volume`。状态为 trading、suspended 或 missing。缺复权价需写原因，停牌和无报价用 null，不能填前收。|
 |action|`action,value`，拆股用 split 和每股拆分后的股数，现金分红用 dividend 和每股金额。复权价需单独提供，避免随意推算。|
 |financial|`metric,value,currency`，在指标名中写清合并口径和单位。缺值写 null 及原因。|
+|statement|财报整表，date 为期末，period 为 FY、TTM、Q 或 YTD，另给币种、准则、合并范围、单位倍数及十二项字段。修订整行替换。|
+|estimate|date 为目标财年末，包含营收、归母净利与 FCFF。按首次公开时刻及其北京时间日期筛选，未来的目标年可见，未来发布的修订不可见。|
 |calendar|`id` 与 `market` 均为市场代码。`open` 为布尔值，`close` 为当地 HH:MM，休市用 null。`timezone` 为交易所 IANA 时区。|
 |holding|`members` 为完整成分列表，每项有稳定 `id` 和小数 `weight`。总和不得超过 1，未披露、循环持有、身份缺失或已退市部分保留为未覆盖。|
 |flow|`subscription,redemption,currency` 为同一单位的申购和赎回金额与币种。不可用的方向填 null 并说明原因。|
+
+财务整表字段、缺失值、股数和单位规则见[财务估值研究规程](../zettaranc-research/references/valuation.md)。只有日历与原始收盘通过核对，才能计算依赖股价的倍数。
 
 ## 命令行复核
 

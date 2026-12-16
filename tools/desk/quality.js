@@ -2,7 +2,8 @@
   "use strict";
   const {register,api,h,btn,field,select,input,table,panel,tag,toast,confirm,icon,
          row,div,stack,plain,switchMode} = window.Desk;
-  const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务",
+  const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务指标",
+    statement:"财报整表",estimate:"年度预测",
     calendar:"日历",holding:"成分",flow:"申赎"};
   const status = {trading:"交易",suspended:"停牌",missing:"缺失"};
   const sub = (...args) => div("sub",...args);
@@ -64,6 +65,27 @@
         sub("仅列出资料中已登记的交易日与休市日")));
   }
 
+  const financialFields = {revenue:"收入",net_income:"归母净利润",equity:"归母普通股净资产",
+    cfo:"经营现金流",capex:"资本开支",ebitda:"EBITDA",cash:"现金",debt:"有息债务",
+    minority:"少数股东权益",preferred:"优先股",shares:"期末普通股数",fcff:"企业自由现金流"};
+  const basis = r=>r.standard+" · "+(r.scope==="consolidated"?"合并":"单体");
+  const unit = r=>r.currency+" × "+number(r.unit);
+  function financeDetails(r) {
+    return details((r.period||"预测 FY")+" "+r.date,sub(unit(r)," · ",basis(r)),
+      ...Object.entries(financialFields).filter(([key])=>key in r).map(([key,label])=>
+        div("row between",label,strong(number(r[key])))));
+  }
+
+  function statements(res,kind) {
+    const rows=visible(res,kind), forecast=kind==="estimate";
+    if(!rows.length) return null;
+    return panel(kinds[kind],listing([forecast?"目标期末":"报告期末","收入","归母净利润","FCFF",
+      "币种 / 倍数","版本","本版可用","来源与说明"],rows,r=>[
+        financeDetails(r),number(r.revenue),number(r.net_income),number(r.fcff),
+        [unit(r),sub(basis(r))],changed(r),point(r),[r.source,sub(r.reason)]]),
+      sub(forecast?"按已公开的版本查看未来目标期。预测值与实际财报分列。":"展开报告期查全部原值。金额和股数共用倍数。"));
+  }
+
   function prices(res) {
     const bars=visible(res,"bar"), actions=visible(res,"action"), reports=visible(res,"financial");
     return stack(
@@ -73,6 +95,7 @@
         "该证券在截点内没有日线，不能推定为停牌或沿用前一日收盘价"),sub("各期价格按来源所列口径展示")),
       panel("公司行动",listing(["生效日","事件","数值","可用时刻","来源","说明"],actions,
         r=>[date(r.date),event(r),number(r.value),point(r),r.source,r.reason||"—"])),
+      statements(res,"statement"),statements(res,"estimate"),
       panel("财务披露",listing(["报告期","指标","数值","币种","版本","首次可用","本版可用","说明"],reports,
         r=>[date(r.date),r.metric,number(r.value),r.currency||"—",changed(r),time(r.first_known),point(r),r.reason||"—"]),
         sub("只列截至所选时刻已可用的版本，可在「修订与来源」查看历史值")));
@@ -109,6 +132,8 @@
       case "action": return event(r)+" "+number(r.value);
       case "bar": return [status[r.status],"原始 "+number(r.close),"复权 "+number(r.adjusted)].join(" · ");
       case "financial": return r.metric+" "+number(r.value)+" "+(r.currency||"");
+      case "statement":
+      case "estimate": return financeDetails(r);
       case "holding": return r.members ? details(r.members.length+" 项成分",
         ...r.members.map(m=>div("row between",m.id,share(m.weight)))) : "缺少成分";
       case "flow": return "申购 "+number(r.subscription)+" / 赎回 "+number(r.redemption)+" "+r.currency;
@@ -121,7 +146,7 @@
     const items=[...res.history].sort((a,b)=>Date.parse(b.known)-Date.parse(a.known));
     function update() {
       const selected=items.filter(r=>!filter.value||filter.value===r.kind);
-      list.replaceChildren(listing(["生效日","类别 / 版本","当版内容","本版可用","来源与缺失说明","追溯"],selected,
+      list.replaceChildren(listing(["生效日 / 目标期末","类别 / 版本","当版内容","本版可用","来源与缺失说明","追溯"],selected,
         r=>[date(r.date),[kinds[r.kind],sub(changed(r))],summary(r),point(r),
           [r.source,r.reason?sub(r.reason):null],
           details("查看",sub("首次可用 "+time(r.first_known)),sub("上一版 "+time(r.previous_known)),
@@ -242,8 +267,10 @@
             v=>[time(v.imported),digest(v.revision),v.count,v.revision===data.revision ? tag("查看中","good") :
               btn("回看",()=>reload({...pointInTime,revision:v.revision,vintage:params.vintage}),"small")]) :
             warnings(data.issues)),
-        h("a",{href:"/zettaranc-research/data/quality-demo.json",download:"quality-demo.json"},
-          icon("down",15)," 下载模拟 JSON 模板"));
+        [h("a",{href:"/zettaranc-research/data/quality-demo.json",download:"quality-demo.json"},
+          icon("down",15)," 下载模拟 JSON 模板"),
+         h("a",{href:"/zettaranc-research/data/valuation-demo.json",download:"valuation-demo.json"},
+          icon("down",15)," 下载财报与预测模板")]);
       const screens=ctx.demo||versions.length ? [header,show(),transfer] : [transfer];
       root.replaceChildren(...screens);
     }

@@ -26,7 +26,7 @@ scripts = root/"zettaranc-research"/"scripts"
 py = [sys.executable,"-B","-X","utf8"]
 for script in ("market.py","analyze.py","casebook.py","study.py","portfolio.py",
                "workflow.py","schedule_review.py","knowledge.py","rule_review.py","atlas.py",
-               "report_evidence.py","quality.py",root/"tools"/"automation.py",root/"tools"/"source_archive.py",
+               "report_evidence.py","quality.py","valuation.py",root/"tools"/"automation.py",root/"tools"/"source_archive.py",
                "evidence_layers.py",root/"start.py"):
     version = subprocess.check_output(py+[str(scripts/script),"--version"],encoding="utf8")
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
@@ -37,7 +37,7 @@ for suite in ("test_market.py","test_review.py","test_casebook.py","test_study.p
               "test_note_versions.py","test_rule_review.py","test_knowledge.py","test_atlas_terms.py",
               "test_atlas_evidence.py","test_atlas.py","test_trading_calendar.py","test_note_replay.py",
               "test_automation_engine.py",root/"tools"/"test_job_actions.py",root/"tools"/"test_automation.py",
-              "test_quality_engine.py","test_quality.py","test_korea.py",
+              "test_quality_engine.py","test_quality.py","test_valuation_engine.py","test_valuation.py","test_korea.py",
               "test_report_evidence.py","test_provenance.py",root/"tools"/"test_local_backup.py",
               root/"tools"/"test_archive_integrity.py",root/"tools"/"test_source_archive.py",
               root/"tools"/"test_originals.py",root/"tools"/"test_start.py",root/"tools"/"test_desk_pools.py",

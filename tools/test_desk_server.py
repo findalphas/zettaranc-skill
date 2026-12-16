@@ -118,6 +118,23 @@ class LoopbackTests(Fixture):
             self.assertEqual(len(json.loads(result[2])["pools"]),count)
         self.assertEqual(self.request("/api/unknown.action",body={"demo":True})[0],400)
 
+    def test_valuation_routes_and_replay(self):
+        q = dict(demo=True, q="CYCLE")
+        status, _, data = self.request("/api/valuation.run",body=q)
+        self.assertEqual(status, 200)
+        result=json.loads(data)
+        self.assertAlmostEqual(result["price"],18)
+        self.assertIsNone(result["metrics"]["pe"]["value"])
+        req=dict(demo=True,report_text=result["json_text"])
+        code,_,response=self.request("/api/valuation.verify",body=req)
+        self.assertEqual(code,200)
+        self.assertTrue(json.loads(response)["verified"])
+        for mode in (False,None):
+            self.assertEqual(self.request("/api/valuation.verify",body=dict(req,demo=mode))[0],400)
+        self.assertEqual(self.request("/api/valuation.run",body=dict(q,demo=False))[0],400)
+        self.assertEqual(self.request("/api/valuation.run",body=q,headers={"X-Desk-Key":""})[0],403)
+        self.assertFalse((self.root/"local/quality").exists())
+
     def test_vault_personal_only_and_no_static_route(self):
         path="/api/vault.status"
         self.assertEqual(self.request(path,body={"demo":True})[0],400)

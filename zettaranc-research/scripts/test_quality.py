@@ -94,6 +94,27 @@ class QualityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 q.view(self.root,dict(kw, demo=True))
 
+    def test_valuation_template_import_and_cutoffs(self):
+        template = q.parse(q.DEMO.with_name("valuation-demo.json").read_bytes())
+        result = self.api("preview", dict(demo=False, dataset=template))
+        self.assertEqual(result["counts"]["statement"], 7)
+        self.assertEqual(result["counts"]["estimate"], 4)
+        self.assertFalse(result["issues"])
+        revision = self.submit(template)
+        args = dict(demo=False, revision=revision, q="成长股", day="2026-06-12",
+                    at="2026-06-12T10:30:00+08:00")
+        for strict, expected in ((False,360), (True,410)):
+            view = self.api("view", dict(args, strict=strict))
+            self.assertEqual(view["identity"]["id"], "GROWTH")
+            self.assertEqual([r["net_income"] for r in view["records"] if r["kind"]=="estimate"], [expected])
+            self.assertFalse(any(r["kind"]=="bar" and r["date"]==args["day"] for r in view["records"]))
+        cycle = self.api("view", dict(args, q="CYCLE.US", at="2026-06-13T06:00:00+08:00", strict=True))
+        self.assertEqual([r["net_income"] for r in cycle["records"] if r["kind"]=="statement"], [400,680,-270])
+        self.assertEqual([r["close"] for r in cycle["records"] if r["kind"]=="bar"], [17.5,18])
+        self.assertEqual(self.submit(template), revision)
+        self.submit(self.data)
+        self.assertEqual(self.api("view", args)["revision"], revision)
+
 
 if __name__ == "__main__":
     unittest.main()

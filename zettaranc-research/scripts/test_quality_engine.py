@@ -209,5 +209,94 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(dataset,untouched)
 
 
+class StatementTests(unittest.TestCase):
+    def setUp(self):
+        self.stock = equity()
+        basis = dict(unit=1000000, currency="USD", standard="US-GAAP", scope="consolidated",
+                     revenue=80, net_income=8, fcff=-2)
+        self.actual = row("statement", known="2026-02-04T12:00:00Z", period="FY", **basis,
+                          equity=50, cfo=10, capex=13, ebitda=20, cash=7, debt=12,
+                          minority=2, preferred=0, shares=2)
+        self.estimate = row("estimate", day="2026-12-31", known="2026-03-01T00:00:00Z",
+                            collected="2026-03-01T00:35:00Z", **basis)
+
+    def test_distinct_periods_and_restatement(self):
+        rows = [dict(self.actual, period=p) for p in ("FY", "Q", "TTM", "YTD")]
+        change = dict(self.actual, known="2026-02-05T11:00:00Z", net_income=-4,
+                      fcff=None, reason="修订后待重算")
+        rows.extend((self.stock, change))
+        prior = snapshot(*rows, at="2026-02-05T10:59:59Z")
+        self.assertEqual([r["fcff"] for r in prior["records"] if r["kind"]=="statement"], [-2]*4)
+        now = snapshot(*rows, at=change["known"])
+        by_period = {r["period"]: r for r in now["records"] if r["kind"]=="statement"}
+        self.assertEqual(len(by_period), 4)
+        self.assertEqual(by_period["FY"]["version"], 2)
+        self.assertIsNone(by_period["FY"]["fcff"])
+        self.assertEqual(by_period["TTM"]["net_income"], 8)
+        self.assertIn("待重算", str(now["issues"]))
+        self.assertEqual(now, snapshot(*reversed(rows), at=change["known"]))
+
+    def test_statement_does_not_leak_through_period_end(self):
+        for d, t in [("2025-12-30", "2026-05-01T00:00:00Z"), ("2026-05-01", "2026-02-04T11:59:59Z")]:
+            self.assertEqual(snapshot(self.stock, self.actual, day=d, at=t),
+                             snapshot(self.stock, day=d, at=t))
+        # 北京已跨年，但纽约仍未过报告期末。
+        with self.assertRaisesRegex(ValueError, "报告期"):
+            snapshot(self.stock, dict(self.actual, known="2026-01-01T12:59:59+08:00"))
+        with self.assertRaisesRegex(ValueError, "报告期"):
+            snapshot(dict(self.actual, known="2025-12-21T00:00:00Z"))
+        snapshot(self.stock, dict(self.actual, known="2026-01-01T13:00:00+08:00"))
+
+    def test_forecasts_use_publication_day_in_beijing(self):
+        changed = dict(self.estimate, known="2026-06-11T16:00:00Z", net_income=13,
+                       collected="2026-06-12T03:00:00Z")
+        rows = [self.estimate, changed]
+        self.assertEqual(snapshot(*rows,day="2026-06-11"), snapshot(self.estimate))
+        just_before = snapshot(*rows,at="2026-06-11T23:59:59.999999+08:00")
+        self.assertEqual(just_before["records"][0]["net_income"], 8)
+        new = snapshot(*rows,at=changed["known"])["records"][0]
+        self.assertEqual((new["version"],new["net_income"]), (2,13))
+        self.assertEqual(new["previous_known"], self.estimate["known"])
+        self.assertEqual(snapshot(*rows,at=changed["known"],strict=True)["records"][0]["net_income"], 8)
+        self.assertEqual(snapshot(*rows,at=changed["collected"],strict=True)["records"][0], new)
+        missing = dict(changed)
+        del missing["collected"]
+        self.assertEqual(snapshot(missing,strict=True)["records"], [])
+
+    def test_forecasts_by_target_and_natural_key(self):
+        other = dict(self.estimate, date="2027-12-31", net_income=1)
+        self.assertEqual(len(snapshot(self.estimate, other)["records"]), 2)
+        with self.assertRaisesRegex(ValueError, "重复"):
+            snapshot(self.estimate, dict(self.estimate, known="2026-03-01T08:00:00+08:00", net_income=10))
+        with self.assertRaisesRegex(ValueError, "重复"):
+            snapshot(self.actual, dict(self.actual, unit=1))
+
+    def test_bad_financial_fields_rejected(self):
+        for item in [self.actual, self.estimate]:
+            for patch in (dict(unit=True), dict(unit=1.5), dict(unit=10), dict(currency="usd"),
+                          dict(standard="gaap"), dict(scope="group"), dict(revenue=True),
+                          dict(fcff=float("inf")), dict(net_income=None), dict(extra=1)):
+                with self.assertRaises(ValueError, msg=str(patch)):
+                    snapshot(self.stock, dict(item, **patch))
+            with self.assertRaisesRegex(ValueError, "仅适用于股票"):
+                snapshot(dict(self.stock,asset="etf"), item)
+            incomplete = dict(item)
+            del incomplete["fcff"]
+            with self.assertRaisesRegex(ValueError, "字段"):
+                snapshot(self.stock, incomplete)
+        for patch in (dict(shares=0), dict(capex=-1), dict(cash=-2), dict(debt=-1),
+                      dict(preferred=-3), dict(period="Q4")):
+            with self.assertRaises(ValueError, msg=str(patch)):
+                snapshot(self.stock, dict(self.actual, **patch))
+
+    def test_currency_diagnostics_and_missing_values(self):
+        actual = dict(self.actual, currency="EUR", cfo=None, reason="暂无经营现金流", net_income=-3)
+        forecast = dict(self.estimate, currency="CNY", net_income=None, reason="撤回盈利预测")
+        view = snapshot(self.stock, actual, forecast)
+        for message in ("暂无经营现金流", "撤回盈利预测", "财报与证券币种不同", "预测与证券币种不同"):
+            self.assertIn(message, str(view["issues"]))
+        self.assertIsNone(view["records"][-1]["net_income"])
+
+
 if __name__ == "__main__":
     unittest.main()

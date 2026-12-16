@@ -34,7 +34,7 @@ class EvidenceTest(unittest.TestCase):
         baseline = self.daily()
         path = self.folder/"report.md"
         markdown = path.read_bytes()
-        for version in ("2.3.0", "2.3.1", "2.3.2", "2.3.3"):
+        for version in ("2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4"):
             with self.subTest(version=version):
                 path.write_bytes(markdown)
                 self.rewrite(self.folder, dict(baseline,version=version))
