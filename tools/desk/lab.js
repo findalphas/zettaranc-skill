@@ -45,6 +45,7 @@
       row(tag(r.source,r.demo?"warn":"info"),b(fmt(r.price,3)+" "+r.currency),text(r.basis,"  ·  ",r.at)),
       div("lab-facts",card("长期配置",g.allocation,r.cycle.stage),card("量价形态",g.shape,"形态防线 "+fmt(g.line,3)),
         card("市场环境",g.environment,"行业相对 "+fmt(g.relative)+" 个百分点"),card("个人计划",g.budget,"浮动 "+pct(r.position.pnl_pct))),
+      r.global_review?fold("同批公司研究与估值",h("pre",{class:"gp-report"},r.global_review.summary)):null,
       g.passed?div("note","可进入模拟观察，等待后续行情。"):blank("暂停新增模拟仓　"+g.reasons.join(" · ")),
       text(r.receipt||(r.recorded?"原始登记　"+r.recorded:r.registration)),text("数据批次 ",r.revision.slice(0,14),"　研究指纹 ",r.fingerprint.slice(0,14))),downloads("study",r)),
       panel("逐项核对 · 15 项",div("lab-sections",r.sections.map((x,i)=>fold(
@@ -69,9 +70,9 @@
   async function study(ctx){
     const demo=ctx.demo, out=stack(), controls={}, loaded=demo?[]:(await api("lab.sources")).pools;
     const source=select([["csv","本地 CSV"],...(loaded.length?[["pool","已有股票池"]]:[]),
-      ["quality","质量中心已存批次"],["live","联网日线"],["kr_public","韩股公开日线"]],loaded.length?"pool":"csv");
+      ["global215","全球数据已存批次"],["quality","质量中心已存批次"],["live","联网日线"],["kr_public","韩股公开日线"]],ctx.params.batch?"global215":loaded.length?"pool":"csv");
     const saved=select(loaded.map((x,i)=>[i,x.name+" · "+x.symbol]),0);
-    const q=input(ctx.params.q||"",{placeholder:"如 000660.KS 或 SK 海力士"}), day=date(demo?"2026-06-12":"");
+    const q=input(ctx.params.q||"",{placeholder:"如 000660.KS 或 SK 海力士"}), day=date(demo?"2026-06-12":ctx.params.day||"");
     const stock=file(),index=file(),industry=file(),strict=tick(),record=tick(),publicCheck=tick();
     const bench=input("",{placeholder:"同市场基金"}),sector=input("",{placeholder:"行业 ETF"});
     const basis=select([["split","拆股调整"],["raw","原始价"],["total","总回报"],["qfq","沪深前复权"]],"split");
@@ -99,9 +100,10 @@
         demo?null:pool?field("已导入的股票池",saved):field("证券代码或名称",q),
         field("资料日 · 当地",day,demo?"内置模拟批次":"空白取文件末日或最近可用日"),
         field("研究产品",product)),
-        ...(demo||pool?[]:[grid(field("市场基准",bench),field("行业参照",sector),batch?null:field("类型",asset))]));
+        ...(demo||pool||mode==="global215"?[]:[grid(field("市场基准",bench),field("行业参照",sector),batch?null:field("类型",asset))]));
       if(mode==="csv")box.append(grid(field("标的 CSV",stock),field("基准 CSV",index),field("行业 CSV",industry),field("价格口径",basis)),
         text("日线表头 date,open,high,low,close,volume。只给标的也能研究形态，缺失项单列。"));
+      if(mode==="global215")box.append(text("使用全球数据页的"+(ctx.params.batch?"指定":"最新")+"批次，标的和基准自动读取。未填行业参照时保留缺项。"),field("行业参照 CSV（可选）",industry),field("行业 ETF 代码",sector));
       if(mode==="live")box.append(blank("沪深使用腾讯前复权，港美使用 Yahoo。韩股另选专用入口。"));
       if(mode==="kr_public")box.append(text("仅向 Yahoo 请求已核交易年表内的韩国日线。如标的 000660.KS、基准 069500.KS。"));
       if(!demo)box.append(field("联网复核发行人资料",publicCheck,"可选。海力士、美光、苹果核对本版已收录公告，DRAM.US 匹配当期基金文件。严格采集模式禁用。"));
@@ -118,6 +120,10 @@
       if(at.value)body.at=at.value+"+08:00";
       if(!demo)Object.assign(body,{q:q.value,benchmark:bench.value,sector:sector.value,asset:asset.value});
       if(mode==="csv")Object.assign(body,{stock_csv:await read(stock),market_csv:await read(index),sector_csv:await read(industry),basis:basis.value});
+      if(mode==="global215"){
+        if(ctx.params.batch)body.batch=ctx.params.batch;
+        body.sector_csv=await read(industry);
+      }
       if(mode==="pool")body.pool=loaded[+saved.value].id;
       if(mode==="quality"||demo)body.strict=strict.checked;
       if(mode==="live"||mode==="kr_public"){

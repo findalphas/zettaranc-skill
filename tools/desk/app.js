@@ -4,6 +4,8 @@
   const pages=[
     ["home","今日首页","M3 11 12 3l9 8v10h-6v-7H9v7H3z"],
     ["lab","一键研究","M3 5h18v14H3zM7 15l4-5 3 2 4-4M7 19v2m10-2v2"],
+    ["global215","全球数据与公司研究","M12 3a9 9 0 1 0 .01 0M3 12h18M12 3Q3 12 12 21Q21 12 12 3Z"],
+    ["memory215","存储产业研究","M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"],
     ["markets","市场研究","M3 19h18M4 14l5-6 4 4 7-8m-6 0h6v6"],
     ["macro","宏观与市场状态","M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3Q4 12 12 21Q20 12 12 3Z"],
     ["pools","股票池","m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"],
@@ -14,8 +16,10 @@
     ["supply","产业链与供需","M3 4h7v5H3zM14 15h7v5h-7zM3 15h7v5H3zM10 6.5h7.5V15M6.5 9v6"],
     ["valuation","财务与估值","M4 4h16v16H4zM4 9h16M10 9v11m3-4 2-3 2 1 3-4"],
     ["portfolio","持仓管理","M3 7h18v13H3zM8 7V4h8v3m-13 5q9 3 18 0m-9 0v3"],
+    ["sim215","连续模拟账户","M3 5h16v14H3ZM13 10h8v5h-8ZM6 8h4"],
     ["allocation","组合风险与归因","M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z"],
     ["knowledge","知识中心","M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"],
+    ["universe215","全球历史验证","M3 20h18M6 16v-4m5 4V6m5 10V9M3 3h18"],
     ["study","历史验证","M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"],
     ["monitor","策略持续监测","M2 12h5l3-8 4 16 3-8h5"],
     ["journal","决策日志与复盘","M5 3h13a1 1 0 0 1 1 1v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 3v17m3-13h6m-6 4h6m-6 4h3"],
@@ -142,7 +146,7 @@
     const date=current?div("date-select",icon("date",16),select(current.dates,ctx.day,{"aria-label":"复盘日期",onchange:e=>choose(ctx.archive,e.target.value,page,page==="stock"?params:{})})):null;
     const refresh=btn(icon("refresh"),()=>render(true),"icon-btn");
     refresh.title="重新读取本地数据";refresh.setAttribute("aria-label",refresh.title);
-    $("tools").replaceChildren(...[segments,...(["lab","compare","journal","monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
+    $("tools").replaceChildren(...[segments,...(["lab","global215","memory215","sim215","universe215","compare","journal","monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
   }
   async function render(retain=false){
     const seq=++generation, [raw,query]=location.hash.slice(1).split("?");
@@ -183,7 +187,7 @@
     $("skip").onclick=e=>{e.preventDefault();main.focus()};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open")){drawer(false);$("menu").focus()}});
     $("footer").append(h("a",{href:"/reader/index.html",target:"_blank",rel:"noopener"},icon("knowledge",17),"离线阅读页",div("spacer"),icon("link",14)),
-      div("row",plain("本机运行","status"),plain("v2.14.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
+      div("row",plain("本机运行","status"),plain("v2.15.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
         if(await confirm("退出工作台","关闭本地服务并停止本次会话的任务。已保存的文件会保留。","退出")){
           await api("system.stop",{confirmed:true});
           sessionStorage.clear();document.body.replaceChildren(empty("工作台已关闭","下次双击 Start.cmd 可重新打开。"));

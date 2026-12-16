@@ -26,7 +26,7 @@ from casebook import VERSION
 from portfolio import unique
 
 LIMIT=16*1024*1024
-PAGES={"lab.js","lab.css","app.js","app.css","home.js","chart.js","reports.js","options.js",
+PAGES={"global215.js","global215.css","memory215.js","sim215.js","universe215.js","lab.js","lab.css","app.js","app.css","home.js","chart.js","reports.js","options.js",
        "macro.js","macro.css","report-tools.js","allocation.js","allocation.css","monitor.js","monitor.css","journal.js","journal.css","compare.js","compare.css",
        "structure.js","structure.css","events.js","events.css","supply.js","supply.css","valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
@@ -74,6 +74,10 @@ class LocalServer(ThreadingHTTPServer):
             threading.Thread(target=self.shutdown,daemon=True).start()
             return dict(closed=True)
         with self.mutex:
+            service = action.partition(".")[0]
+            if service in ("global215", "memory215", "sim215", "universe215"):
+                from importlib import import_module
+                return import_module(service).dispatch(self.root, action, obj)
             if action.startswith("vault."):
                 return source_archive.handle(action,obj,self.root)
             if action.startswith("automation."):
@@ -94,6 +98,8 @@ class LocalServer(ThreadingHTTPServer):
             with self.mutex:
                 try:
                     automation.tick(self.root, stopped=self.stopped)
+                    import global_tasks215
+                    global_tasks215.tick(self.root, stopped=self.stopped)
                     self.task_error=""
                 except Exception as exc:
                     self.task_error="本机计划检查异常，请核实配置或备份。错误类型 "+type(exc).__name__
@@ -174,7 +180,7 @@ class Handler(BaseHTTPRequestHandler):
         if not (self.allowed() and origin==self.server.url and secret.isascii() and
                 hmac.compare_digest(self.server.secret,secret)):
             return self.reply(403,{"error":"本次会话已失效。请从启动窗口重新打开工作台。"})
-        if not re.fullmatch(r"/api/[a-z]+\.[a-z]+",self.path) or self.headers.get_content_type()!="application/json":
+        if not re.fullmatch(r"/api/[a-z]+(?:215)?\.[a-z][a-z0-9_]*",self.path) or self.headers.get_content_type()!="application/json":
             return self.reply(400,{"error":"无效的本地请求。"})
         try:
             n=int(self.headers.get("Content-Length","-1"))

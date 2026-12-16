@@ -57,7 +57,7 @@ python -B -X utf8 zettaranc-research/scripts/atlas.py export --include-local --a
 双击 Start.cmd 后，可用以下演示复核整个流程。处理自己的日报时将路径换成含 `report.json` 的那一级目录，保留同一归档内各日期的相对位置。
 
 ~~~powershell
-$demo = 'local/starter/demo-2.14.0'
+$demo = 'local/starter/demo-2.15.0'
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-09" --trace W362
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-11" --replay
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/week-2026-06-12"

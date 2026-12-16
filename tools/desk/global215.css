@@ -1,0 +1,13 @@
+#nav button[data-page="global215"]{font-size:14px;padding-inline:10px;gap:9px;white-space:nowrap}
+.gp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px;align-items:end}
+.gp .lab-fact b{overflow-wrap:anywhere}
+.gp .tablewrap{max-width:100%;overflow-x:auto}
+.gp .tablewrap td,.gp .tablewrap th{white-space:nowrap;word-break:normal}
+.gp .sub,.gp .note,.gp .row,.gp .field,.gp .stack,.gp .panel-body,.gp details{min-width:0;overflow-wrap:anywhere}
+.gp .stack{scroll-margin-top:85px}
+.gp input:not([type=checkbox]),.gp select{max-width:100%}
+.gp .field:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;flex-flow:row wrap}
+.gp .field:has(input[type=checkbox]) .sub{flex-basis:100%}
+.gp .panel .row{flex-wrap:wrap}
+.gp-report{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
+@media(max-width:560px){.gp .row button{max-width:100%;white-space:normal}.gp .lab-facts .lab-fact{min-width:0}.gp .tablewrap td,.gp .tablewrap th{font-size:13px}}

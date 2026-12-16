@@ -8,6 +8,8 @@
 
 专题命令见[九组复算](cohort-214.md)、[六地日线与交易所对照](public-markets.md)、[预登记和后续复核](forward-study.md)、[存储与 ETF 披露核对](memory-evidence.md)及[模拟账本](paper.md)。
 
+V2.15 的专项命令分别见[六地公司研究](global-215.md)、[存储产业研究](memory-215.md)、[全球历史验证](universe-215.md)和[连续模拟账户](sim-215.md)。Windows 用户也可按[便携启动指南](portable.md)运行工作台。专项命令是否联网以各指南为准。
+
 ## 运行离线演示与验收
 
 以下两条命令分别运行项目测试和五日模拟复盘。只想生成报告时运行第二条即可。

@@ -136,6 +136,8 @@ def render(r):
     for x in r["sources"]:
         lines.append(f"- {x['kind']} {x['date']} · 可见 {x['known']} · 采集 {x.get('collected','未核')} · {x['source']}")
     lines.extend(study_evidence.appendix(r))
+    if r.get("global_review"):
+        lines.extend(["","## 同批公司研究 · 按资料日回看", "", r["global_review"]["summary"]])
     lines.extend(["","## 知识出处与反证","","以下是方法依据，不构成个股经营证据。"])
     lines.extend(x["ref"]+"　"+x["claim"]+"。"+x["counter"]+"\n" for x in r["references"])
     if not r["references"]:
@@ -149,7 +151,14 @@ def render(r):
 def run(root, a):
     check(isinstance(a,dict) and type(a.get("record",False)) is bool, "登记开关有误")
     check(not a.get("record") or not a.get("demo"), "模拟演示不会写入个人账本")
+    active_global=a.get("mode")=="global215"
+    if active_global:
+        import global215
+        check(not a.get("strict") and not a.get("at"),"全球批次按收盘日回看，严格时点请在全球数据页选择对应版本")
+        a=global215.for_study(root,dict(a,demo=a.get("demo",False)))
     s = research_inputs.prepare(root,a)
+    if active_global:
+        s["source"]="全球公开批次 · "+a["global_batch_id"][:12]
     stock, idx, sec = s["series"]
     price = stock[-1]["c"] if stock else None
     local, last, variants, cases = environment(s,a)
@@ -173,6 +182,9 @@ def run(root, a):
     study_evidence.attach(s,a,result)
     trial = paper.preview(root/"local"/"paper",result)
     identity = {k:result[k] for k in ("day","symbol","price","basis","assumptions","gates","position","version")}
+    if active_global:
+        result["global_review"]=global215.attachment(root,a)
+        identity["global"]=result["global_review"]["fingerprint"]
     identity["prices"] = quotes.digest(s["series"])
     identity["snapshot"] = quotes.digest([s["evidence"],s["fund"],result["mentions"],result["product_record"]])
     identity["disclosed"] = [v["sha256"] for v in result["disclosures"]["items"]]

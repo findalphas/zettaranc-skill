@@ -1,0 +1,3783 @@
+{
+  "content": {
+    "schema": 1,
+    "prices": {
+      "rows": [
+        {
+          "kind": "d4",
+          "period": "2025-01-22",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/01/22/insights-memory-spot-price-update-production-cuts-fail-to-boost-market-as-sellers-struggle-with-weak-demand/",
+          "seen": "2025-01-22",
+          "change": null
+        },
+        {
+          "kind": "d4",
+          "period": "2025-02-26",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/02/26/insights-memory-spot-price-update-sk-hynix-props-up-ddr5-prices-while-ddr4-momentum-hits-brakes/",
+          "seen": "2025-02-26",
+          "change": -0.95825,
+          "previous": "2025-01-22"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-03-26",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/03/26/insights-memory-spot-price-update-ddr5-rally-fuels-ddr4-surge-keeping-prices-strong-in-the-coming-weeks/",
+          "seen": "2025-03-26",
+          "change": 7.87837,
+          "previous": "2025-02-26"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-04-30",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/04/30/insights-memory-spot-price-update-top-dram-suppliers-ending-ddr3ddr4-output-driving-spot-price-surge/",
+          "seen": "2025-04-30",
+          "change": 15.56694,
+          "previous": "2025-03-26"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-05-28",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/05/28/insights-memory-spot-price-update-ddr5-uptrend-slows-dram-price-hikes-to-moderate-in-q3/",
+          "seen": "2025-05-28",
+          "change": 36.36364,
+          "previous": "2025-04-30"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-06-25",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/06/25/insights-memory-spot-price-update-ddr4-module-prices-overtake-ddr5-tariff-fears-may-trigger-further-panic-buying/",
+          "seen": "2025-06-25",
+          "change": 109.55285,
+          "previous": "2025-05-28"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-07-30",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/07/30/insights-memory-spot-price-update-nand-spot-market-shows-recovery-signs-on-rising-3q25-price-expectations",
+          "seen": "2025-07-30",
+          "change": -0.71775,
+          "previous": "2025-06-25"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-08-27",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/09/03/insights-memory-spot-price-update-ddr4-prices-outpace-ddr5-as-memory-giants-eol-impact-lingers/",
+          "seen": "2025-09-03",
+          "change": -4.74795,
+          "previous": "2025-07-30"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-09-24",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/09/24/insights-memory-spot-price-update-ddr4-drives-dram-price-rally-mainstream-chips-surge-6-88-this-week/",
+          "seen": "2025-09-24",
+          "change": 21.98974,
+          "previous": "2025-08-27"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-10-29",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/11/05/insights-memory-spot-price-update-dram-buyers-rush-in-as-ddr5-spot-prices-jump-30-amid-tight-supply/",
+          "seen": "2025-11-05",
+          "change": 60.13116,
+          "previous": "2025-09-24"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-11-26",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/12/03/insights-memory-spot-price-update-ddr4-stays-above-ddr5-as-spot-prices-show-no-sign-of-letup/",
+          "seen": "2025-12-03",
+          "change": 56.61031,
+          "previous": "2025-10-29"
+        },
+        {
+          "kind": "d4",
+          "period": "2025-12-31",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/12/31/insights-memory-spot-price-update-ddr4-spot-prices-climb-as-samsung-holds-eol-line",
+          "seen": "2025-12-31",
+          "change": 59.21953,
+          "previous": "2025-11-26"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-01-28",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/01/28/insights-memory-spot-price-update-ddr4ddr5-hit-highs-buyers-hesitant-ddr3-sees-uptick/",
+          "seen": "2026-01-28",
+          "change": 30.12718,
+          "previous": "2025-12-31"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-02-25",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/03/04/insights-memory-spot-price-update-dram-spots-top-contracts-sentiment-cautious-ahead-of-q2-negotiations/",
+          "seen": "2026-03-04",
+          "change": 4.66019,
+          "previous": "2026-01-28"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-03-25",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/03/25/insights-memory-spot-price-update-dram-spot-momentum-constrained-as-march-contracts-hold-ddr4-weakest/",
+          "seen": "2026-03-25",
+          "change": 5.13296,
+          "previous": "2026-02-25"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-04-29",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/04/29/insights-memory-spot-price-update-ddr5-sees-sporadic-buying-interest-ddr4-price-cuts-fail-to-revive-demand/",
+          "seen": "2026-04-29",
+          "change": -4.41176,
+          "previous": "2026-03-25"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-05-27",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/05/27/insights-memory-spot-price-update-ddr5-spot-price-gains-narrow-amid-sluggish-trading-ddr4-rebounds/",
+          "seen": "2026-05-27",
+          "change": 3.38462,
+          "previous": "2026-04-29"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-06-24",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/06/24/insights-memory-spot-price-update-dram-buyers-resist-higher-quotes-as-mainstream-ddr4-prices-gain-0-28/",
+          "seen": "2026-06-24",
+          "change": 6.84524,
+          "previous": "2026-05-27"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-07-29",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/07/29/insights-memory-spot-price-update-dram-spot-prices-rise-slightly-as-ddr3-ddr4-and-ddr5-inquiries-pick-up/",
+          "seen": "2026-07-29",
+          "change": 17.21448,
+          "previous": "2026-06-24"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-08-26",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/09/02/insights-memory-spot-price-update-ddr5-ddr4-demand-weakens-but-firm-supplier-quotes-support-elevated-prices/",
+          "seen": "2026-09-02",
+          "change": 3.70722,
+          "previous": "2026-07-29"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-09-30",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/09/30/insights-memory-spot-price-update-dram-market-quiet-amid-holidays-nand-buying-stays-weak/",
+          "seen": "2026-09-30",
+          "change": 6.14115,
+          "previous": "2026-08-26"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-10-30",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/dram/dram_spot",
+          "seen": "2026-10-30",
+          "change": 1.17444,
+          "previous": "2026-09-30"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-11-30",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/dram/dram_spot",
+          "seen": "2026-12-01",
+          "change": -9.46355,
+          "previous": "2026-10-30"
+        },
+        {
+          "kind": "d4",
+          "period": "2026-12-16",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/dram/dram_spot",
+          "seen": "2026-12-16",
+          "change": -5.38782,
+          "previous": "2026-11-30"
+        },
+        {
+          "kind": "d5",
+          "period": "2026-10-30",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/dram/dram_spot",
+          "seen": "2026-10-30",
+          "change": null
+        },
+        {
+          "kind": "d5",
+          "period": "2026-11-30",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/dram/dram_spot",
+          "seen": "2026-12-01",
+          "change": -2.43902,
+          "previous": "2026-10-30"
+        },
+        {
+          "kind": "d5",
+          "period": "2026-12-16",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/dram/dram_spot",
+          "seen": "2026-12-16",
+          "change": -12.5,
+          "previous": "2026-11-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-01-31",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=25681",
+          "seen": "2026-12-16",
+          "change": null
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-02-29",
+          "source": "history_contract.csv",
+          "url": "https://www.ajunews.com/view/20240401140743162",
+          "seen": "2026-12-16",
+          "change": 3.81356,
+          "previous": "2024-01-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-03-31",
+          "source": "history_contract.csv",
+          "url": "https://www.dailian.co.kr/news/view/1357609",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-02-29"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-04-30",
+          "source": "history_contract.csv",
+          "url": "https://www.dailian.co.kr/news/view/1357609",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-03-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-05-31",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=28248",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-04-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-06-30",
+          "source": "history_contract.csv",
+          "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=02991366638926312",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-05-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-07-31",
+          "source": "history_contract.csv",
+          "url": "https://www.newsis.com/view/NISX20240802_0002836584",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-06-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-08-31",
+          "source": "history_contract.csv",
+          "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03047126638992568",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-07-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-09-30",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=30373",
+          "seen": "2026-12-16",
+          "change": -11.42857,
+          "previous": "2024-08-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-10-31",
+          "source": "history_contract.csv",
+          "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007856812",
+          "seen": "2026-12-16",
+          "change": -29.26267,
+          "previous": "2024-09-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-11-30",
+          "source": "history_contract.csv",
+          "url": "https://m.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=02492806639090640",
+          "seen": "2026-12-16",
+          "change": -29.64169,
+          "previous": "2024-10-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2024-12-31",
+          "source": "history_contract.csv",
+          "url": "https://www.etoday.co.kr/news/view/2433859",
+          "seen": "2026-12-16",
+          "change": -3.7037,
+          "previous": "2024-11-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-01-31",
+          "source": "history_contract.csv",
+          "url": "https://www.asiae.co.kr/article/2025020316400492418",
+          "seen": "2026-12-16",
+          "change": 4.80769,
+          "previous": "2024-12-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-02-28",
+          "source": "history_contract.csv",
+          "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03302966642075112",
+          "seen": "2026-12-16",
+          "change": 5.04587,
+          "previous": "2025-01-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-03-31",
+          "source": "history_contract.csv",
+          "url": "https://www.hankyung.com/article/202504013515i",
+          "seen": "2026-12-16",
+          "change": 9.60699,
+          "previous": "2025-02-28"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-04-30",
+          "source": "history_contract.csv",
+          "url": "https://www.hankyung.com/article/202505018527i",
+          "seen": "2026-12-16",
+          "change": 11.15538,
+          "previous": "2025-03-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-05-31",
+          "source": "history_contract.csv",
+          "url": "https://www.etoday.co.kr/news/view/2475309",
+          "seen": "2026-12-16",
+          "change": 4.6595,
+          "previous": "2025-04-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-06-30",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=37638",
+          "seen": "2026-12-16",
+          "change": 6.84932,
+          "previous": "2025-05-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-07-31",
+          "source": "history_contract.csv",
+          "url": "https://m.sedaily.com/article/14099465",
+          "seen": "2026-12-16",
+          "change": 8.65385,
+          "previous": "2025-06-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-08-31",
+          "source": "history_contract.csv",
+          "url": "https://www.seoul.co.kr/news/economy/2025/08/29/20250829500291",
+          "seen": "2026-12-16",
+          "change": 0.88496,
+          "previous": "2025-07-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-09-30",
+          "source": "history_contract.csv",
+          "url": "https://zdnet.co.kr/view/?no=20251031173951",
+          "seen": "2026-12-16",
+          "change": 10.81871,
+          "previous": "2025-08-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-10-31",
+          "source": "history_contract.csv",
+          "url": "https://zdnet.co.kr/view/?no=20251031173951",
+          "seen": "2026-12-16",
+          "change": 14.77573,
+          "previous": "2025-09-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-11-30",
+          "source": "history_contract.csv",
+          "url": "https://www.specialtimes.co.kr/news/articleView.html?idxno=435555",
+          "seen": "2026-12-16",
+          "change": 19.31034,
+          "previous": "2025-10-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2025-12-31",
+          "source": "history_contract.csv",
+          "url": "https://www.hankyung.com/article/202512315530Y",
+          "seen": "2026-12-16",
+          "change": 10.5973,
+          "previous": "2025-11-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-01-31",
+          "source": "history_contract.csv",
+          "url": "https://finance.sina.com.cn/tech/roll/2026-03-01/doc-inhpnwmk8899549.shtml",
+          "seen": "2026-12-16",
+          "change": 64.80836,
+          "previous": "2025-12-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-02-28",
+          "source": "history_contract.csv",
+          "url": "https://finance.sina.com.cn/tech/roll/2026-03-01/doc-inhpnwmk8899549.shtml",
+          "seen": "2026-12-16",
+          "change": 33.93235,
+          "previous": "2026-01-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-03-31",
+          "source": "history_contract.csv",
+          "url": "https://www.dt.co.kr/article/12054967",
+          "seen": "2026-12-16",
+          "change": 39.93686,
+          "previous": "2026-02-28"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-04-30",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/Hkk63p0B6tLPsnrZYZXV",
+          "seen": "2026-12-16",
+          "change": 36.26622,
+          "previous": "2026-03-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-05-31",
+          "source": "history_contract.csv",
+          "url": "https://www.techm.kr/news/articleView.html?idxno=152242",
+          "seen": "2026-12-16",
+          "change": 9.72682,
+          "previous": "2026-04-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-06-30",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/c5ae14af-ca9a-43e9-8016-4b5308bf4a36",
+          "seen": "2026-12-16",
+          "change": 8.63825,
+          "previous": "2026-05-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-07-31",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/592b3c55-bfb8-488e-89aa-70632fd3c331",
+          "seen": "2026-12-16",
+          "change": 4.34028,
+          "previous": "2026-06-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-08-31",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/e02979ad-416b-4c0f-99a4-77f36b8de700",
+          "seen": "2026-12-16",
+          "change": 1.43095,
+          "previous": "2026-07-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-09-30",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=63057",
+          "seen": "2026-12-16",
+          "change": 0.42651,
+          "previous": "2026-08-31"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-10-30",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/flash/flash_spot",
+          "seen": "2026-12-16",
+          "change": -0.00653,
+          "previous": "2026-09-30"
+        },
+        {
+          "kind": "mlc",
+          "period": "2026-11-30",
+          "source": "2026-11-30",
+          "url": "https://en.sedaily.com/market/2026/11/30/dram-price-growth-slows-to-18-percent-in-november-as-nand",
+          "seen": "2026-12-01",
+          "change": -7.86722,
+          "previous": "2026-10-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-01-31",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=25681",
+          "seen": "2026-12-16",
+          "change": null
+        },
+        {
+          "kind": "pc",
+          "period": "2024-02-29",
+          "source": "history_contract.csv",
+          "url": "https://www.ajunews.com/view/20240401140743162",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-01-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-03-31",
+          "source": "history_contract.csv",
+          "url": "https://www.dailian.co.kr/news/view/1357609",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-02-29"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-04-30",
+          "source": "history_contract.csv",
+          "url": "https://www.dailian.co.kr/news/view/1357609",
+          "seen": "2026-12-16",
+          "change": 16.66667,
+          "previous": "2024-03-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-05-31",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=28248",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-04-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-06-30",
+          "source": "history_contract.csv",
+          "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=02991366638926312",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-05-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-07-31",
+          "source": "history_contract.csv",
+          "url": "https://www.newsis.com/view/NISX20240802_0002836584",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-06-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-08-31",
+          "source": "history_contract.csv",
+          "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03047126638992568",
+          "seen": "2026-12-16",
+          "change": -2.38095,
+          "previous": "2024-07-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-09-30",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=30373",
+          "seen": "2026-12-16",
+          "change": -17.07317,
+          "previous": "2024-08-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-10-31",
+          "source": "history_contract.csv",
+          "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007856812",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-09-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-11-30",
+          "source": "history_contract.csv",
+          "url": "https://m.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=02492806639090640",
+          "seen": "2026-12-16",
+          "change": -20.58824,
+          "previous": "2024-10-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2024-12-31",
+          "source": "history_contract.csv",
+          "url": "https://www.etoday.co.kr/news/view/2433859",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-11-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-01-31",
+          "source": "history_contract.csv",
+          "url": "https://www.asiae.co.kr/article/2025020316400492418",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2024-12-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-02-28",
+          "source": "history_contract.csv",
+          "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03302966642075112",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2025-01-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-03-31",
+          "source": "history_contract.csv",
+          "url": "https://www.hankyung.com/article/202504013515i",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2025-02-28"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-04-30",
+          "source": "history_contract.csv",
+          "url": "https://www.hankyung.com/article/202505018527i",
+          "seen": "2026-12-16",
+          "change": 22.22222,
+          "previous": "2025-03-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-05-31",
+          "source": "history_contract.csv",
+          "url": "https://www.etoday.co.kr/news/view/2475309",
+          "seen": "2026-12-16",
+          "change": 27.27273,
+          "previous": "2025-04-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-06-30",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=37638",
+          "seen": "2026-12-16",
+          "change": 23.80952,
+          "previous": "2025-05-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-07-31",
+          "source": "history_contract.csv",
+          "url": "https://m.sedaily.com/article/14099465",
+          "seen": "2026-12-16",
+          "change": 50.0,
+          "previous": "2025-06-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-08-31",
+          "source": "history_contract.csv",
+          "url": "https://www.seoul.co.kr/news/economy/2025/08/29/20250829500291",
+          "seen": "2026-12-16",
+          "change": 46.15385,
+          "previous": "2025-07-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-09-30",
+          "source": "history_contract.csv",
+          "url": "https://zdnet.co.kr/view/?no=20251031173951",
+          "seen": "2026-12-16",
+          "change": 10.52632,
+          "previous": "2025-08-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-10-31",
+          "source": "history_contract.csv",
+          "url": "https://zdnet.co.kr/view/?no=20251031173951",
+          "seen": "2026-12-16",
+          "change": 11.11111,
+          "previous": "2025-09-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-11-30",
+          "source": "history_contract.csv",
+          "url": "https://www.specialtimes.co.kr/news/articleView.html?idxno=435555",
+          "seen": "2026-12-16",
+          "change": 15.71429,
+          "previous": "2025-10-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2025-12-31",
+          "source": "history_contract.csv",
+          "url": "https://www.hankyung.com/article/202512315530Y",
+          "seen": "2026-12-16",
+          "change": 14.81481,
+          "previous": "2025-11-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-01-31",
+          "source": "history_contract.csv",
+          "url": "https://finance.sina.com.cn/tech/roll/2026-03-01/doc-inhpnwmk8899549.shtml",
+          "seen": "2026-12-16",
+          "change": 23.65591,
+          "previous": "2025-12-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-02-28",
+          "source": "history_contract.csv",
+          "url": "https://finance.sina.com.cn/tech/roll/2026-03-01/doc-inhpnwmk8899549.shtml",
+          "seen": "2026-12-16",
+          "change": 13.04348,
+          "previous": "2026-01-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-03-31",
+          "source": "history_contract.csv",
+          "url": "https://www.dt.co.kr/article/12054967",
+          "seen": "2026-12-16",
+          "change": 0.0,
+          "previous": "2026-02-28"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-04-30",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/Hkk63p0B6tLPsnrZYZXV",
+          "seen": "2026-12-16",
+          "change": 23.07692,
+          "previous": "2026-03-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-05-31",
+          "source": "history_contract.csv",
+          "url": "https://www.techm.kr/news/articleView.html?idxno=152242",
+          "seen": "2026-12-16",
+          "change": 25.0,
+          "previous": "2026-04-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-06-30",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/c5ae14af-ca9a-43e9-8016-4b5308bf4a36",
+          "seen": "2026-12-16",
+          "change": 5.0,
+          "previous": "2026-05-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-07-31",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/592b3c55-bfb8-488e-89aa-70632fd3c331",
+          "seen": "2026-12-16",
+          "change": 14.28571,
+          "previous": "2026-06-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-08-31",
+          "source": "history_contract.csv",
+          "url": "https://finance.biggo.com/news/e02979ad-416b-4c0f-99a4-77f36b8de700",
+          "seen": "2026-12-16",
+          "change": 4.16667,
+          "previous": "2026-07-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-09-30",
+          "source": "history_contract.csv",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=63057",
+          "seen": "2026-12-16",
+          "change": 4.0,
+          "previous": "2026-08-31"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-10-30",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/dram/dram_spot",
+          "seen": "2026-12-16",
+          "change": 5.76923,
+          "previous": "2026-09-30"
+        },
+        {
+          "kind": "pc",
+          "period": "2026-11-30",
+          "source": "2026-11-30",
+          "url": "https://en.sedaily.com/market/2026/11/30/dram-price-growth-slows-to-18-percent-in-november-as-nand",
+          "seen": "2026-12-01",
+          "change": 1.81818,
+          "previous": "2026-10-30"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-01-22",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/01/22/insights-memory-spot-price-update-production-cuts-fail-to-boost-market-as-sellers-struggle-with-weak-demand/",
+          "seen": "2025-01-22",
+          "change": null
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-02-26",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/02/26/insights-memory-spot-price-update-sk-hynix-props-up-ddr5-prices-while-ddr4-momentum-hits-brakes/",
+          "seen": "2025-02-26",
+          "change": 0.6237,
+          "previous": "2025-01-22"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-03-26",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/03/26/insights-memory-spot-price-update-ddr5-rally-fuels-ddr4-surge-keeping-prices-strong-in-the-coming-weeks/",
+          "seen": "2025-03-26",
+          "change": 12.19008,
+          "previous": "2025-02-26"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-04-30",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/04/30/insights-memory-spot-price-update-top-dram-suppliers-ending-ddr3ddr4-output-driving-spot-price-surge/",
+          "seen": "2025-04-30",
+          "change": 1.2523,
+          "previous": "2025-03-26"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-05-28",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/05/28/insights-memory-spot-price-update-ddr5-uptrend-slows-dram-price-hikes-to-moderate-in-q3/",
+          "seen": "2025-05-28",
+          "change": -0.87304,
+          "previous": "2025-04-30"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-06-25",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/06/25/insights-memory-spot-price-update-ddr4-module-prices-overtake-ddr5-tariff-fears-may-trigger-further-panic-buying/",
+          "seen": "2025-06-25",
+          "change": -1.54128,
+          "previous": "2025-05-28"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-07-30",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/07/30/insights-memory-spot-price-update-nand-spot-market-shows-recovery-signs-on-rising-3q25-price-expectations",
+          "seen": "2025-07-30",
+          "change": 1.26724,
+          "previous": "2025-06-25"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-08-20",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/08/20/insights-memory-spot-price-update-dram-trading-gradually-loses-steam-as-ddr5-ddr4-drop-slightly/",
+          "seen": "2025-08-20",
+          "change": 2.98123,
+          "previous": "2025-07-30"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-09-24",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/09/24/insights-memory-spot-price-update-ddr4-drives-dram-price-rally-mainstream-chips-surge-6-88-this-week/",
+          "seen": "2025-09-24",
+          "change": 5.78985,
+          "previous": "2025-08-20"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-10-22",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/10/22/insights-memory-spot-price-update-ddr4-ddr5-trading-surges-as-buyers-hedge-price-risks-mainstream-ddr4-up-9/",
+          "seen": "2025-10-22",
+          "change": 54.59459,
+          "previous": "2025-09-24"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-11-19",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/11/19/insights-memory-spot-price-update-ddr5-prices-up-307-since-september-as-module-costs-poised-to-surge/",
+          "seen": "2025-11-19",
+          "change": 62.1722,
+          "previous": "2025-10-22"
+        },
+        {
+          "kind": "tlc",
+          "period": "2025-12-31",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2025/12/31/insights-memory-spot-price-update-ddr4-spot-prices-climb-as-samsung-holds-eol-line",
+          "seen": "2025-12-31",
+          "change": 75.91969,
+          "previous": "2025-11-19"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-01-28",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/01/28/insights-memory-spot-price-update-ddr4ddr5-hit-highs-buyers-hesitant-ddr3-sees-uptick/",
+          "seen": "2026-01-28",
+          "change": 24.93298,
+          "previous": "2025-12-31"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-02-11",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/02/11/insights-memory-spot-price-update-lunar-new-year-slows-dram-spot-trading-price-gap-narrows/",
+          "seen": "2026-02-11",
+          "change": 10.04292,
+          "previous": "2026-01-28"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-03-25",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/03/25/insights-memory-spot-price-update-dram-spot-momentum-constrained-as-march-contracts-hold-ddr4-weakest/",
+          "seen": "2026-03-25",
+          "change": 27.22309,
+          "previous": "2026-02-11"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-04-15",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/04/15/insights-memory-spot-price-update-dram-spot-sellers-hold-firm-ahead-of-mid-april-pricing-ddr4-edges-lower-0-48/",
+          "seen": "2026-04-15",
+          "change": -8.03188,
+          "previous": "2026-03-25"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-05-27",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/05/27/insights-memory-spot-price-update-ddr5-spot-price-gains-narrow-amid-sluggish-trading-ddr4-rebounds/",
+          "seen": "2026-05-27",
+          "change": -1.72381,
+          "previous": "2026-04-15"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-06-24",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/06/24/insights-memory-spot-price-update-dram-buyers-resist-higher-quotes-as-mainstream-ddr4-prices-gain-0-28/",
+          "seen": "2026-06-24",
+          "change": -2.75705,
+          "previous": "2026-05-27"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-07-29",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/07/29/insights-memory-spot-price-update-dram-spot-prices-rise-slightly-as-ddr3-ddr4-and-ddr5-inquiries-pick-up/",
+          "seen": "2026-07-29",
+          "change": -4.08092,
+          "previous": "2026-06-24"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-08-12",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/08/12/insights-memory-spot-price-update-dram-spot-trading-stays-subdued-as-pricing-gap-persists-ddr4-up-0-93/",
+          "seen": "2026-08-12",
+          "change": 9.74026,
+          "previous": "2026-07-29"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-09-30",
+          "source": "history_weekly.csv",
+          "url": "https://www.trendforce.com/news/2026/09/30/insights-memory-spot-price-update-dram-market-quiet-amid-holidays-nand-buying-stays-weak/",
+          "seen": "2026-09-30",
+          "change": -8.18462,
+          "previous": "2026-08-12"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-10-26",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/flash/flash_spot",
+          "seen": "2026-11-02",
+          "change": -12.95628,
+          "previous": "2026-09-30"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-11-30",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/flash/flash_spot",
+          "seen": "2026-12-08",
+          "change": -25.01925,
+          "previous": "2026-10-26"
+        },
+        {
+          "kind": "tlc",
+          "period": "2026-12-07",
+          "source": "prices.csv",
+          "url": "https://www.trendforce.com/price/flash/flash_spot",
+          "seen": "2026-12-15",
+          "change": -20.45975,
+          "previous": "2026-11-30"
+        }
+      ],
+      "counts": {
+        "d4": 136,
+        "tlc": 79,
+        "pc": 37,
+        "mlc": 37,
+        "d5": 51
+      },
+      "refs": {
+        "history_weekly.csv": {
+          "title": "公开历史汇编 · history_weekly.csv",
+          "url": "https://raw.githubusercontent.com/gregthomasschuck-cell/memory-price-tracker/main/data/history_weekly.csv",
+          "collected": "2026-12-16T14:46:21.972182+00:00",
+          "published": null,
+          "sha256": "750b607f657d8bfb25920f47a28173fc838f4386a56a64efaf7a533fe9c22baf"
+        },
+        "history_contract.csv": {
+          "title": "公开历史汇编 · history_contract.csv",
+          "url": "https://raw.githubusercontent.com/gregthomasschuck-cell/memory-price-tracker/main/data/history_contract.csv",
+          "collected": "2026-12-16T14:46:21.938223+00:00",
+          "published": null,
+          "sha256": "8fa428a05f4a27766c9b5c5c00b9ad1158b45ded419be39d73a7e489db34538a"
+        },
+        "prices.csv": {
+          "title": "公开历史汇编 · prices.csv",
+          "url": "https://raw.githubusercontent.com/gregthomasschuck-cell/memory-price-tracker/main/data/prices.csv",
+          "collected": "2026-12-16T14:46:20.959502+00:00",
+          "published": null,
+          "sha256": "d8b3d2c60da64714888c4f49373ff1f9405ef3945bd15276d83e9df716933995"
+        },
+        "2026-11-30": {
+          "title": "Seoul Economic Daily · 11 月月均",
+          "url": "https://en.sedaily.com/market/2026/11/30/dram-price-growth-slows-to-18-percent-in-november-as-nand",
+          "collected": "2026-12-16T14:52:09.896468+00:00",
+          "published": "2026-11-30",
+          "sha256": "1e10e937e8a1d67c5bc3f5d15167b49adfcd59606157c81de5780603714e2db5"
+        }
+      }
+    },
+    "MU.US": {
+      "rows": [
+        {
+          "period": "2020-12-03",
+          "published": "2021-01-08",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000012/0000723125-21-000012-index.htm",
+          "quarter": "FY2021Q1",
+          "inventory": 5521.0,
+          "sales": 5773.0,
+          "gross": 1736.0,
+          "capex": 2738.0
+        },
+        {
+          "period": "2021-03-04",
+          "published": "2021-04-01",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000032/0000723125-21-000032-index.htm",
+          "quarter": "FY2021Q2",
+          "inventory": 4743.0,
+          "sales": 6236.0,
+          "gross": 1649.0,
+          "capex": 3018.0
+        },
+        {
+          "period": "2021-06-03",
+          "published": "2021-07-01",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000052/0000723125-21-000052-index.htm",
+          "quarter": "FY2021Q3",
+          "inventory": 4537.0,
+          "sales": 7422.0,
+          "gross": 3126.0,
+          "capex": 2259.0
+        },
+        {
+          "period": "2021-09-02",
+          "published": "2021-10-08",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000065/0000723125-21-000065-index.htm",
+          "quarter": "FY2021Q4",
+          "inventory": 4487.0,
+          "sales": 8274.0,
+          "gross": 3912.0,
+          "capex": 2015.0
+        },
+        {
+          "period": "2021-12-02",
+          "published": "2022-01-06",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000004/0000723125-22-000004-index.htm",
+          "quarter": "FY2022Q1",
+          "inventory": 4827.0,
+          "sales": 7687.0,
+          "gross": 3565.0,
+          "capex": 3265.0
+        },
+        {
+          "period": "2022-03-03",
+          "published": "2022-03-30",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000016/0000723125-22-000016-index.htm",
+          "quarter": "FY2022Q2",
+          "inventory": 5383.0,
+          "sales": 7786.0,
+          "gross": 3676.0,
+          "capex": 2611.0
+        },
+        {
+          "period": "2022-06-02",
+          "published": "2022-07-01",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000036/0000723125-22-000036-index.htm",
+          "quarter": "FY2022Q3",
+          "inventory": 5629.0,
+          "sales": 8642.0,
+          "gross": 4035.0,
+          "capex": 2578.0
+        },
+        {
+          "period": "2022-09-01",
+          "published": "2022-10-07",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/0000723125-22-000048-index.htm",
+          "quarter": "FY2022Q4",
+          "inventory": 6663.0,
+          "sales": 6643.0,
+          "gross": 2622.0,
+          "capex": 3613.0
+        },
+        {
+          "period": "2022-12-01",
+          "published": "2022-12-22",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000072/0000723125-22-000072-index.htm",
+          "quarter": "FY2023Q1",
+          "inventory": 8359.0,
+          "sales": 4085.0,
+          "gross": 893.0,
+          "capex": 2449.0
+        },
+        {
+          "period": "2023-03-02",
+          "published": "2023-03-29",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000022/0000723125-23-000022-index.htm",
+          "quarter": "FY2023Q2",
+          "inventory": 8129.0,
+          "sales": 3693.0,
+          "gross": -1206.0,
+          "capex": 2205.0
+        },
+        {
+          "period": "2023-06-01",
+          "published": "2023-06-29",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000041/0000723125-23-000041-index.htm",
+          "quarter": "FY2023Q3",
+          "inventory": 8238.0,
+          "sales": 3752.0,
+          "gross": -668.0,
+          "capex": 1561.0
+        },
+        {
+          "period": "2023-08-31",
+          "published": "2023-10-06",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000054/0000723125-23-000054-index.htm",
+          "quarter": "FY2023Q4",
+          "inventory": 8387.0,
+          "sales": 4010.0,
+          "gross": -435.0,
+          "capex": 1461.0
+        },
+        {
+          "period": "2023-11-30",
+          "published": "2023-12-21",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000077/0000723125-23-000077-index.htm",
+          "quarter": "FY2024Q1",
+          "inventory": 8276.0,
+          "sales": 4726.0,
+          "gross": -35.0,
+          "capex": 1796.0
+        },
+        {
+          "period": "2024-02-29",
+          "published": "2024-03-21",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000007/0000723125-24-000007-index.htm",
+          "quarter": "FY2024Q2",
+          "inventory": 8443.0,
+          "sales": 5824.0,
+          "gross": 1079.0,
+          "capex": 1384.0
+        },
+        {
+          "period": "2024-05-30",
+          "published": "2024-06-27",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/0000723125-24-000019-index.htm",
+          "quarter": "FY2024Q3",
+          "inventory": 8512.0,
+          "sales": 6811.0,
+          "gross": 1832.0,
+          "capex": 2086.0
+        },
+        {
+          "period": "2024-08-29",
+          "published": "2024-10-04",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/0000723125-24-000027-index.htm",
+          "quarter": "FY2024Q4",
+          "inventory": 8875.0,
+          "sales": 7750.0,
+          "gross": 2737.0,
+          "capex": 3120.0
+        },
+        {
+          "period": "2024-11-28",
+          "published": "2024-12-19",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/0000723125-24-000047-index.htm",
+          "quarter": "FY2025Q1",
+          "inventory": 8705.0,
+          "sales": 8709.0,
+          "gross": 3348.0,
+          "capex": 3206.0
+        },
+        {
+          "period": "2025-02-27",
+          "published": "2025-03-21",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/0000723125-25-000009-index.htm",
+          "quarter": "FY2025Q2",
+          "inventory": 9007.0,
+          "sales": 8053.0,
+          "gross": 2963.0,
+          "capex": 4055.0
+        },
+        {
+          "period": "2025-05-29",
+          "published": "2025-06-26",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/0000723125-25-000021-index.htm",
+          "quarter": "FY2025Q3",
+          "inventory": 8727.0,
+          "sales": 9301.0,
+          "gross": 3508.0,
+          "capex": 2938.0
+        },
+        {
+          "period": "2025-08-28",
+          "published": "2025-10-03",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/0000723125-25-000028-index.htm",
+          "quarter": "FY2025Q4",
+          "inventory": 8355.0,
+          "sales": 11315.0,
+          "gross": 5054.0,
+          "capex": 5658.0
+        },
+        {
+          "period": "2025-11-27",
+          "published": "2025-12-18",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/0000723125-25-000046-index.htm",
+          "quarter": "FY2026Q1",
+          "inventory": 8205.0,
+          "sales": 13643.0,
+          "gross": 7646.0,
+          "capex": 5389.0
+        },
+        {
+          "period": "2026-02-26",
+          "published": "2026-03-19",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/0000723125-26-000006-index.htm",
+          "quarter": "FY2026Q2",
+          "inventory": 8267.0,
+          "sales": 23860.0,
+          "gross": 17755.0,
+          "capex": 6387.0
+        },
+        {
+          "period": "2026-05-28",
+          "published": "2026-06-25",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/0000723125-26-000015-index.htm",
+          "quarter": "FY2026Q3",
+          "inventory": 8567.0,
+          "sales": 41456.0,
+          "gross": 35056.0,
+          "capex": 7826.0
+        },
+        {
+          "period": "2026-09-03",
+          "published": "2026-10-09",
+          "code": "MU.US",
+          "unit": "百万美元",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/0000723125-26-000023-index.htm",
+          "quarter": "FY2026Q4",
+          "inventory": 10372.0,
+          "sales": 54229.0,
+          "gross": 47047.0,
+          "capex": 11110.0
+        }
+      ],
+      "ref": {
+        "title": "美光 · SEC XBRL",
+        "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+        "collected": "2026-12-16T14:47:11.693270+00:00",
+        "published": null,
+        "sha256": "56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f"
+      }
+    },
+    "000660.KS": {
+      "rows": [
+        {
+          "period": "2025-09-30",
+          "code": "000660.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 11383.39,
+          "capex": 5257.411,
+          "inventory": 13156.389,
+          "gross": 14029.1
+        },
+        {
+          "period": "2025-12-31",
+          "code": "000660.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 19169.574,
+          "capex": 12245.756,
+          "inventory": 14289.39,
+          "gross": 22576.375
+        },
+        {
+          "period": "2026-03-31",
+          "code": "000660.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 37610.283,
+          "capex": 7865.366,
+          "inventory": 15974.133,
+          "gross": 41679.414
+        },
+        {
+          "period": "2026-06-30",
+          "code": "000660.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 60542.608,
+          "capex": 11128.65,
+          "inventory": 17985.706,
+          "gross": 65991.356
+        },
+        {
+          "period": "2026-09-30",
+          "code": "000660.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 83333.818,
+          "capex": 12965.55,
+          "inventory": 19355.772,
+          "gross": 89652.936
+        }
+      ],
+      "ref": {
+        "title": "Yahoo Finance · 000660.KS",
+        "url": "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/000660.KS?symbol=000660.KS&type=quarterlyInventory,quarterlyCapitalExpenditure,quarterlyTotalRevenue,quarterlyGrossProfit,quarterlyOperatingIncome&period1=1640995200&period2=1797465599",
+        "collected": "2026-12-16T14:49:34.809637+00:00",
+        "published": null,
+        "sha256": "7639d38d12985733a95344806f352dccd7ba7bef1cd4386b6d86af7094ba5149"
+      }
+    },
+    "005930.KS": {
+      "rows": [
+        {
+          "period": "2025-09-30",
+          "code": "005930.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 12166.062,
+          "capex": 12191.098,
+          "inventory": 50332.392,
+          "gross": 33492.127
+        },
+        {
+          "period": "2025-12-31",
+          "code": "005930.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 20073.66,
+          "capex": 12759.49,
+          "inventory": 52636.828,
+          "gross": 44250.975
+        },
+        {
+          "period": "2026-03-31",
+          "code": "005930.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 57232.797,
+          "capex": 18176.955,
+          "inventory": 58278.373,
+          "gross": 81913.173
+        },
+        {
+          "period": "2026-06-30",
+          "code": "005930.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 89492.412,
+          "capex": 14783.327,
+          "inventory": 71389.118,
+          "gross": 119300.711
+        },
+        {
+          "period": "2026-09-30",
+          "code": "005930.KS",
+          "published": null,
+          "unit": "十亿韩元",
+          "operating": 107440.482,
+          "capex": 27667.364,
+          "inventory": 71995.171,
+          "gross": 135263.852
+        }
+      ],
+      "ref": {
+        "title": "Yahoo Finance · 005930.KS",
+        "url": "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/005930.KS?symbol=005930.KS&type=quarterlyInventory,quarterlyCapitalExpenditure,quarterlyTotalRevenue,quarterlyGrossProfit,quarterlyOperatingIncome&period1=1640995200&period2=1797465599",
+        "collected": "2026-12-16T14:49:35.331104+00:00",
+        "published": null,
+        "sha256": "82ccca454b0d75160d25ddb04b64022402471c92a1ae9efa3d6c461683efddbb"
+      }
+    },
+    "mu_mix": [
+      {
+        "period": "2024-02-29",
+        "quarter": "FY2024Q2",
+        "DRAM": 4158,
+        "NAND": 1567,
+        "other": 99,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000007/mu-20240229.htm",
+          "collected": "2026-12-16T14:47:51.096841+00:00",
+          "published": "2024-03-21",
+          "sha256": "1e1482afa0ee0e957cd663359b4d4c097f28d7f31a89b788fc70bb80f03fb6e6"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "百分之十几偏高升",
+            "低个位数百分比升"
+          ],
+          "NAND": [
+            "30% 区间偏低位置升",
+            "低个位数百分比降"
+          ]
+        }
+      },
+      {
+        "period": "2024-05-30",
+        "quarter": "FY2024Q3",
+        "DRAM": 4692,
+        "NAND": 2065,
+        "other": 54,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+          "collected": "2026-12-16T14:47:47.769196+00:00",
+          "published": "2024-06-27",
+          "sha256": "44073c774d9cdcfac6fab9d70c01573704538af97dc97236b00b3ec75d6d7298"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "约升 20%",
+            "中个位数百分比降"
+          ],
+          "NAND": [
+            "约升 20%",
+            "高个位数百分比升"
+          ]
+        }
+      },
+      {
+        "period": "2024-08-29",
+        "quarter": "FY2024Q4",
+        "DRAM": 5326,
+        "NAND": 2365,
+        "other": 59,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+          "collected": "2026-12-16T14:47:43.982015+00:00",
+          "published": "2024-10-04",
+          "sha256": "02e9ad8ed4e094d799115190243553f735d3b8296942152ee35e2cfb040549ba"
+        },
+        "drivers": {
+          "basis": "全年同比",
+          "DRAM": [
+            "百分之十几偏低升",
+            "40% 区间中段升"
+          ],
+          "NAND": [
+            "30% 区间偏低位置升",
+            "30% 区间偏低位置升"
+          ]
+        }
+      },
+      {
+        "period": "2024-11-28",
+        "quarter": "FY2025Q1",
+        "DRAM": 6400,
+        "NAND": 2241,
+        "other": 68,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+          "collected": "2026-12-16T14:47:38.917774+00:00",
+          "published": "2024-12-19",
+          "sha256": "b42f8b2020283610b6871b6063db69eb3be31467b56c21ee2e038f3132620212"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "高个位数百分比升",
+            "低两位数百分比升"
+          ],
+          "NAND": [
+            "低个位数百分比降",
+            "低个位数百分比降"
+          ]
+        }
+      },
+      {
+        "period": "2025-02-27",
+        "quarter": "FY2025Q2",
+        "DRAM": 6123,
+        "NAND": 1855,
+        "other": 75,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+          "collected": "2026-12-16T14:47:36.188641+00:00",
+          "published": "2025-03-21",
+          "sha256": "eca37c63e53ee83a38caba963b0967aecb8406ad7ce40638a6c0a5410ff38394"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "中个位数百分比升",
+            "高个位数百分比降"
+          ],
+          "NAND": [
+            "百分之十几偏高降",
+            "小幅升"
+          ]
+        }
+      },
+      {
+        "period": "2025-05-29",
+        "quarter": "FY2025Q3",
+        "DRAM": 7071,
+        "NAND": 2155,
+        "other": 75,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+          "collected": "2026-12-16T14:47:32.816353+00:00",
+          "published": "2025-06-26",
+          "sha256": "bfe3537c915c1fffdf471a963f3b81036f5cf40f2ed7eaccc4dfd926d5fda119"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "低个位数百分比降",
+            "升超 20%"
+          ],
+          "NAND": [
+            "高个位数百分比降",
+            "20% 区间中段升"
+          ]
+        }
+      },
+      {
+        "period": "2025-08-28",
+        "quarter": "FY2025Q4",
+        "DRAM": 8984,
+        "NAND": 2252,
+        "other": 79,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+          "collected": "2026-12-16T14:47:28.213629+00:00",
+          "published": "2025-10-03",
+          "sha256": "9ff4bc5ff7e950c88e4a5f2a3ca671aa926c688fa897802315ef88fd614ae3ed"
+        },
+        "drivers": {
+          "basis": "全年同比",
+          "DRAM": [
+            "40% 区间偏低位置升",
+            "百分之十几中段升"
+          ],
+          "NAND": [
+            "未说明",
+            "百分之十几偏高升"
+          ]
+        }
+      },
+      {
+        "period": "2025-11-27",
+        "quarter": "FY2026Q1",
+        "DRAM": 10812,
+        "NAND": 2743,
+        "other": 88,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+          "collected": "2026-12-16T14:47:22.463919+00:00",
+          "published": "2025-12-18",
+          "sha256": "ff2b0d742dec1501c22baba19218e9deb4ab175b65560d561d927c1033822786"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "约升 20%",
+            "未说明"
+          ],
+          "NAND": [
+            "百分之十几中段升",
+            "中高个位数百分比升"
+          ]
+        }
+      },
+      {
+        "period": "2026-02-26",
+        "quarter": "FY2026Q2",
+        "DRAM": 18768,
+        "NAND": 4997,
+        "other": 95,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+          "collected": "2026-12-16T14:47:19.378124+00:00",
+          "published": "2026-03-19",
+          "sha256": "cb727b29f31a8c3504419e139d1b7db6e85e3e3c1762e4dea7e5d55dc4010595"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "60% 区间中段升",
+            "中个位数百分比升"
+          ],
+          "NAND": [
+            "70% 区间高端升",
+            "低个位数百分比升"
+          ]
+        }
+      },
+      {
+        "period": "2026-05-28",
+        "quarter": "FY2026Q3",
+        "DRAM": 31328,
+        "NAND": 9943,
+        "other": 185,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+          "collected": "2026-12-16T14:47:58.613336+00:00",
+          "published": "2026-06-25",
+          "sha256": "fca70e23a471c51aa1cffe096f78d89ac1c72452484395f82f29e008affd3917"
+        },
+        "drivers": {
+          "basis": "财季环比",
+          "DRAM": [
+            "60% 区间偏低位置升",
+            "低个位数百分比升"
+          ],
+          "NAND": [
+            "80% 区间中段升",
+            "中个位数百分比升"
+          ]
+        }
+      },
+      {
+        "period": "2026-09-03",
+        "quarter": "FY2026Q4",
+        "DRAM": 39771,
+        "NAND": 14102,
+        "other": 356,
+        "ref": {
+          "title": "美光 · 产品收入（百万美元）",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+          "collected": "2026-12-16T14:48:03.591570+00:00",
+          "published": "2026-10-09",
+          "sha256": "128f6d051c172791b77429f62e4f913f2a52768cdd4162340159d9fa33cb8e39"
+        },
+        "drivers": {
+          "basis": "全年同比",
+          "DRAM": [
+            "约升 180%",
+            "20% 区间中段升"
+          ],
+          "NAND": [
+            "约升 200%",
+            "20% 区间中段升"
+          ]
+        }
+      }
+    ],
+    "history": [
+      {
+        "period": "2015-03-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2015-results/",
+          "collected": "2026-12-16T14:47:07.497558+00:00",
+          "published": "2015-04-23",
+          "sha256": "b33ba8f00e8ef65eb7d6fe2541fa94bbad4c9c631350f7c4c858e70d055384e2"
+        },
+        "DRAM": [
+          -5,
+          -4
+        ],
+        "NAND": [
+          0,
+          -7
+        ]
+      },
+      {
+        "period": "2015-06-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2015-results/",
+          "collected": "2026-12-16T14:47:13.949079+00:00",
+          "published": "2015-07-23",
+          "sha256": "1b124370cd1bef20d2dc66891686114c54d4938dc7d3140f2387af9be339f974"
+        },
+        "DRAM": [
+          4,
+          -8
+        ],
+        "NAND": [
+          8,
+          -6
+        ]
+      },
+      {
+        "period": "2015-09-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2015-results/",
+          "collected": "2026-12-16T14:47:06.992754+00:00",
+          "published": "2015-10-28",
+          "sha256": "1f31ac06ec26203af42489645383677121124f1225bea1d79d91ccccb389105b"
+        },
+        "DRAM": [
+          11,
+          -11
+        ],
+        "NAND": [
+          15,
+          -15
+        ]
+      },
+      {
+        "period": "2015-12-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2015-and-fourth-quarter-results/",
+          "collected": "2026-12-16T14:47:11.428455+00:00",
+          "published": "2016-01-26",
+          "sha256": "8cf6dfdc0b74748fbbf7b6be90708b038fd959d8851bddaf85e01ab7edef692e"
+        },
+        "DRAM": [
+          -1,
+          -10
+        ],
+        "NAND": [
+          4,
+          -15
+        ]
+      },
+      {
+        "period": "2016-03-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2016-results/",
+          "collected": "2026-12-16T14:47:10.367488+00:00",
+          "published": "2016-04-26",
+          "sha256": "a872d4e0f0d6ea242f566212197e25830f5c7f9c3b359588eb1d69db0f49123d"
+        },
+        "DRAM": [
+          -3,
+          -14
+        ],
+        "NAND": [
+          -11,
+          -12
+        ]
+      },
+      {
+        "period": "2016-06-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2016-results/",
+          "collected": "2026-12-16T14:47:16.004042+00:00",
+          "published": "2016-07-26",
+          "sha256": "abe330e3c41bd169a8425ad8e35d0f10fb6f29616d7313b939ac173bfb6deccb"
+        },
+        "DRAM": [
+          18,
+          -11
+        ],
+        "NAND": [
+          52,
+          -11
+        ]
+      },
+      {
+        "period": "2016-09-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2016-results/",
+          "collected": "2026-12-16T14:47:15.783378+00:00",
+          "published": "2016-10-25",
+          "sha256": "b5db07649f8b560ba4c8544ee6649ab96a3f73a75188e59cee3eb8a365f408a3"
+        },
+        "DRAM": [
+          8,
+          0
+        ],
+        "NAND": [
+          12,
+          7
+        ]
+      },
+      {
+        "period": "2016-12-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2016-and-fourth-quarter-results/",
+          "collected": "2026-12-16T14:47:17.282317+00:00",
+          "published": "2017-01-26",
+          "sha256": "dce5d15f0122df96e1570843393dea12e79e6224532fa9089366b3a26b0d1494"
+        },
+        "DRAM": [
+          13,
+          14
+        ],
+        "NAND": [
+          -3,
+          14
+        ]
+      },
+      {
+        "period": "2017-03-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2017-results/",
+          "collected": "2026-12-16T14:47:19.791445+00:00",
+          "published": "2017-04-25",
+          "sha256": "4454f8b3edac36cab71538bda6653ffa9be25172429c50d1d1a9f6c8d0d3b866"
+        },
+        "DRAM": [
+          -5,
+          24
+        ],
+        "NAND": [
+          -3,
+          15
+        ]
+      },
+      {
+        "period": "2017-06-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2017-results/",
+          "collected": "2026-12-16T14:47:21.640987+00:00",
+          "published": "2017-07-25",
+          "sha256": "8b427ce9c75a5167dbd7a84f77023d8e818ff36da1a86d95971c97bbd4490fa1"
+        },
+        "DRAM": [
+          3,
+          11
+        ],
+        "NAND": [
+          -6,
+          8
+        ]
+      },
+      {
+        "period": "2017-09-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2017-results/",
+          "collected": "2026-12-16T14:47:22.638777+00:00",
+          "published": "2017-10-26",
+          "sha256": "995e6f093fac8ab01a472b6b11585782eef3d2535a47041ec25f54d393c5d417"
+        },
+        "DRAM": [
+          17,
+          6
+        ],
+        "NAND": [
+          16,
+          -3
+        ]
+      },
+      {
+        "period": "2017-12-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2017-and-fourth-quarter-results/",
+          "collected": "2026-12-16T14:47:23.551293+00:00",
+          "published": "2018-01-25",
+          "sha256": "fe3d333862ecd175712ab1844035765f19879b100a323c3bc1accd640111389f"
+        },
+        "DRAM": [
+          3,
+          9
+        ],
+        "NAND": [
+          16,
+          4
+        ]
+      },
+      {
+        "period": "2018-03-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2018-results/",
+          "collected": "2026-12-16T14:47:27.954827+00:00",
+          "published": "2018-04-24",
+          "sha256": "3205bfe67fe3eac1dd79d44203e7955b703c9d9a29e2be6b203c0f5f1d24f4c9"
+        },
+        "DRAM": [
+          -5,
+          9
+        ],
+        "NAND": [
+          -10,
+          -1
+        ]
+      },
+      {
+        "period": "2018-06-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2018-results/",
+          "collected": "2026-12-16T14:47:26.121862+00:00",
+          "published": "2018-07-26",
+          "sha256": "7bc3181c80b0ef2e1587360ab0b8e4c4af0e6fa48813ee4887fdddcb1d591208"
+        },
+        "DRAM": [
+          16,
+          4
+        ],
+        "NAND": [
+          19,
+          -9
+        ]
+      },
+      {
+        "period": "2018-09-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2018-results/",
+          "collected": "2026-12-16T14:47:27.451264+00:00",
+          "published": "2018-10-25",
+          "sha256": "a2d9afcb7f16225d00a641e0eda4abbe44ed22c554495e4ccda3823eb83d3f86"
+        },
+        "DRAM": [
+          5,
+          1
+        ],
+        "NAND": [
+          19,
+          -10
+        ]
+      },
+      {
+        "period": "2018-12-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2018-and-fourth-quarter-results/",
+          "collected": "2026-12-16T14:47:29.958443+00:00",
+          "published": "2019-01-24",
+          "sha256": "985c47f65332135651617377ff37c0bc3ef137f17b79086e9b0e57fd1686a485"
+        },
+        "DRAM": [
+          -2,
+          -11
+        ],
+        "NAND": [
+          10,
+          -21
+        ]
+      },
+      {
+        "period": "2019-03-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2019-results-2/",
+          "collected": "2026-12-16T14:47:31.784814+00:00",
+          "published": "2019-04-25",
+          "sha256": "43a1b77c8c21765850f3116c3f8738f5bea3afa2718476373da99c897ad9f518"
+        },
+        "DRAM": [
+          -8,
+          -27
+        ],
+        "NAND": [
+          -6,
+          -32
+        ]
+      },
+      {
+        "period": "2019-06-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2019-results/",
+          "collected": "2026-12-16T14:47:34.077961+00:00",
+          "published": "2019-07-25",
+          "sha256": "a327bc17876664610cf74c3c9b9064f40cea367126da8864d6b25d7f01a35d68"
+        },
+        "DRAM": [
+          13,
+          -24
+        ],
+        "NAND": [
+          40,
+          -25
+        ]
+      },
+      {
+        "period": "2019-09-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2019-results/",
+          "collected": "2026-12-16T14:47:34.250229+00:00",
+          "published": "2019-10-24",
+          "sha256": "3c80f57268e138bffe5b4361b24864b64f7cd7b07fef3c5464b65c5dbbd5124f"
+        },
+        "DRAM": [
+          23,
+          -16
+        ],
+        "NAND": [
+          -1,
+          4
+        ]
+      },
+      {
+        "period": "2019-12-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2019-and-fourth-quarter-results/",
+          "collected": "2026-12-16T14:47:36.768689+00:00",
+          "published": "2020-01-31",
+          "sha256": "645cbb08cbae191bf52b761685bdcb9b89a44caf9bee9b5935ce2f0ef84fd696"
+        },
+        "DRAM": [
+          8,
+          -7
+        ],
+        "NAND": [
+          10,
+          0
+        ]
+      },
+      {
+        "period": "2020-03-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-first-quarter-2020-results/",
+          "collected": "2026-12-16T14:47:37.788404+00:00",
+          "published": "2020-04-23",
+          "sha256": "1af22755edbce66194ad3e0e7a2143598b758b1f815fd3d7ca54924064d1fb24"
+        },
+        "DRAM": [
+          -4,
+          3
+        ],
+        "NAND": [
+          12,
+          7
+        ]
+      },
+      {
+        "period": "2020-06-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-second-quarter-2020-results/",
+          "collected": "2026-12-16T14:47:38.869288+00:00",
+          "published": "2020-07-23",
+          "sha256": "eab68d6ad659a5e897825905c554f2e51d6377d0d20470c8e1b8ce45eac7f2b7"
+        },
+        "DRAM": [
+          2,
+          15
+        ],
+        "NAND": [
+          5,
+          8
+        ]
+      },
+      {
+        "period": "2020-09-30",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-third-quarter-2020-results/",
+          "collected": "2026-12-16T14:47:40.704978+00:00",
+          "published": "2020-11-04",
+          "sha256": "0baaa15d7c1a6ded5cd466819bfc5373dc5d8552860b34d2e4610091bbb138a5"
+        },
+        "DRAM": [
+          4,
+          -7
+        ],
+        "NAND": [
+          9,
+          -10
+        ]
+      },
+      {
+        "period": "2020-12-31",
+        "ref": {
+          "title": "SK 海力士 · 季度公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2020-and-fourth-quarter-results/",
+          "collected": "2026-12-16T14:47:40.486140+00:00",
+          "published": "2021-01-29",
+          "sha256": "ba7d43f07c31cbcc85bb7f4acd92329af283721f704f4057b524c191741eea6c"
+        },
+        "DRAM": [
+          11,
+          -7
+        ],
+        "NAND": [
+          8,
+          -8
+        ]
+      }
+    ],
+    "fund": [
+      {
+        "period": "2026-04-30",
+        "selected": 72.87,
+        "components": {
+          "000660.KS": {
+            "direct": 26.09,
+            "swap": 0.0,
+            "combined": 26.09
+          },
+          "005930.KS": {
+            "direct": 22.17,
+            "swap": 0.0,
+            "combined": 22.17
+          },
+          "2344.TW": {
+            "direct": 1.74,
+            "swap": 0.0,
+            "combined": 1.74
+          },
+          "2408.TW": {
+            "direct": 3.27,
+            "swap": 0.0,
+            "combined": 3.27
+          },
+          "285A.T": {
+            "direct": 5.76,
+            "swap": 0.0,
+            "combined": 5.76
+          },
+          "MU.US": {
+            "direct": 2.5,
+            "swap": 22.11,
+            "combined": 24.61
+          },
+          "SNDK.US": {
+            "direct": 5.25,
+            "swap": 0.0,
+            "combined": 5.25
+          },
+          "STX.US": {
+            "direct": 5.01,
+            "swap": 0.0,
+            "combined": 5.01
+          },
+          "WDC.US": {
+            "direct": 4.71,
+            "swap": 0.0,
+            "combined": 4.71
+          }
+        },
+        "count": 15,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_04292026.csv",
+          "collected": "2026-12-16T14:54:04.384520+00:00",
+          "published": null,
+          "sha256": "223007817bae6ab6cfef7db80c71e8b3ce3d1c161a308f78c1bb4ecef30651b1"
+        },
+        "mapped": 98.61
+      },
+      {
+        "period": "2026-05-29",
+        "selected": 73.15,
+        "components": {
+          "000660.KS": {
+            "direct": 25.29,
+            "swap": 2.39,
+            "combined": 27.68
+          },
+          "005930.KS": {
+            "direct": 16.09,
+            "swap": 1.52,
+            "combined": 17.61
+          },
+          "2344.TW": {
+            "direct": 1.65,
+            "swap": 0.0,
+            "combined": 1.65
+          },
+          "2408.TW": {
+            "direct": 2.76,
+            "swap": 0.0,
+            "combined": 2.76
+          },
+          "285A.T": {
+            "direct": 6.35,
+            "swap": 0.0,
+            "combined": 6.35
+          },
+          "MU.US": {
+            "direct": 4.78,
+            "swap": 23.08,
+            "combined": 27.86
+          },
+          "SNDK.US": {
+            "direct": 5.14,
+            "swap": 0.0,
+            "combined": 5.14
+          },
+          "STX.US": {
+            "direct": 4.36,
+            "swap": 0.0,
+            "combined": 4.36
+          },
+          "WDC.US": {
+            "direct": 3.85,
+            "swap": 0.0,
+            "combined": 3.85
+          }
+        },
+        "count": 18,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_05282026.csv",
+          "collected": "2026-12-16T14:54:04.938963+00:00",
+          "published": null,
+          "sha256": "69c58b0cab5a161f3321041fde86c202839792f5045fc8671cc0d1a6ef53840e"
+        },
+        "mapped": 97.26
+      },
+      {
+        "period": "2026-06-10",
+        "selected": 74.0,
+        "components": {
+          "000660.KS": {
+            "direct": 19.38,
+            "swap": 7.79,
+            "combined": 27.17
+          },
+          "005930.KS": {
+            "direct": 13.7,
+            "swap": 5.5,
+            "combined": 19.2
+          },
+          "2344.TW": {
+            "direct": 1.82,
+            "swap": 0.0,
+            "combined": 1.82
+          },
+          "2408.TW": {
+            "direct": 3.13,
+            "swap": 0.0,
+            "combined": 3.13
+          },
+          "285A.T": {
+            "direct": 7.7,
+            "swap": 0.0,
+            "combined": 7.7
+          },
+          "MU.US": {
+            "direct": 3.86,
+            "swap": 23.77,
+            "combined": 27.63
+          },
+          "SNDK.US": {
+            "direct": 5.05,
+            "swap": 0.0,
+            "combined": 5.05
+          },
+          "STX.US": {
+            "direct": 4.09,
+            "swap": 0.0,
+            "combined": 4.09
+          },
+          "WDC.US": {
+            "direct": 3.67,
+            "swap": 0.0,
+            "combined": 3.67
+          }
+        },
+        "count": 18,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_06092026.csv",
+          "collected": "2026-12-16T14:53:59.446377+00:00",
+          "published": null,
+          "sha256": "63ceea76fa68b5caec6dec768c33cdb19432d799087eb38ebd32346aaa3fd4ee"
+        },
+        "mapped": 99.46
+      },
+      {
+        "period": "2026-06-30",
+        "selected": 74.83,
+        "components": {
+          "000660.KS": {
+            "direct": 16.04,
+            "swap": 8.17,
+            "combined": 24.21
+          },
+          "005930.KS": {
+            "direct": 14.14,
+            "swap": 10.49,
+            "combined": 24.63
+          },
+          "2337.TW": {
+            "direct": 0.36,
+            "swap": 0.0,
+            "combined": 0.36
+          },
+          "2344.TW": {
+            "direct": 1.1,
+            "swap": 0.0,
+            "combined": 1.1
+          },
+          "2408.TW": {
+            "direct": 1.84,
+            "swap": 0.0,
+            "combined": 1.84
+          },
+          "285A.T": {
+            "direct": 4.38,
+            "swap": 0.0,
+            "combined": 4.38
+          },
+          "MU.US": {
+            "direct": 2.04,
+            "swap": 23.95,
+            "combined": 25.99
+          },
+          "603986.SH": {
+            "direct": 3.21,
+            "swap": 0.0,
+            "combined": 3.21
+          },
+          "8299.TWO": {
+            "direct": 0.62,
+            "swap": 0.0,
+            "combined": 0.62
+          },
+          "SNDK.US": {
+            "direct": 4.77,
+            "swap": 0.0,
+            "combined": 4.77
+          },
+          "STX.US": {
+            "direct": 4.27,
+            "swap": 0.0,
+            "combined": 4.27
+          },
+          "WDC.US": {
+            "direct": 4.45,
+            "swap": 0.0,
+            "combined": 4.45
+          }
+        },
+        "count": 23,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_06292026.csv",
+          "collected": "2026-12-16T14:54:06.627454+00:00",
+          "published": null,
+          "sha256": "351fdcce7bc9c6e4db9d33c9438940ef69eaea50de6265a2fc7d7f3e4e8ecff4"
+        },
+        "mapped": 99.83
+      },
+      {
+        "period": "2026-07-31",
+        "selected": 72.86,
+        "components": {
+          "000660.KS": {
+            "direct": 15.17,
+            "swap": 5.1,
+            "combined": 20.27
+          },
+          "005930.KS": {
+            "direct": 17.13,
+            "swap": 6.3,
+            "combined": 23.43
+          },
+          "2337.TW": {
+            "direct": 0.31,
+            "swap": 0.0,
+            "combined": 0.31
+          },
+          "2344.TW": {
+            "direct": 0.95,
+            "swap": 0.0,
+            "combined": 0.95
+          },
+          "2408.TW": {
+            "direct": 1.97,
+            "swap": 0.0,
+            "combined": 1.97
+          },
+          "285A.T": {
+            "direct": 2.98,
+            "swap": 0.0,
+            "combined": 2.98
+          },
+          "MU.US": {
+            "direct": 2.84,
+            "swap": 26.32,
+            "combined": 29.16
+          },
+          "603986.SH": {
+            "direct": 1.68,
+            "swap": 0.0,
+            "combined": 1.68
+          },
+          "8299.TWO": {
+            "direct": 0.59,
+            "swap": 0.0,
+            "combined": 0.59
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 2.8,
+            "combined": 2.8
+          },
+          "SNDK.US": {
+            "direct": 4.44,
+            "swap": 0.0,
+            "combined": 4.44
+          },
+          "STX.US": {
+            "direct": 5.62,
+            "swap": 0.0,
+            "combined": 5.62
+          },
+          "WDC.US": {
+            "direct": 5.45,
+            "swap": 0.0,
+            "combined": 5.45
+          }
+        },
+        "count": 25,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_07302026.csv",
+          "collected": "2026-12-16T14:54:06.432787+00:00",
+          "published": null,
+          "sha256": "9fef205a2a206e5bdfeeb421e7296c7da118f1f879be1a050bcd4d44de7adeb6"
+        },
+        "mapped": 99.65
+      },
+      {
+        "period": "2026-08-31",
+        "selected": 72.79,
+        "components": {
+          "000660.KS": {
+            "direct": 17.3,
+            "swap": 5.03,
+            "combined": 22.33
+          },
+          "005930.KS": {
+            "direct": 19.59,
+            "swap": 5.77,
+            "combined": 25.36
+          },
+          "2337.TW": {
+            "direct": 0.37,
+            "swap": 0.0,
+            "combined": 0.37
+          },
+          "2344.TW": {
+            "direct": 1.26,
+            "swap": 0.0,
+            "combined": 1.26
+          },
+          "2408.TW": {
+            "direct": 2.81,
+            "swap": 0.0,
+            "combined": 2.81
+          },
+          "285A.T": {
+            "direct": 3.05,
+            "swap": 0.0,
+            "combined": 3.05
+          },
+          "MU.US": {
+            "direct": 1.55,
+            "swap": 23.55,
+            "combined": 25.1
+          },
+          "603986.SH": {
+            "direct": 1.13,
+            "swap": 0.0,
+            "combined": 1.13
+          },
+          "8299.TWO": {
+            "direct": 0.73,
+            "swap": 0.0,
+            "combined": 0.73
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 4.95,
+            "combined": 4.95
+          },
+          "SNDK.US": {
+            "direct": 4.35,
+            "swap": 0.0,
+            "combined": 4.35
+          },
+          "STX.US": {
+            "direct": 4.63,
+            "swap": 0.0,
+            "combined": 4.63
+          },
+          "WDC.US": {
+            "direct": 3.97,
+            "swap": 0.0,
+            "combined": 3.97
+          }
+        },
+        "count": 25,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_08282026.csv",
+          "collected": "2026-12-16T14:54:07.848910+00:00",
+          "published": null,
+          "sha256": "a4df290ca701e0236c2087b48ad4fa434fb2da56aeeeb638d2445d223fe54e56"
+        },
+        "mapped": 100.04
+      },
+      {
+        "period": "2026-09-21",
+        "selected": 73.53,
+        "components": {
+          "000660.KS": {
+            "direct": 18.01,
+            "swap": 5.56,
+            "combined": 23.57
+          },
+          "005930.KS": {
+            "direct": 18.38,
+            "swap": 5.77,
+            "combined": 24.15
+          },
+          "2337.TW": {
+            "direct": 0.08,
+            "swap": 0.0,
+            "combined": 0.08
+          },
+          "2344.TW": {
+            "direct": 1.17,
+            "swap": 0.0,
+            "combined": 1.17
+          },
+          "2408.TW": {
+            "direct": 2.57,
+            "swap": 0.0,
+            "combined": 2.57
+          },
+          "285A.T": {
+            "direct": 3.33,
+            "swap": 0.0,
+            "combined": 3.33
+          },
+          "MU.US": {
+            "direct": 0.4,
+            "swap": 25.41,
+            "combined": 25.81
+          },
+          "603986.SH": {
+            "direct": 1.05,
+            "swap": 0.0,
+            "combined": 1.05
+          },
+          "8299.TWO": {
+            "direct": 0.23,
+            "swap": 0.0,
+            "combined": 0.23
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 5.15,
+            "combined": 5.15
+          },
+          "SNDK.US": {
+            "direct": 4.97,
+            "swap": 0.0,
+            "combined": 4.97
+          },
+          "STX.US": {
+            "direct": 4.53,
+            "swap": 0.0,
+            "combined": 4.53
+          },
+          "WDC.US": {
+            "direct": 3.6,
+            "swap": 0.0,
+            "combined": 3.6
+          }
+        },
+        "count": 28,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_09182026.csv",
+          "collected": "2026-12-16T14:53:59.523975+00:00",
+          "published": null,
+          "sha256": "fb490dcb67656830b080d02e30d58ea69d61325b9b0ff60d8a7e4e95fbb95b8e"
+        },
+        "mapped": 100.21
+      },
+      {
+        "period": "2026-09-30",
+        "selected": 73.95,
+        "components": {
+          "000660.KS": {
+            "direct": 17.0,
+            "swap": 5.35,
+            "combined": 22.35
+          },
+          "005930.KS": {
+            "direct": 19.04,
+            "swap": 6.09,
+            "combined": 25.13
+          },
+          "2344.TW": {
+            "direct": 1.11,
+            "swap": 0.0,
+            "combined": 1.11
+          },
+          "2408.TW": {
+            "direct": 2.41,
+            "swap": 0.0,
+            "combined": 2.41
+          },
+          "285A.T": {
+            "direct": 3.2,
+            "swap": 0.0,
+            "combined": 3.2
+          },
+          "MU.US": {
+            "direct": 0.01,
+            "swap": 26.46,
+            "combined": 26.47
+          },
+          "603986.SH": {
+            "direct": 0.97,
+            "swap": 0.0,
+            "combined": 0.97
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 5.14,
+            "combined": 5.14
+          },
+          "SNDK.US": {
+            "direct": 4.69,
+            "swap": 0.0,
+            "combined": 4.69
+          },
+          "STX.US": {
+            "direct": 4.71,
+            "swap": 0.0,
+            "combined": 4.71
+          },
+          "WDC.US": {
+            "direct": 3.62,
+            "swap": 0.0,
+            "combined": 3.62
+          }
+        },
+        "count": 26,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_09292026.csv",
+          "collected": "2026-12-16T14:54:00.848528+00:00",
+          "published": null,
+          "sha256": "ba460ad5606fe5a48f7bf87f5d8d18eb66792b1556cb7458e73a4e4504cb4a56"
+        },
+        "mapped": 99.8
+      },
+      {
+        "period": "2026-10-30",
+        "selected": 75.37,
+        "components": {
+          "000660.KS": {
+            "direct": 16.85,
+            "swap": 6.06,
+            "combined": 22.91
+          },
+          "005930.KS": {
+            "direct": 18.56,
+            "swap": 6.8,
+            "combined": 25.36
+          },
+          "2344.TW": {
+            "direct": 1.24,
+            "swap": 0.0,
+            "combined": 1.24
+          },
+          "2408.TW": {
+            "direct": 2.6,
+            "swap": 0.0,
+            "combined": 2.6
+          },
+          "285A.T": {
+            "direct": 3.02,
+            "swap": 0.0,
+            "combined": 3.02
+          },
+          "MU.US": {
+            "direct": 2.92,
+            "swap": 24.18,
+            "combined": 27.1
+          },
+          "603986.SH": {
+            "direct": 0.86,
+            "swap": 0.0,
+            "combined": 0.86
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 4.65,
+            "combined": 4.65
+          },
+          "SNDK.US": {
+            "direct": 4.22,
+            "swap": 0.0,
+            "combined": 4.22
+          },
+          "STX.US": {
+            "direct": 4.22,
+            "swap": 0.0,
+            "combined": 4.22
+          },
+          "WDC.US": {
+            "direct": 3.69,
+            "swap": 0.0,
+            "combined": 3.69
+          }
+        },
+        "count": 25,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_10292026.csv",
+          "collected": "2026-12-16T14:54:10.065161+00:00",
+          "published": null,
+          "sha256": "a54258bb8098c0ea4957b8a0d1d217639d043c51c39931621ed8c57a0910b19d"
+        },
+        "mapped": 99.87
+      },
+      {
+        "period": "2026-11-30",
+        "selected": 76.41,
+        "components": {
+          "000660.KS": {
+            "direct": 15.82,
+            "swap": 7.38,
+            "combined": 23.2
+          },
+          "005930.KS": {
+            "direct": 18.37,
+            "swap": 8.78,
+            "combined": 27.15
+          },
+          "2344.TW": {
+            "direct": 1.04,
+            "swap": 0.0,
+            "combined": 1.04
+          },
+          "2408.TW": {
+            "direct": 2.3,
+            "swap": 0.0,
+            "combined": 2.3
+          },
+          "285A.T": {
+            "direct": 2.42,
+            "swap": 0.0,
+            "combined": 2.42
+          },
+          "MU.US": {
+            "direct": 2.31,
+            "swap": 23.75,
+            "combined": 26.06
+          },
+          "603986.SH": {
+            "direct": 0.94,
+            "swap": 0.0,
+            "combined": 0.94
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 5.71,
+            "combined": 5.71
+          },
+          "SNDK.US": {
+            "direct": 3.03,
+            "swap": 0.0,
+            "combined": 3.03
+          },
+          "STX.US": {
+            "direct": 4.28,
+            "swap": 0.0,
+            "combined": 4.28
+          },
+          "WDC.US": {
+            "direct": 3.8,
+            "swap": 0.0,
+            "combined": 3.8
+          }
+        },
+        "count": 27,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_11272026.csv",
+          "collected": "2026-12-16T14:54:10.176982+00:00",
+          "published": null,
+          "sha256": "0c1887d5e82fc8fb996577df7e9d9ae0ffb427233c01d7a9c5a388ad50f7dff3"
+        },
+        "mapped": 99.93
+      },
+      {
+        "period": "2026-12-14",
+        "selected": 77.26,
+        "components": {
+          "000660.KS": {
+            "direct": 15.67,
+            "swap": 7.49,
+            "combined": 23.16
+          },
+          "005930.KS": {
+            "direct": 17.01,
+            "swap": 8.34,
+            "combined": 25.35
+          },
+          "2344.TW": {
+            "direct": 0.95,
+            "swap": 0.0,
+            "combined": 0.95
+          },
+          "2408.TW": {
+            "direct": 2.13,
+            "swap": 0.0,
+            "combined": 2.13
+          },
+          "285A.T": {
+            "direct": 2.34,
+            "swap": 0.0,
+            "combined": 2.34
+          },
+          "MU.US": {
+            "direct": 2.06,
+            "swap": 26.69,
+            "combined": 28.75
+          },
+          "603986.SH": {
+            "direct": 0.89,
+            "swap": 0.0,
+            "combined": 0.89
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 5.64,
+            "combined": 5.64
+          },
+          "SNDK.US": {
+            "direct": 2.86,
+            "swap": 0.0,
+            "combined": 2.86
+          },
+          "STX.US": {
+            "direct": 4.04,
+            "swap": 0.0,
+            "combined": 4.04
+          },
+          "WDC.US": {
+            "direct": 3.73,
+            "swap": 0.0,
+            "combined": 3.73
+          }
+        },
+        "count": 27,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_12112026.csv",
+          "collected": "2026-12-16T14:54:00.970922+00:00",
+          "published": null,
+          "sha256": "ef4f73c0fc27655ec8bd77b5ce69a818d129abbfd25e39b746bc166aecce98fb"
+        },
+        "mapped": 99.84
+      },
+      {
+        "period": "2026-12-15",
+        "selected": 77.1,
+        "components": {
+          "000660.KS": {
+            "direct": 15.82,
+            "swap": 7.87,
+            "combined": 23.69
+          },
+          "005930.KS": {
+            "direct": 16.8,
+            "swap": 8.56,
+            "combined": 25.36
+          },
+          "2344.TW": {
+            "direct": 0.9,
+            "swap": 0.0,
+            "combined": 0.9
+          },
+          "2408.TW": {
+            "direct": 2.01,
+            "swap": 0.0,
+            "combined": 2.01
+          },
+          "285A.T": {
+            "direct": 2.34,
+            "swap": 0.0,
+            "combined": 2.34
+          },
+          "MU.US": {
+            "direct": 1.34,
+            "swap": 26.71,
+            "combined": 28.05
+          },
+          "603986.SH": {
+            "direct": 0.88,
+            "swap": 0.0,
+            "combined": 0.88
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 5.7,
+            "combined": 5.7
+          },
+          "SNDK.US": {
+            "direct": 2.88,
+            "swap": 0.0,
+            "combined": 2.88
+          },
+          "STX.US": {
+            "direct": 4.16,
+            "swap": 0.0,
+            "combined": 4.16
+          },
+          "WDC.US": {
+            "direct": 3.86,
+            "swap": 0.0,
+            "combined": 3.86
+          }
+        },
+        "count": 27,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_12142026.csv",
+          "collected": "2026-12-16T14:54:02.921583+00:00",
+          "published": null,
+          "sha256": "24985853e26f5c56adfe30b2ccb9dfccd65f6c594bcef4026339c8f776f7087a"
+        },
+        "mapped": 99.83
+      },
+      {
+        "period": "2026-12-16",
+        "selected": 77.01,
+        "components": {
+          "000660.KS": {
+            "direct": 15.42,
+            "swap": 7.73,
+            "combined": 23.15
+          },
+          "005930.KS": {
+            "direct": 16.52,
+            "swap": 8.48,
+            "combined": 25.0
+          },
+          "2344.TW": {
+            "direct": 0.9,
+            "swap": 0.0,
+            "combined": 0.9
+          },
+          "2408.TW": {
+            "direct": 2.0,
+            "swap": 0.0,
+            "combined": 2.0
+          },
+          "285A.T": {
+            "direct": 2.37,
+            "swap": 0.0,
+            "combined": 2.37
+          },
+          "MU.US": {
+            "direct": 1.24,
+            "swap": 27.62,
+            "combined": 28.86
+          },
+          "603986.SH": {
+            "direct": 0.92,
+            "swap": 0.0,
+            "combined": 0.92
+          },
+          "CXMT": {
+            "direct": 0.0,
+            "swap": 5.79,
+            "combined": 5.79
+          },
+          "SNDK.US": {
+            "direct": 2.81,
+            "swap": 0.0,
+            "combined": 2.81
+          },
+          "STX.US": {
+            "direct": 4.14,
+            "swap": 0.0,
+            "combined": 4.14
+          },
+          "WDC.US": {
+            "direct": 3.93,
+            "swap": 0.0,
+            "combined": 3.93
+          }
+        },
+        "count": 28,
+        "ref": {
+          "title": "Roundhill · 当日持仓",
+          "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_12152026.csv",
+          "collected": "2026-12-16T14:54:03.765561+00:00",
+          "published": null,
+          "sha256": "135d6fd16cecd73917f55300cb577ceaaaca5e942fcd887bb9c273b8010f908a"
+        },
+        "mapped": 99.87
+      }
+    ],
+    "sam_mix": [
+      {
+        "period": "2024-03-31",
+        "inventory": 53347.7,
+        "memory": 17490.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-first-quarter-2024-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2024_1Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:50:46.804067+00:00",
+          "published": "2024-04-30",
+          "sha256": "090da20e98c3a30bcc731511077a71e40ba19ccc11bd0376835980db79607cb1"
+        }
+      },
+      {
+        "period": "2024-06-30",
+        "inventory": 55566.6,
+        "memory": 21740.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-results-for-second-quarter-of-2024",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2024_2Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:51:42.492805+00:00",
+          "published": "2024-07-31",
+          "sha256": "f1a52bc158251e0198da76f13775ba2f22aeb11ce4714111bc4b35ac0a6ca653"
+        }
+      },
+      {
+        "period": "2024-09-30",
+        "inventory": 53356.8,
+        "memory": 22270.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-results-for-third-quarter-of-2024",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2024_3Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:52:04.631695+00:00",
+          "published": "2024-10-31",
+          "sha256": "d63740bfd339a77b1dc8db9d4daf9d5bac886999d16679e25e12d92cf4811709"
+        }
+      },
+      {
+        "period": "2024-12-31",
+        "inventory": 51754.9,
+        "memory": 23000.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-fourth-quarter-and-fy-2024-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2024_4Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:52:24.357478+00:00",
+          "published": "2025-01-31",
+          "sha256": "344bd9a2eec659ce23bcfcc31ce4f464fc48468842251dfd54bceb7bb67521df"
+        }
+      },
+      {
+        "period": "2025-03-31",
+        "inventory": 53220.3,
+        "memory": 19100.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-first-quarter-2025-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2025_1Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:52:12.956979+00:00",
+          "published": "2025-04-30",
+          "sha256": "2d131d04f19833ff4ce0d937b4dd669f251985978c7873febaf4bd967d9791a5"
+        }
+      },
+      {
+        "period": "2025-06-30",
+        "inventory": 51037.4,
+        "memory": 21200.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-second-quarter-2025-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2025_2Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:52:43.771001+00:00",
+          "published": "2025-07-31",
+          "sha256": "b5d5928375b03e6e1b8cdab5a8cd655361ac8fce7fb0d2f367d97852be5704d0"
+        }
+      },
+      {
+        "period": "2025-09-30",
+        "inventory": 50332.4,
+        "memory": 26700.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2025-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2025_3Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:52:25.715976+00:00",
+          "published": "2025-10-30",
+          "sha256": "4f92fd0526f3f6ef5912027ff3eeca93c278eb237354091f0fb9e2615e6f5fde"
+        }
+      },
+      {
+        "period": "2025-12-31",
+        "inventory": 52636.8,
+        "memory": 37100.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-fourth-quarter-and-fy-2025-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2025_4Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:52:45.086495+00:00",
+          "published": "2026-01-29",
+          "sha256": "3d6e2e12d3a28376ad93833b01429d3bb1bd306eadb866c890f463ec116b0325"
+        }
+      },
+      {
+        "period": "2026-03-31",
+        "inventory": 58278.4,
+        "memory": 74800.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-first-quarter-2026-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_1Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:52:43.758772+00:00",
+          "published": "2026-04-30",
+          "sha256": "33140e1501207e19741efa7220b9cd39a4f68ba288854b526ab26a6a17e1db83"
+        }
+      },
+      {
+        "period": "2026-06-30",
+        "inventory": 71389.1,
+        "memory": 120800.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-second-quarter-2026-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_2Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:53:01.690576+00:00",
+          "published": "2026-07-30",
+          "sha256": "e90b8e4829403339206fa77821aeadd71e39a611f3830a4cbcd349321de9e0cf"
+        }
+      },
+      {
+        "period": "2026-09-30",
+        "inventory": 71995.2,
+        "memory": 140700.0,
+        "announcement": "https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results",
+        "ref": {
+          "title": "三星 · 财务演示资料",
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_3Q_conference_eng.pdf",
+          "collected": "2026-12-16T14:48:32.721607+00:00",
+          "published": "2026-10-29",
+          "sha256": "f3b09471a839eee5b0360ef9ecf9cd62ec75910174758a13a86562975fc7e241"
+        }
+      }
+    ],
+    "proxy": [
+      {
+        "period": "2026-03-31",
+        "DRAM": [
+          0,
+          64
+        ],
+        "NAND": [
+          -11,
+          74
+        ],
+        "ref": {
+          "title": "SK Securities · 模型测算（第 2 页）",
+          "url": "https://www.sks.co.kr/data1/research/qna_file/20261029082350454_0_ko.pdf",
+          "collected": "2026-12-16T14:49:51.172797+00:00",
+          "published": "2026-10-29",
+          "sha256": "469d740808de7b4b6fcc5ba4191ca4f6705ba9105a397617249d4c83f45d45da"
+        }
+      },
+      {
+        "period": "2026-06-30",
+        "DRAM": [
+          9,
+          29
+        ],
+        "NAND": [
+          14,
+          54
+        ],
+        "ref": {
+          "title": "SK Securities · 模型测算（第 2 页）",
+          "url": "https://www.sks.co.kr/data1/research/qna_file/20261029082350454_0_ko.pdf",
+          "collected": "2026-12-16T14:49:51.172797+00:00",
+          "published": "2026-10-29",
+          "sha256": "469d740808de7b4b6fcc5ba4191ca4f6705ba9105a397617249d4c83f45d45da"
+        }
+      },
+      {
+        "period": "2026-09-30",
+        "DRAM": [
+          10,
+          29
+        ],
+        "NAND": [
+          -1,
+          24
+        ],
+        "ref": {
+          "title": "SK Securities · 模型测算（第 2 页）",
+          "url": "https://www.sks.co.kr/data1/research/qna_file/20261029082350454_0_ko.pdf",
+          "collected": "2026-12-16T14:49:51.172797+00:00",
+          "published": "2026-10-29",
+          "sha256": "469d740808de7b4b6fcc5ba4191ca4f6705ba9105a397617249d4c83f45d45da"
+        }
+      }
+    ],
+    "hbm": [
+      {
+        "period": "2026-06-02",
+        "category": "capacity",
+        "years": [
+          2025,
+          2026,
+          2027
+        ],
+        "wafer": [
+          18,
+          22,
+          30
+        ],
+        "output": [
+          8,
+          9,
+          13
+        ],
+        "ref": {
+          "title": "TrendForce · 三大厂年末产能分配估计",
+          "url": "https://www.trendforce.com/presscenter/news/20260602-13074.html",
+          "collected": "2026-12-16T14:56:14.461529+00:00",
+          "published": "2026-06-02",
+          "sha256": "b92db14653434066b60e63aac16b5010ebb87cdd583407de7118ac647ddaf297",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-09-30",
+        "category": "share",
+        "share": {
+          "000660.KS": 44,
+          "005930.KS": 35,
+          "MU.US": 21
+        },
+        "annual_change_pp": {
+          "000660.KS": -12,
+          "005930.KS": 12,
+          "MU.US": 0
+        },
+        "ref": {
+          "title": "Counterpoint · HBM 营收份额估算",
+          "url": "https://counterpointresearch.com/cn/insights/global-dram-and-hbm-market-share",
+          "collected": "2026-12-16T14:56:14.461596+00:00",
+          "published": null,
+          "sha256": "def11f9411e0f4c6e594d8c3533e1cd1a8143689be88559c36ee43153e7205af",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-09-29",
+        "category": "forecast",
+        "year": 2027,
+        "change": 121,
+        "ref": {
+          "title": "TrendForce · 2027 年混合均价预测",
+          "url": "https://www.trendforce.com/presscenter/news/20260929-13255.html",
+          "collected": "2026-12-16T14:56:14.461624+00:00",
+          "published": "2026-09-29",
+          "sha256": "9c3add9dac6e5ce7f470fdaff4ea346c70550c8690b1507eb721e657b3b28e27",
+          "manual": true
+        }
+      }
+    ],
+    "cross": {
+      "title": "The Elec · 9 月 DDR4 月均价交叉对照",
+      "url": "https://www.thelec.kr/news/articleView.html?idxno=63057",
+      "collected": "2026-12-16T14:48:15.028863+00:00",
+      "published": "2026-09-30",
+      "sha256": "2b47e60d7a168454e92420ee86c24005cd071e7ae6155e5243238c9c947ca378"
+    },
+    "terminal": [
+      {
+        "period": "2024-09-30",
+        "segment": "海力士 HBM",
+        "scope": "在公司 DRAM 销售额中的占比",
+        "label": "公司披露",
+        "text": "约 30%",
+        "caution": "公司业务结构，不能当成行业市占率。",
+        "ref": {
+          "title": "SK 海力士 · 2024 三季度",
+          "url": "https://news.skhynix.com/en/sk-hynix-announces-3q24-financial-results/",
+          "collected": "2026-12-16T14:47:53.092306+00:00",
+          "published": "2024-10-24",
+          "sha256": "81b7a65034d3bf82b411005a3e42fa1f48fcadda6d8b510cf840c03b7c4b7ba4"
+        }
+      },
+      {
+        "period": "2025-02-27",
+        "segment": "海力士 HBM4",
+        "scope": "12 层测试良率",
+        "label": "传闻",
+        "text": "报道约 70%",
+        "caution": "测试样本，不能对比量产良率，不能据此估算供货。",
+        "ref": {
+          "title": "TrendForce · 传闻",
+          "url": "https://www.trendforce.com/news/2025/02/27/news-sk-hynix-fast-tracks-hbm4-development-reportedly-hits-70-yield-in-12-layer-testing/",
+          "collected": "2026-12-16T15:09:41.335570+00:00",
+          "published": "2025-02-27",
+          "sha256": "db8e5ef60dfb6e2b0428bc16086432d67de403d68d0cd0e429f13b66e9b85072",
+          "manual": true
+        }
+      },
+      {
+        "period": "2025-12-18",
+        "segment": "HBM3e",
+        "scope": "相对服务器 DDR5 定价",
+        "label": "预测",
+        "text": "预计 2026 年末价差收至约 1–2 倍",
+        "caution": "相对价格，非客户成交价。DDR5 涨价也能缩小差距。",
+        "ref": {
+          "title": "TrendForce · 预测",
+          "url": "https://www.trendforce.com/presscenter/news/20251218-12843.html",
+          "collected": "2026-12-16T15:09:41.335580+00:00",
+          "published": "2025-12-18",
+          "sha256": "22ac0419c48f5fbe8f8cf44bfe821eb150795243cc4e4b6be6dcce2de16d5ba6",
+          "manual": true
+        }
+      },
+      {
+        "period": "2025-12-31",
+        "segment": "海力士 HBM",
+        "scope": "2025 年销售收入",
+        "label": "公司披露",
+        "text": "同比增长超过一倍",
+        "caution": "收入增长混合了涨价、新品和出货。",
+        "ref": {
+          "title": "SK 海力士 · 2025 年报公告",
+          "url": "https://news.skhynix.com/en/sk-hynix-announces-fy25-financial-results/",
+          "collected": "2026-12-16T15:07:22.919447+00:00",
+          "published": "2026-01-28",
+          "sha256": "f65cb206d7d7c4eb1fb85a0b859adec9418d88f1f971f2691e6c54b0ab39739a"
+        }
+      },
+      {
+        "period": "2026-02-25",
+        "segment": "海力士产能",
+        "scope": "首间洁净室启用计划",
+        "label": "公司计划",
+        "text": "2027 年 5 月提前至 2 月",
+        "caution": "计划投产不代表有效位元供应，仍需安装、爬坡和认证。",
+        "ref": {
+          "title": "SK 海力士 · 龙仁投资计划",
+          "url": "https://news.skhynix.com/en/new-facility-investment-for-yongin-semiconductor-cluster/",
+          "collected": "2026-12-16T15:07:34.203376+00:00",
+          "published": "2026-02-25",
+          "sha256": "98951366e4331d7b206a696a609eadef15f1af19a5c18f4ef5c89f030426fae6"
+        }
+      },
+      {
+        "period": "2026-03-30",
+        "segment": "笔记本",
+        "scope": "2026 年全球出货",
+        "label": "预测",
+        "text": "同比 −14.8%",
+        "caution": "仅笔记本电脑，3 月预测。",
+        "ref": {
+          "title": "TrendForce · 预测",
+          "url": "https://www.trendforce.com/presscenter/news/20260330-12992.html",
+          "collected": "2026-12-16T15:09:41.335434+00:00",
+          "published": "2026-03-30",
+          "sha256": "870ed9043ca0c2c0e27bddb56f560c7a0026ad5e2275ad758c59e140c8ee8d86",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-05-14",
+        "segment": "手机",
+        "scope": "2026 年平均 DRAM 容量",
+        "label": "预测",
+        "text": "8.5 GB / 部，同比 +10%",
+        "caution": "低配机型减少也能抬高均值，不能断言同款升级。",
+        "ref": {
+          "title": "TrendForce · 预测",
+          "url": "https://www.trendforce.com/presscenter/news/20260514-13044.html",
+          "collected": "2026-12-16T15:09:41.335510+00:00",
+          "published": "2026-05-14",
+          "sha256": "2c8cb208b6e5adbf343a5215733ca14991adbdb3b989d9b6dbdd0777402492a9",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-06-30",
+        "ref": {
+          "title": "IDC · 智能手机季度追踪",
+          "url": "https://www.idc.com/promo/smartphone-market-share/market-share/",
+          "collected": "2026-12-16T15:07:14.193437+00:00",
+          "published": "2026-08-28",
+          "sha256": "4d50c2dc3d2113416ec94b465794827036dfb4ccf52178eac71f8b674a09cd04"
+        },
+        "segment": "手机",
+        "scope": "全球季度出货",
+        "label": "统计",
+        "amount": 276.3,
+        "change": -7.4,
+        "text": "276.3 百万部，同比 -7.4%",
+        "caution": "终端销量变化与新增库存均会影响出货。"
+      },
+      {
+        "period": "2026-08-03",
+        "segment": "AI 服务器",
+        "scope": "2026 年全球出货",
+        "label": "预测",
+        "text": "同比由 +28% 上调至接近 +31%",
+        "caution": "机柜、单卡和服务器计数口径不能混用。",
+        "ref": {
+          "title": "TrendForce · 预测",
+          "url": "https://www.trendforce.com/presscenter/news/20260803-13161.html",
+          "collected": "2026-12-16T15:09:41.335535+00:00",
+          "published": "2026-08-03",
+          "sha256": "6dfbd5ffb119adae9040e9166414150b0ac953eb8c40e09de0beac267e4f7e92",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-08-10",
+        "segment": "三星 HBM4",
+        "scope": "媒体引述的制造良率",
+        "label": "传闻",
+        "text": "年初不足 60%，8 月约 80%",
+        "caution": "引述产业人士，未核实分母和工序。绝不作良率输入。",
+        "ref": {
+          "title": "TrendForce · 传闻",
+          "url": "https://www.trendforce.com/news/2026/08/10/news-samsungs-hbm4-yield-reportedly-hits-80-as-race-to-supply-vera-rubin-heats-up-sk-hynix-labor-talks-add-a-twist/",
+          "collected": "2026-12-16T15:09:41.335558+00:00",
+          "published": "2026-08-10",
+          "sha256": "29fb27d38f124bd6fc27a96b59a827f4c78a4919fd9e59ce74b03f66742ca02f",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-09-03",
+        "segment": "美光 HBM",
+        "scope": "产能回流压力",
+        "label": "风险披露",
+        "text": "需求转弱后投片回到普通 DRAM 可能导致供过于求",
+        "caution": "风险提示没有给出重新分配的规模或时间。",
+        "ref": {
+          "title": "美光 · 2026 财年 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+          "collected": "2026-12-16T14:48:03.591570+00:00",
+          "published": "2026-10-09",
+          "sha256": "128f6d051c172791b77429f62e4f913f2a52768cdd4162340159d9fa33cb8e39"
+        }
+      },
+      {
+        "period": "2026-09-04",
+        "segment": "笔记本",
+        "scope": "2026 年全球出货",
+        "label": "预测",
+        "text": "同比 −9.4%",
+        "caution": "较 3 月上修 5.4 个百分点，供应改善会改变预测。",
+        "ref": {
+          "title": "TrendForce · 预测",
+          "url": "https://www.trendforce.com/presscenter/news/20260904-13217.html",
+          "collected": "2026-12-16T15:09:41.335490+00:00",
+          "published": "2026-09-04",
+          "sha256": "19bd3b9f4c15c557f892d24356465d179f63d72f8acb962b827b93186fbc04b7",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-09-30",
+        "ref": {
+          "title": "IDC · 智能手机季度追踪",
+          "url": "https://www.idc.com/promo/smartphone-market-share/",
+          "collected": "2026-12-16T15:07:13.825357+00:00",
+          "published": "2026-11-26",
+          "sha256": "172bcb898a9aeca534c40fc07a48049b8648b1f4dbe81abb6d023f3cb60d1b5a"
+        },
+        "segment": "手机",
+        "scope": "全球季度出货",
+        "label": "统计",
+        "amount": 258.1,
+        "change": -21.2,
+        "text": "258.1 百万部，同比 -21.2%",
+        "caution": "终端销量变化与新增库存均会影响出货。"
+      },
+      {
+        "period": "2026-09-30",
+        "segment": "笔记本",
+        "scope": "2026 年第三季度出货",
+        "label": "统计",
+        "text": "同比 −18.2%",
+        "caution": "IDC 的笔记本子项，不混入平板和桌面。",
+        "ref": {
+          "title": "IDC · 个人计算设备",
+          "url": "https://www.idc.com/promo/pcdforecast/",
+          "collected": "2026-12-16T15:07:16.630875+00:00",
+          "published": "2026-11-27",
+          "sha256": "6ce0889d9841ae8c3fb5d0a18ca5f578971d773eaf279f963bddb962288d2665"
+        }
+      },
+      {
+        "period": "2026-10-28",
+        "segment": "海力士 HBM4",
+        "scope": "M15X",
+        "label": "公司计划",
+        "text": "目标为 2026 年末达到满产",
+        "caution": "没有实际达产与客户验收数据。",
+        "ref": {
+          "title": "SK 海力士 · 2026 三季度",
+          "url": "https://news.skhynix.com/en/q3-2026-business-results/",
+          "collected": "2026-12-16T14:45:43.283816+00:00",
+          "published": "2026-10-28",
+          "sha256": "3755cec0fe11f6a25364f89ba26f92b996ec33df6714ba88d932c5096d709a8f"
+        }
+      },
+      {
+        "period": "2026-11-11",
+        "segment": "笔记本",
+        "scope": "2026 年第三季度出货",
+        "label": "统计",
+        "text": "环比 −15.8%",
+        "caution": "厂商前置备货可能让下半年订单放慢。",
+        "ref": {
+          "title": "TrendForce · 统计",
+          "url": "https://www.trendforce.com/presscenter/news/20261111-13303.html",
+          "collected": "2026-12-16T15:09:41.335523+00:00",
+          "published": "2026-11-11",
+          "sha256": "968cf0efd9aea465ab6db5ba53547e44542eb5e8de9cd7c42c8d0016a3fbf3fe",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-12-02",
+        "segment": "传统 PC",
+        "scope": "2026 / 2027 年出货",
+        "label": "预测",
+        "text": "同比 −13.9% / −11.2%",
+        "caution": "含笔记本、台式机和工作站，不能拼接单一品类序列。",
+        "ref": {
+          "title": "IDC · 终端展望",
+          "url": "https://www.idc.com/resource-center/blog/smartphones-and-pcs-forecast-to-drop-by-double-digits-in-2027/",
+          "collected": "2026-12-16T15:07:16.147093+00:00",
+          "published": "2026-12-02",
+          "sha256": "8900f381f943e35bc31ccf8d58acb50d190ba3b01f8ab72c143a5766a7ac85bb"
+        }
+      },
+      {
+        "period": "2026-12-02",
+        "segment": "手机",
+        "scope": "2026 / 2027 年出货",
+        "label": "预测",
+        "text": "同比 −14.0% / −12.6%",
+        "caution": "年度值为预测，季度跟踪提供反证。",
+        "ref": {
+          "title": "IDC · 终端展望",
+          "url": "https://www.idc.com/resource-center/blog/smartphones-and-pcs-forecast-to-drop-by-double-digits-in-2027/",
+          "collected": "2026-12-16T15:07:16.147093+00:00",
+          "published": "2026-12-02",
+          "sha256": "8900f381f943e35bc31ccf8d58acb50d190ba3b01f8ab72c143a5766a7ac85bb"
+        }
+      },
+      {
+        "period": "2026-12-04",
+        "segment": "AI 服务器",
+        "scope": "2027 年全球出货",
+        "label": "预测",
+        "text": "同比由 +36% 下修至接近 +30%",
+        "caution": "即使出货仍增长，也可能低于此前产能规划。",
+        "ref": {
+          "title": "TrendForce · 预测",
+          "url": "https://www.trendforce.com/presscenter/news/20261204-13338.html",
+          "collected": "2026-12-16T15:09:41.335548+00:00",
+          "published": "2026-12-04",
+          "sha256": "d1337351cf778be617cbe6dd38354f115dbc94b401eb219f7c5510760034682d",
+          "manual": true
+        }
+      },
+      {
+        "period": "2026-12-16",
+        "segment": "AI 服务器",
+        "scope": "H100 / H200 / B200 SXM",
+        "label": "厂商规格",
+        "text": "每 GPU 分别为 80 / 141 / 180 GB",
+        "caution": "固定设计容量，缺真实出货结构。日期为采集日。",
+        "ref": {
+          "title": "NVIDIA · HGX 规格",
+          "url": "https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components",
+          "collected": "2026-12-16T15:07:17.144315+00:00",
+          "published": null,
+          "sha256": "21004538555f2eedecc0dc146663d38e37288f7aaabd80b263bc9e56769447f5"
+        }
+      },
+      {
+        "period": "2026-12-16",
+        "segment": "AI 服务器",
+        "scope": "H200 / B200 / B300 SXM",
+        "label": "厂商规格",
+        "text": "每 GPU 分别为 141 / 180 / 288 GB",
+        "caution": "只含 GPU HBM，八卡模型不含主机 DRAM。日期为采集日。",
+        "ref": {
+          "title": "NVIDIA · HGX 规格",
+          "url": "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components",
+          "collected": "2026-12-16T15:07:17.997319+00:00",
+          "published": null,
+          "sha256": "e7ccf3d6e75e338380b730cb97ee4f8af167eb7d2bc6dc2e64a71c345867782e"
+        }
+      }
+    ]
+  },
+  "sha256": "a9d3c4198bf98d3f04bdae257e9628b4aa0aa1dd63d88d4388f96b9bde046ef6"
+}

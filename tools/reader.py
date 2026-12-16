@@ -202,6 +202,13 @@ def build(root, local, version):
     content += cards([("01　安装与检查","首次使用、升级与排错","docs/getting-started.md"),
                       ("02　用中文提问","把示例复制到 Codex","docs/daily-use.md"),
                       ("03　生成新报告","单股、股票池、持仓、周月报","docs/report-recipes.md")])
+    content += "<h2>六地研究与上手练习</h2>"
+    content += cards([("便携启动","只打开工作台，保留原有技能","docs/portable.md"),
+                      ("五个上手练习","跟着操作，再核对验收结果","docs/acceptance-215.md"),
+                      ("全球数据与公司研究","查公开资料、预期与每股估值","docs/global-215.md"),
+                      ("存储产业研究","比较产品价格、厂商出货与基金敞口","docs/memory-215.md"),
+                      ("连续模拟账户","核对五日现金、费用和风险上限","docs/sim-215.md"),
+                      ("全球历史验证","查看七组历史样本、退市和缺价","docs/universe-215.md")])
     content += """<h2>第一条指令</h2><blockquote>使用 $zettaranc-research，离线复盘模拟数据。
     对比 6 月 10 日和 11 日的 SIM.US，解释原防线何时失效，给我报告位置。不要联网或下单。</blockquote>
     <h2>查纪要与研究依据</h2>"""

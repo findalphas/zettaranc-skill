@@ -2,6 +2,26 @@
 
 [项目首页](../README.md) · [首次安装](getting-started.md) · [工作台操作指南](workbench.md) · [按日期查纪要](knowledge-library.md)
 
+## 六地研究、行业与账户
+
+来自 V2.15.0 的模拟研究页面。公司和账户采用虚构练习数据，存储与历史验证展示随版公开研究。另有[手机宽度示例](assets/workbench/global215-mobile.png)。
+
+[复核财报和预期](global-215.md)
+
+![全球数据与公司研究，修改净利率观察盈利和估值变化](assets/workbench/global215.png)
+
+[比较存储量价、产品与 ETF](memory-215.md)
+
+![存储产业研究，基金敞口与产品切换](assets/workbench/memory215.png)
+
+[用同一笔现金演练五个交易日](sim-215.md)
+
+![连续模拟账户，净值与成交记录](assets/workbench/sim215.png)
+
+[核对七组样本、缺价和未结窗口](universe-215.md)
+
+![全球历史验证，比较标的和参照](assets/workbench/universe215.png)
+
 ## 一键研究与九组实验
 
 以下截图来自 V2.14.0 的模拟模式。桌面和手机均可使用相同入口。[操作说明](one-click.md) · [手机宽度预览](assets/workbench/dossier-mobile.png)

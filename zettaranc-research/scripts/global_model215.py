@@ -1,0 +1,350 @@
+"""同一证券、同一批次的量价、披露、预期及三情景。所有计算使用原币原单位。"""
+from datetime import date, timedelta
+from statistics import mean
+import re
+import engine
+import sim215_clock
+import global_store215 as store
+from global_feeds215 import identify, need, number, calendar_day, local_day
+
+
+def ratio(a,b,scale=100):
+    return a/b*scale if a is not None and b is not None and b>0 else None
+
+
+def growth(a,b):
+    return (a/b-1)*100 if a is not None and b is not None and b>0 else None
+
+
+def fmt(x):
+    return "待核" if x is None else f"{x:,.2f}"
+
+
+def completed(batch,key,day):
+    s=batch["identity"]
+    stamp=store.decode_time(batch["sources"][key]["received"])
+    final=local_day(stamp.timestamp(),s)
+    # session 返回项目年表定义的日线可用时刻，已经包含收盘后的等待时间。
+    if day<final:
+        return True
+    if day>final:
+        return False
+    times=sim215_clock.session(s["region"],date.fromisoformat(day),{})
+    return bool(times and stamp>=times[-1])
+
+
+def bars(batch,key,day):
+    raw=batch["data"].get(key,{}).get("bars",[])
+    return [x for x in raw if x["date"]<=day and completed(batch,key,x["date"])]
+
+
+def engine_rows(items):
+    return [dict(date=x["date"],o=x["open"],c=x["close"],h=x["high"],l=x["low"],v=x["volume"],
+        turnover=None,breadth=None,amv=None,needle=None,yellow=None,white=None,chip_low=None,chip_high=None,holders=None)
+        for x in items]
+
+
+def technical(rows,base,region):
+    """对照缺口前后分别预热，保留整段价格回撤的统计范围。"""
+    result=dict(signal="资料不足",stage="待辨",relative=None,environment="待核",events=[],checks=[],risks=[])
+    if not rows:
+        result["risks"].append("未取得已收盘的日线，不能计算价格或形态。")
+        return result
+    high=0
+    worst=0
+    for item in rows[-252:]:
+        high=max(high,item["close"])
+        worst=min(worst,growth(item["close"],high))
+    end=rows[-1]["date"]
+    inputs=[{r["date"]:r for r in block if r["date"]<=end} for block in (rows,base)]
+    days=sorted(set(inputs[0])|set(inputs[1]))
+    cutoff=0
+    market_after=""
+    missing=0
+    unverified=False
+    first=date.fromisoformat(days[max(0,len(days)-340)])
+    last=date.fromisoformat(end)
+    for i in range((last-first).days+1):
+        actual=first+timedelta(days=i)
+        market=sim215_clock.session(region,actual,{})
+        d=actual.isoformat()
+        if market is None:
+            unverified=True
+        if (market or d in inputs[0]) and d not in inputs[1]:
+            market_after=d
+        if (market or d in inputs[1]) and d not in inputs[0]:
+            missing+=1
+            cutoff=sum(k<=d for k in days)
+    result.update(last=end,drawdown=worst,count=len(rows),close=rows[-1]["close"],missing=missing)
+    if unverified:
+        result["risks"].append("部分日期缺交易所年表，信号仅按可见日线演示。")
+    if missing:
+        result["risks"].append("发现缺失交易日，形态只用最后一个缺口之后的日线。")
+    x=engine_rows([inputs[0][d] for d in days[cutoff:] if d in inputs[0]])
+    y=engine_rows([inputs[1][d] for d in days if d>market_after and d in inputs[1]])
+    market=engine.indicators(y)
+    mode="cn" if region=="CN" else "other"
+    same=market.get(end)
+    if same and len(y)>=61 and all(d in inputs[1] for d in days[-61:]):
+        status,description,warning=engine.environment(same,None,mode)
+        result.update(environment=status,market_detail=description)
+        result["risks"].append(warning)
+    else:
+        result["risks"].append("缺同日基准或对照缺行，市场状态留空。")
+        market={}
+    engine.indicators(x)
+    if len(x)<91:
+        result["risks"].append("连续量价不足 91 根，不产生新信号。")
+        return result
+    engine.signals(x,market,{},mode)
+    r=x[-1]
+    if market and x[-21]["date"]==y[-21]["date"]:
+        result["relative"]=r["r20"]-same["r20"]
+    active=r.get("active")
+    result.update(signal=active["type"] if active else "无有效序列",day_move=r["chg"],stage=r["stage"],
+                  j=r["j"],ma20=r["ma20"],ma60=r["ma60"],change20=r["r20"],
+                  line=active["line"] if active else None,
+                  checks=[dict(label=k,passed=ok,evidence=msg,counter=counter) for k,(ok,msg,counter) in r["tests"].items()],
+                  conditions=r["checks"])
+    for i,v in enumerate(x[90:],90):
+        if not v.get("today") or not v.get("active"):
+            continue
+        later=x[i+20] if i+20<len(x) else None
+        result["events"].append(dict(day=v["date"],label=v["active"]["type"],line=v["active"]["line"],
+            end=later["date"] if later else None,change=growth(later["c"],v["c"]) if later else None))
+    return result
+
+
+def financial(batch,day,risks):
+    content=batch["data"]
+    eps={x["period"]:x for x in content.get("earnings",[])}
+    results=[]
+    for interval in ("annual","quarterly"):
+        group=[]
+        records=list(content.get(interval,[]))
+        if interval=="annual" and batch["identity"]["region"]=="CN":
+            # 年报序列漏掉最近财年时，只从同年度累计报表和独立的每股数据恢复可比字段。
+            latest=max((x["period"] for x in records),default="")
+            for row in content.get("income",[]):
+                period=row["period"]
+                e=eps.get(period,{})
+                if (not period.endswith("-12-31") or period<=latest or row["published"]>day or period>day
+                        or row["currency"]!="CNY" or not row.get("sales") or row.get("income") is None
+                        or not e.get("unit_shares") or not e.get("unit_sales") or e.get("eps") is None):
+                    continue
+                factor=row["sales"]/e["unit_sales"]
+                unit=min((1,1000,1000000),key=lambda scale:abs(factor/scale-1))
+                implied=e["eps"]*e["unit_shares"]*unit
+                if (abs(factor/unit-1)>.002 or abs(row["income"]-implied)>.01*abs(row["income"])):
+                    continue
+                records.append(dict(period=period,currency="CNY",sales=row["sales"],income=row["income"],
+                                    common=row["income"],partial=True,basis="当地累计及独立稀释股数"))
+                risks.append("年报序列缺最新财年，采用当地年度累计并以收入及稀释每股数交叉核对。现金流和资产负债留空。")
+                latest=period
+        for rec in sorted(records,key=lambda x:x["period"]):
+            if rec["period"]>day:
+                continue
+            x=dict(rec)
+            if x.get("revenue") is not None:
+                x["sales"]=x["revenue"]
+            if interval=="annual" and x["period"] in eps:
+                row=eps[x["period"]]
+                factor=ratio(x.get("sales"),row.get("unit_sales"),1)
+                if factor is not None and any(abs(factor/n-1)<0.002 for n in (1,1000,1000000)):
+                    x["eps"]=row.get("eps")
+                    if row.get("unit_shares") and row["unit_shares"]>0:
+                        x["diluted"]=row["unit_shares"]*min((1,1000,1000000),key=lambda k:abs(factor/k-1))
+                else:
+                    risks.append("同年度营收或单位无法对齐，停用来源网页的稀释每股数据。")
+            if x.get("fcf") is None and x.get("ocf") is not None and x.get("capex") is not None:
+                x["fcf"]=x["ocf"]-abs(x["capex"])
+            sales=x.get("sales")
+            x.update(gross_pct=ratio(x.get("gross"),sales),op_pct=ratio(x.get("operating"),sales),
+                     net_pct=ratio(x.get("income"),sales),conversion=ratio(x.get("ocf"),x.get("income")),
+                     leverage=ratio(x.get("liabilities"),x.get("assets")),rd_pct=ratio(x.get("rd"),sales),
+                     liquidity=ratio(x.get("current_assets"),x.get("current_liabilities"),1),
+                     fcf_pct=ratio(x.get("fcf"),sales))
+            for prev in reversed(group):
+                if prev["currency"]!=x["currency"]:
+                    continue
+                elapsed=(date.fromisoformat(x["period"])-date.fromisoformat(prev["period"])).days
+                if 340<=elapsed<=390:
+                    x["year_pct"]=growth(sales,prev.get("sales"))
+                    x["profit_pct"]=growth(x.get("income"),prev.get("income"))
+                    x["stock_pct"]=growth(x.get("inventory"),prev.get("inventory"))
+                    if interval=="annual":
+                        if x.get("inventory") is not None and prev.get("inventory") is not None:
+                            x["inventory_days"]=ratio(mean([x["inventory"],prev["inventory"]]),x.get("cost"),elapsed)
+                        if x.get("equity") is not None and prev.get("equity") is not None:
+                            x["roe"]=ratio(x.get("common"),mean([x["equity"],prev["equity"]]))
+                    break
+            group.append(x)
+        results.append(group)
+    if results[0]:
+        last=results[0][-1]
+        if (last.get("stock_pct") is not None and last.get("year_pct") is not None
+                and last["stock_pct"]>last["year_pct"]):
+            risks.append("年末库存金额增速高于营收，需拆分备货、成本与滞销影响。")
+        if last.get("conversion") is not None and last["conversion"]<80:
+            risks.append("经营现金流不足净利的八成，请核查应收、预付款和存货。")
+        if last.get("fcf") is not None and last["fcf"]<0:
+            risks.append("年度自由现金流为负，扩产回报和融资需求待核。")
+    return results
+
+
+DEFAULTS=dict(growth=5,margin=None,dilution=0,pe=15,stress=15,margin_stress=3,discount=10,terminal=2)
+LIMITS=dict(growth=(-80,250),margin=(-100,100),dilution=(-50,300),pe=(1,300),stress=(0,50),
+            margin_stress=(0,30),discount=(1,70),terminal=(-10,20))
+
+
+def settings(params):
+    need(isinstance(params,dict) and set(params)<=set(DEFAULTS),"存在未知估值参数")
+    opts=dict(DEFAULTS)
+    for k,v in params.items():
+        if v is None or v=="":
+            continue
+        n=number(v)
+        low,high=LIMITS[k]
+        need(n is not None and low<=n<=high,k+" 参数超过范围")
+        opts[k]=n
+    need(opts["discount"]>opts["terminal"] and opts["growth"]-opts["stress"]>-100,"贴现率须大于永续增速，压力后收入须为正")
+    return opts
+
+
+def bridge(a,quarters,filings,risks):
+    """保留已报累计利润与收入，月收入不能再次预测或被当作已报利润。"""
+    def index(day):
+        return int(day[:4])*12+int(day[5:7])
+    start=index(a["period"])
+    same={index(q["period"])-start:q for q in quarters if q.get("currency")==a["currency"]}
+    stop=max((k for k,v in same.items() if k>0 and v.get("sales") is not None),default=0)
+    cumulative={}
+    monthly={}
+    for record in filings:
+        if record.get("currency")!=a["currency"]:
+            continue
+        period=record["period"]
+        if record["kind"]=="月营收" and record.get("sales") is not None:
+            month=index(period)-start
+            if 1<=month<=12:
+                if record["sales"]<0 or monthly.get(month,record["sales"])!=record["sales"]:
+                    risks.append("月营收冲突或出现负值，暂停外推。")
+                    return None
+                monthly[month]=record["sales"]
+        if record["kind"]=="本年累计" and a["period"][5:7]=="12":
+            delta=(int(period[:4])*12+3*int(period[-1]) if re.fullmatch(r"\d{4}Q[1-4]",period) else index(period))-start
+            if delta>0:
+                cumulative.setdefault(delta,record)
+    stop=max([stop]+list(cumulative))
+    if stop>=12:
+        risks.append("公司数据跨越下一财年，等待对应年报后再估值。")
+        return None
+    if stop%3:
+        risks.append("季度与财年不能按月对齐，暂停估值。")
+        return None
+    present=[same.get(i,{}) for i in range(3,stop+1,3)]
+    result={}
+    for field in ("sales","income"):
+        actual=cumulative.get(stop,{}).get(field)
+        if all(q.get(field) is not None for q in present):
+            total=sum(q[field] for q in present)
+            if actual is not None and abs(total-actual)>.01*abs(total):
+                risks.append("单季"+("收入" if field=="sales" else "利润")+"合计与当地本年累计披露相差超过 1%，暂停外推。")
+                return None
+            result[field]=total
+        elif actual is not None:
+            result[field]=actual
+            risks.append("单季序列不完整，使用当地累计披露，无法逐季核对。")
+        else:
+            risks.append("本财年缺连续单季及对应累计披露，暂停全年外推。")
+            return None
+    reported,earned=result["sales"],result["income"]
+    if stop and reported<=0:
+        risks.append("已报收入非正，暂停外推。")
+        return None
+    last=[same.get(i,{}) for i in range(stop-9,1,3)]
+    if not stop:
+        reference,basis=a["sales"],"完整上一财年"
+    elif all(q.get("sales") is not None and q["sales"]>0 for q in last):
+        reference=sum(q["sales"] for q in last)
+        basis="上一财年剩余同季"
+    else:
+        reference=reported*(12-stop)/stop
+        basis="已报告期间月均收入"
+        risks.append("缺少去年相同季度，用当前月均收入外推，未反映季节性。")
+    fixed={k:v for k,v in monthly.items() if k>stop}
+    if fixed:
+        reference*=(12-stop-len(fixed))/(12-stop)
+        basis+="按未披露月数均摊"
+        risks.append("已披露月收入单独加回，收入增速只作用于剩余月份。月度利润尚未披露，仍按情景估算。")
+    marker=cumulative.get(stop,same.get(stop,a))["period"] if stop else a["period"]
+    return dict(months=stop,through=marker,reported=reported,earned=earned,reference=reference,
+                basis=basis,fixed_sales=sum(fixed.values()),fixed_months=sorted(fixed))
+
+
+def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=()):
+    out=dict(assumptions=options,scenarios=[],fx=fx)
+    if not annual:
+        risks.append("缺年度财报，不能据此估算盈利。")
+        return out
+    a=annual[-1]
+    share=a.get("diluted") or a.get("shares")
+    sales=a.get("sales")
+    base=options["margin"] if options["margin"] is not None else a.get("net_pct")
+    out.update(period=a["period"],currency=a["currency"],shares=share,
+               share_basis="稀释加权股数" if a.get("diluted") else "期末普通股数近似",margin=base)
+    price_local=price/fx if price and fx else None
+    out["trailing_pe"]=ratio(price_local,a.get("eps"),1)
+    out["implied_eps"]=price_local/options["pe"] if price_local else None
+    if not share or share<=0 or not sales or sales<=0 or base is None:
+        risks.append("缺收入、净利率或可用股数，不能核实每股估值。")
+        return out
+    if not a.get("diluted"):
+        risks.append("使用期末股数近似，缺少稀释加权股数。")
+    segment=bridge(a,quarters,filings,risks)
+    if segment is None:
+        return dict(assumptions=options,scenarios=[])
+    out["bridge"]=segment
+    last_eps=[x.get("target","") for x in estimates if x.get("actual") is not None]
+    period=int(a["period"][:4])*12+int(a["period"][5:7])+segment["months"]
+    for label in last_eps:
+        if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}",label) and int(label[-4:])*12+int(label.split("/")[0])>period:
+            risks.append("已公布 EPS 的期间晚于可核实营收和利润，外推包含已结束但缺报表的期间。")
+            break
+    n=share*(1+options["dilution"]/100)
+    for idx,name in ((-1,"压力"),(0,"基准"),(1,"改善")):
+        rate=options["growth"]+idx*options["stress"]
+        margin=base+idx*options["margin_stress"]
+        if not -150<=margin<=150:
+            risks.append("净利率情景超出适用范围，暂停情景估值。")
+            return dict(assumptions=options,scenarios=[])
+        pe=options["pe"]*(1+idx*.20)
+        remaining=segment["fixed_sales"]+segment["reference"]*(1+rate/100)
+        sales_next=segment["reported"]+remaining
+        profit=segment["earned"]+remaining*margin/100
+        eps=profit/n
+        target=eps*pe if eps>0 else None
+        price_est=target*fx if target and fx else None
+        out["scenarios"].append(dict(name=name,rate=growth(sales_next,sales),sales=sales_next,margin=ratio(profit,sales_next),income=profit,eps=eps,
+            remaining=remaining,remaining_growth=rate,remaining_margin=margin,
+            pe=pe,local_value=target,quote_value=price_est,change=growth(price_est,price)))
+    baseline=out["scenarios"][1]
+    out["implied_margin"]=ratio(out["implied_eps"]*n if out["implied_eps"] is not None else None,baseline["sales"])
+    for row in estimates:
+        if row.get("currency")==a["currency"] and (row.get("eps") or 0)>0 and price_local is not None:
+            row["forward_pe"]=price_local/row["eps"] if re.search(r"Year|^FY",row["target"]) else None
+        if (row.get("currency")==a["currency"] and re.search(r"Year|^FY",row["target"]) and
+                str(int(a["period"][:4])+1) in row["target"]):
+            row["model_delta"]=growth(baseline["eps"],row.get("eps"))
+    if a.get("fcf") is not None and a["fcf"]>0:
+        discount,terminal=options["discount"]/100,options["terminal"]/100
+        for delta in (-.01,0,.01):
+            r=discount+delta
+            if r<=terminal or r<=0:
+                continue
+            payouts=[a["fcf"]*(1+options["growth"]/100)**t/(1+r)**t for t in range(1,6)]
+            terminal_value=payouts[-1]*(1+terminal)/(r-terminal)
+            total=sum(payouts)+terminal_value
+            out.setdefault("cash_sensitivity",[]).append(dict(discount=r*100,local=total/n,
+                quote=total*fx/n if fx else None,terminal_pct=terminal_value/total*100))
+    return out

@@ -6,6 +6,8 @@
 
 [第一次安装](getting-started.md) ｜ [用中文请 Codex 操作](daily-use.md) ｜ [核对日报](reliability.md) ｜ [备份与恢复](local-backup.md)
 
+Windows 上没有安装 Python 时，先读[便携启动指南](portable.md)。进入工作台后，查个股可打开[全球数据与公司研究](global-215.md)，查产品价格和基金持仓选[存储产业研究](memory-215.md)。想核对历史样本用[全球历史验证](universe-215.md)，想用个人预算试算多笔计划则选[连续模拟账户](sim-215.md)。
+
 ## 第一次打开
 
 首页和左侧都能进入[一键研究](one-click.md)。先看自动生成的模拟报告，再切到「投资体系与战法」「九组实验」和「模拟账本」。个人资料与模拟数据分别处理。
