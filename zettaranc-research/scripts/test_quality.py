@@ -152,6 +152,37 @@ class QualityTests(unittest.TestCase):
         self.assertEqual([r["role"] for r in entries()], ["release", "repost", "repost"])
         self.assertEqual(entries(strict=True, at="2026-06-04T04:40:00+08:00"), entries())
 
+    def test_structure_template_universe_and_market_coverage(self):
+        template = q.parse(q.DEMO.with_name("structure-demo.json").read_bytes())
+        preview = self.api("preview", dict(demo=False, dataset=template))
+        self.assertEqual(preview["counts"]["universe"], 2)
+        self.assertTrue(all("虚构" in r["source"] and "虚构" in r["license"] for r in template["records"]))
+        args = dict(demo=False, q="MKT.US", day="2026-06-12", at="2026-06-13T06:00:00+08:00",
+                    revision=self.submit(template))
+        view = self.api("view", args)
+        previous = self.api("view", dict(args, day="2026-05-29"))
+        def members(v):
+            return [r for r in v["records"] if r["kind"] == "universe"][-1]["members"]
+        self.assertEqual(len(members(previous)), 7)
+        self.assertEqual(len(members(view)), 8)
+        self.assertEqual(len({r["sector"] for r in members(view)}), 2)
+        self.assertEqual(view["exposure"]["uncovered"], 1)
+        self.assertEqual(view["counts"]["calendar"], 54)
+        self.assertIn("GAP", str(view["issues"]))
+
+    def test_structure_template_strict_revision(self):
+        template = q.parse(q.DEMO.with_name("structure-demo.json").read_bytes())
+        args = dict(demo=False, q="PEAK.US", day="2026-06-12", at="2026-06-13T05:15:00+08:00",
+                    revision=self.submit(template))
+        def latest(**changes):
+            v = self.api("view", dict(args, **changes))
+            return [r for r in v["records"] if r["kind"]=="tape"][-1]
+        self.assertLess(latest()["net_flow"], 0)
+        self.assertGreater(latest(strict=True)["net_flow"], 0)
+        self.assertEqual(latest(strict=True, at="2026-06-13T05:30:00+08:00"), latest())
+        self.assertIsNone(latest(q="FLAT")["band_low"])
+        self.assertEqual(latest()["version"], 2)
+
     def test_supply_template_historical_weights_and_equities(self):
         template = q.parse(q.DEMO.with_name("supply-demo.json").read_bytes())
         result = self.api("preview", dict(demo=False, dataset=template))

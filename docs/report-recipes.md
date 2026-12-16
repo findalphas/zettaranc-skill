@@ -2,6 +2,8 @@
 
 [安装与首次使用](getting-started.md) · [中文对话示例](daily-use.md) · [公开报告目录](../examples/reports/README.md)
 
+**市场结构报告**　打开[市场结构与资金行为](structure.md)，输入股票和基准 ETF，核对当时观察池与市场广度。重算后到 **证据与导出** 保存 Markdown 与 JSON。对照[假突破](../examples/reports/structure/breakout.md)、[洗盘转弱](../examples/reports/structure/pullback.md)和[证据冲突](../examples/reports/structure/conflict.md)。
+
 **事件与预期差报告**　打开[事件与预期差](events.md)，输入证券和可选基准，按资料日与可用截止重算。在 **证据与导出** 下载报告，比较[盘后业绩反转](../examples/reports/events/reversal.md)和[盘前再融资](../examples/reports/events/financing.md)。报告保留所有可见事件。
 
 **产业链与供需报告**　从[产业链与供需](supply.md)选择基金或供应商、产品、资料日和可用时间。重算后在 **证据与导出** 保存 Markdown 与 JSON。可对照[基金模拟报告](../examples/reports/supply/fund.md)和[供应商模拟报告](../examples/reports/supply/supplier.md)。

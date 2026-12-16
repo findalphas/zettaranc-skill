@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [市场结构与资金行为](assets/workbench/structure.png) | [操作指南](structure.md) | [结构模板](../zettaranc-research/data/structure-demo.json) |
 | [事件与预期差](assets/workbench/events.png) | [操作指南](events.md) | [事件模板](../zettaranc-research/data/events-demo.json) |
 | [产业链与供需](assets/workbench/supply.png) | [操作指南](supply.md) | [供需模板](../zettaranc-research/data/supply-demo.json) |
 | [财务与估值](assets/workbench/valuation.png) | [操作指南](valuation.md) | [估值模板](../zettaranc-research/data/valuation-demo.json) |
@@ -17,6 +18,12 @@
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
 | [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 市场结构与资金行为 · V2.7.0
+
+[逐日核对阶段假设](structure.md)。图中使用模拟日线，保留前一交易日的原观察位，并列当期样本广度与资金。
+
+![模拟假突破与市场结构](assets/workbench/structure.png)
 
 ## 事件与预期差 · V2.6.0
 

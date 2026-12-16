@@ -4,7 +4,8 @@
          row,div,stack,plain,switchMode} = window.Desk;
   const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务指标",
     statement:"财报整表",estimate:"年度预测",supply:"供需月报",commitment:"合约与融资",
-    event:"事件披露",expectation:"市场预期",calendar:"日历",holding:"成分",flow:"申赎"};
+    event:"事件披露",expectation:"市场预期",universe:"市场样本池",tape:"资金与筹码",
+    calendar:"日历",holding:"成分",flow:"申赎"};
   const status = {trading:"交易",suspended:"停牌",missing:"缺失"};
   const sub = (...args) => div("sub",...args);
   const strong = value => h("strong",null,value);
@@ -179,6 +180,28 @@
         sub("此处列出全部可见版本。请到「事件与预期差」核查首发前的可比预期。")));
   }
 
+  function members(r) {
+    return details(r.members.length+" 个样本",
+      listing(["证券编号","所属板块"],r.members,m=>[m.id,m.sector],"当前版本样本池为空"));
+  }
+  function tape(r) {
+    return details("净流量 "+number(r.net_flow)+" "+r.currency,
+      sub("当日成交额 "+number(r.turnover)+" "+r.currency),
+      sub("筹码区间 · 原始价格 "+number(r.band_low)+" 至 "+number(r.band_high)),
+      sub("股东户数 "+number(r.holders)),div("",r.method));
+  }
+  function structure(res) {
+    const pools=visible(res,"universe"), trades=visible(res,"tape");
+    if(pools.length) return panel("市场观察样本池",
+      listing(["生效日","板块与样本","版本","本版可用 · 北京","来源与说明"],pools,
+        r=>[date(r.date),members(r),changed(r),point(r),[r.source,sub(r.reason)]]),
+      sub("样本池用于统计涨跌家数和板块强弱。基金实际持仓和权重另查「ETF 成分与申赎」。"));
+    return panel("每日资金与筹码",
+      listing(["交易日","样本净流量与口径","成交额","筹码原价下沿 / 上沿","股东户数","版本","本版可用 · 北京","来源与说明"],
+        trades,r=>[date(r.date),tape(r),number(r.turnover)+" "+r.currency,
+          number(r.band_low)+" / "+number(r.band_high),number(r.holders),changed(r),point(r),[r.source,sub(r.reason)]]),
+      sub("筹码区间按原始股价记录，不能填入历史复盘 CSV 中的价区持仓占比。横线表示资料缺失。"));
+  }
   function summary(r) {
     switch(r.kind) {
       case "identity": return [r.symbol,r.name,r.state==="delisted"?"退市":"上市"].join(" · ");
@@ -190,6 +213,8 @@
       case "supply": return supplyDetails(r);
       case "commitment": return terms(r);
       case "event": return disclosure(r);
+      case "universe": return members(r);
+      case "tape": return tape(r);
       case "expectation": return [r.event,r.metric,number(r.value)+" "+r.unit].join(" · ");
       case "holding": return r.members ? details(r.members.length+" 项成分",
         ...r.members.map(m=>div("row between",m.id,share(m.weight)))) : "缺少成分";
@@ -221,6 +246,7 @@
     if(!r) return warnings(res.issues)||div("note caution","当前截点没有可查的证券身份。请核对生效日、可用时刻及采集记录。");
     const content=div("stack"), tabs=div("tabs");
     const pages=[];
+    if(res.records.some(x=>x.kind==="universe"||x.kind==="tape")) pages.push(["市场结构资料",()=>structure(res)]);
     if(r.asset==="etf") pages.push(["ETF 成分与申赎",()=>fund(res,jump)]);
     if(res.records.some(x=>x.kind==="supply"||x.kind==="commitment")) pages.push(["产业资料",()=>industry(res)]);
     if(res.records.some(x=>x.kind==="event"||x.kind==="expectation")) pages.push(["事件资料",()=>disclosures(res)]);
@@ -333,7 +359,9 @@
          h("a",{href:"/zettaranc-research/data/supply-demo.json",download:"supply-demo.json"},
           icon("down",15)," 下载产业链与供需模板"),
          h("a",{href:"/zettaranc-research/data/events-demo.json",download:"events-demo.json"},
-          icon("down",15)," 下载事件与预期差模板")]);
+          icon("down",15)," 下载事件与预期差模板"),
+         h("a",{href:"/zettaranc-research/data/structure-demo.json",download:"structure-demo.json"},
+          icon("down",15)," 下载市场结构与资金行为模板")]);
       const screens=ctx.demo||versions.length ? [header,show(),transfer] : [transfer];
       root.replaceChildren(...screens);
     }

@@ -10,6 +10,10 @@
 
 这些是模拟数据。代码可能与现实证券相似，不代表真实持仓、公告或报价。基金申购减去赎回为净申购金额，流量与持仓变动分开看。持仓穿透仅对给出的长仓权重计算，币种不同的金额不直接相加。
 
+## 市场结构与资金行为
+
+点 **下载市场结构与资金行为模板** 取得[模拟资料](../zettaranc-research/data/structure-demo.json)。ETF 名下的观察池按版本保存成员和板块。股票名下的资金、筹码和股东户数按实际可见时间保存。在 **市场结构资料** 查看原始记录，按[结构研究指南](structure.md)核对阶段。新模板的筹码上下沿是原始价格，旧 CSV 的筹码占比不能直接填入。
+
 ## 事件与预期差
 
 点 **下载事件与预期差模板** 取得[模拟资料](../zettaranc-research/data/events-demo.json)。同一证券的同一公告、转载和更正共用事件编号。每条记录的日期为该版本公布时的交易所当地日期。导入后在 **事件资料** 查披露与预期沿革，到[事件与预期差](events.md)比较预期、首发及前后价格。
@@ -51,6 +55,8 @@
 |bar|`close,adjusted,status`，可加 `open,high,low,volume`。状态为 trading、suspended 或 missing。缺复权价需写原因，停牌和无报价用 null，不能填前收。|
 |action|`action,value`，拆股用 split 和每股拆分后的股数，现金分红用 dividend 和每股金额。复权价需单独提供，避免随意推算。|
 |financial|`metric,value,currency`，在指标名中写清合并口径和单位。缺值写 null 及原因。|
+|universe|同市场 ETF 名下的观察池成员及板块，以生效日保存整表，不使用基金持仓权重。|
+|tape|股票资金与筹码日表。口径、币种、成交额、净额、原价区间和户数。见[字段说明](../zettaranc-research/references/structure.md)。|
 |event|按证券和事件编号追踪首发、转载、修订和撤回，保留标题、内容、口径、指标方向和关联编号。|
 |expectation|按证券及事件编号保存事前预期和后续版本，缺值填 null 并说明原因。详见[事件字段](../zettaranc-research/references/events.md)。|
 |supply|厂商月报。月末、产品、规格、币种、数量单位及八项指标。相同 ID、月末和产品的修订整行替换。|

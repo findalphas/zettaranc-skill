@@ -32,6 +32,8 @@ FIELDS = {
     "commitment": "deal customer product instrument status currency amount new_shares strike terms",
     "event": "event role category headline detail metric unit actual direction related",
     "expectation": "event metric unit value",
+    "universe": "members",
+    "tape": "method currency turnover net_flow band_low band_high holders",
     "calendar": "market open close timezone",
     "holding": "members",
     "flow": "subscription redemption currency",
@@ -156,6 +158,35 @@ def _holding(row):
         _number(member["weight"], "成分权重", nonnegative=True)
         weight += Decimal(str(member["weight"]))
     _check(weight <= 1, "成分权重之和不能超过 1，请使用小数比例")
+
+
+def _universe(row):
+    members = row["members"]
+    _check(isinstance(members, list) and (members or "reason" in row), "样本池须为列表，空池须注明原因")
+    seen = set()
+    for member in members:
+        _check(isinstance(member, dict) and set(member) == {"id", "sector"}, "样本池成员须提供编号与板块")
+        _id(member["id"])
+        _string(member["sector"], "板块名")
+        _check(member["id"] not in seen, "同一份样本池内证券编号不能重复")
+        seen.add(member["id"])
+
+
+def _tape(row):
+    _string(row["method"], "资金与筹码统计口径")
+    _check(re.fullmatch(r"[A-Z]{3}", _string(row["currency"], "币种")), "请使用三位大写币种代码")
+    for field in ("turnover", "net_flow", "band_low", "band_high", "holders"):
+        if row[field] is None:
+            _check("reason" in row, field + " 缺失须说明原因")
+        else:
+            _number(row[field], field, positive=field in ("band_low", "band_high", "holders"),
+                    nonnegative=field == "turnover")
+    if row["turnover"] is not None and row["net_flow"] is not None:
+        _check(abs(row["net_flow"]) <= row["turnover"], "样本净流量绝对值不能超过当日成交额")
+    low, high = row["band_low"], row["band_high"]
+    _check((low is None) == (high is None), "筹码区间原始价格的上下沿须成对提供")
+    _check(low is None or low <= high, "筹码区间原始价格的下沿不能高于上沿")
+    _check(row["holders"] is None or type(row["holders"]) is int, "股东户数必须为正整数")
 
 
 def _calendar(row):
@@ -286,6 +317,10 @@ def _validate_row(row):
         _event(row)
     elif kind == "holding":
         _holding(row)
+    elif kind == "universe":
+        _universe(row)
+    elif kind == "tape":
+        _tape(row)
     elif kind in ("statement", "estimate"):
         _finance(row)
     elif kind in ("supply", "commitment"):
@@ -328,12 +363,15 @@ def validate(dataset):
            and type(dataset["schema"]) is int and dataset["schema"] == 1
            and isinstance(dataset["records"], list), "数据集须为 schema=1 和 records 数组")
     observed, identities, deals, releases = set(), {}, {}, {}
+    sessions = defaultdict(list)
     for i, row in enumerate(dataset["records"], 1):
         try:
             known = _validate_row(row)
             key = (_key(row), known)
             _check(key not in observed, "同一记录的可用时刻重复或冲突")
             observed.add(key)
+            if row["kind"] == "calendar":
+                sessions[row["market"], row["date"]].append((known, row))
             if row["kind"] == "identity":
                 info = (row["market"], row["asset"])
                 _check(identities.setdefault(row["id"], info) == info, "同一证券 ID 不得跨市场或变更品种")
@@ -349,6 +387,30 @@ def validate(dataset):
             raise ValueError(f"第 {i} 条 · {exc}") from exc
     for i, row in enumerate(dataset["records"], 1):
         if row["kind"] == "calendar":
+            continue
+        if row["kind"] in ("universe", "tape"):
+            _check(row["id"] in identities, f"第 {i} 条 · 缺样本池基准或资金资料所属证券的身份")
+            market, asset = identities[row["id"]]
+            if row["kind"] == "universe":
+                _check(asset == "etf", f"第 {i} 条 · 样本池基准须为 ETF")
+                # 可保留尚无身份的成员。分析时显式计入分母并标记覆盖缺口。
+                for member in row["members"]:
+                    info = identities.get(member["id"])
+                    _check(info is None or info == (market, "stock"), f"第 {i} 条 · 样本池只接受同市场股票")
+            else:
+                _check(asset == "stock", f"第 {i} 条 · 资金与筹码记录须属于股票")
+                _check(row["currency"] == MARKETS[market][1], f"第 {i} 条 · 成交额币种与证券不符")
+                known = _instant(row["known"])
+                local = event_local(market, known)
+                _check(local.date().isoformat() >= row["date"], f"第 {i} 条 · 资金与筹码资料早于当地交易日")
+                # 后续日历修订不应倒推早期版本无效，只用该记录公布时已知的日历校验。
+                earlier = (entry for entry in sessions[market, row["date"]] if entry[0] <= known)
+                session = max(earlier, default=(None, None))[1]
+                if session:
+                    _check(session["open"], f"第 {i} 条 · 休市日不能录入当日资金与筹码")
+                    close = datetime.fromisoformat(row["date"] + "T" + session["close"])
+                    _check(known >= close.replace(tzinfo=quotes.zone(market, close.date())),
+                           f"第 {i} 条 · 资金与筹码日表不能早于当地收市")
             continue
         if row["kind"] in ("event", "expectation"):
             _check(row["id"] in identities, f"第 {i} 条 · 请先提供证券身份以核验事件的交易所日期")
@@ -429,6 +491,20 @@ def _issues(view):
         if kind in ("financial", "statement", "estimate") and row["currency"] != identity["currency"]:
             source = "预测" if kind == "estimate" else "财报"
             yield f"{uid} {day} {source}与证券币种不同，未换算"
+        if kind == "universe":
+            missing = [m["id"] for m in row["members"] if m["id"] not in seen or seen[m["id"]]["state"] != "listed"]
+            if missing:
+                yield f"{uid} {day} 样本池有 {len(missing)} 个成员缺生效日在市身份，请核实覆盖范围"
+        if kind == "tape":
+            session = sessions.get((identity["market"], day))
+            if identity["state"] != "listed":
+                yield f"{uid} {day} 缺在市身份，资金与筹码待核"
+            if not session or not session["open"]:
+                yield f"{uid} {day} 缺可核开市日历，资金与筹码待核"
+            else:
+                close = datetime.fromisoformat(day + "T" + session["close"])
+                if _instant(row["known"]) < close.replace(tzinfo=quotes.zone(identity["market"], close.date())):
+                    yield f"{uid} {day} 资金与筹码早于当前可见的收市时刻"
         if kind != "bar" or row["status"] != "trading":
             continue
         if identity["state"] == "delisted":

@@ -533,5 +533,120 @@ class EventTests(unittest.TestCase):
             snapshot(dict(cal, open=False, start="09:00", close=None))
 
 
+class StructureTests(unittest.TestCase):
+    def setUp(self):
+        self.fund = equity("F", "FUND.US", asset="etf")
+        self.stock = equity()
+        self.pool = row("universe", "F", members=[dict(id="A", sector="模拟制造")])
+        self.tape = row("tape", method="模拟成交方向", currency="USD", turnover=100,
+                        net_flow=-20, band_low=31, band_high=34, holders=500)
+        self.cal = row("calendar", "US", market="US", timezone="America/New_York", open=True,
+                       start="09:30", close="16:00", known="2025-01-01T00:00:00Z")
+
+    def test_universe_is_not_an_etf_holding(self):
+        s = snapshot(self.stock, self.pool, self.fund)
+        self.assertFalse(s["issues"])
+        self.assertEqual(engine.lookthrough(s, "F")["uncovered"], 1)
+        self.assertEqual(engine._latest(s, "universe")["F"]["members"], self.pool["members"])
+        mixed = snapshot(self.stock, self.pool, self.fund, holding("F", {"A":.25}))
+        self.assertEqual(engine.lookthrough(mixed, "F")["weights"], {"A":.25})
+
+    def test_pool_constraints(self):
+        for member_set in ([], {}, [{"id":"A","sector":""}], [{"id":"A","sector":True}],
+                           [{"id":"A","sector":"制造","weight":.5}], [{"id":"A","weight":.1}],
+                           [{"id":"A","sector":"甲"}, {"id":"A","sector":"乙"}]):
+            with self.subTest(members=member_set), self.assertRaises(ValueError):
+                snapshot(self.fund, self.stock, dict(self.pool, members=member_set))
+        snapshot(self.fund, dict(self.pool, members=[], reason="尚未披露"))
+
+    def test_pool_market_and_asset(self):
+        for other in (dict(self.stock, asset="etf"),
+                      equity("A","000660.KS",market="KR",currency="KRW")):
+            with self.assertRaisesRegex(ValueError, "同市场股票"):
+                snapshot(other, self.fund, self.pool)
+        with self.assertRaisesRegex(ValueError, "基准"):
+            snapshot(self.stock, dict(self.pool, id="A"))
+        with self.assertRaisesRegex(ValueError, "身份"):
+            snapshot(self.stock, self.pool)
+
+    def test_pool_missing_member_keeps_denominator(self):
+        for extras in ([], [dict(self.stock, state="delisted")], [dict(self.stock, date="2026-01-04")]):
+            s = snapshot(self.fund, self.pool, *extras)
+            self.assertIn("缺生效日在市身份", str(s["issues"]))
+            self.assertEqual(len(engine._latest(s, "universe")["F"]["members"]), 1)
+
+    def test_pool_revision_and_effective_day(self):
+        revised = dict(self.pool, members=[dict(id="A", sector="修订")], known="2025-12-31T22:00:00Z")
+        next_month = dict(self.pool, date="2026-01-02", members=[], reason="新一期未更新")
+        def at(day, end):
+            s = snapshot(self.fund, self.stock, next_month, revised, self.pool, day=day, at=end)
+            return engine._latest(s, "universe")["F"]
+        self.assertEqual(at("2025-12-31", "2025-12-31T21:59:00Z")["members"], self.pool["members"])
+        self.assertEqual(at("2025-12-31", "2026-01-02T22:00:00Z")["members"], revised["members"])
+        self.assertEqual(at("2026-01-02", "2026-01-02T22:00:00Z")["members"], [])
+        with self.assertRaisesRegex(ValueError, "冲突"):
+            snapshot(self.fund, self.stock, self.pool, dict(revised, known=self.pool["known"]))
+
+    def test_tape_numbers_and_units(self):
+        for change in (dict(holders=0), dict(holders=False), dict(holders=2.5), dict(net_flow=True),
+                       dict(net_flow=-101), dict(net_flow=101), dict(turnover=-1),
+                       dict(turnover=float("inf")), dict(net_flow=float("nan")), dict(method=""),
+                       dict(band_low=0), dict(band_high=-2), dict(band_low=40), dict(currency="CNY"),
+                       dict(chip_low=.2, chip_high=.3)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                snapshot(self.stock, self.cal, dict(self.tape, **change))
+        for value in (-100,0,100):
+            snapshot(self.stock, self.cal, dict(self.tape, net_flow=value))
+        snapshot(self.stock, self.cal, dict(self.tape, turnover=0, net_flow=0))
+
+    def test_tape_missing_values_and_pair(self):
+        for key in ("net_flow", "turnover", "band_low", "band_high", "holders"):
+            with self.assertRaisesRegex(ValueError, "缺失"):
+                snapshot(self.stock, self.cal, dict(self.tape, **{key:None}))
+        with self.assertRaisesRegex(ValueError, "成对"):
+            snapshot(self.stock, self.cal, dict(self.tape, band_low=None, reason="缺下沿"))
+        missing = dict(self.tape, band_low=None, band_high=None, holders=None, net_flow=None, reason="仅成交额")
+        s = snapshot(self.stock, self.cal, missing)
+        self.assertIn("仅成交额", str(s["issues"]))
+        self.assertIsNone(engine._latest(s, "tape")["A"]["net_flow"])
+
+    def test_tape_stock_and_trading_day(self):
+        with self.assertRaisesRegex(ValueError, "身份"):
+            snapshot(self.tape, self.cal)
+        with self.assertRaisesRegex(ValueError, "股票"):
+            snapshot(self.fund, dict(self.tape, id="F"), self.cal)
+        with self.assertRaisesRegex(ValueError, "交易日"):
+            snapshot(self.stock, dict(self.tape, known="2025-12-31T04:00:00Z"))
+        with self.assertRaisesRegex(ValueError, "休市"):
+            snapshot(self.stock, self.tape, dict(self.cal, open=False, start=None, close=None))
+        self.assertIn("缺可核开市日历", str(snapshot(self.stock, self.tape)["issues"]))
+
+    def test_tape_clock_uses_available_close(self):
+        early = dict(self.tape, known="2025-12-31T20:59:59Z")
+        with self.assertRaisesRegex(ValueError,"早于当地收市"):
+            snapshot(early, self.stock, self.cal)
+        snapshot(self.stock, self.cal, dict(self.tape, known="2025-12-31T21:00:00Z"))
+        first = dict(self.cal, close="13:00")
+        revised = dict(self.cal, known="2025-12-31T22:00:00Z")
+        v = snapshot(self.stock, first, early, revised, at="2025-12-31T21:30:00Z")
+        self.assertFalse(v["issues"])
+        v = snapshot(self.stock, first, early, revised)
+        self.assertIn("早于当前可见的收市", str(v["issues"]))
+
+    def test_tape_revision_is_complete(self):
+        original = dict(self.tape, collected="2025-12-31T21:35:00Z")
+        new = dict(self.tape, known="2025-12-31T22:00:00Z", collected="2025-12-31T22:30:00Z",
+                   net_flow=None, reason="提供方撤销方向判断")
+        def take(strict):
+            s = snapshot(self.stock, new, original, self.cal, strict=strict, at="2025-12-31T22:15:00Z")
+            return engine._latest(s, "tape")["A"]
+        self.assertIsNone(take(False)["net_flow"])
+        self.assertEqual(take(False)["version"], 2)
+        self.assertEqual(take(True)["net_flow"], -20)
+        self.assertEqual(take(True)["version"], 1)
+        with self.assertRaisesRegex(ValueError, "冲突"):
+            snapshot(self.stock, self.tape, dict(self.tape, method="重复口径"))
+
+
 if __name__ == "__main__":
     unittest.main()

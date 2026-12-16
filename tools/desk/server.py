@@ -13,6 +13,7 @@ import quality
 import valuation
 import supply
 import events
+import structure
 from tools import source_archive
 from . import archive, automation, library, pools, research
 from .preferences import Preferences
@@ -21,7 +22,7 @@ from portfolio import unique
 
 LIMIT=16*1024*1024
 PAGES={"app.js","app.css","home.js","chart.js","reports.js","options.js",
-       "events.js","events.css","supply.js","supply.css","valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
+       "structure.js","structure.css","events.js","events.css","supply.js","supply.css","valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -75,7 +76,7 @@ class LocalServer(ThreadingHTTPServer):
                 raise ValueError("请移步自动化中心，重新预览并确认计划。")
             if action.startswith("settings."):
                 return self.preferences.handle(action,obj)
-            module={"desk":archive,"quality":quality,"valuation":valuation,"supply":supply,"events":events,"pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
+            module={"desk":archive,"quality":quality,"valuation":valuation,"supply":supply,"events":events,"structure":structure,"pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
             if not module:
                 raise ValueError("不支持的操作。")
             return module.handle(action,obj,self.root)

@@ -131,6 +131,29 @@ class LoopbackTests(Fixture):
                 self.assertNotIn(app.server_port,server.BROWSER_RESERVED)
                 self.assertEqual(app.server_port,app.socket.getsockname()[1])
 
+    def test_structure_report_and_isolation(self):
+        query=dict(demo=True,q="PEAK.US",benchmark="MKT.US")
+        code,_,raw=self.request("/api/structure.run",body=query)
+        self.assertEqual(code,200)
+        result=json.loads(raw)
+        self.assertEqual(result["phase"]["pattern"],"假突破")
+        req=dict(demo=True,report_text=result["json_text"])
+        self.assertEqual(self.request("/api/structure.verify",body=req)[0],200)
+        self.assertEqual(self.request("/api/structure.verify",body=dict(req,demo=False))[0],400)
+        self.assertEqual(self.request("/api/structure.run",body=query,headers={"X-Desk-Key":""})[0],403)
+        self.assertEqual(self.request("/api/structure.list",body=dict(demo=False))[0],200)
+        self.assertEqual(self.request("/api/structure.run",body=dict(query,demo=False))[0],400)
+        self.assertFalse((self.root/"local/quality").exists())
+
+    def test_structure_earlier_turn(self):
+        query=dict(demo=True,q="WAVE",day="2026-06-11")
+        code,_,raw=self.request("/api/structure.run",body=query)
+        self.assertEqual(code,200)
+        r=json.loads(raw)
+        self.assertEqual(r["phase"]["stage"],"洗盘")
+        self.assertEqual(r["history"][-1]["date"],"2026-06-11")
+        self.assertNotIn("洗盘转弱",r["markdown"])
+
     def test_event_replay_and_mode_boundary(self):
         query=dict(demo=True,q="NOVA.US",benchmark="BASE.US")
         code,_,data=self.request("/api/events.run",body=query)
