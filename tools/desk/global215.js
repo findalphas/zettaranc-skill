@@ -199,7 +199,7 @@
     const collect=demo?panel("先读一份完整的公司研究",stack(
       text("下方的示例科技使用虚构数据。试着调低净利率，观察每股盈利、估值和预期差的变化。"),
       row(btn("切换到个人研究",()=>Desk.switchMode(false),"primary"),btn("存储行业示例",()=>go("memory215")),btn("全球历史验证",()=>go("universe215"))))):
-      panel("获取公开资料",stack(text("多个代码用空格或逗号分隔。首次建议先取一只，完成后自动打开报告。"),
+      panel("获取公开资料",stack(text("快捷代码用于填写待更新列表。已有资料可展开下方「本机已保存的证券」，点代码重开报告。首次建议先取一只。"),
         row(["600519.SH","MU.US","0700.HK","2330.TW","8035.T","000660.KS","DRAM.US"].map(c=>btn(c,()=>{watch.value=c;},"quiet"))),
         grid(field("待更新的证券",watch),field("日线范围",span)),row(field("包含财报、公告和预期",full),btn("获取公开资料",update,"primary")),
         fold("联网范围和定时更新",stack(

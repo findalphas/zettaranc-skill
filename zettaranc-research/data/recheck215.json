@@ -1,0 +1,1698 @@
+{
+  "review": {
+    "JP": {
+      "active": 58,
+      "base": "5647ffacc57cd9863aca6642e8c834aa99fed4712438fc4498729b518e182930",
+      "events": [
+        {
+          "day": "2025-06-03",
+          "end": "2025-07-02",
+          "first": true,
+          "group": "D",
+          "kind": "window",
+          "mae": -2.8518859245630135,
+          "net": 6.869763224946035,
+          "outcome": "priced",
+          "reference": 0.9981355769087319,
+          "start": "2025-06-04",
+          "stress": 6.443137530092691,
+          "symbol": "1712.T",
+          "verified": false
+        },
+        {
+          "day": "2025-06-10",
+          "end": "2025-07-09",
+          "first": false,
+          "group": "D",
+          "kind": "window",
+          "mae": -1.2160898035547207,
+          "net": 3.3478215472971584,
+          "outcome": "priced",
+          "reference": -1.107374140261863,
+          "start": "2025-06-11",
+          "stress": 2.935255496351674,
+          "symbol": "1712.T",
+          "verified": false
+        },
+        {
+          "day": "2025-08-07",
+          "end": "2025-09-08",
+          "first": true,
+          "group": "D",
+          "kind": "window",
+          "mae": -1.2396694214875992,
+          "net": -0.6121976699417719,
+          "outcome": "priced",
+          "reference": 4.059960484704117,
+          "start": "2025-08-08",
+          "stress": -1.0089552648824385,
+          "symbol": "1712.T",
+          "verified": false
+        },
+        {
+          "day": "2025-07-18",
+          "end": "2025-08-20",
+          "first": true,
+          "group": "D",
+          "kind": "window",
+          "mae": -91.01123595505618,
+          "net": -91.02919551909214,
+          "outcome": "priced",
+          "reference": 9.304180665604743,
+          "start": "2025-07-22",
+          "stress": -91.06500710489125,
+          "symbol": "260A.T",
+          "verified": false
+        }
+      ],
+      "missing": [
+        "5251.T",
+        "7125.T"
+      ],
+      "periods": {
+        "early": {
+          "C": {
+            "after": {
+              "average": 0.5675181421615197,
+              "checked": 0,
+              "counters": {
+                "exit": 24,
+                "halt": 9,
+                "priced": 2273,
+                "young": 228
+              },
+              "excess": -1.9145590631793399,
+              "independent": -1.262128013950319,
+              "independent_n": 364,
+              "losses": 1078,
+              "median": -1.7472787137053802,
+              "observed": 2273,
+              "signals": 2534,
+              "stress": 0.16605110403617393,
+              "worst": -94.44444444444444
+            },
+            "before": {
+              "average": 1.393259738381571,
+              "checked": 0,
+              "counters": {
+                "halt": 4,
+                "priced": 2160,
+                "young": 224
+              },
+              "excess": -1.1415340747001899,
+              "independent": -0.9902176571217954,
+              "independent_n": 351,
+              "losses": 1000,
+              "median": -1.5509999160794818,
+              "observed": 2160,
+              "signals": 2388,
+              "stress": 0.988496327441071,
+              "worst": -46.35157545605308
+            }
+          },
+          "D": {
+            "after": {
+              "average": 0.056409364665383044,
+              "checked": 0,
+              "counters": {
+                "priced": 88,
+                "young": 8
+              },
+              "excess": -1.3837951454907977,
+              "independent": -2.057471639709224,
+              "independent_n": 76,
+              "losses": 33,
+              "median": 0.34392869531955084,
+              "observed": 88,
+              "signals": 96,
+              "stress": -0.34301731956785314,
+              "worst": -91.01123595505618
+            },
+            "before": {
+              "average": 1.028426577468386,
+              "checked": 0,
+              "counters": {
+                "priced": 84,
+                "young": 8
+              },
+              "excess": -0.3225626404695685,
+              "independent": -0.7840265469396651,
+              "independent_n": 73,
+              "losses": 31,
+              "median": 0.34392869531955084,
+              "observed": 84,
+              "signals": 92,
+              "stress": 0.6251195859685506,
+              "worst": -46.35157545605308
+            }
+          }
+        },
+        "late": {
+          "C": {
+            "after": {
+              "average": 1.7440743556376959,
+              "checked": 0,
+              "counters": {
+                "gap": 12,
+                "halt": 7,
+                "priced": 1538,
+                "young": 233
+              },
+              "excess": -8.225774701124225,
+              "independent": -13.925735395610602,
+              "independent_n": 251,
+              "losses": 755,
+              "median": -1.8258925753765087,
+              "observed": 1538,
+              "signals": 1790,
+              "stress": 1.3379104874926953,
+              "worst": -39.47858472998138
+            },
+            "before": {
+              "average": 1.7440743556376959,
+              "checked": 0,
+              "counters": {
+                "gap": 12,
+                "halt": 7,
+                "priced": 1538,
+                "young": 233
+              },
+              "excess": -8.225774701124225,
+              "independent": -13.925735395610602,
+              "independent_n": 251,
+              "losses": 755,
+              "median": -1.8258925753765087,
+              "observed": 1538,
+              "signals": 1790,
+              "stress": 1.3379104874926953,
+              "worst": -39.47858472998138
+            }
+          },
+          "D": {
+            "after": {
+              "average": 1.0040191379051957,
+              "checked": 0,
+              "counters": {
+                "gap": 1,
+                "priced": 68,
+                "young": 14
+              },
+              "excess": -0.9772552733515723,
+              "independent": -0.2298829706432546,
+              "independent_n": 54,
+              "losses": 35,
+              "median": -1.6833771100131178,
+              "observed": 68,
+              "signals": 83,
+              "stress": 0.6008095812695255,
+              "worst": -31.017964071856284
+            },
+            "before": {
+              "average": 1.0040191379051957,
+              "checked": 0,
+              "counters": {
+                "gap": 1,
+                "priced": 68,
+                "young": 14
+              },
+              "excess": -0.9772552733515723,
+              "independent": -0.2298829706432546,
+              "independent_n": 54,
+              "losses": 35,
+              "median": -1.6833771100131178,
+              "observed": 68,
+              "signals": 83,
+              "stress": 0.6008095812695255,
+              "worst": -31.017964071856284
+            }
+          }
+        }
+      },
+      "proof": {
+        "1712.T": {
+          "excluded": [],
+          "first": "2024-01-04",
+          "last": "2025-12-18",
+          "rows": 480,
+          "sha256": "92623bd5be0ab8a8ce6e98fa8bdf4b9faa731773548a69755ef44aa25c867e72",
+          "sources": [
+            {
+              "http": null,
+              "received": "2026-12-16T15:43:41.136152+00:00",
+              "sha256": "cd261f6cc21f1170c5d6681070c2ac8fc032e06d94ddb6293246df7886acfef3",
+              "url": "https://irbank.net/1712/chart?m=300"
+            },
+            {
+              "http": null,
+              "received": "2026-12-16T15:45:25.782535+00:00",
+              "sha256": "e979cbb7f626dad10e3d05a0f667c271b492ad9ed8cf86c777e28acb3c1db7b6",
+              "url": "https://irbank.net/1712/chart?y=2024-09-27&m=300"
+            }
+          ],
+          "stop": "2025-12-19"
+        },
+        "260A.T": {
+          "excluded": [],
+          "first": "2024-10-11",
+          "last": "2025-08-29",
+          "rows": 216,
+          "sha256": "4c1ff25e95dca57b121585db6057bbd95838b524fdb7a4c432d1d618c99d73a9",
+          "sources": [
+            {
+              "http": null,
+              "received": "2026-12-16T15:44:09.828981+00:00",
+              "sha256": "e0ef386e91fc22b83465fc31028024806339f6f00f3bee6cd1b567065262ff0a",
+              "url": "https://irbank.net/260A/chart?m=300"
+            }
+          ],
+          "stop": "2025-08-31"
+        },
+        "3458.T": {
+          "excluded": [],
+          "first": "2024-01-04",
+          "last": "2025-05-28",
+          "rows": 341,
+          "sha256": "8bb3d27ea2ca292a6ad556b325905d7e98790eebb739d1e776511a24f5376ef3",
+          "sources": [
+            {
+              "http": null,
+              "received": "2026-12-16T15:43:11.532680+00:00",
+              "sha256": "3481342ccae8d3dcb461220a7bf17b91fd355446290f8b9f56c11d112232f919",
+              "url": "https://irbank.net/3458/chart"
+            },
+            {
+              "http": null,
+              "received": "2026-12-16T15:44:29.786109+00:00",
+              "sha256": "95a23323f3585bb79fa891dc2ebbaf54a80dcf920d60797e02af7cc6fe9538c8",
+              "url": "https://irbank.net/3458/chart?y=2024-12-30"
+            },
+            {
+              "http": null,
+              "received": "2026-12-16T15:45:06.626835+00:00",
+              "sha256": "4401d697cccb2a3cc5cc5596b795c25b03c37654428000a8ea43313391c62c8c",
+              "url": "https://irbank.net/3458/chart?y=2024-09-30&m=300"
+            }
+          ],
+          "stop": "2025-05-29"
+        }
+      },
+      "rows": 37216,
+      "updated": "e3b561aef0546e192f1a7ca62380dc5e7882c34a6f320da6928e03c1e92aad29"
+    },
+    "TW": {
+      "accepted": 139,
+      "data": "1f54b308a57163a1d9c5abc42f17f89da5aa12cdd7c322c1de5ed0bdee92a740",
+      "days": 146,
+      "differing_open_ratios": [
+        [
+          "1530.TW",
+          "2026-07-02",
+          "2026-07-31",
+          -8.25688
+        ],
+        [
+          "2889.TW",
+          "2026-08-12",
+          "2026-09-09",
+          -0.88215
+        ]
+      ],
+      "periods": {
+        "early": {
+          "after": {
+            "average": -3.991443012367226,
+            "checked": 46,
+            "counters": {
+              "gap": 71,
+              "halt": 10,
+              "priced": 46,
+              "young": 23
+            },
+            "excess": 0.9739465545969506,
+            "independent": 1.6993813706758996,
+            "independent_n": 38,
+            "losses": 31,
+            "median": -1.4935704735728361,
+            "observed": 46,
+            "signals": 150,
+            "stress": -4.374710609306703,
+            "worst": -38.388217041594544
+          },
+          "before": {
+            "average": -3.991443012367226,
+            "checked": 0,
+            "counters": {
+              "gap": 71,
+              "halt": 10,
+              "priced": 46,
+              "young": 23
+            },
+            "excess": 0.9739465545969506,
+            "independent": 1.6993813706758996,
+            "independent_n": 38,
+            "losses": 31,
+            "median": -1.4935704735728361,
+            "observed": 46,
+            "signals": 150,
+            "stress": -4.374710609306703,
+            "worst": -38.388217041594544
+          }
+        },
+        "late": {
+          "after": {
+            "average": 1.750713769805234,
+            "checked": 93,
+            "counters": {
+              "gap": 1,
+              "halt": 1,
+              "priced": 93,
+              "young": 24
+            },
+            "excess": -4.916944426236238,
+            "independent": -4.703874956726647,
+            "independent_n": 75,
+            "losses": 52,
+            "median": -7.39076526829483,
+            "observed": 93,
+            "signals": 119,
+            "stress": 1.3445233970194712,
+            "worst": -32.392475530306996
+          },
+          "before": {
+            "average": 1.750713769805234,
+            "checked": 0,
+            "counters": {
+              "gap": 1,
+              "halt": 1,
+              "priced": 93,
+              "young": 24
+            },
+            "excess": -4.916944426236238,
+            "independent": -4.703874956726647,
+            "independent_n": 75,
+            "losses": 52,
+            "median": -7.39076526829483,
+            "observed": 93,
+            "signals": 119,
+            "stress": 1.3445233970194712,
+            "worst": -32.392475530306996
+          }
+        }
+      },
+      "skipped": [],
+      "sources": {
+        "2025-01-03": {
+          "http": "Wed, 16 Dec 2026 15:45:01 GMT",
+          "received": "2026-12-16T15:45:07.929789+00:00",
+          "sha256": "3b1952b2f0f8caaf365c5028aed999a43eba22020ceba36b183872c17e240f5d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250103&type=ALLBUT0999&response=json"
+        },
+        "2025-01-07": {
+          "http": "Wed, 16 Dec 2026 15:45:11 GMT",
+          "received": "2026-12-16T15:45:15.933204+00:00",
+          "sha256": "1454d5c9bd2df45d8b16fdeac959064a97f6c2f2f69ca08c5e540f77a4836ce9",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250107&type=ALLBUT0999&response=json"
+        },
+        "2025-01-13": {
+          "http": "Wed, 16 Dec 2026 15:45:20 GMT",
+          "received": "2026-12-16T15:45:24.512312+00:00",
+          "sha256": "766d8d66c966259f3b84a5e46a592f3087c17ed9b86c495e58e1232f05a0062a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250113&type=ALLBUT0999&response=json"
+        },
+        "2025-01-15": {
+          "http": "Wed, 16 Dec 2026 15:45:29 GMT",
+          "received": "2026-12-16T15:45:30.388353+00:00",
+          "sha256": "bc03f13184da9b003fcefdae5b4dd1a4b5ebb8eb94f6b35ca7be840ecbe13edc",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250115&type=ALLBUT0999&response=json"
+        },
+        "2025-01-17": {
+          "http": "Wed, 16 Dec 2026 15:45:34 GMT",
+          "received": "2026-12-16T15:45:37.473146+00:00",
+          "sha256": "ad44bbcefdc845e0cb07c7911ddde2c77e47f9427b32d107149d5b8e0e55569b",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250117&type=ALLBUT0999&response=json"
+        },
+        "2025-01-20": {
+          "http": "Wed, 16 Dec 2026 15:45:41 GMT",
+          "received": "2026-12-16T15:45:49.082164+00:00",
+          "sha256": "b76fee041121f30eddd86d2247497b7333ce4948ce89683b211f3752762d4f08",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250120&type=ALLBUT0999&response=json"
+        },
+        "2025-02-05": {
+          "http": "Wed, 16 Dec 2026 15:45:53 GMT",
+          "received": "2026-12-16T15:45:59.997930+00:00",
+          "sha256": "7dc978ab1540bc5900054f0aeb3075d6fb3a406e03e3efff4c565489406fb8a5",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250205&type=ALLBUT0999&response=json"
+        },
+        "2025-02-06": {
+          "http": "Wed, 16 Dec 2026 15:46:05 GMT",
+          "received": "2026-12-16T15:46:06.321255+00:00",
+          "sha256": "0d46cac3772fc921cdf6c60404e201eb81cb569698e107c27077ffa1ce960209",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250206&type=ALLBUT0999&response=json"
+        },
+        "2025-02-11": {
+          "http": "Wed, 16 Dec 2026 15:46:11 GMT",
+          "received": "2026-12-16T15:46:12.625180+00:00",
+          "sha256": "fcb9546270b88b6964b24bc3199cd2a5443281213ccf7c6adcfbdefa219939b4",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250211&type=ALLBUT0999&response=json"
+        },
+        "2025-02-12": {
+          "http": "Wed, 16 Dec 2026 15:46:17 GMT",
+          "received": "2026-12-16T15:46:25.466449+00:00",
+          "sha256": "bca61efdeca45bc8b09a498242031af592586b38847e2a459e0f0a9f2f0d77ec",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250212&type=ALLBUT0999&response=json"
+        },
+        "2025-02-13": {
+          "http": "Wed, 16 Dec 2026 15:46:30 GMT",
+          "received": "2026-12-16T15:46:31.545648+00:00",
+          "sha256": "67ae61631b2892edef9224320b655b2f82b2e36e59fe14f9d57d32503554fce0",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250213&type=ALLBUT0999&response=json"
+        },
+        "2025-02-14": {
+          "http": "Wed, 16 Dec 2026 15:46:35 GMT",
+          "received": "2026-12-16T15:46:41.665316+00:00",
+          "sha256": "f9b8d373295f0af234d7ff0560f2088cb0c51c314bf6f8cc9afe4e07013a5db3",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250214&type=ALLBUT0999&response=json"
+        },
+        "2025-02-19": {
+          "http": "Wed, 16 Dec 2026 15:46:45 GMT",
+          "received": "2026-12-16T15:46:56.316046+00:00",
+          "sha256": "5656763b804364ad407662813c98123562d8f210df77c75a1668b454aaff5dd3",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250219&type=ALLBUT0999&response=json"
+        },
+        "2025-02-21": {
+          "http": "Wed, 16 Dec 2026 15:47:00 GMT",
+          "received": "2026-12-16T15:47:05.483692+00:00",
+          "sha256": "adf9b4bbfee17af669f7ca9d314e7652a23be3cb1c2f40119341b3e24d7901ae",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250221&type=ALLBUT0999&response=json"
+        },
+        "2025-02-25": {
+          "http": "Wed, 16 Dec 2026 15:47:09 GMT",
+          "received": "2026-12-16T15:47:13.852462+00:00",
+          "sha256": "8721124014c89a5781bdf0b68c2a13efc5ba3b5503c8f5021b747c94b676c81a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250225&type=ALLBUT0999&response=json"
+        },
+        "2025-02-26": {
+          "http": "Wed, 16 Dec 2026 15:47:18 GMT",
+          "received": "2026-12-16T15:47:22.196674+00:00",
+          "sha256": "542ba07cc3245bc7205b71c86b3fbe782c7b2c604c19021d81bcd099d5d2a3bd",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250226&type=ALLBUT0999&response=json"
+        },
+        "2025-02-27": {
+          "http": "Wed, 16 Dec 2026 15:47:26 GMT",
+          "received": "2026-12-16T15:47:29.555357+00:00",
+          "sha256": "78acb9e6961f6c28fc6c39c7512c9509d6f616d0fab1c87808f193545ac6d7a8",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250227&type=ALLBUT0999&response=json"
+        },
+        "2025-03-05": {
+          "http": "Wed, 16 Dec 2026 15:47:33 GMT",
+          "received": "2026-12-16T15:47:36.662760+00:00",
+          "sha256": "31ed8d2c7d350a58d88b9802c11d80e13ad79e623a0815c4d7249711595395b6",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250305&type=ALLBUT0999&response=json"
+        },
+        "2025-03-06": {
+          "http": "Wed, 16 Dec 2026 15:47:40 GMT",
+          "received": "2026-12-16T15:47:42.865599+00:00",
+          "sha256": "3f7fd9cc06e068d21514aa7b7da214d1c59828754dfe24587297f0ca07810630",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250306&type=ALLBUT0999&response=json"
+        },
+        "2025-03-07": {
+          "http": "Wed, 16 Dec 2026 15:47:46 GMT",
+          "received": "2026-12-16T15:47:48.735093+00:00",
+          "sha256": "802af1c4d2455cf1418a9bc9bc22483b3dad7863d66297a46cc97704d492f005",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250307&type=ALLBUT0999&response=json"
+        },
+        "2025-03-10": {
+          "http": "Wed, 16 Dec 2026 15:47:52 GMT",
+          "received": "2026-12-16T15:47:53.499808+00:00",
+          "sha256": "136735c1dda1b915c14dfc527a64967809d365321b5c2c9699f3c18ec9b7affb",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250310&type=ALLBUT0999&response=json"
+        },
+        "2025-03-13": {
+          "http": "Wed, 16 Dec 2026 15:47:57 GMT",
+          "received": "2026-12-16T15:47:58.326137+00:00",
+          "sha256": "b60579d2b521b397955895123c1bc4c565894fea679088be696343f31a20a2cf",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250313&type=ALLBUT0999&response=json"
+        },
+        "2025-03-14": {
+          "http": "Wed, 16 Dec 2026 15:48:02 GMT",
+          "received": "2026-12-16T15:48:06.595512+00:00",
+          "sha256": "96fc7ba25fe63fdb4e07fa75052b3659beb136d989b686ff04fc1418aa4437c1",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250314&type=ALLBUT0999&response=json"
+        },
+        "2025-03-17": {
+          "http": "Wed, 16 Dec 2026 15:48:10 GMT",
+          "received": "2026-12-16T15:48:14.366192+00:00",
+          "sha256": "79c5e274188ff578972cc7a8057359b58c9b1ebe7b53f068ec099b7b290e7697",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250317&type=ALLBUT0999&response=json"
+        },
+        "2025-03-18": {
+          "http": "Wed, 16 Dec 2026 15:48:19 GMT",
+          "received": "2026-12-16T15:48:21.399230+00:00",
+          "sha256": "592a66d6607e1cb9081ab4285d224e592f3d58582913d054f2d5f8974082e5cc",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250318&type=ALLBUT0999&response=json"
+        },
+        "2025-03-19": {
+          "http": "Wed, 16 Dec 2026 15:48:24 GMT",
+          "received": "2026-12-16T15:48:25.545683+00:00",
+          "sha256": "72b0f081f7e8fdca71d7e4e2e99aaa352770937f50aeb70aa3216d3567ac2375",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250319&type=ALLBUT0999&response=json"
+        },
+        "2025-03-20": {
+          "http": "Wed, 16 Dec 2026 15:48:29 GMT",
+          "received": "2026-12-16T15:48:29.586850+00:00",
+          "sha256": "438a8d71309de10b951e91799efa6aeca6b141938d61cf8477f58fadd8e5bdd1",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250320&type=ALLBUT0999&response=json"
+        },
+        "2025-03-25": {
+          "http": "Wed, 16 Dec 2026 15:48:34 GMT",
+          "received": "2026-12-16T15:48:50.615077+00:00",
+          "sha256": "98063afa89fbc3501c5f6a64bd52b9be46edd086f62eea1531606c28ffa85277",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250325&type=ALLBUT0999&response=json"
+        },
+        "2025-03-26": {
+          "http": "Wed, 16 Dec 2026 15:48:54 GMT",
+          "received": "2026-12-16T15:48:54.551549+00:00",
+          "sha256": "6e67b1f56ce2756579af63794c488cad9af92fc5d5789b564f7e65a4bab2286f",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250326&type=ALLBUT0999&response=json"
+        },
+        "2025-03-27": {
+          "http": "Wed, 16 Dec 2026 15:48:58 GMT",
+          "received": "2026-12-16T15:48:59.728220+00:00",
+          "sha256": "627fcd9f60108c8cdb6fbae33f0028a04a9191fda504230213fa6a3915d7a6b6",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250327&type=ALLBUT0999&response=json"
+        },
+        "2025-03-28": {
+          "http": "Wed, 16 Dec 2026 15:49:03 GMT",
+          "received": "2026-12-16T15:49:05.092389+00:00",
+          "sha256": "5ff2f7ccd9b66781f13c13418e3d0e8316b98357e076950d60e271d34526ccf4",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250328&type=ALLBUT0999&response=json"
+        },
+        "2025-04-02": {
+          "http": "Wed, 16 Dec 2026 15:49:09 GMT",
+          "received": "2026-12-16T15:49:10.444801+00:00",
+          "sha256": "d17fa024c290b2d925782b54af30b16db4a3eab9eefdac5f0cc8930059095270",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250402&type=ALLBUT0999&response=json"
+        },
+        "2025-04-08": {
+          "http": "Wed, 16 Dec 2026 15:49:14 GMT",
+          "received": "2026-12-16T15:49:15.489397+00:00",
+          "sha256": "cbc814fb8713c07304cf33f8e213c1dfcec9d39134d8739f404276867b1dffa1",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250408&type=ALLBUT0999&response=json"
+        },
+        "2025-04-09": {
+          "http": "Wed, 16 Dec 2026 15:49:19 GMT",
+          "received": "2026-12-16T15:49:26.064040+00:00",
+          "sha256": "8dd14c49e1e026af31381b9ae62926d4df0df8139a1184358a81a1ccd7beefa1",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250409&type=ALLBUT0999&response=json"
+        },
+        "2025-04-15": {
+          "http": "Wed, 16 Dec 2026 15:49:30 GMT",
+          "received": "2026-12-16T15:49:34.533556+00:00",
+          "sha256": "635b7ece2886a44a47fc0265dd8b45f205360c83b82ec69e40f7804c0eb85a9e",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250415&type=ALLBUT0999&response=json"
+        },
+        "2025-04-16": {
+          "http": "Wed, 16 Dec 2026 15:49:38 GMT",
+          "received": "2026-12-16T15:49:41.792629+00:00",
+          "sha256": "1b4df654b3cc5a1896046ad1212ea130c04862cff81815b13d2a75fe457ac8ef",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250416&type=ALLBUT0999&response=json"
+        },
+        "2025-04-17": {
+          "http": "Wed, 16 Dec 2026 15:49:46 GMT",
+          "received": "2026-12-16T15:49:50.641662+00:00",
+          "sha256": "99b624d66001bd57dad5938b7cbf6911d6dcf1e868453b0edde75e31b5705fac",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250417&type=ALLBUT0999&response=json"
+        },
+        "2025-04-18": {
+          "http": "Wed, 16 Dec 2026 15:49:54 GMT",
+          "received": "2026-12-16T15:49:59.190711+00:00",
+          "sha256": "2509d8e663480ec739cc0dde5a00e15839869ce2256c4e40e2b918370e215e88",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250418&type=ALLBUT0999&response=json"
+        },
+        "2025-04-21": {
+          "http": "Wed, 16 Dec 2026 15:50:03 GMT",
+          "received": "2026-12-16T15:50:05.119244+00:00",
+          "sha256": "75f2b206f4cb44fa5569253cd6d5dc67eafb8336bc197843b6d17927f7906d42",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250421&type=ALLBUT0999&response=json"
+        },
+        "2025-04-24": {
+          "http": "Wed, 16 Dec 2026 15:50:10 GMT",
+          "received": "2026-12-16T15:50:14.191816+00:00",
+          "sha256": "2e1bd01dfa53b4a7def750a599210c26150f3581876ac947da396884d8a5c3ae",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250424&type=ALLBUT0999&response=json"
+        },
+        "2025-04-25": {
+          "http": "Wed, 16 Dec 2026 15:50:18 GMT",
+          "received": "2026-12-16T15:50:22.336561+00:00",
+          "sha256": "9141c1385655161acdb10ba87fa04f977a321016eb0d0dfcc38301588329788a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250425&type=ALLBUT0999&response=json"
+        },
+        "2025-04-28": {
+          "http": "Wed, 16 Dec 2026 15:50:26 GMT",
+          "received": "2026-12-16T15:50:37.774632+00:00",
+          "sha256": "4d4bd1ed38fd6a875f222afa72414b8f3da747cd9bce476888a191a911adc080",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250428&type=ALLBUT0999&response=json"
+        },
+        "2025-04-29": {
+          "http": "Wed, 16 Dec 2026 15:50:42 GMT",
+          "received": "2026-12-16T15:50:44.373827+00:00",
+          "sha256": "111ca8bd2f00731a825796f650028fa9c5152b9475bb8768124f2de7c5d8dc1e",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250429&type=ALLBUT0999&response=json"
+        },
+        "2025-06-18": {
+          "http": "Wed, 16 Dec 2026 15:50:48 GMT",
+          "received": "2026-12-16T15:50:50.508771+00:00",
+          "sha256": "a448b657c3e84b9e5790a8cbd8d9fcbea81041c878f65a616580cdd58aab07db",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250618&type=ALLBUT0999&response=json"
+        },
+        "2025-06-19": {
+          "http": "Wed, 16 Dec 2026 15:50:54 GMT",
+          "received": "2026-12-16T15:50:56.382243+00:00",
+          "sha256": "1e02d667b6ff53bba8b77c40a2e460cd1beb2398339506fe879b882e752bd610",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250619&type=ALLBUT0999&response=json"
+        },
+        "2025-06-23": {
+          "http": "Wed, 16 Dec 2026 15:51:02 GMT",
+          "received": "2026-12-16T15:51:14.142042+00:00",
+          "sha256": "e88dc96bfd7946d33810d393a135a78129a38c621aabb253b81df0e96deaa89d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250623&type=ALLBUT0999&response=json"
+        },
+        "2025-06-24": {
+          "http": "Wed, 16 Dec 2026 15:51:18 GMT",
+          "received": "2026-12-16T15:51:19.136615+00:00",
+          "sha256": "578f5762561c05436c7a2b9a08f639c4f78f26a4865f1b237bde85b7fa73889d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250624&type=ALLBUT0999&response=json"
+        },
+        "2025-06-25": {
+          "http": "Wed, 16 Dec 2026 15:51:23 GMT",
+          "received": "2026-12-16T15:51:23.367981+00:00",
+          "sha256": "47a25441ee4134e965617cce23fd4a7a47e1f6ac48099b21b7d43740254f4988",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250625&type=ALLBUT0999&response=json"
+        },
+        "2025-07-03": {
+          "http": "Wed, 16 Dec 2026 15:51:27 GMT",
+          "received": "2026-12-16T15:51:34.995259+00:00",
+          "sha256": "98d85def1d1c55fad596652115bd73f7a0a61cc8f0b72679f0912855982798d9",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250703&type=ALLBUT0999&response=json"
+        },
+        "2025-07-16": {
+          "http": "Wed, 16 Dec 2026 15:51:39 GMT",
+          "received": "2026-12-16T15:51:45.388740+00:00",
+          "sha256": "622d7c552749c3097c6b182a2276d40720e46965958830241686a79280cfe476",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250716&type=ALLBUT0999&response=json"
+        },
+        "2025-07-17": {
+          "http": "Wed, 16 Dec 2026 15:51:51 GMT",
+          "received": "2026-12-16T15:51:51.864208+00:00",
+          "sha256": "602ba2f5e062703faa885444b0c721d85e86d6e0c36552d68548eccf67303265",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250717&type=ALLBUT0999&response=json"
+        },
+        "2025-07-21": {
+          "http": "Wed, 16 Dec 2026 15:51:56 GMT",
+          "received": "2026-12-16T15:52:00.572963+00:00",
+          "sha256": "aad474f9fbb86812f3e73f4939722ecfc7e0fb9e6c8d483b2df34019dc756174",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250721&type=ALLBUT0999&response=json"
+        },
+        "2025-07-22": {
+          "http": "Wed, 16 Dec 2026 15:52:04 GMT",
+          "received": "2026-12-16T15:52:05.005061+00:00",
+          "sha256": "2b67adffcb0418939d8fe93b93b837b2b4ea8b21eed165d7ae26217c604481a2",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250722&type=ALLBUT0999&response=json"
+        },
+        "2025-07-23": {
+          "http": "Wed, 16 Dec 2026 15:52:09 GMT",
+          "received": "2026-12-16T15:52:12.872294+00:00",
+          "sha256": "7d81e2b22d77fb5574c699c84f1f1b491f2a02493ca5ac495cd83b200ae0c5e0",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250723&type=ALLBUT0999&response=json"
+        },
+        "2025-07-31": {
+          "http": "Wed, 16 Dec 2026 15:52:16 GMT",
+          "received": "2026-12-16T15:52:19.916819+00:00",
+          "sha256": "5cae3d40c7dcbca1316c278fe91dcd906851e9de4816685a46a78e9f18ae7c8b",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20250731&type=ALLBUT0999&response=json"
+        },
+        "2026-01-05": {
+          "http": "Wed, 16 Dec 2026 15:52:24 GMT",
+          "received": "2026-12-16T15:52:27.309333+00:00",
+          "sha256": "a595d1a4a9ba4ffc45724480e2bce815aaf18a37d2263888aa04d27b00533ac0",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260105&type=ALLBUT0999&response=json"
+        },
+        "2026-01-12": {
+          "http": "Wed, 16 Dec 2026 15:52:31 GMT",
+          "received": "2026-12-16T15:52:32.931517+00:00",
+          "sha256": "130735865a9d6e8f1915b20abf94f265975bcb74c5e728f28b8d16f309c06f90",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260112&type=ALLBUT0999&response=json"
+        },
+        "2026-01-15": {
+          "http": "Wed, 16 Dec 2026 15:52:36 GMT",
+          "received": "2026-12-16T15:52:40.706178+00:00",
+          "sha256": "6bd633467989fb31b01e41146b32c9bf578956cd46f15256a1f5a8a9aa632c1c",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260115&type=ALLBUT0999&response=json"
+        },
+        "2026-01-19": {
+          "http": "Wed, 16 Dec 2026 15:52:44 GMT",
+          "received": "2026-12-16T15:52:52.509278+00:00",
+          "sha256": "3b20ae2428f8a1f78f43bab19d77ce65b23781ffccbbfc8cc25c95beb973ce8a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260119&type=ALLBUT0999&response=json"
+        },
+        "2026-01-21": {
+          "http": "Wed, 16 Dec 2026 15:52:56 GMT",
+          "received": "2026-12-16T15:52:58.968204+00:00",
+          "sha256": "a306d825f191f45f55826896bedd079dcae9b1efe91a3c7535fa56288c12eb0b",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260121&type=ALLBUT0999&response=json"
+        },
+        "2026-01-29": {
+          "http": "Wed, 16 Dec 2026 15:53:03 GMT",
+          "received": "2026-12-16T15:53:05.204050+00:00",
+          "sha256": "29b45ffa19a22b552b63453026408a56d2f66f3ead7b38cfb9343c1c9d469886",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260129&type=ALLBUT0999&response=json"
+        },
+        "2026-01-30": {
+          "http": "Wed, 16 Dec 2026 15:53:08 GMT",
+          "received": "2026-12-16T15:53:10.454131+00:00",
+          "sha256": "164f5eb341843fb719d54c4d4e31c982c7062236c7e5d54feca07e71b3c21eb2",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260130&type=ALLBUT0999&response=json"
+        },
+        "2026-02-02": {
+          "http": "Wed, 16 Dec 2026 15:53:14 GMT",
+          "received": "2026-12-16T15:53:15.538976+00:00",
+          "sha256": "99841222ec1494da7a9dc276acef15b57c87dccffb84a056a983c5e122bffae2",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260202&type=ALLBUT0999&response=json"
+        },
+        "2026-02-04": {
+          "http": "Wed, 16 Dec 2026 15:53:19 GMT",
+          "received": "2026-12-16T15:53:20.982006+00:00",
+          "sha256": "879dd51c76d84a438c9a3e92cf4ae55a4f6029a91efa74b2a171a468ca511a33",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260204&type=ALLBUT0999&response=json"
+        },
+        "2026-02-05": {
+          "http": "Wed, 16 Dec 2026 15:53:25 GMT",
+          "received": "2026-12-16T15:53:26.902729+00:00",
+          "sha256": "d33de22ff474b8a05a52c595f587efaa69bc1468caf9645f57e0c3bc5c9025e7",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260205&type=ALLBUT0999&response=json"
+        },
+        "2026-02-06": {
+          "http": "Wed, 16 Dec 2026 15:53:31 GMT",
+          "received": "2026-12-16T15:53:32.286432+00:00",
+          "sha256": "ad7eb2ead9ce0b162d827d3ce9ef449ce49aca0b87228191c89d2e98417195e8",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260206&type=ALLBUT0999&response=json"
+        },
+        "2026-02-09": {
+          "http": "Wed, 16 Dec 2026 15:53:36 GMT",
+          "received": "2026-12-16T15:53:46.656003+00:00",
+          "sha256": "36c0c63adebf9698ce1368ff330459784385d4605644e070a484cc61c64aac06",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260209&type=ALLBUT0999&response=json"
+        },
+        "2026-02-23": {
+          "http": "Wed, 16 Dec 2026 15:53:50 GMT",
+          "received": "2026-12-16T15:53:52.034295+00:00",
+          "sha256": "3fa3fda74658b150668eed34023c8fa1b7fc75c78ca905f29075b87e1f18e41c",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260223&type=ALLBUT0999&response=json"
+        },
+        "2026-02-25": {
+          "http": "Wed, 16 Dec 2026 15:53:57 GMT",
+          "received": "2026-12-16T15:53:58.001517+00:00",
+          "sha256": "fd71e5bc6844856aa97ab39f42afb2c015135791cf52c57465b024083337e69d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260225&type=ALLBUT0999&response=json"
+        },
+        "2026-03-02": {
+          "http": "Wed, 16 Dec 2026 15:54:02 GMT",
+          "received": "2026-12-16T15:54:03.399447+00:00",
+          "sha256": "91b1a9e8246296c83665ca62e2f45d9d5120f439ba7c4f4ae926a2ee914c75d0",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260302&type=ALLBUT0999&response=json"
+        },
+        "2026-03-06": {
+          "http": "Wed, 16 Dec 2026 15:53:20 GMT",
+          "received": "2026-12-16T15:53:21.882711+00:00",
+          "sha256": "e100671703c5813117197ca76b4dcb4eb3b8398912af6d4d514300051f67c0d8",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260306&type=ALLBUT0999&response=json"
+        },
+        "2026-03-10": {
+          "http": "Wed, 16 Dec 2026 15:53:16 GMT",
+          "received": "2026-12-16T15:53:18.559774+00:00",
+          "sha256": "49812141db0dbe955984d022e288e7862f74a71a173659cc8771902d5fbbc20a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260310&type=ALLBUT0999&response=json"
+        },
+        "2026-03-11": {
+          "http": "Wed, 16 Dec 2026 15:53:13 GMT",
+          "received": "2026-12-16T15:53:15.385742+00:00",
+          "sha256": "48aa75e07fb071bffed229aaaf6422079ddc12da9d2c296a6a3909b7c58f67fc",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260311&type=ALLBUT0999&response=json"
+        },
+        "2026-03-12": {
+          "http": "Wed, 16 Dec 2026 15:53:09 GMT",
+          "received": "2026-12-16T15:53:11.334044+00:00",
+          "sha256": "a500d348ed3184d099988d938e030b817d57de1f01d72c936dc3e9075a2fbf2a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260312&type=ALLBUT0999&response=json"
+        },
+        "2026-03-16": {
+          "http": "Wed, 16 Dec 2026 15:53:03 GMT",
+          "received": "2026-12-16T15:53:08.809579+00:00",
+          "sha256": "8ba4934042e78be267bca86824104dd35baa5b6003fb048c7363ca223b7d70ad",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260316&type=ALLBUT0999&response=json"
+        },
+        "2026-03-17": {
+          "http": "Wed, 16 Dec 2026 15:52:59 GMT",
+          "received": "2026-12-16T15:53:04.443544+00:00",
+          "sha256": "06d294d5f301246aa8495b18a5dadc61b3029b4868d871ae236a64ef86896fac",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260317&type=ALLBUT0999&response=json"
+        },
+        "2026-03-18": {
+          "http": "Wed, 16 Dec 2026 15:52:56 GMT",
+          "received": "2026-12-16T15:52:58.314835+00:00",
+          "sha256": "d5a04c6a99c9dcdf36ecda033c664ea587411fba6790dd5d65ac8bee559105aa",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260318&type=ALLBUT0999&response=json"
+        },
+        "2026-03-24": {
+          "http": "Wed, 16 Dec 2026 15:52:52 GMT",
+          "received": "2026-12-16T15:52:54.151805+00:00",
+          "sha256": "0d620a35d923102ec3dbe6276c25c45223ad0b3a4f2a8f800a46c61c7a565c08",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260324&type=ALLBUT0999&response=json"
+        },
+        "2026-03-25": {
+          "http": "Wed, 16 Dec 2026 15:52:50 GMT",
+          "received": "2026-12-16T15:52:52.500040+00:00",
+          "sha256": "dac1763b9d420540bff760c341d7be0aa2aea5d7b8267b211a3fd107e38b74e2",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260325&type=ALLBUT0999&response=json"
+        },
+        "2026-03-26": {
+          "http": "Wed, 16 Dec 2026 15:52:46 GMT",
+          "received": "2026-12-16T15:52:47.829060+00:00",
+          "sha256": "d43ade2c87776f3874f08e22a7ada1db5e154095deed3dbdcf57c2cfd519f4de",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260326&type=ALLBUT0999&response=json"
+        },
+        "2026-03-27": {
+          "http": "Wed, 16 Dec 2026 15:52:43 GMT",
+          "received": "2026-12-16T15:52:45.707236+00:00",
+          "sha256": "6358bb4bb0bcdb347e65ceff1576e4d4a44dc6f5ce74357b5e808c9c40c47d24",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260327&type=ALLBUT0999&response=json"
+        },
+        "2026-03-31": {
+          "http": "Wed, 16 Dec 2026 15:52:39 GMT",
+          "received": "2026-12-16T15:52:40.775754+00:00",
+          "sha256": "312768c40182086f156f2dbbd715e4fef0a974f0ba6fadb9ef5cf2e9f80ce845",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260331&type=ALLBUT0999&response=json"
+        },
+        "2026-04-02": {
+          "http": "Wed, 16 Dec 2026 15:52:37 GMT",
+          "received": "2026-12-16T15:52:39.430971+00:00",
+          "sha256": "ac5144a356fcaca97863c4668c963545fe4950e1cb4d8855b51e71bde64532f0",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260402&type=ALLBUT0999&response=json"
+        },
+        "2026-04-07": {
+          "http": "Wed, 16 Dec 2026 15:52:31 GMT",
+          "received": "2026-12-16T15:52:34.033967+00:00",
+          "sha256": "5a73e12ba5db6a79767674a1217cdd41b473d231c4ee8cb09205e79313ba1a87",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260407&type=ALLBUT0999&response=json"
+        },
+        "2026-04-08": {
+          "http": "Wed, 16 Dec 2026 15:52:28 GMT",
+          "received": "2026-12-16T15:52:32.962460+00:00",
+          "sha256": "55bf6567a962f4307f43409bb1257dce5102bf926e0881c19b88bc357dfbd6ad",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260408&type=ALLBUT0999&response=json"
+        },
+        "2026-04-10": {
+          "http": "Wed, 16 Dec 2026 15:52:10 GMT",
+          "received": "2026-12-16T15:52:26.622223+00:00",
+          "sha256": "e8dbeb4f9d70dc22c7071a927275d986a97bd74048f6465acf2ae51af25ec937",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260410&type=ALLBUT0999&response=json"
+        },
+        "2026-04-13": {
+          "http": "Wed, 16 Dec 2026 15:52:14 GMT",
+          "received": "2026-12-16T15:52:23.560102+00:00",
+          "sha256": "641a88e370df50992975af1d5ecf8e30123107b7fc9e5afec00cae80ebeb0349",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260413&type=ALLBUT0999&response=json"
+        },
+        "2026-04-20": {
+          "http": "Wed, 16 Dec 2026 15:52:00 GMT",
+          "received": "2026-12-16T15:52:04.378428+00:00",
+          "sha256": "7272e61f0c70782a2b8eb668d6dc52cded3b150f12e0ddfcfd2593a009e4d3cf",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260420&type=ALLBUT0999&response=json"
+        },
+        "2026-04-21": {
+          "http": "Wed, 16 Dec 2026 15:52:04 GMT",
+          "received": "2026-12-16T15:52:08.960960+00:00",
+          "sha256": "f59004f8eb269b38589bb69d8604f6f7d67f2af588ca18c047e12a4398862eb0",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260421&type=ALLBUT0999&response=json"
+        },
+        "2026-04-23": {
+          "http": "Wed, 16 Dec 2026 15:51:50 GMT",
+          "received": "2026-12-16T15:51:54.908711+00:00",
+          "sha256": "a3fe15a60ddeb8f421ab2f569c9b4db252b8dafa021a006fbee1e3320919b9b5",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260423&type=ALLBUT0999&response=json"
+        },
+        "2026-04-24": {
+          "http": "Wed, 16 Dec 2026 15:51:54 GMT",
+          "received": "2026-12-16T15:51:59.523700+00:00",
+          "sha256": "37a00eed830c04102f5abb1462a71d471237f1baac139759924fb838724491f7",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260424&type=ALLBUT0999&response=json"
+        },
+        "2026-04-27": {
+          "http": "Wed, 16 Dec 2026 15:51:37 GMT",
+          "received": "2026-12-16T15:51:43.932129+00:00",
+          "sha256": "714723af26d43a7ee65b19a6b6fe7419cb2ae56dd58b92a4cffb5b679028c549",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260427&type=ALLBUT0999&response=json"
+        },
+        "2026-04-28": {
+          "http": "Wed, 16 Dec 2026 15:51:37 GMT",
+          "received": "2026-12-16T15:51:49.879997+00:00",
+          "sha256": "c500db724fb15ccc21f9e41595c71b2104d821626f50b7870952ee8ef169af65",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260428&type=ALLBUT0999&response=json"
+        },
+        "2026-04-29": {
+          "http": "Wed, 16 Dec 2026 15:51:30 GMT",
+          "received": "2026-12-16T15:51:30.726010+00:00",
+          "sha256": "1d4d58d2a0b9c573c64316075472bce0f69866a5a6eb923ebe5db0e980fb0f58",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260429&type=ALLBUT0999&response=json"
+        },
+        "2026-04-30": {
+          "http": "Wed, 16 Dec 2026 15:51:31 GMT",
+          "received": "2026-12-16T15:51:32.147832+00:00",
+          "sha256": "4390e2745ea84bf029b506066d4b78b75261bcc647f6b6c9e82409038fce5683",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260430&type=ALLBUT0999&response=json"
+        },
+        "2026-05-04": {
+          "http": "Wed, 16 Dec 2026 15:51:19 GMT",
+          "received": "2026-12-16T15:51:24.099929+00:00",
+          "sha256": "fd15638219e953857543f291dff087c2cd41b334f351a04d6509705e63964220",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260504&type=ALLBUT0999&response=json"
+        },
+        "2026-05-05": {
+          "http": "Wed, 16 Dec 2026 15:51:22 GMT",
+          "received": "2026-12-16T15:51:25.462422+00:00",
+          "sha256": "58d65e7d06ccbe8b97b9ccf35ce0d3f8dc492ea3a09fe1e9708c88f8198858cf",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260505&type=ALLBUT0999&response=json"
+        },
+        "2026-05-07": {
+          "http": "Wed, 16 Dec 2026 15:51:12 GMT",
+          "received": "2026-12-16T15:51:13.703370+00:00",
+          "sha256": "378dc263e9d64a9025afaba918c5eb1c1d2fdf3d8b646e9578be5efc7fccb8b1",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260507&type=ALLBUT0999&response=json"
+        },
+        "2026-05-08": {
+          "http": "Wed, 16 Dec 2026 15:51:13 GMT",
+          "received": "2026-12-16T15:51:17.551699+00:00",
+          "sha256": "0d1d24efefde98ab48fe8d3a53394133c294e1f7ed32ab407112912d74153e16",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260508&type=ALLBUT0999&response=json"
+        },
+        "2026-05-11": {
+          "http": "Wed, 16 Dec 2026 15:50:47 GMT",
+          "received": "2026-12-16T15:51:06.525490+00:00",
+          "sha256": "f82b654bdd5e4d85cd6f0e0e8147cd1e563267cdc9de6d92a1930b0375a8b40d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260511&type=ALLBUT0999&response=json"
+        },
+        "2026-05-14": {
+          "http": "Wed, 16 Dec 2026 15:50:58 GMT",
+          "received": "2026-12-16T15:51:08.289301+00:00",
+          "sha256": "bba0caa4e3f8a9bd5eda9b7ea343d0a0a3ff336e0b2e5667fdbdbac1b4b5ffd5",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260514&type=ALLBUT0999&response=json"
+        },
+        "2026-05-19": {
+          "http": "Wed, 16 Dec 2026 15:50:39 GMT",
+          "received": "2026-12-16T15:50:41.815254+00:00",
+          "sha256": "d9adff2c38a8cbe7eabd9aeccc019ceae99c5543910380e6841c2bc98ee0a67f",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260519&type=ALLBUT0999&response=json"
+        },
+        "2026-05-20": {
+          "http": "Wed, 16 Dec 2026 15:50:51 GMT",
+          "received": "2026-12-16T15:50:52.898619+00:00",
+          "sha256": "0638a324e315876df908cdd1977dc6c0acfeb2014025c2b52518d5b8cf8abf8a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260520&type=ALLBUT0999&response=json"
+        },
+        "2026-05-21": {
+          "http": "Wed, 16 Dec 2026 15:50:31 GMT",
+          "received": "2026-12-16T15:50:34.670366+00:00",
+          "sha256": "15a72bc770f2c0283ecdffd0fb8c51f721934299e61f1116ceb1c8de349f0e12",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260521&type=ALLBUT0999&response=json"
+        },
+        "2026-05-22": {
+          "http": "Wed, 16 Dec 2026 15:50:45 GMT",
+          "received": "2026-12-16T15:50:46.851299+00:00",
+          "sha256": "fd6cbd68e3786300c7dbee80e5cb88be291844a09d7006408db65aca73ea0941",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260522&type=ALLBUT0999&response=json"
+        },
+        "2026-05-26": {
+          "http": "Wed, 16 Dec 2026 15:50:22 GMT",
+          "received": "2026-12-16T15:50:25.874650+00:00",
+          "sha256": "9b59b5f896f946ab9615124c3624b919b93d9d13ec3ba603f957817f10c6a873",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260526&type=ALLBUT0999&response=json"
+        },
+        "2026-05-27": {
+          "http": "Wed, 16 Dec 2026 15:50:37 GMT",
+          "received": "2026-12-16T15:50:40.640474+00:00",
+          "sha256": "911372017e0c729bebe4bdcf85392c01a74be2e61e2914967399fad098b72c26",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260527&type=ALLBUT0999&response=json"
+        },
+        "2026-05-28": {
+          "http": "Wed, 16 Dec 2026 15:50:14 GMT",
+          "received": "2026-12-16T15:50:17.703893+00:00",
+          "sha256": "77e84e0528b5cfa8ef3a7bb32831d42eb5c77ad2499cdd236fc6ed8448c944c2",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260528&type=ALLBUT0999&response=json"
+        },
+        "2026-05-29": {
+          "http": "Wed, 16 Dec 2026 15:50:27 GMT",
+          "received": "2026-12-16T15:50:32.470541+00:00",
+          "sha256": "5a344a9275fa2695a1b58964e1d87dc33b695254176101bea411ddcfc5849cdf",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260529&type=ALLBUT0999&response=json"
+        },
+        "2026-06-01": {
+          "http": "Wed, 16 Dec 2026 15:50:03 GMT",
+          "received": "2026-12-16T15:50:09.020046+00:00",
+          "sha256": "b061b84a0bce8a47171906ac9168a3f0b0d4426e7026d5c8459bd23f29d444a9",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260601&type=ALLBUT0999&response=json"
+        },
+        "2026-06-05": {
+          "http": "Wed, 16 Dec 2026 15:50:20 GMT",
+          "received": "2026-12-16T15:50:23.512732+00:00",
+          "sha256": "d715a69ff48b3753d709c020e46fe77dbbd0835becdc60aaecc8f576ef4a556a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260605&type=ALLBUT0999&response=json"
+        },
+        "2026-06-10": {
+          "http": "Wed, 16 Dec 2026 15:49:50 GMT",
+          "received": "2026-12-16T15:49:58.492279+00:00",
+          "sha256": "fc677fdd40a70a2d7e80545f60e3547a631c12f6f9ebd7baca0aa0ba03eca295",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260610&type=ALLBUT0999&response=json"
+        },
+        "2026-06-11": {
+          "http": "Wed, 16 Dec 2026 15:50:11 GMT",
+          "received": "2026-12-16T15:50:15.434661+00:00",
+          "sha256": "11e5f8d5e05736b32bad793109f4b1aa96df081ebcc832b86958bb9572acea15",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260611&type=ALLBUT0999&response=json"
+        },
+        "2026-06-15": {
+          "http": "Wed, 16 Dec 2026 15:49:38 GMT",
+          "received": "2026-12-16T15:49:45.446417+00:00",
+          "sha256": "959f0375bc4c389cc17bbaaa5844a47055a68b22f0659f15f363010c0a4df4d6",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260615&type=ALLBUT0999&response=json"
+        },
+        "2026-06-16": {
+          "http": "Wed, 16 Dec 2026 15:50:02 GMT",
+          "received": "2026-12-16T15:50:06.717526+00:00",
+          "sha256": "f58bdeb4888cc308bc626c3c1ea95171276e22190d5db9b83c53c76dabe54f30",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260616&type=ALLBUT0999&response=json"
+        },
+        "2026-06-17": {
+          "http": "Wed, 16 Dec 2026 15:48:00 GMT",
+          "received": "2026-12-16T15:48:02.946270+00:00",
+          "sha256": "74763793734dbd98ca6b297463dfd3fbb7cb2769711a9db61bad1560f64c2750",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260617&type=ALLBUT0999&response=json"
+        },
+        "2026-06-18": {
+          "http": "Wed, 16 Dec 2026 15:49:53 GMT",
+          "received": "2026-12-16T15:49:57.416104+00:00",
+          "sha256": "faad35c8bc9aec0648e362b360329bb6adf6c84c87fca7a24d78206946fa50ec",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260618&type=ALLBUT0999&response=json"
+        },
+        "2026-06-22": {
+          "http": "Wed, 16 Dec 2026 15:47:52 GMT",
+          "received": "2026-12-16T15:47:56.125253+00:00",
+          "sha256": "404e580958869a884d3705db3cb47b94df965461040010d5e1da2e21a5b79622",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260622&type=ALLBUT0999&response=json"
+        },
+        "2026-06-25": {
+          "http": "Wed, 16 Dec 2026 15:49:42 GMT",
+          "received": "2026-12-16T15:49:48.871654+00:00",
+          "sha256": "8f991aa896f3c6c93f1de1e22a10e7b97a6234f2879334304e9387bdae100d66",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260625&type=ALLBUT0999&response=json"
+        },
+        "2026-06-26": {
+          "http": "Wed, 16 Dec 2026 15:47:47 GMT",
+          "received": "2026-12-16T15:47:48.382973+00:00",
+          "sha256": "223a40a34cfc7d3c5af92119788cd3535d19875741d1125f4248b6af15a4e91d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260626&type=ALLBUT0999&response=json"
+        },
+        "2026-06-30": {
+          "http": "Wed, 16 Dec 2026 15:49:29 GMT",
+          "received": "2026-12-16T15:49:37.468767+00:00",
+          "sha256": "689dcf5af2a971ec2e93431b9078d900524657bf4004ce963bb34e114c7dd034",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260630&type=ALLBUT0999&response=json"
+        },
+        "2026-07-01": {
+          "http": "Wed, 16 Dec 2026 15:47:42 GMT",
+          "received": "2026-12-16T15:47:43.049607+00:00",
+          "sha256": "9b541bc0217ff392e01c91b6fe79bd189056e8d9609ad78978205ff4fe85f6d1",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260701&type=ALLBUT0999&response=json"
+        },
+        "2026-07-02": {
+          "http": "Wed, 16 Dec 2026 15:49:22 GMT",
+          "received": "2026-12-16T15:49:24.672854+00:00",
+          "sha256": "7444ea759a012a3282d341baffc529d055400da492073dba5d21ac764fd5f8d6",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260702&type=ALLBUT0999&response=json"
+        },
+        "2026-07-09": {
+          "http": "Wed, 16 Dec 2026 15:47:35 GMT",
+          "received": "2026-12-16T15:47:38.378911+00:00",
+          "sha256": "69b0e5feb3bcdb31e0b3274d81a2bd0e439f28321d865c4bb5c25d461022533d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260709&type=ALLBUT0999&response=json"
+        },
+        "2026-07-13": {
+          "http": "Wed, 16 Dec 2026 15:49:16 GMT",
+          "received": "2026-12-16T15:49:18.451029+00:00",
+          "sha256": "c49d8ff1696393935bf25c311d34f6587767b4fe4fdbf981740b088f89ab3df6",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260713&type=ALLBUT0999&response=json"
+        },
+        "2026-07-15": {
+          "http": "Wed, 16 Dec 2026 15:47:26 GMT",
+          "received": "2026-12-16T15:47:30.737010+00:00",
+          "sha256": "70f8e53e4a80a6b13c153a9ab31c6986f5ddb8e59ea6465d782c93631db8b55e",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260715&type=ALLBUT0999&response=json"
+        },
+        "2026-07-16": {
+          "http": "Wed, 16 Dec 2026 15:49:10 GMT",
+          "received": "2026-12-16T15:49:10.988432+00:00",
+          "sha256": "c49a2470fbd1b20cc2cd2388de3d445461039722f16064386b57b85d3fc5a803",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260716&type=ALLBUT0999&response=json"
+        },
+        "2026-07-20": {
+          "http": "Wed, 16 Dec 2026 15:47:18 GMT",
+          "received": "2026-12-16T15:47:22.242313+00:00",
+          "sha256": "169ed1cfe08de0e2ab70d434bfdea9d9a9db1bc4e7ce33b4475e7bd5165a8c74",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260720&type=ALLBUT0999&response=json"
+        },
+        "2026-07-21": {
+          "http": "Wed, 16 Dec 2026 15:49:04 GMT",
+          "received": "2026-12-16T15:49:06.049221+00:00",
+          "sha256": "62f0f85ebb4e02636e852bf0c75fa7d3e8dc88d5f76221e3e252637570154872",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260721&type=ALLBUT0999&response=json"
+        },
+        "2026-07-24": {
+          "http": "Wed, 16 Dec 2026 15:47:09 GMT",
+          "received": "2026-12-16T15:47:13.573501+00:00",
+          "sha256": "66d7be471e425e7aedcdad6d2937bcd408c42177767c1338611fcc94de1032b9",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260724&type=ALLBUT0999&response=json"
+        },
+        "2026-07-27": {
+          "http": "Wed, 16 Dec 2026 15:48:59 GMT",
+          "received": "2026-12-16T15:49:00.340885+00:00",
+          "sha256": "52f7d646ed19d926fd1b64306b21aa243889bb3f467d2e2e933f6a0798be9514",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260727&type=ALLBUT0999&response=json"
+        },
+        "2026-07-28": {
+          "http": "Wed, 16 Dec 2026 15:47:01 GMT",
+          "received": "2026-12-16T15:47:05.798013+00:00",
+          "sha256": "3ba9386c2895e8c20a5f96170c9ffa9b7a4d359df638edebd6052401e9144bbb",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260728&type=ALLBUT0999&response=json"
+        },
+        "2026-07-29": {
+          "http": "Wed, 16 Dec 2026 15:48:53 GMT",
+          "received": "2026-12-16T15:48:55.429923+00:00",
+          "sha256": "b328cc6a89c914a49e31aff63337ead92f917a99fdfac218ebb75180876c4f8a",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260729&type=ALLBUT0999&response=json"
+        },
+        "2026-07-30": {
+          "http": "Wed, 16 Dec 2026 15:46:52 GMT",
+          "received": "2026-12-16T15:46:57.617182+00:00",
+          "sha256": "54610170cdbda3a096ed821264ba6d3da00577e44815bf64b8d41e786d712985",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260730&type=ALLBUT0999&response=json"
+        },
+        "2026-07-31": {
+          "http": "Wed, 16 Dec 2026 15:48:48 GMT",
+          "received": "2026-12-16T15:48:49.193092+00:00",
+          "sha256": "7a7a22196e3a2e956c1687550b4012c55241567e9b656c044493f83412cca225",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260731&type=ALLBUT0999&response=json"
+        },
+        "2026-08-05": {
+          "http": "Wed, 16 Dec 2026 15:46:43 GMT",
+          "received": "2026-12-16T15:46:48.674346+00:00",
+          "sha256": "4a78817617f7abfb8473de89eaea643cb96d50f3e5e0b16f6bea7acbda66662e",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260805&type=ALLBUT0999&response=json"
+        },
+        "2026-08-12": {
+          "http": "Wed, 16 Dec 2026 15:48:42 GMT",
+          "received": "2026-12-16T15:48:43.215155+00:00",
+          "sha256": "68069ad8d57262dcca3f95c653758f647f11e65cf04b4251da065480f462f9e5",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260812&type=ALLBUT0999&response=json"
+        },
+        "2026-08-18": {
+          "http": "Wed, 16 Dec 2026 15:46:30 GMT",
+          "received": "2026-12-16T15:46:39.335448+00:00",
+          "sha256": "118f33374b3377f9fb813413485541fa63ae67d776574739cb81a61d622e76e8",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260818&type=ALLBUT0999&response=json"
+        },
+        "2026-08-21": {
+          "http": "Wed, 16 Dec 2026 15:48:36 GMT",
+          "received": "2026-12-16T15:48:37.481289+00:00",
+          "sha256": "5208ef245775e60f2a0285975a552def64734eb35f328adad201742fcb068bdb",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260821&type=ALLBUT0999&response=json"
+        },
+        "2026-08-25": {
+          "http": "Wed, 16 Dec 2026 15:46:25 GMT",
+          "received": "2026-12-16T15:46:25.396691+00:00",
+          "sha256": "40a40de42894f158d739c90fe04703267216251936db3507b076572b799252e1",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260825&type=ALLBUT0999&response=json"
+        },
+        "2026-08-26": {
+          "http": "Wed, 16 Dec 2026 15:48:10 GMT",
+          "received": "2026-12-16T15:48:31.442216+00:00",
+          "sha256": "fde39675b3ddcda6729127a67a9657269b8393e7074db2d038555b8bb9711961",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260826&type=ALLBUT0999&response=json"
+        },
+        "2026-09-02": {
+          "http": "Wed, 16 Dec 2026 15:46:20 GMT",
+          "received": "2026-12-16T15:46:20.985660+00:00",
+          "sha256": "f61f57074023b6edf8eb498b066539a4302356377d97b6810ba2a6294762f896",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260902&type=ALLBUT0999&response=json"
+        },
+        "2026-09-09": {
+          "http": "Wed, 16 Dec 2026 15:48:03 GMT",
+          "received": "2026-12-16T15:48:05.434453+00:00",
+          "sha256": "831dbf1886aae8b24ad21bb061b0aeecec2cb95a04f65e7e20221f24819108ec",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260909&type=ALLBUT0999&response=json"
+        },
+        "2026-09-18": {
+          "http": "Wed, 16 Dec 2026 15:46:15 GMT",
+          "received": "2026-12-16T15:46:16.226564+00:00",
+          "sha256": "0c635e4cb27c6b44422c0903ad6fcef298196c73304170ee2eb4b9e727c394cf",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260918&type=ALLBUT0999&response=json"
+        },
+        "2026-09-22": {
+          "http": "Wed, 16 Dec 2026 15:47:47 GMT",
+          "received": "2026-12-16T15:47:59.197411+00:00",
+          "sha256": "b797b29c6fb1c7a725bc7d0a434ec7a750a7cb6558f569a21629da6e30a6d91d",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260922&type=ALLBUT0999&response=json"
+        },
+        "2026-09-23": {
+          "http": "Wed, 16 Dec 2026 15:46:10 GMT",
+          "received": "2026-12-16T15:46:11.433472+00:00",
+          "sha256": "f03cd7302afe81c5aa42379290406f08866c45041e59d54949bf4d606ab8dcca",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260923&type=ALLBUT0999&response=json"
+        }
+      },
+      "states": 424,
+      "status_hash": "10e810dc54a84d2d306c2debffd0dbe2d14e8f03f465047b587fae1ed162a672",
+      "total": 139
+    },
+    "US": {
+      "active": 60,
+      "base": "50fa1385b43a48b483cc86e7d5c7b4a603c1df60bc32fcae1b0fbcf4e6221592",
+      "events": [],
+      "missing": [],
+      "periods": {
+        "early": {
+          "C": {
+            "after": {
+              "average": 0.4201132879696067,
+              "checked": 0,
+              "counters": {
+                "priced": 2385,
+                "young": 229
+              },
+              "excess": -0.40675624267749466,
+              "independent": -0.6193084441891804,
+              "independent_n": 411,
+              "losses": 1160,
+              "median": -0.7140942856312948,
+              "observed": 2385,
+              "signals": 2614,
+              "stress": 0.019234692229147705,
+              "worst": -41.79198713204146
+            },
+            "before": {
+              "average": 0.41508048062945857,
+              "checked": 0,
+              "counters": {
+                "priced": 2359,
+                "young": 229
+              },
+              "excess": -0.42498613959791437,
+              "independent": -0.6308960171367275,
+              "independent_n": 405,
+              "losses": 1148,
+              "median": -0.7140942856312948,
+              "observed": 2359,
+              "signals": 2588,
+              "stress": 0.014221975931252902,
+              "worst": -41.79198713204146
+            }
+          },
+          "D": {
+            "after": {
+              "average": 0.02907700487510193,
+              "checked": 0,
+              "counters": {
+                "priced": 58,
+                "young": 8
+              },
+              "excess": -1.5362557646530395,
+              "independent": -1.2345408610246231,
+              "independent_n": 53,
+              "losses": 29,
+              "median": -1.691850836784442,
+              "observed": 58,
+              "signals": 66,
+              "stress": -0.3702405681686293,
+              "worst": -36.372107650132236
+            },
+            "before": {
+              "average": 0.02907700487510193,
+              "checked": 0,
+              "counters": {
+                "priced": 58,
+                "young": 8
+              },
+              "excess": -1.5362557646530395,
+              "independent": -1.2345408610246231,
+              "independent_n": 53,
+              "losses": 29,
+              "median": -1.691850836784442,
+              "observed": 58,
+              "signals": 66,
+              "stress": -0.3702405681686293,
+              "worst": -36.372107650132236
+            }
+          }
+        },
+        "late": {
+          "C": {
+            "after": {
+              "average": 1.326343318528765,
+              "checked": 0,
+              "counters": {
+                "priced": 1749,
+                "young": 416
+              },
+              "excess": 0.09152304416321533,
+              "independent": 0.5320967291145424,
+              "independent_n": 297,
+              "losses": 853,
+              "median": -1.007069766532398,
+              "observed": 1749,
+              "signals": 2165,
+              "stress": 0.9218470389381928,
+              "worst": -27.410453631150745
+            },
+            "before": {
+              "average": 1.326343318528765,
+              "checked": 0,
+              "counters": {
+                "priced": 1749,
+                "young": 416
+              },
+              "excess": 0.09152304416321533,
+              "independent": 0.5320967291145424,
+              "independent_n": 297,
+              "losses": 853,
+              "median": -1.007069766532398,
+              "observed": 1749,
+              "signals": 2165,
+              "stress": 0.9218470389381928,
+              "worst": -27.410453631150745
+            }
+          },
+          "D": {
+            "after": {
+              "average": -0.10931438818391183,
+              "checked": 0,
+              "counters": {
+                "priced": 75,
+                "young": 11
+              },
+              "excess": -1.1679269629350526,
+              "independent": -1.5971602602103634,
+              "independent_n": 66,
+              "losses": 42,
+              "median": -2.073737765675554,
+              "observed": 75,
+              "signals": 86,
+              "stress": -0.5080795007145485,
+              "worst": -23.60244492696173
+            },
+            "before": {
+              "average": -0.10931438818391183,
+              "checked": 0,
+              "counters": {
+                "priced": 75,
+                "young": 11
+              },
+              "excess": -1.1679269629350526,
+              "independent": -1.5971602602103634,
+              "independent_n": 66,
+              "losses": 42,
+              "median": -2.073737765675554,
+              "observed": 75,
+              "signals": 86,
+              "stress": -0.5080795007145485,
+              "worst": -23.60244492696173
+            }
+          }
+        }
+      },
+      "proof": {
+        "DFS": {
+          "excluded": [
+            "2025-05-22",
+            "2025-05-23"
+          ],
+          "first": "2024-01-02",
+          "last": "2025-05-16",
+          "rows": 345,
+          "sha256": "ae0bc6ea16c026ac4c20c25be26b645c64e9ca2e7861a261d0024883efb1dda8",
+          "sources": [
+            {
+              "http": null,
+              "received": "2026-12-16T15:43:49.709034+00:00",
+              "sha256": "7eaf39b714ea32ed2cad97151c8aff2fc267b9df8f2c9170523ba9bd6023de8c",
+              "url": "https://chartexchange.com/symbol/nyse-dfs/historical/"
+            }
+          ],
+          "stop": "2025-05-19"
+        },
+        "JNPR": {
+          "excluded": [],
+          "first": "2024-01-09",
+          "last": "2025-07-01",
+          "rows": 370,
+          "sha256": "15f383ad9181c41bbd8630ac1fd37c1a3a4f4e9892349fbb55917397bd62930d",
+          "sources": [
+            {
+              "http": null,
+              "received": "2026-12-16T15:43:24.838471+00:00",
+              "sha256": "aaafbcb5cb38fb6cb3d746598caa8892f710af651adc420b195ea7eeaf4ee638",
+              "url": "https://chartexchange.com/symbol/nyse-jnpr/historical/"
+            }
+          ],
+          "stop": "2025-07-02"
+        }
+      },
+      "rows": 41230,
+      "updated": "f80b6c065c4349dc24a122e393cdb11e5e8beea378d8cd48967d0f331c8d53b6"
+    },
+    "delist": "https://www.jpx.co.jp/news/1021/20250127-18.html",
+    "months": [
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202501",
+        "received": "2026-12-16T15:49:04.323229+00:00",
+        "sha256": "09cfb2473a15fa3f5f8b6838b32711917d172d98a36db9b57a2a3d011e1741e9",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000000m4xf-att/st_202501.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "7125.T",
+        "page": 21,
+        "period": "202501",
+        "received": "2026-12-16T15:49:04.323229+00:00",
+        "sha256": "09cfb2473a15fa3f5f8b6838b32711917d172d98a36db9b57a2a3d011e1741e9",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000000m4xf-att/st_202501.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202502",
+        "received": "2026-12-16T15:49:16.438188+00:00",
+        "sha256": "25a2966d6667e45df353e54f5217c2f5fd9a41c94f036a6ff1b6682255ea4daa",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq00000108rl-att/st_202502.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "7125.T",
+        "page": 21,
+        "period": "202502",
+        "received": "2026-12-16T15:49:16.438188+00:00",
+        "sha256": "25a2966d6667e45df353e54f5217c2f5fd9a41c94f036a6ff1b6682255ea4daa",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq00000108rl-att/st_202502.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202503",
+        "received": "2026-12-16T15:48:55.436734+00:00",
+        "sha256": "3da0b1cf0469dab121782bf358960be62e0cbe532a2ba77de164b5916f271fee",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq0000013qhd-att/st_202503.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202504",
+        "received": "2026-12-16T15:48:50.417823+00:00",
+        "sha256": "d53ad1bd5080199a79872845aec79c0b4d95c3b1fee80cc3189a6a3f3f9275a5",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001g42r-att/st_202504.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202505",
+        "received": "2026-12-16T15:48:45.691750+00:00",
+        "sha256": "0bd8203c81af1bd9b54fd1792e7068f0f5aa6358f9b5f9a4e353d4efdcf5741d",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001npcy-att/st_202505.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202506",
+        "received": "2026-12-16T15:48:37.414296+00:00",
+        "sha256": "45fd583ee3acbe1f2fc4e2f22cb72a3d775dbf2fbf2c52aa4fb6260dcab23caf",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001rcoc-att/st_202506.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202507",
+        "received": "2026-12-16T15:48:34.256754+00:00",
+        "sha256": "888ea568e5e95936ffe6df872dc48d2483be9a00a5176e8b9c30561a53ffb212",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq000001v8kp-att/st_202507.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202508",
+        "received": "2026-12-16T15:48:21.163482+00:00",
+        "sha256": "b3fed01c727d845005ddf07edd3fe3f30dc722a0d60ae36d45c3ce68579ae0e5",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq00000250yh-att/st_202508.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 15,
+        "period": "202509",
+        "received": "2026-12-16T15:48:16.023466+00:00",
+        "sha256": "7cebfc1c152515dabd00ea618d069606bd24d49188037d6345390140b64bb23e",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/sjcobq0000028moh-att/st_202509.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 15,
+        "period": "202510",
+        "received": "2026-12-16T15:48:02.178594+00:00",
+        "sha256": "30e7da67cd03a4a2cbded481d28dcc21e0bb70b13463734850336e25149f1589",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi0000003gpq-att/st_202510.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 15,
+        "period": "202511",
+        "received": "2026-12-16T15:52:33.311418+00:00",
+        "sha256": "d2c76c53f941b2955ee36b4e9a8bb54148c4c80866b3abb09ef25ed9ecb98b28",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000b8iv-att/st_202511.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 15,
+        "period": "202512",
+        "received": "2026-12-16T15:47:48.986306+00:00",
+        "sha256": "634b007f13b999dd7ef3517bc193eba949e3583595f84d76309185a3da28b246",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000ldqt-att/st_202512.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202601",
+        "received": "2026-12-16T15:47:33.722177+00:00",
+        "sha256": "799c634d0edb2570e22bf2a4f4f992611ab83e996ae32b3d7d6b266d27e1d6ec",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000qwo2-att/st_202601.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202602",
+        "received": "2026-12-16T15:47:20.614762+00:00",
+        "sha256": "13ffcb5a46573e2740ff644a76613757f778ef8eb6f1db3b836d2358a5f39c66",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000000ut94-att/st_202602.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 15,
+        "period": "202603",
+        "received": "2026-12-16T15:48:18.413712+00:00",
+        "sha256": "81d0ca36a3b00f2edab291ea506d12e38752af948b2930f077c386a81418a2b3",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi00000154re-att/st_202603.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202604",
+        "received": "2026-12-16T15:47:02.879596+00:00",
+        "sha256": "4ebc8fcc9331a3ba165a3d719f245116326326e5dd393242d13c1facc7e88013",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000001dgdg-att/st_202604.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202605",
+        "received": "2026-12-16T15:47:00.721944+00:00",
+        "sha256": "b0c279a3fd23c42671e9dcb93281d8d3f9b998f32027531a2ce4e53babd229ce",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000001pn71-att/st_202605.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202606",
+        "received": "2026-12-16T15:47:47.613378+00:00",
+        "sha256": "a0dea632ae68a19e8b90aaa5f3a59bfdd21d63c3cdc364a31999b6955420f3c2",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000001vdhm-att/st_202606.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202607",
+        "received": "2026-12-16T15:46:03.387432+00:00",
+        "sha256": "5f9685402638c5412956dcee41bf4c18d1fe50ec35d124980f2bb9490c7dbfd9",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi0000025drn-att/st_202607.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 14,
+        "period": "202608",
+        "received": "2026-12-16T15:46:35.236778+00:00",
+        "sha256": "5aca0b42f68801017ff7aec18714d4cadf84df3c322cadc1a8001cd1c7eae8f6",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000002b6op-att/st_202608.pdf"
+      },
+      {
+        "all_dash": true,
+        "code": "5251.T",
+        "page": 15,
+        "period": "202609",
+        "received": "2026-12-16T15:46:06.419953+00:00",
+        "sha256": "e36a28c1711b45508b8afbac46b8fe112cb3f94e8c9dc270e51d592130048e9f",
+        "source": "https://www.jpx.co.jp/english/markets/statistics-equities/price/vk0khi000002ly6h-att/st_202609.pdf"
+      }
+    ],
+    "original": "a35785411240d3553ab0281b99c1990850c017c3790d48a21193eb836027d785",
+    "risk": {
+      "decision": "https://www.jpx.co.jp/news/1023/20250730-19.html",
+      "inquiry": "https://www2.jpx.co.jp/disc/260A0/140120250424523369.pdf"
+    },
+    "tool": "c39e99c76f94c02480233969f298bbcd242bc791846c4fa5802299e031826d28"
+  },
+  "sha256": "e67fca51260c9be3e48ef14faf21086e2cec15fdabd2ae858f36fa65bcbbb471"
+}

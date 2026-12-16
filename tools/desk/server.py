@@ -75,6 +75,10 @@ class LocalServer(ThreadingHTTPServer):
             return dict(closed=True)
         with self.mutex:
             service = action.partition(".")[0]
+            if action=="universe215.review":
+                from tools import recheck215
+                result=recheck215.published(self.root)
+                return dict(document=json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
             if service in ("global215", "memory215", "sim215", "universe215"):
                 from importlib import import_module
                 return import_module(service).dispatch(self.root, action, obj)

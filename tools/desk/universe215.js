@@ -6,11 +6,38 @@
   const link=(label,url)=>h("a",{href:url,target:"_blank",rel:"noopener noreferrer"},label+" ↗");
   const call=(key,data={})=>api("universe215."+key,data);
   const grid=(...x)=>div("lab-grid",...x);
-  function save(report, ext) {
-    const data=ext==="md"?report.markdown:JSON.stringify(report,null,2);
+  function save(report, ext, original) {
+    const data=ext==="md"?report.markdown:(original||JSON.stringify(report,null,2));
     const url=URL.createObjectURL(new Blob([data],{type:"text/plain;charset=utf-8"}));
     h("a",{href:url,download:"Z-universe-"+report.sha256.slice(0,10)+"."+ext}).click();
     setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  function supplement(documentText,key,period) {
+    if(!["TW","JP","US"].includes(key))return null;
+    const data=JSON.parse(documentText),doc=data.review, info=doc[key], cur=info.periods[period];
+    const scope=period==="early"?"2025 年":"2026 年 1 至 9 月";
+    const d=key==="TW"?cur:cur.D;
+    const summary=(name,x)=>[name,x.signals,x.observed,x.losses,fmt(x.excess,3),x.checked];
+    const checks=table(["完整 B1","触发","可计价","亏损","平均超额（百分点）","端点已核"],
+      [summary("原实验",d.before),summary("增补复算",d.after)]);
+    const explain=key==="TW"?stack(
+      text("两期共查 "+info.days+" 份证交所收盘表，核对了 "+info.accepted+" / "+info.total+
+        " 个已计价 B1 的买卖端点。核对股票和基准均有实际交易，无法确定你的订单能按开盘价成交。"),
+      text("只核原来可计价的 B1，未检验全部低 J 窗口或盘中临时交易限制。"),
+      fold("查证交易日",stack(...Object.keys(info.sources).filter(s=>s.startsWith(scope.slice(0,4))).map(s=>link(s,info.sources[s].url)))))
+      :stack(
+        text("原名单和规则不变。有日线的证券增至 "+info.active+" / 60。同一证券不跨来源拼接。"),
+        table(["证券","首日","末日","新增日线","停止边界","出处"],Object.entries(info.proof).map(([s,x])=>
+          [s,x.first,x.last,x.rows,x.stop,row(...x.sources.map((p,i)=>link("来源 "+(i+1),p.url)))])),
+        key==="JP"?text("5251.T、7125.T 的交易所月表未提供可用成交价。7125.T 于 2025 年 2 月 26 日摘牌。保留缺项。"):null,
+        key==="JP"&&period==="early"?stack(
+          text("260A.T 的形态于 7 月 18 日触发，此前已披露会计调查。7 月 30 日才决定退市，不能把事后决定提前用于筛选。"),
+          row(link("4 月披露",doc.risk.inquiry),link("7 月退市决定",doc.risk.decision)),
+          table(["新增信号","登记","模拟进入","模拟退出","个股净变化","基准净变化"],info.events.map(x=>
+            [x.symbol,x.day,x.start,x.end,pct(x.net),pct(x.reference)]))):null);
+    return panel(scope+" · 补充复算",stack(
+      text("本表使用固定名单和原始单边 10 基点成本。下方原实验仍按最初资料展示。"),
+      checks,explain,btn("导出增补核对记录",()=>save(data,"json",documentText),"quiet")));
   }
   function view(doc, key, period, local) {
     const region=doc.markets[key], part=region[period], counts=part.reasons, d=part.D.summary;
@@ -73,6 +100,7 @@
   }
   register("universe215",async ctx=>{
     const released=await call("published");
+    const {document:review}=await call("review");
     const market=select(Object.entries(released.labels),"US"),
       period=select([["late","2026 年 1 至 9 月"],["early","2025 年"]],"late"),
       cost=input("10",{type:"number",min:0,max:500,step:1}),
@@ -81,7 +109,8 @@
     let local=null,stop=false,busy=false;
     function show(){
       const doc=local?.markets[market.value]?local:released;
-      out.replaceChildren(view(doc,market.value,period.value,doc!==released));
+      const extra=doc===released?supplement(review,market.value,period.value):null;
+      out.replaceChildren(...[extra,view(doc,market.value,period.value,doc!==released)].filter(Boolean));
     }
     market.onchange=()=>{local=null;show();};
     period.onchange=show;
