@@ -22,7 +22,8 @@ INSTRUMENTS = ("prepayment", "expansion", "contract", "warrant", "financing")
 EVENT_CATEGORIES = ("announcement", "news", "earnings", "call", "policy", "contract", "financing")
 MACRO_METRICS = ("rate", "fx", "credit", "liquidity", "risk")
 PANEL_KINDS = ("macro", "exposure")
-NON_SECURITIES = (*PANEL_KINDS, "account")
+MONITOR_KINDS = ("monitor", "observation", "trackbar")
+NON_SECURITIES = (*PANEL_KINDS, *MONITOR_KINDS, "account")
 BEIJING = timezone(timedelta(hours=8))
 FIELDS = {
     "identity": "symbol market currency name aliases state asset",
@@ -37,6 +38,9 @@ FIELDS = {
     "expectation": "event metric unit value",
     "universe": "members",
     "tape": "method currency turnover net_flow band_low band_high holders",
+    "monitor": "start split end schedule benchmarks universe rules environments basis cost_bps min_count min_coverage decay",
+    "observation": "symbol rule environment triggered",
+    "trackbar": "symbol open high low close",
     "account": "previous base fx prices benchmark_name benchmark events statement limits scenarios",
     "macro": "metric name unit direction value max_age release",
     "exposure": "members",
@@ -365,6 +369,9 @@ def _validate_row(row):
         _universe(row)
     elif kind == "tape":
         _tape(row)
+    elif kind in MONITOR_KINDS:
+        import monitor_data
+        monitor_data.validate(row)
     elif kind == "account":
         import account_data
         account_data.validate(row)
@@ -396,6 +403,8 @@ def _validate_row(row):
 
 
 def _key(row):
+    if row["kind"] in MONITOR_KINDS:
+        return row["kind"], row["id"], row["date"], row.get("symbol", ""), row.get("rule", "")
     if row["kind"] in ("event", "expectation"):
         # 同一事件跨日追踪。转载单列，不覆盖正式披露；相同时刻不同渠道可分别留痕。
         channel = row["source"] if row.get("role") == "repost" else ""
@@ -450,7 +459,15 @@ def validate(dataset):
                 releases[ref] = known
         except ValueError as exc:
             raise ValueError(f"第 {i} 条 · {exc}") from exc
+    monitors = [r for r in dataset["records"] if r["kind"] in MONITOR_KINDS]
+    monitor_ids = {r["id"] for r in monitors}
+    if monitors:
+        import monitor_data
+        monitor_data.check_links(monitors)
     for i, row in enumerate(dataset["records"], 1):
+        if row["kind"] in MONITOR_KINDS:
+            continue
+        _check(row["id"] not in monitor_ids, f"第 {i} 条 · 监测编号不能与其他资料共用")
         if row["kind"] == "calendar":
             continue
         if row["kind"] == "account":
@@ -549,7 +566,7 @@ def _issues(view):
             active[key] = item["id"]
     for row in view["records"]:
         uid, kind, day = row["id"], row["kind"], row["date"]
-        if row.get("reason"):
+        if row.get("reason") and kind != "observation":
             yield f"{uid} {day} · {row['reason']}"
         if kind == "calendar":
             continue

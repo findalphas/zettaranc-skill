@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [策略持续监测](assets/workbench/monitor.png) | [操作指南](monitor.md) | [监测模板](../zettaranc-research/data/monitor-demo.json) |
 | [组合风险与归因](assets/workbench/allocation.png) | [操作指南](allocation.md) | [组合模板](../zettaranc-research/data/allocation-demo.json) |
 | [宏观与市场状态](assets/workbench/macro.png) | [操作指南](macro.md) | [宏观模板](../zettaranc-research/data/macro-demo.json) |
 | [市场结构与资金行为](assets/workbench/structure.png) | [操作指南](structure.md) | [结构模板](../zettaranc-research/data/structure-demo.json) |
@@ -20,6 +21,12 @@
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
 | [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 策略持续监测 · V2.10.0
+
+[跟踪同一规则的两段表现](monitor.md)。点选期限，核对净超额变化区间和样本量。下方可按状态打开窗口，追溯缺项或反例。
+
+![样本外净超额与衰减区间](assets/workbench/monitor.png)
 
 ## 组合风险与归因 · V2.9.0
 

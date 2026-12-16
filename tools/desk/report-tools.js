@@ -89,6 +89,7 @@
     }
     const now=time(new Date());
     const demoDay="2026-06-12";
+    const demoDate=date=>date.length===2?demoDay.slice(0,8)+date:date;
     const q=input(ctx.demo?example:"",{id:kind+"-query",maxLength:80,required:true,autocomplete:"off",placeholder:"例如 "+example});
     const day=input(ctx.demo?demoDay:now.slice(0,10),{id:kind+"-day",required:true,type:"date"});
     const at=input(ctx.demo?demoDay+"T23:00":now.replace(" ","T"),
@@ -107,13 +108,13 @@
     const demos=ctx.demo?div("row mc-presets",...presets.map(([name,date,hour,collected])=>{
       const preset=btn(name,()=>{
         q.value=example;
-        day.value=demoDay.slice(0,8)+date;
+        day.value=demoDate(date);
         at.value=day.value+"T"+hour;
         manualTime=false;
         strict.checked=!!collected;
         return run();
       },"small");
-      preset.title=demoDay.slice(0,8)+date+" "+hour+" 北京时间"+(collected?" · 严格模式":"");
+      preset.title=demoDate(date)+" "+hour+" 北京时间"+(collected?" · 严格模式":"");
       return preset;
     })):null;
     const toolbar=panel(title,[
@@ -154,7 +155,7 @@
         message.hidden=true;
         demos?.querySelectorAll("button").forEach((b,i)=>{
           const [,date,hour,collected]=presets[i];
-          b.setAttribute("aria-pressed",String(params.q===example&&r.day===demoDay.slice(0,8)+date&&
+          b.setAttribute("aria-pressed",String(params.q===example&&r.day===demoDate(date)&&
             time(r.at)===r.day+" "+hour+":00"&&r.strict===!!collected));
         });
       } catch(e) {

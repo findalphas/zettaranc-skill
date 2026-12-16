@@ -1,0 +1,78 @@
+.monitor .mn-facts,.monitor .mn-select,.monitor .mn-counts {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+}
+.monitor .mn-fact {border-left:2px solid #cce4db;padding-left:14px}
+.monitor .mn-fact strong {display:block;font-size:22px;margin:1px 0}
+.monitor .mn-split {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(304px,1fr);gap:var(--gap)}
+.monitor .mn-split>.stack>.panel {flex:1}
+.monitor .mn-keys {grid-template-columns:minmax(0,1.6fr) minmax(0,.85fr) minmax(0,1fr)}
+.monitor .mn-plot {
+  display:grid;grid-template-columns:55px minmax(0,1fr) minmax(60px,.34fr) 77px;
+  gap:9px;align-items:center;padding:5px 10px;text-align:right;
+}
+.monitor .mn-plot>:first-child {text-align:left}
+.monitor .mn-plot .tag {justify-self:end}
+.monitor .mn-chart button {
+  width:100%;font-size:13px;margin:3px 0;border-color:transparent;border-radius:7px;
+  font-weight:500;border-bottom-color:#ecf0f0;
+}
+.monitor .mn-chart button[aria-pressed=true] {background:#f2f9f7;border-color:#b8dacf}
+.monitor .mn-head {font-size:12px;color:var(--muted);background:#f7f9f9;border-radius:6px}
+.monitor .mn-head .row {gap:3px;padding:0 3%}
+.monitor .mn-chart .sub {margin-top:10px}
+.monitor .mn-plot svg {width:100%;height:auto;max-height:52px;fill:var(--accent)}
+.monitor .mn-plot .mn-ci {stroke:var(--accent);stroke-width:2.3}
+.monitor .mn-plot .mn-zero {stroke:#a3b2b2;stroke-width:1.3}
+.monitor .mn-plot .mn-axis {stroke:#d6dfde}
+.monitor .mn-plot .mn-limit {stroke:#ba7419;stroke-dasharray:4 3;stroke-width:2}
+.monitor .mn-alert svg {fill:#bd403b}
+.monitor .mn-alert .mn-ci {stroke:#bd403b}
+.monitor .mn-watch svg {fill:#93530d}
+.monitor .mn-watch .mn-ci {stroke:#93530d}
+.monitor .mn-scores,.monitor .mn-pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.monitor .mn-score {padding:10px 13px;border-radius:8px;background:#f5f7f8}
+.monitor .mn-score:last-child {background:#eef7f4}
+.monitor .mn-score strong {display:block;font-size:21px;margin:2px 0 5px}
+.monitor .mn-band {border-bottom:1px solid #e9efee;padding-bottom:10px}
+.monitor .mn-band strong {font-size:17px}
+.monitor .mn-counts {grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}
+.monitor .mn-counts button {justify-content:space-between;color:var(--ink);min-height:40px}
+.monitor .mn-counts strong {font-size:16px}
+.monitor .panel-head>.row {min-width:0}
+.monitor .panel-head .tag,.monitor .mn-plot .num {white-space:normal}
+.monitor .mn-pairs {padding:12px;background:#eef7f4;border-radius:8px;font-size:13px}
+.monitor .row>select {max-width:175px}
+.monitor .tablewrap th {white-space:nowrap}
+.monitor .tablewrap td {min-width:76px}
+.monitor .tablewrap td:has(.tag),.monitor .tablewrap td:has(.num) {white-space:nowrap}
+.monitor .tablewrap td:nth-child(2) {min-width:94px}
+@media(max-width:1220px) {
+  .monitor .mn-plot {grid-template-columns:42px minmax(0,1fr) minmax(55px,.33fr) 70px;gap:6px;padding-inline:7px}
+  .monitor .mn-split {grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr)}
+  .monitor .mn-plot .tag {padding-inline:6px}
+  .monitor .mn-fact strong {font-size:19px}
+  .monitor .mn-score {padding:9px}
+  .monitor .mn-score strong {font-size:18px}
+}
+@media(max-width:840px),(min-width:991px) and (max-width:1060px) {
+  .monitor .mn-split {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:710px) {
+  .monitor .mn-facts,.monitor .mn-select {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+  .monitor .mn-fact {padding-left:10px}
+  .monitor .mn-keys>:first-child {grid-column:1/-1}
+  .monitor .mn-pairs {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:590px) {
+  .monitor .tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .monitor .tabs button {min-height:38px;padding-inline:2px}
+  .monitor .mn-fact strong {font-size:17px}
+  .monitor .mn-plot {grid-template-columns:49px minmax(0,1fr) 73px;padding:7px}
+  .monitor .mn-plot svg,.monitor .mn-head .row {grid-column:1/-1;grid-row:2}
+  .monitor .mn-plot svg {max-height:none}
+  .monitor .mn-plot .num {font-size:14px}
+  .monitor .mn-score strong {font-size:17px}
+  .monitor .mn-band strong {font-size:15px}
+  .monitor .row>select {flex:1 1 95px}
+  .monitor .mn-counts button {padding-inline:7px}
+}

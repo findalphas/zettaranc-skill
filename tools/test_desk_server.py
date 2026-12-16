@@ -194,6 +194,87 @@ class LoopbackTests(Fixture):
         self.assertEqual(self.request("/api/macro.verify",body=req)[0],200)
         self.assertEqual(self.request("/api/macro.verify",body=dict(req,demo=True))[0],400)
 
+    def test_monitor_routes_and_permissions(self):
+        for name in ("monitor.css","monitor.js"):
+            path=self.root/"tools/desk"/name
+            path.write_bytes((BASE/"tools/desk"/name).read_bytes())
+            code,headers,raw=self.request("/desk/"+name)
+            self.assertEqual(code,200)
+            self.assertEqual(headers.get_content_type(),"text/css" if name.endswith(".css") else "text/javascript")
+            self.assertEqual(raw,path.read_bytes())
+        body=dict(demo=True,q="WATCH")
+        self.assertEqual(self.request("/api/monitor.run",body=body,headers={"X-Desk-Key":""})[0],403)
+        self.assertEqual(self.request("/api/monitor.run",body=dict(body,demo=False))[0],400)
+        self.assertEqual(self.request("/api/monitor.run",body=dict(body,cost_bps=0))[0],400)
+        self.assertEqual(self.request("/api/monitor.save",body=body)[0],400)
+        self.assertEqual(self.request("/api/monitor.list",body=dict(demo=False))[0],200)
+        self.assertFalse((self.root/"local/quality").exists())
+
+    def test_monitor_export_and_verification(self):
+        code,_,raw=self.request("/api/monitor.run",body=dict(demo=True,q="WATCH"))
+        self.assertEqual(code,200)
+        result=json.loads(raw)
+        self.assertEqual(result["schema"],"monitor-1")
+        self.assertEqual({w["horizon"] for w in result["windows"]},{5,10,20,60})
+        self.assertTrue(result["summary"]["failures"])
+        self.assertTrue(any(g["state"]=="alert" and g["high"]<=-result["plan"]["decay"]
+                            and g["control_recent"]["n"] for g in result["groups"]))
+        req=dict(demo=True,report_text=result["json_text"])
+        code,_,raw=self.request("/api/monitor.verify",body=req)
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(raw)["fingerprint"],result["fingerprint"])
+        self.assertEqual(self.request("/api/monitor.verify",body=dict(req,demo=False))[0],400)
+        changed=json.loads(req["report_text"])
+        changed["windows"].pop()
+        req["report_text"]=json.dumps(changed,ensure_ascii=False)
+        self.assertEqual(self.request("/api/monitor.verify",body=req)[0],400)
+
+    def test_monitor_presets_and_cutoff(self):
+        def run(day,strict=False):
+            req=dict(demo=True,q="WATCH",day=day,at=day+"T23:00:00+08:00",strict=strict)
+            code,_,raw=self.request("/api/monitor.run",body=req)
+            self.assertEqual(code,200)
+            return json.loads(raw)
+        early=run("2026-01-30")
+        self.assertEqual({w["period"] for w in early["windows"]},{"reference"})
+        self.assertEqual(early["summary"]["alerts"],0)
+        regular=run("2026-05-29")
+        strict=run("2026-05-29",True)
+        self.assertGreater(strict["summary"]["counts"]["missing"],regular["summary"]["counts"]["missing"])
+        self.assertFalse(strict["reading"])
+
+    def test_monitor_personal_replay_and_frozen_plan(self):
+        dataset=(BASE/"zettaranc-research/data/monitor-demo.json").read_text("utf8")
+        req=dict(demo=False,dataset_text=dataset)
+        code,_,raw=self.request("/api/quality.preview",body=req)
+        self.assertEqual(code,200)
+        req.update(confirmed=True,token=json.loads(raw)["token"])
+        with patch("quality.datetime",wraps=datetime) as clock:
+            clock.now.return_value=datetime.fromisoformat("2026-07-01T00:00:00+00:00")
+            code,_,raw=self.request("/api/quality.save",body=req)
+        self.assertEqual(code,200)
+        query=dict(demo=False,q="WATCH",day="2026-06-12",at="2026-06-12T23:00:00+08:00",
+                   revision=json.loads(raw)["revision"])
+        code,_,raw=self.request("/api/quality.view",body=query)
+        self.assertEqual(code,200)
+        view=json.loads(raw)
+        self.assertEqual(view["monitor"],"WATCH")
+        self.assertIn("WATCH",view["monitors"])
+        self.assertEqual({r["kind"] for r in view["records"]},{"monitor","observation","trackbar"})
+        changed=json.loads(dataset)
+        next(row for row in changed["records"] if row["kind"]=="monitor")["cost_bps"]+=1
+        self.assertEqual(self.request("/api/quality.preview",body=dict(
+            demo=False,dataset_text=json.dumps(changed,ensure_ascii=False)))[0],400)
+        code,_,raw=self.request("/api/monitor.run",body=query)
+        self.assertEqual(code,200)
+        result=json.loads(raw)
+        self.assertEqual(result["revision"],query["revision"])
+        self.assertEqual(result["registration"]["mode"],"replay")
+        self.assertEqual(result["summary"]["alerts"],0)
+        req=dict(demo=False,report_text=result["json_text"])
+        self.assertEqual(self.request("/api/monitor.verify",body=req)[0],200)
+        self.assertEqual(self.request("/api/monitor.verify",body=dict(req,demo=True))[0],400)
+
     def test_allocation_assets_and_permissions(self):
         for name in ("allocation.js","allocation.css"):
             path=self.root/"tools"/"desk"/name

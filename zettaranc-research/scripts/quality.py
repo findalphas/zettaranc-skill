@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from casebook import VERSION, check
 from portfolio import unique
-from quality_engine import NON_SECURITIES, PANEL_KINDS, _issues, validate, snapshot, resolve, lookthrough
+from quality_engine import MONITOR_KINDS, NON_SECURITIES, PANEL_KINDS, _issues, validate, snapshot, resolve, lookthrough
 
 ROOT = Path(__file__).resolve().parents[2]
 BEIJING = timezone(timedelta(hours=8))
@@ -80,6 +80,9 @@ def preview(root, dataset):
     head = current(root)
     old = _revision(root, head)["dataset"]["records"] if head else []
     rows = dataset["records"]
+    if any(r["kind"] in MONITOR_KINDS for r in rows):
+        import monitor_data
+        monitor_data.guard(root, head, rows)
     before, after = {digest(r) for r in old}, {digest(r) for r in rows}
     issues = []
     if before - after:
@@ -138,7 +141,11 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
             latest[row["id"]] = row
     panels = sorted({r["id"] for r in visible if r["kind"] in PANEL_KINDS})
     accounts = sorted({r["id"] for r in visible if r["kind"] == "account"})
+    monitors = sorted({r["id"] for r in visible if r["kind"] == "monitor"})
     q = q.strip()
+    monitor = q if q in monitors else ""
+    if not q and not (panels or accounts or latest) and monitors:
+        monitor = monitors[0]
     account = q if q in accounts else ""
     if not q and accounts and not panels:
         account = accounts[0]
@@ -146,11 +153,13 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
     if not q and not latest and panels:
         panel = panels[0]
     identity = None
-    if not (panel or account):
-        check(not q or latest, "截点内找不到该证券、组合或宏观面板，请核对编号与可见时刻")
+    if not (panel or account or monitor):
+        check(not q or latest, "截点内找不到该证券、组合、监测计划或宏观面板，请核对编号与可见时刻")
         identity = resolve(snap, q) if q else next(iter(latest.values()), None)
 
     def wanted(r):
+        if monitor:
+            return r['kind'] in MONITOR_KINDS and r['id'] == monitor
         if account:
             return r["kind"] == "account" and r["id"] == account
         if panel:
@@ -160,9 +169,9 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
     records = [r for r in visible if wanted(r)]
     history = [r for r in snap["history"] if wanted(r)]
     # 面板之间不共享缺报与修订说明。证券仍在整个证券批次内诊断，保留成分依赖。
-    if panel or account:
+    if panel or account or monitor:
         issues = list(_issues(dict(records=records, history=history)))
-    elif panels or accounts:
+    elif panels or accounts or monitors:
         securities = {key: [r for r in snap[key] if r["kind"] not in NON_SECURITIES]
                       for key in ("records", "history")}
         issues = list(_issues(securities))
@@ -179,6 +188,11 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
             issues.append("当前面板缺可见的宏观观测值")
         if not any(r["kind"] == "exposure" for r in records):
             issues.append("当前面板缺可见的市场、风格与行业暴露表")
+    elif monitor:
+        if not any(r["kind"] == "observation" for r in records):
+            issues.append("尚无可见观察记录，缺信号不能视作未触发")
+        if not any(r["kind"] == "trackbar" for r in records):
+            issues.append("监测尚无可用日线，不能核对相对表现")
     elif not identity:
         issues.append("截点内没有可核实的证券身份或宏观面板，请检查资料日期和采集时间")
     else:
@@ -190,8 +204,8 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
             issues.append("快照缺少当日日历，请查交易日历。未按工作日推断开市")
         if not any(r["kind"] == "bar" for r in records):
             issues.append("当前截点无可见行情，不能据此计算信号")
-    return dict(day=day, at=at, q=q or account or panel or (identity or {}).get("id",""), strict=strict,
-                panel=panel, panels=panels, account=account, accounts=accounts,
+    return dict(day=day, at=at, q=q or monitor or account or panel or (identity or {}).get("id",""), strict=strict,
+                monitor=monitor, monitors=monitors, panel=panel, panels=panels, account=account, accounts=accounts,
                 identity=identity, instruments=list(latest.values()), records=records, history=history,
                 issues=list(dict.fromkeys(issues)), exposure=exposure,
                 counts=dict(Counter(r["kind"] for r in visible)),
@@ -211,7 +225,7 @@ def view(root, args):
         revision, dataset, versions = load(root, args.get("revision", ""), vintage)
     meta = dict(revision=revision, revisions=versions)
     if dataset is None:
-        return dict(**meta, day=day, at=at, q="", identity=None, instruments=[], panel="", panels=[], account="", accounts=[], records=[], history=[],
+        return dict(**meta, day=day, at=at, q="", identity=None, instruments=[], monitor="", monitors=[], panel="", panels=[], account="", accounts=[], records=[], history=[],
                     exposure=None, counts={}, issues=["当前范围没有个人数据快照，请先预览并导入完整文件"])
     return dict(**meta, **inspect_dataset(dataset, day, at, args.get("q", ""), args.get("strict", False)))
 
