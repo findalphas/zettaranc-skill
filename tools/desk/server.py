@@ -8,17 +8,16 @@ import secrets
 import threading
 from urllib.parse import unquote, urlsplit
 import webbrowser
-from datetime import datetime
 
 import quality
-from . import archive, library, pools, research
+from . import archive, automation, library, pools, research
 from .preferences import Preferences
 from casebook import VERSION
 from portfolio import unique
 
 LIMIT=16*1024*1024
 PAGES={"app.js","app.css","home.js","chart.js","reports.js","options.js",
-       "quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
+       "automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -32,6 +31,7 @@ class LocalServer(ThreadingHTTPServer):
         self.mutex=threading.Lock()
         self.stopped=threading.Event()
         self.preferences=Preferences(self.root)
+        self.task_error=""
         self.public={s.split("  ",1)[1] for s in (self.root/"SHA256SUMS").read_text("utf8").splitlines()}
         super().__init__(("127.0.0.1",0),Handler)
         self.host="127.0.0.1:"+str(self.server_port)
@@ -41,24 +41,41 @@ class LocalServer(ThreadingHTTPServer):
     def dispatch(self,action,obj):
         if not isinstance(obj,dict) or type(obj.get("demo")) is not bool:
             raise ValueError("需要明确选择模拟或个人研究。")
+        # 执行期间照常查看计划、读日志、停用后续任务，避免等待耗时的备份或来源检查。
+        if action in ("automation.pause","automation.stop","automation.list","automation.preview"):
+            result=automation.handle(action,obj,self.root)
+            if action=="automation.list" and not obj["demo"] and self.task_error:
+                result["warning"]=self.task_error
+            return result
+        if action=="desk.state":
+            return archive.handle(action,obj,self.root)
+        if action=="system.stop":
+            if obj.get("confirmed") is not True:
+                raise ValueError("请确认关闭工作台。")
+            self.stopped.set()
+            threading.Thread(target=self.shutdown,daemon=True).start()
+            return dict(closed=True)
         with self.mutex:
+            if action.startswith("automation."):
+                return automation.handle(action,obj,self.root)
+            if action in ("settings.start","settings.preview","settings.stop"):
+                raise ValueError("请移步自动化中心，重新预览并确认计划。")
             if action.startswith("settings."):
                 return self.preferences.handle(action,obj)
-            if action=="system.stop":
-                if obj.get("confirmed") is not True:
-                    raise ValueError("请确认关闭工作台。")
-                self.stopped.set()
-                threading.Thread(target=self.shutdown,daemon=True).start()
-                return dict(closed=True)
             module={"desk":archive,"quality":quality,"pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
             if not module:
                 raise ValueError("不支持的操作。")
             return module.handle(action,obj,self.root)
 
     def clock(self):
-        while not self.stopped.wait(30):
+        while not self.stopped.is_set():
             with self.mutex:
-                self.preferences.tick(datetime.now(archive.BEIJING))
+                try:
+                    automation.tick(self.root, stopped=self.stopped)
+                    self.task_error=""
+                except Exception as exc:
+                    self.task_error="本机计划检查异常，请核实配置或备份。错误类型 "+type(exc).__name__
+            self.stopped.wait(30)
 
     def server_close(self):
         self.stopped.set()

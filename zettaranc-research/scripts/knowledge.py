@@ -47,7 +47,8 @@ def _tests(rows, day):
     return rule_review.evaluate(day, sorted(levels)[:20])
 
 
-def collect(root, mode, config, now, *, full=False, due=False, fetch=None, updates=UPDATES):
+def collect(root, mode, config, now, *, full=False, due=False, fetch=None, updates=UPDATES,
+            before_save=None):
     if mode not in ("demo","live","inbox"):
         raise ValueError("未知来源模式")
     if not isinstance(config,dict) or set(config) - {"interval_days","upstream","limit","feeds","searches","items"}:
@@ -114,6 +115,8 @@ def collect(root, mode, config, now, *, full=False, due=False, fetch=None, updat
         result = dict(version=VERSION, mode=mode, observed=snapshot["observed"], day=day, config=digest(config),
                       previous=plan["previous"], errors=errors, upstream=changes, items=rows, counts=counts,
                       coverage=coverage, conflicts=conflicts, validation=validation)
+        if before_save is not None:
+            before_save(result)
         return result, save(root,runs,result,snapshot,edges(rows),render(result))
 
 

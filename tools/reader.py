@@ -221,6 +221,7 @@ def build(root, local, version):
                       ("复核与重放","查采纳时间、规则与日报快照","docs/reliability.md"),
                       ("交易日历","查看已核定的年份与半日市","docs/trading-calendar.md"),
                       ("数据质量","按日期复原证券、财务和基金成分","docs/quality.md"),
+                      ("自动化中心","核对下次执行、访问信息与日志","docs/automation.md"),
                       ("备份与恢复","离线保留私人资料并验证副本","docs/local-backup.md")])
     content += "<h2>从报告读懂方法</h2>"
     content += cards([("报告总览","按类型查找完整样例","examples/reports/README.md"),

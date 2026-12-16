@@ -1,4 +1,5 @@
 """交易所日期、Yahoo 日线解析与快照。全部交易日按当地日期记录。"""
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 import json
@@ -7,6 +8,7 @@ from pathlib import Path
 import re
 import tempfile
 import urllib.request
+from urllib.parse import urlsplit
 import trading_calendar
 
 UTC = timezone.utc
@@ -147,8 +149,35 @@ def parse(code, result, start, end):
                 bars=bars, skipped=skipped)
 
 
+AUTOMATIC_LIVE = ContextVar("automatic_live", default="")
+
+
+class ScopeError(ValueError):
+    pass
+
+
+class MarketUnavailable(OSError):
+    pass
+
+
+def _authorized(url):
+    address = urlsplit(url)
+    if address.scheme != "https" or address.netloc != AUTOMATIC_LIVE.get():
+        raise ScopeError("行情地址超出已确认范围")
+
+
+class _MarketRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _authorized(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"}), timeout=20) as response:
+    open_url = urllib.request.urlopen
+    if AUTOMATIC_LIVE.get():
+        _authorized(url)
+        open_url = urllib.request.build_opener(_MarketRedirect()).open
+    with open_url(urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"}), timeout=20) as response:
         raw = response.read(16000001)
     if len(raw) > 16000000:
         raise ValueError("行情响应过大")

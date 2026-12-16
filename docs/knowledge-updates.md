@@ -43,6 +43,8 @@
 
 ## 定时检查是可选项
 
+[自动化中心](automation.md)可在工作台运行期间按计划检查。该入口使用独立的 `local/knowledge/sources.json` 或内置模板，未确认前不会运行。下面的独立脚本可单独使用，请勿重复排程。
+
 默认没有后台任务。个人配置为 `local/starter/knowledge.json`，未初始化时使用[项目模板](../zettaranc-research/data/knowledge.json)。可调整 `interval_days`、订阅和搜索词。搜索词会发给相应的检索服务，切勿放入账户、持仓或隐私信息。
 
 > 请用 $zettaranc-research 离线预览知识更新计划。列出将访问的站点、搜索词、检查间隔、最近一次状态和下次到期时间。现在不要注册任务。

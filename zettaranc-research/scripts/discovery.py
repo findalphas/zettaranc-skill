@@ -100,18 +100,28 @@ class _PublicConnection(HTTPSConnection):
         raise error
 
 
-def fetch_bytes(url):
-    """有界 HTTPS GET。逐跳检查，禁止自动解压，不向远端传送认证或本地状态。"""
+def fetch_bytes(url, *, allowed_hosts=None, github_token=None):
+    """有界 HTTPS GET。自动化逐跳限定范围，凭据仅可用于固定仓库的目录请求。"""
     for _ in range(MAX_REDIRECTS + 1):
         url = _url(url, download=True)
         p = urlsplit(url)
+        if allowed_hosts is not None and p.hostname not in allowed_hosts:
+            raise ValueError("跳转超出已确认的来源范围")
+        headers = {"User-Agent": "zettaranc-skill public source checker",
+                   "Accept-Encoding": "identity"}
+        if github_token is not None:
+            from upstream import API
+            if url != API or not re.fullmatch(r"[a-zA-Z0-9._-]{8,256}", github_token):
+                raise ValueError("认证仅限固定的上游目录请求")
+            headers["Authorization"] = "Bearer " + github_token
         conn = _PublicConnection(p.hostname, timeout=12)
         try:
             conn.request("GET", urlunsplit(("", "", p.path, p.query, "")),
-                         headers={"User-Agent": "zettaranc-skill public source checker",
-                                  "Accept-Encoding": "identity"})
+                         headers=headers)
             with conn.getresponse() as response:
                 if response.status in (301, 302, 303, 307, 308):
+                    if github_token is not None:
+                        raise ValueError("认证请求不跟随跳转")
                     location = response.getheader("Location")
                     if not location:
                         raise ValueError("重定向缺少地址")

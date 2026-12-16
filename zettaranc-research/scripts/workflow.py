@@ -16,7 +16,7 @@ from daily_report import render
 from ledger import fields
 from portfolio import DEMO, SKILL, evaluate, guarded, read, serialize
 from portfolio_risk import series_context
-from quotes import UTC, instant
+from quotes import AUTOMATIC_LIVE, ScopeError, UTC, instant
 from scan import inspect_series
 from tracking import compare, period
 import report_evidence as evidence
@@ -180,6 +180,9 @@ def daily(config, end, out, *, live=False, strict=False, at=None):
                 entries[key] = snapshot
                 symbols.add(meta["symbol"])
             except INPUT_ERRORS as exc:
+                # 自动联网任务先让外层区分可重试和权限错误，避免把故障封存为同日日报。
+                if live and AUTOMATIC_LIVE.get() and isinstance(exc, (OSError, ScopeError)):
+                    raise
                 report["failures"].append(dict(id=key, pools=pools, reason=explanation(exc)))
     if previous:
         if report["synthetic"] is None:

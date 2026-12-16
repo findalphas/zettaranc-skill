@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [自动化中心](assets/workbench/automation.png) | [任务指南](automation.md) | [备份与恢复](local-backup.md) |
 | [数据质量](assets/workbench/quality.png) | [按时点查证](quality.md) | [市场来源](market-sources.md) |
 | [今日首页](assets/workbench/home.png) | [知识中心](assets/workbench/knowledge.png) | [设置与任务](assets/workbench/settings.png) |
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
@@ -62,7 +63,15 @@
 
 ![报告中心的模拟周报、核验状态和逐日变化](assets/workbench/reports.png)
 
-## 设置与任务
+## 自动化中心 · V2.3.3
+
+[任务预览、确认、暂停和日志](automation.md)。图中仅展示演示计划，无任何真实任务。
+
+![自动化中心的四类计划和时间窗口](assets/workbench/automation.png)
+
+## 设置与任务 · V2.3.1 历史预览
+
+V2.3.3 起，日历与手工备份入口名为“本机设置”，定时任务集中到“自动化中心”。
 
 输入 2026 年 12 月 24 日查询交易日历，比较各市场的交易状态和收盘时间。详见[交易日历说明](trading-calendar.md)。
 

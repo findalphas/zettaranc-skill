@@ -9,12 +9,16 @@ from pathlib import Path
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from hashlib import sha256
+from http.client import HTTPException
+from urllib.error import HTTPError
 
 sys.dont_write_bytecode = True
 import trading_calendar
-from quotes import (DAY, UTC, MARKETS, available, compare, cutoff, download, identity,
-                    instant, prices, read, save, tencent, weekly, zone)
+from quotes import (AUTOMATIC_LIVE, DAY, UTC, MARKETS, MarketUnavailable, available,
+                    compare, cutoff, download, identity, instant, prices, read, save,
+                    tencent, weekly, zone)
 from analyze import VERSION, add_review_options, analyze, make_parser, render
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,8 +94,17 @@ def get_bundle(args, roles, end, at):
         return previous, path
     start = end - (840 if use_qfq else 2192)*DAY
     with ThreadPoolExecutor(len(roles)) as pool:
-        tasks = {k:pool.submit(tencent if use_qfq else download,s,start,end) for k,s in roles.items()}
-        series = {k:v.result() for k,v in tasks.items()}
+        # 每个下载线程继承本次任务已获准的域名。只把下载阶段的连接错误交给重试机制。
+        tasks = {k:pool.submit(copy_context().run,tencent if use_qfq else download,s,start,end)
+                 for k,s in roles.items()}
+        try:
+            series = {k:v.result() for k,v in tasks.items()}
+        except (HTTPError, PermissionError, FileNotFoundError):
+            raise
+        except (OSError, HTTPException) as exc:
+            if AUTOMATIC_LIVE.get():
+                raise MarketUnavailable from exc
+            raise
     payload = dict(schema=1, roles=roles, start=str(start), end=str(end), series=series,
                    observed_at=max(v["fetched_at"] for v in series.values()),
                    prior=path.stem if previous else None,

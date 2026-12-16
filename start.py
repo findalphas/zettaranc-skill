@@ -110,7 +110,10 @@ def main():
             seeds(LOCAL)
             simulation(LOCAL)
             build(ROOT, LOCAL, VERSION)
-        print("离线演示和阅读页已就绪。未启动联网、后台任务或交易。")
+        if a.workbench and not a.check:
+            print("离线演示和阅读页已就绪。服务运行期间将检查已启用的个人计划，停用请到自动化中心。")
+        else:
+            print("离线演示和阅读页已就绪。未启动联网、后台任务或交易。")
         print(index)
         if a.workbench and not a.check:
             from tools.desk.server import serve

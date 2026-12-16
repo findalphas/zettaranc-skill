@@ -31,12 +31,17 @@ class EvidenceTest(unittest.TestCase):
         return workflow.daily(self.cfg,self.day,self.root,**options)
 
     def test_230_uses_evidence_lock(self):
-        obj = dict(self.daily(), version="2.3.0")
-        self.rewrite(self.folder, obj)
-        self.assertEqual(ev.archived(self.folder)["version"], "2.3.0")
-        (self.folder/"report.md").write_bytes(b"changed")
-        with self.assertRaises(ValueError):
-            ev.archived(self.folder)
+        baseline = self.daily()
+        path = self.folder/"report.md"
+        markdown = path.read_bytes()
+        for version in ("2.3.0", "2.3.1", "2.3.2"):
+            with self.subTest(version=version):
+                path.write_bytes(markdown)
+                self.rewrite(self.folder, dict(baseline,version=version))
+                self.assertEqual(ev.archived(self.folder)["version"],version)
+                path.write_bytes(b"changed")
+                with self.assertRaises(ValueError):
+                    ev.archived(self.folder)
 
     def rewrite(self, folder, item):
         raw = serialize(item)

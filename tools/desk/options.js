@@ -10,10 +10,6 @@
   const sources={csv:"导入的 CSV",cache:"本地行情缓存",live:"联网采集行情"};
   const sessions={regular:"正常交易",short:"半日市",weekend:"周末",closed:"节假日休市",
                   exceptional:"临时休市",unverified:"休市表待核",late_open:"延后开盘",late_close:"开收盘均延后"};
-  const status={early:"等待窗口",due:"执行窗口内",missed:"已过窗口",rest:"休市跳过",
-                calendar_unknown:"缺少休市表"};
-  const stamp=s=>s.replace("T"," ").slice(0,16);
-
   async function calendar(snapshot) {
     const info=snapshot.calendar;
     const day=input(snapshot.now.slice(0,10),{type:"date"});
@@ -69,112 +65,36 @@
         sub("如需指定历史备份，参阅 docs/local-backup.md。恢复后双击 Start.cmd。")))));
   }
 
-  function tasks(snapshot, pools) {
-    const first=snapshot.config;
-    const choices=pools.map(p=>[p.id,p.name+" · "+markets[p.market]+" · "+p.rows.length+" 只"]);
-    const known=pools.some(p=>p.id===first.pool);
-    const pool=select([["","请选择股票池"],...choices],known?first.pool:"");
-    const clock=input(first.time,{type:"time",step:60});
-    const mode=select(Object.entries(sources),first.mode);
-    const active=stack(), preview=stack(), scope=sub(), saved=sub();
-    let state=snapshot, revision=0;
-    function config() {
-      return {pool:pool.value,time:clock.value,mode:mode.value};
+  function defaults(snapshot,pools) {
+    const cfg=snapshot.config;
+    const pool=select([["","请选择股票池"], ...pools.map(v=>[v.id,v.name+" · "+markets[v.market]])],
+      pools.some(p=>p.id===cfg.pool)?cfg.pool:"");
+    const mode=select(Object.entries(sources),cfg.mode);
+    const hint=sub();
+    function change(){
+      const current=pools.find(p=>p.id===pool.value);
+      const csv=current?.market==="KR"||current?.basis==="raw";
+      for(const option of mode.options) option.disabled=csv&&option.value!=="csv";
+      if(csv)mode.value="csv";
+      hint.replaceChildren("仅设置手工复盘偏好。联网行情仍需每次确认，现有自动计划不受影响。");
     }
-    function selected() {
-      return pools.find(p=>p.id===pool.value);
-    }
-    function reset() {
-      revision++;
-      const csvOnly=selected()?.market==="KR"||selected()?.basis==="raw";
-      for (const option of mode.options) option.disabled=csvOnly&&option.value!=="csv";
-      if (csvOnly) mode.value="csv";
-      preview.replaceChildren();
-      saved.replaceChildren("修改后请保存偏好，或重新预览并启用。");
-      scope.replaceChildren(mode.value==="live"?
-        "任务执行时将向行情源请求标的、基准和行业代码。预览及保存偏好均不联网。":
-        mode.value==="csv"?"只读取该池已导入的日线。更新 CSV 后请重新预览。":
-        "只读取本地行情缓存，没有快照时会提示缺项。");
-    }
-    for (const el of [pool,clock,mode]) el.addEventListener("input",reset);
-    reset();
-    saved.replaceChildren();
-    async function refresh() {
-      state=await api("settings.get",{});
-      const info=state.active;
-      const controls=[tag(info?"本次会话已启用":"任务未启用",info?"good":""),
-        btn("刷新状态",refresh,"small")];
-      if (info) controls.push(btn("暂停任务",async()=>{
-        const result=await api("settings.stop",{});
-        preview.replaceChildren();
-        toast(result.message);
-        await refresh();
-      },"danger"));
-      active.replaceChildren(row(...controls));
-      if (info) active.append(sub(info.name+" · 每个交易日 "+info.config.time+" · "+sources[info.config.mode]+
-        (info.done?" · 最近执行 "+info.done:"")));
-      if (state.last) active.append(note(state.last));
-    }
-    async function save() {
-      if (!clock.value) return toast("请填写有效的北京时间");
-      if (selected()?.basis==="raw" && mode.value!=="csv") return toast("原始价股票池仅支持导入的 CSV");
-      const cfg=config();
-      await api("settings.save",cfg);
-      saved.replaceChildren("已保存 "+(selected()?.name||"未指定股票池")+" · "+cfg.time+" · "+sources[cfg.mode]+
-        "。保存不会启动或更改已启用的任务。");
-    }
-    async function plan() {
-      if (!selected()) return toast("请先选择股票池");
-      if (!clock.value) return toast("请输入执行时刻");
-      const cfg=config(), item=selected(), sequence=++revision;
-      const out=await api("settings.preview",cfg);
-      if (sequence!==revision) return;
-      if (out.revision!==item.revision) {
-        preview.replaceChildren(note("股票池已更改，请重新进入设置页后预览。"));
-        return;
-      }
-      const slot=out.slot;
-      const symbols=out.symbols;
-      const windowText=slot.start && slot.end?stamp(slot.start)+" 至 "+stamp(slot.end)+"（北京时间）":"本日不执行";
-      const disclosure=cfg.mode==="live"?"本次会话在执行窗口向行情源请求以下代码，不传持仓或笔记。":"仅读取本机材料。";
-      preview.replaceChildren(row(tag(status[slot.status]||slot.status,slot.status==="due"?"good":"info"),
-        h("strong",{},slot.name+" · "+markets[slot.market]),sub("目标交易日 "+(slot.as_of||"休市"))),
-        sub("当次窗口　"+windowText),sub(disclosure),sub(symbols.join("、")));
-      if (slot.warning) preview.append(note(slot.warning));
-      if (slot.status==="calendar_unknown") return;
-      if (state.active) {
-        preview.append(sub("请先暂停现有任务，再预览并启用新任务。"));
-        return;
-      }
-      preview.append(btn("启用本次任务",async()=>{
-        if (!await confirm("启用收盘复盘任务",slot.name+" · 每个交易日 "+cfg.time+" · "+sources[cfg.mode]+
-          "\n"+windowText+"\n"+disclosure+"\n"+symbols.join("、")+
-          "\n将自动生成本机日报。若当前处于执行窗口，可能立即执行。退出工作台服务后停用。","确认启用")) return;
-        if (sequence!==revision) return toast("设置已变化，请重新预览");
-        await api("settings.start",{...cfg,confirmed:true,revision:out.revision});
-        preview.replaceChildren();
-        await refresh();
-        toast("本次会话任务已启用");
-      },"primary"));
-    }
-    const tasksPanel=panel("收盘复盘任务",stack(
-      active,
-      sub("只在本次工作台服务运行期间生效。按北京时间和收盘数据可用时间中较晚者执行，窗口为 30 分钟。退出服务后需重新启用。"),
-      snapshot.warning?note(snapshot.warning):null,
-      first.pool&&!known?note("原股票池已不存在，请重新选择。"):null,
-      pools.length?box("grid3",field("股票池",pool),field("行情来源",mode),field("北京时间",clock)):
-        empty("暂无个人股票池","先建立股票池，再选择行情来源和执行时刻。",btn("管理股票池",()=>go("pools"))),
-      pools.length?stack(scope,row(btn("保存偏好",save),btn("预览任务",plan,"primary")),saved,preview):null));
-    return {tasksPanel,refresh};
+    pool.onchange=mode.onchange=change;
+    change();
+    return panel("手工复盘偏好",stack(snapshot.warning?note(snapshot.warning):null,
+      row(field("默认股票池",pool),field("行情偏好",mode),
+        btn("保存偏好",async()=>{
+          await api("settings.save",{pool:pool.value,mode:mode.value,time:cfg.time});
+          hint.replaceChildren("偏好已保存，未启动任务。");
+        },"primary")),hint));
   }
 
   register("settings",async ctx=>{
     const snapshot=await api("settings.get",{});
     const days=await calendar(snapshot);
-    if (ctx.demo) return stack(days,panel("任务与备份",note("模拟研究与个人资料分开保存。切换到个人研究后，可设置收盘复盘任务、备份资料与校验副本。")));
+    const jobs=panel("管理定时任务",stack(sub("预览计划、核对联网范围、查看日志或暂停任务。"),
+      row(btn("打开自动化中心",()=>go("automation"),"primary"))));
+    if(ctx.demo)return stack(days,jobs,panel("备份",note("请切换到个人研究后再备份本机资料。")));
     const list=await api("pool.list",{});
-    const task=tasks(snapshot,list.pools);
-    await task.refresh();
-    return stack(task.tasksPanel,days,backup());
+    return stack(defaults(snapshot,list.pools),jobs,days,backup());
   });
 })();
