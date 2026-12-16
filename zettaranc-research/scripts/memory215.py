@@ -11,7 +11,7 @@ import re
 from statistics import mean, median
 
 import memory215_feed as feed
-from casebook import check
+from casebook import VERSION, check
 
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS = ("DRAM", "NAND", "HBM")
@@ -442,7 +442,7 @@ def report(root, q, day, product=None, strict=False, demo=False, inputs=None, cu
         risks.append("当前为事后回看。未核实首发日的价格汇编、基金表和韩国库存不代表当时可获。")
     present=(bool(holdings) if symbol=="DRAM.US" else bool(company[symbol]["detail"] or company[symbol]["rows"])
              if symbol in company else bool(prices or manual or (hbm and product=="HBM")))
-    result=dict(version="2.15.0",symbol=symbol,product=product,day=day,strict=strict,demo=demo,
+    result=dict(version=VERSION,symbol=symbol,product=product,day=day,strict=strict,demo=demo,
                 status="部分可核" if present else "对象证据不足",facts=facts,risks=risks,sources=sources,
                 prices=prices,cycle=conditions,company=company,history=history,elasticity=data,auxiliary=manual,
                 user_elasticity=personal,scenario=economic,market=pressure,terminal=evidence,hbm=hbm,fund=holdings,stress=shock,updates=updates)

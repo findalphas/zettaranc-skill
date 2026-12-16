@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [首次启动](portable.md) · [截图](previews.md) · [交付对照](../ROADMAP.md) · [以前各版的复核](v2-audit.md)
 
-**补充核验**　[退市样本和交易日证据](recheck-215.md)另列五只美日证券、两只日本证券月报及台湾交易日证据。原发布包 1,450 项测试，新加 8 项复算检查，共 1,458 项。旧结果不随补充研究改写。
+**V2.15.1 补充核验**　[退市样本和交易日证据](recheck-215.md)另列五只美日证券、两只日本证券月报及台湾交易日证据。[v2.15.0](https://github.com/findalphas/zettaranc-skill/tree/v2.15.0) 原发布包 1,450 项测试，[v2.15.1](https://github.com/findalphas/zettaranc-skill/tree/v2.15.1) 新加 8 项复算检查，共 1,458 项。旧结果不随补充研究改写。
 
 ## 第一次拿到这个工程
 

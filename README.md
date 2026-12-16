@@ -8,7 +8,7 @@
 
 ## 三种使用方式
 
-- **在电脑上做研究**　在 GitHub 选「Code → Download ZIP」，解压整个文件夹。Windows 用户双击 `Open.cmd`，选择「模拟研究 → 一键研究」。不需要 Codex 或真实持仓。若电脑缺少 Python，可按提示下载便携版。已装 Python 3.9 以上版本可直接离线体验。[首次打开](docs/portable.md)
+- **在电脑上做研究**　[下载 V2.15.1](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.15.1.zip)，解压整个文件夹。Windows 用户双击 `Open.cmd`，选择「模拟研究 → 一键研究」。不需要 Codex 或真实持仓。若电脑缺少 Python，可按提示下载便携版。已装 Python 3.9 以上版本可直接离线体验。[首次打开](docs/portable.md)
 - **直接在 GitHub 阅读**　无需安装。读[投资决策体系](zettaranc-research/references/thesis.md)，了解 Z 哥怎样选行业、找龙头、定买卖时机。遇到陌生术语可查[名词大全](zettaranc-research/references/glossary.md)。
 - **用中文向 Codex 提问**　按[安装指南](docs/getting-started.md)启用[技能](zettaranc-research/SKILL.md)后，在新对话输入 `$zettaranc-research` 和问题。[提问示例](docs/daily-use.md)
 
