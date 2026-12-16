@@ -4,7 +4,7 @@
 
 ## 第一次使用
 
-双击 **Start.cmd**，在使用中心打开图谱，搜索 B2。点开概念卡的规则，核对条件、失效和参照段。再打开 W362、W365 看两种量能要求的区别。两篇资料均为整理来源，不能据此认定整套程序参数来自讲者。
+双击 **Start.cmd**，点侧栏的离线阅读页，在使用中心打开图谱，搜索 B2。点开概念卡的规则，核对条件、失效和参照段。再打开 W362、W365 看两种量能要求的区别。两篇资料均为整理来源，不能据此认定整套程序参数来自讲者。
 
 装好技能后，在 Codex 中任选一段发送。未初始化或未采纳过资料时，本地增量可能为空。
 
@@ -57,7 +57,7 @@ python -B -X utf8 zettaranc-research/scripts/atlas.py export --include-local --a
 双击 Start.cmd 后，可用以下演示复核整个流程。处理自己的日报时将路径换成含 `report.json` 的那一级目录，保留同一归档内各日期的相对位置。
 
 ~~~powershell
-$demo = 'local/starter/demo-2.2.1'
+$demo = 'local/starter/demo-2.3.0'
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-09" --trace W362
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-11" --replay
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/week-2026-06-12"

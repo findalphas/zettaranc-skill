@@ -1,0 +1,21 @@
+.pools #pool-text {
+  min-height: 8rem;
+  width: 100%;
+  resize: vertical;
+  font-family: Consolas, "Microsoft YaHei", monospace;
+  line-height: 1.75;
+  font-size: 14px;
+  tab-size: 2;
+}
+.pools code {overflow-wrap:anywhere; white-space:normal}
+.pools input[type=file] {max-width: min(100%, 20rem); min-width: 0;}
+.pools td input[type=file] {width: 16rem;}
+.pools td .row {flex-wrap:nowrap; gap:.4rem}
+.pools .row select {max-width:100%}
+.pools td:first-child {font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width: 640px) {
+  .pools #pool-text {font-size:16px}
+  .pools .row {align-items:stretch}
+  .pools .row button {min-height:44px}
+  .pools td input[type=file] {width:13rem}
+}

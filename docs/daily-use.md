@@ -2,7 +2,7 @@
 
 [安装与首次使用](getting-started.md) · [公开报告样例](../examples/reports/README.md) · [按报告类型生成](report-recipes.md)
 
-在 Windows 上，首次使用可双击项目根目录的 `Start.cmd`，按[入门指南](getting-started.md)完成安装与初始化。示例和本地工作配置在 `local/starter/` 下。若只想看效果，先读[公开样例](../examples/reports/README.md)，无需安装。
+在 Windows 上，首次使用可双击项目根目录的 `Start.cmd`，按[入门指南](getting-started.md)完成安装与初始化。[浏览器工作台](workbench.md)的个人资料保存在 `local/workbench/` 下，命令行模板和初始演示在 `local/starter/` 下。若只想看效果，先读[公开样例](../examples/reports/README.md)，无需安装。
 
 用 Codex 打开公开项目的根目录。能看到 `README.md`、`VERSION` 和 `zettaranc-research` 文件夹，就找对地方了。下文每段引用都可以单独复制到对话框。初次尝试不用提供持仓，也不用打开终端。
 

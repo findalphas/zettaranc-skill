@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Z 哥研究台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/desk/app.css">
+  <link rel="stylesheet" href="/desk/pools.css"><link rel="stylesheet" href="/desk/library.css"><link rel="stylesheet" href="/desk/research.css">
+  <script defer src="/desk/app.js"></script><script defer src="/desk/chart.js"></script>
+  <script defer src="/desk/home.js"></script><script defer src="/desk/reports.js"></script>
+  <script defer src="/desk/pools.js"></script><script defer src="/desk/library.js"></script>
+  <script defer src="/desk/research.js"></script><script defer src="/desk/options.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">跳至正文</a>
+<button id="shade" aria-label="收起菜单" hidden></button>
+<aside id="sidebar" aria-label="侧栏">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42" width="39" height="39"><rect width="42" height="42" rx="12" fill="#8de4c6"/><path d="M10 12h21L11 30h21" stroke="#133e37" fill="none" stroke-width="4.6" stroke-linejoin="round"/><path d="M9 20h6m12 2h6" stroke="#133e37" stroke-width="2.7"/></svg>
+    <div><b>Z 哥研究台</b><small>ZETTARANC</small></div></div>
+  <nav id="nav" aria-label="工作台导航"></nav>
+  <footer id="footer"></footer>
+</aside>
+<div class="workspace">
+<header class="bar"><div class="row"><button id="menu" aria-expanded="false" aria-label="导航菜单" aria-controls="sidebar"></button><h1 id="title">今日首页</h1></div>
+<div class="tools" id="tools"></div></header>
+<div id="progress" role="status" hidden>正在读取本机资料…</div>
+<main tabindex="-1" id="main"><div class="sub">正在加载研究台…</div></main>
+</div>
+<div id="message" role="status" aria-live="polite"></div>
+<dialog id="confirm" aria-labelledby="confirm-title"></dialog>
+</body></html>

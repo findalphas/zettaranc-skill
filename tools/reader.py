@@ -201,7 +201,8 @@ def build(root, local, version):
     content += cards([("更新知识","从检查来源到审核与撤回","docs/knowledge-updates.md"),
                       ("规则分歧示例","对比 B2 的两种成交量要求","docs/knowledge-example.md")])
     content += "<h2>查回当时的依据</h2>"
-    content += cards([("复核与重放","查采纳时间、规则与日报快照","docs/reliability.md"),
+    content += cards([("研究工作台","导入自选、查反证和复核日报","docs/workbench.md"),
+                      ("复核与重放","查采纳时间、规则与日报快照","docs/reliability.md"),
                       ("交易日历","查看已核定的年份与半日市","docs/trading-calendar.md"),
                       ("备份与恢复","离线保留私人资料并验证副本","docs/local-backup.md")])
     content += "<h2>从报告读懂方法</h2>"

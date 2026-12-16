@@ -1,0 +1,11 @@
+.research, .research .stack, .research .grid2 > *, .research .grid3 > * { min-width: 0; }
+.research textarea { width: 100%; resize: vertical; min-height: 74px; font: 13px/1.65 Consolas, "Microsoft YaHei", monospace; }
+.research .rs-detail { border-block-start: 1px solid #d9e4e3; }
+.research .rs-detail > summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
+.research .rs-detail[open] > summary { color: #0b6961; }
+.research .rs-alert { padding-inline-start: 12px; border-inline-start: 3px solid #b5d6cf; }
+.research .rs-alert .sub { margin-block-start: 4px; }
+.research .sub, .research .metric { overflow-wrap: anywhere; }
+.research input[type=file] { max-width: 100%; }
+.research .metric { font-size: clamp(17px,1.5vw,24px); }
+.research .stack { scroll-margin-block-start: 90px; }

@@ -97,7 +97,7 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 21)
+        self.assertEqual(index.count('href="pages/'), 22)
         self.assertIn('href="atlas.html"',index)
         self.assertIn("CheckKnowledge.cmd",index)
         pages = {f: f.read_text("utf8") for f in self.tmp.rglob("*.html")}

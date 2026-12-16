@@ -1,0 +1,344 @@
+"""本地工作台端到端路由、图表和任务。仅使用随机端口的回环服务及临时项目。"""
+from contextlib import redirect_stdout
+from datetime import datetime
+from http.client import HTTPConnection
+from io import StringIO
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+BASE = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(BASE),str(BASE/"zettaranc-research"/"scripts")]
+from casebook import sha
+from portfolio import read, serialize
+from tools.desk import archive, pools, preferences, server
+import workflow
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        stop = patch("urllib.request.urlopen", side_effect=AssertionError("验收禁止联网"))
+        stop.start()
+        self.addCleanup(stop.stop)
+
+
+class LoopbackTests(Fixture):
+    def setUp(self):
+        super().setUp()
+        for name in ("tools/desk/index.html","tools/desk/app.js","docs/guide.md",
+                     "docs/extra.md","local/starter/pages/p10.html","local/starter/atlas.html",
+                     "local/starter/index.html","local/workbench/preferences.json","private/sample.json"):
+            file=self.root/name
+            file.parent.mkdir(parents=True,exist_ok=True)
+            file.write_bytes(name.encode())
+        (self.root/"SHA256SUMS").write_text(sha(b"docs/guide.md")+"  docs/guide.md\n","utf8")
+        self.app=server.LocalServer(self.root)
+        self.addCleanup(self.app.server_close)
+        loop=threading.Thread(target=self.app.serve_forever,kwargs={"poll_interval":.02},daemon=True)
+        loop.start()
+        self.addCleanup(loop.join,3)
+        self.addCleanup(self.app.shutdown)
+
+    def request(self,path,*,body=None,headers=None):
+        connection=HTTPConnection("127.0.0.1",self.app.server_port,timeout=8)
+        try:
+            if body is None:
+                connection.request("GET",path,headers=headers or {})
+            else:
+                params={"Origin":self.app.url,"X-Desk-Key":self.app.secret,"Content-Type":"application/json"}
+                params.update(headers or {})
+                raw=body if isinstance(body,bytes) else json.dumps(body).encode()
+                connection.request("POST",path,body=raw,headers=params)
+            response=connection.getresponse()
+            return response.status,response.headers,response.read()
+        finally:
+            connection.close()
+
+    def test_loopback_and_static_resources(self):
+        self.assertEqual(self.app.server_address,("127.0.0.1",self.app.server_port))
+        self.assertGreater(self.app.server_port,0)
+        self.assertEqual(self.app.entry,self.app.url+"/#start="+self.app.secret)
+        for url,target in [("/","tools/desk/index.html"),("/desk/app.js","tools/desk/app.js"),
+                           ("/docs/guide.md","docs/guide.md"),("/reader/index.html","local/starter/index.html"),
+                           ("/reader/pages/p10.html","local/starter/pages/p10.html"),
+                           ("/reader/atlas.html","local/starter/atlas.html")]:
+            status,headers,body=self.request(url)
+            self.assertEqual(status,200,url)
+            self.assertEqual(body,target.encode())
+            self.assertEqual(headers.get("Cache-Control"),"no-store")
+            self.assertEqual(headers.get("Referrer-Policy"),"no-referrer")
+            self.assertIn("frame-ancestors 'none'",headers.get("Content-Security-Policy"))
+            if url=="/":
+                self.assertNotIn("unsafe-inline",headers.get("Content-Security-Policy"))
+
+    def test_personal_data_not_routed(self):
+        for path in ("/local/workbench/preferences.json","/private/sample.json","/docs/extra.md",
+                     "/reader/preferences.json","/desk/server.py","/api/desk.state"):
+            self.assertEqual(self.request(path)[0],404,path)
+        self.assertEqual(self.request("/",headers={"Host":"example.invalid"})[0],403)
+
+    def test_session_boundary_and_mode(self):
+        body=dict(demo=True)
+        route="/api/desk.state"
+        for rejected in ({"X-Desk-Key":""},{"Origin":"https://example.invalid"},{"Host":"localhost"}):
+            self.assertEqual(self.request(route,body=body,headers=rejected)[0],403)
+        for malformed in ({},{"demo":1},{"demo":None},{"demo":"False"}):
+            self.assertEqual(self.request(route,body=malformed)[0],400)
+        status,headers,raw=self.request(route,body=body)
+        self.assertEqual(status,200)
+        self.assertEqual(headers.get_content_type(),"application/json")
+        self.assertEqual(json.loads(raw)["archives"],[])
+
+    def test_invalid_requests_do_not_save(self):
+        path="/api/settings.save"
+        before=(self.root/"local/workbench/preferences.json").read_bytes()
+        for raw in (b'{"demo":false,"demo":true}',b'{"demo":false,"test":NaN}',b'{',b'\xff'):
+            self.assertEqual(self.request(path,body=raw)[0],400)
+        self.assertEqual(self.request(path,body=b"",headers={"Content-Length":"0"})[0],413)
+        self.assertEqual(self.request(path,body={},headers={"Content-Type":"text/plain"})[0],400)
+        self.assertEqual((self.root/"local/workbench/preferences.json").read_bytes(),before)
+
+    def test_pool_dispatch_and_mode_isolation(self):
+        inp=dict(demo=False,text="AAA.US",name="临时股票池",basis="raw")
+        self.assertEqual(self.request("/api/pool.save",body=inp)[0],200)
+        for demo,count in [(False,1),(True,0)]:
+            result=self.request("/api/pool.list",body=dict(demo=demo))
+            self.assertEqual(result[0],200)
+            self.assertEqual(len(json.loads(result[2])["pools"]),count)
+        self.assertEqual(self.request("/api/unknown.action",body={"demo":True})[0],400)
+
+    def test_shutdown_requires_confirmation(self):
+        path="/api/system.stop"
+        self.assertEqual(self.request(path,body={"demo":False})[0],400)
+        self.assertFalse(self.app.stopped.is_set())
+        response=self.request(path,body={"demo":False,"confirmed":True})
+        self.assertEqual(response[0],200)
+        self.assertTrue(json.loads(response[2])["closed"])
+        self.assertTrue(self.app.stopped.wait(2))
+
+
+class ArchiveTests(Fixture):
+    @classmethod
+    def setUpClass(cls):
+        tmp=tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.source=Path(tmp.name)/"five-days"
+        with patch("urllib.request.urlopen",side_effect=AssertionError("禁止联网")):
+            workflow.demo(cls.source)
+
+    def setUp(self):
+        super().setUp()
+        self.demo=archive.starter(self.root)
+        shutil.copytree(self.source,self.demo)
+
+    def query(self,action,**params):
+        args=dict(demo=True,archive="demo",name="2026-06-12")
+        return archive.handle("desk."+action,dict(args,**params),self.root)
+
+    def rewrite(self,day,obj):
+        data=serialize(obj)
+        (self.demo/day/"report.json").write_bytes(data)
+        (self.demo/day/"digest").write_text(sha(data),"ascii")
+
+    def test_report_navigation_and_cutoff(self):
+        current=self.query("state",day="2026-06-10")
+        self.assertEqual(current["report"]["as_of"],"2026-06-10")
+        self.assertEqual([h["day"] for h in current["history"]],["2026-06-10","2026-06-09","2026-06-08"])
+        self.assertEqual(self.query("state",demo=False)["archives"],[])
+        with self.assertRaises(ValueError):
+            self.query("report",demo=False)
+        for name in ("week-2026-06-12","month-2026-06-12"):
+            self.assertEqual(self.query("verify",name=name)["days"],5)
+            self.assertTrue(self.query("report",name=name)["text"])
+        with self.assertRaises(ValueError):
+            self.query("period",day="2026-06-12",frequency="month")
+
+    def test_shared_archive_separates_cli_demo(self):
+        shutil.copytree(self.source,self.root/"local/review/demo20")
+        current=self.query("state")
+        match=next(x for x in current["archives"] if x["name"]=="review/demo20")
+        self.assertEqual(self.query("verify",archive=match["id"],name="week-2026-06-12")["days"],5)
+        self.assertFalse(self.query("state",demo=False)["archives"])
+
+    def test_no_live_use_after_stock_pool_revision(self):
+        item=pools.handle("pool.save",dict(demo=False,name="本地",text="DRAM.US",basis="split"),self.root)["pool"]
+        pools.handle("pool.save",dict(demo=False,id=item["id"],revision=item["revision"],
+                                     name="更新",text="SMH.US",basis="split"),self.root)
+        with patch.object(pools,"generate",side_effect=AssertionError("未同意新代码")):
+            with self.assertRaisesRegex(ValueError,"变动"):
+                self.query("generate",demo=False,confirmed=True,pool=item["id"],mode="live",
+                           day="2026-06-12",revision=item["revision"])
+
+    def test_key_candles_and_invalidation(self):
+        view=self.query("chart",id="sim1")
+        self.assertFalse(view["warning"])
+        points=view["points"]
+        keys=[p for p in points if p.get("key")]
+        self.assertTrue(keys)
+        self.assertTrue(all(p["key"]["date"]==p["date"] for p in keys))
+        self.assertEqual([p["signal"]["step"] for p in points[-5:-2]],[1,2,3])
+        self.assertIn("失效",points[-2]["events"][0]["event"])
+        self.assertEqual(view["detail"]["date"],points[-1]["date"])
+        self.assertTrue(view["detail"]["hypotheses"])
+        self.assertTrue(self.query("verify",replay=True)["replayed"])
+
+    def test_recovery_branches_and_time_boundary(self):
+        for key,signal in (("sim4","SB1"),("sim5","超级B1")):
+            result=self.query("chart",id=key,name="2026-06-10")
+            self.assertTrue(result["points"][-1]["signal"]["type"].startswith(signal))
+            self.assertEqual(max(p["date"] for p in result["points"]),"2026-06-10")
+        with self.assertRaises(ValueError):
+            self.query("chart",id="missing")
+
+    def test_221_archive_reopens_and_rule_drift_stops_replay(self):
+        day="2026-06-08"
+        obj=read(self.demo/day/"report.json")
+        obj["version"]="2.2.1"
+        self.rewrite(day,obj)
+        self.assertEqual(self.query("report",name=day)["report"]["version"],"2.2.1")
+        self.assertTrue(self.query("verify",name=day,replay=True)["replayed"])
+        older=self.demo.parent/"demo-2.2.1"
+        if older!=self.demo:
+            shutil.copytree(self.demo/day,older/day)
+            old_id=next(uid for uid,path,_ in archive.locations(self.root,True) if path==older)
+            self.assertEqual(self.query("state",archive=old_id)["report"]["version"],"2.2.1")
+            with self.assertRaises(ValueError):
+                self.query("report",archive=old_id,demo=False,name=day)
+        obj["evidence_lock"]["versions"]["signal"]["engine.py"]="0"*64
+        self.rewrite(day,obj)
+        prices=self.query("chart",name=day,id="sim1")
+        self.assertTrue(prices["points"])
+        self.assertTrue(prices["warning"])
+        self.assertIsNone(prices["detail"])
+        with self.assertRaises(ValueError):
+            self.query("verify",name=day,replay=True)
+
+    def test_damaged_snapshot_retains_previous_dates(self):
+        (self.demo/"2026-06-12"/"inputs.json.gz").write_bytes(b"bad")
+        state=self.query("state")
+        self.assertIsNone(state["report"])
+        self.assertTrue(state["warnings"])
+        self.assertEqual(len(state["history"]),4)
+        with self.assertRaises(ValueError):
+            self.query("chart",id="sim1")
+        with self.assertRaises(ValueError):
+            self.query("verify",name="week-2026-06-12")
+
+    def test_report_modes_and_period_creation(self):
+        with self.assertRaises(ValueError):
+            self.query("generate",day="2026-06-10",mode="csv",pool="sample")
+        with self.assertRaises(ValueError):
+            self.query("generate",demo=False,day="2026-06-10",mode="live",pool="sample")
+        result=self.query("period",day="2026-06-10",frequency="week")
+        self.assertEqual(self.query("verify",name=result["name"])["days"],3)
+        with self.assertRaises(ValueError):
+            self.query("report",name="2026-06-13")
+
+
+class FixedTime(datetime):
+    @classmethod
+    def now(cls,tz=None):
+        return cls(2026,6,12,16,50,tzinfo=archive.BEIJING).astimezone(tz)
+
+
+class TaskTests(Fixture):
+    def setUp(self):
+        super().setUp()
+        clock=patch.object(preferences,"datetime",FixedTime)
+        clock.start()
+        self.addCleanup(clock.stop)
+        self.prefs=preferences.Preferences(self.root)
+        self.pool=pools.handle("pool.save",dict(demo=False,name="测试",text="600000.SH",basis="raw"),
+                               self.root)["pool"]
+
+    def call(self,action,**params):
+        defaults=dict(pool=self.pool["id"],mode="csv",demo=False,time="16:45")
+        return self.prefs.handle("settings."+action,dict(defaults,**params))
+
+    def start(self):
+        plan=self.call("preview")
+        self.call("start",confirmed=True,revision=plan["revision"])
+
+    def test_calendar_and_market_timezone(self):
+        self.assertEqual(self.call("calendar",region="HK",day="2026-12-24")["ready"],"2026-12-24 12:40")
+        self.assertEqual(self.call("calendar",region="US",day="2026-11-27")["ready"],"2026-11-28 02:30")
+        self.assertIsNone(self.call("calendar",region="CN",day="2026-10-01")["ready"])
+        with self.assertRaises(ValueError):
+            self.call("calendar",region="INVALID",day="2026-06-12")
+
+    def test_saved_preferences_do_not_enable_tasks(self):
+        saved=self.call("save")
+        self.assertEqual(self.call("get")["config"],saved)
+        self.assertIsNone(self.call("get")["active"])
+        self.assertNotIn("config",self.call("get",demo=True))
+        for args in ({"time":"26:30"},{"demo":True},{"mode":"other"}):
+            with self.assertRaises(ValueError):
+                self.call("save",**args)
+        self.start()
+        reopened=preferences.Preferences(self.root).handle("settings.get",{"demo":False})
+        self.assertEqual(reopened["config"],saved)
+        self.assertIsNone(reopened["active"])
+        self.prefs.path.write_bytes(b"[]")
+        self.assertTrue(self.call("get")["warning"])
+
+    def test_preview_activation_and_pause(self):
+        preview=self.call("preview")
+        self.assertEqual(preview["slot"]["status"],"due")
+        self.assertIsNone(self.call("get")["active"])
+        with self.assertRaises(ValueError):
+            self.call("start",revision=preview["revision"])
+        with self.assertRaises(ValueError):
+            self.call("start",revision="wrong",confirmed=True)
+        with self.assertRaises(ValueError):
+            self.call("start",revision=preview["revision"],confirmed=True,time="16:50")
+        self.start()
+        self.assertTrue(self.prefs.active)
+        self.call("stop")
+        self.assertIsNone(self.prefs.active)
+        with self.assertRaises(ValueError):
+            self.call("start",revision=preview["revision"],confirmed=True)
+
+    def test_single_run_and_pool_revision(self):
+        self.start()
+        with patch.object(archive,"generate",return_value=dict(count=1,failures=[])) as generate:
+            for _ in range(2):
+                self.prefs.tick(FixedTime.now(archive.BEIJING))
+            self.assertEqual(generate.call_count,1)
+            self.assertEqual(generate.call_args.args[1]["day"],"2026-06-12")
+            pools.handle("pool.save",dict(demo=False,name="改版",text="600001.SH",basis="raw",
+                         id=self.pool["id"],revision=self.pool["revision"]),self.root)
+            self.prefs.tick(FixedTime.now(archive.BEIJING))
+            self.assertIsNone(self.prefs.active)
+            self.assertIn("暂停",self.prefs.last)
+            self.assertEqual(generate.call_count,1)
+
+    def test_failures_suspend_task(self):
+        self.start()
+        with patch.object(archive,"generate",side_effect=ValueError("无可用行情")) as generate:
+            self.prefs.tick(FixedTime.now(archive.BEIJING))
+            self.prefs.tick(FixedTime.now(archive.BEIJING))
+            self.assertEqual(generate.call_count,1)
+            self.assertIn("无可用行情",self.prefs.last)
+            self.assertIsNone(self.prefs.active)
+
+    def test_local_backup_requires_confirmation(self):
+        with self.assertRaises(ValueError):
+            self.call("backup")
+        self.assertFalse((self.root/"private").exists())
+        with redirect_stdout(StringIO()):
+            saved=self.call("backup",confirmed=True)
+            verified=self.call("verify",confirmed=True)
+        self.assertEqual(saved,verified)
+        self.assertTrue(saved["path"].startswith("private/backups/"))
+
+
+if __name__=="__main__":
+    unittest.main()

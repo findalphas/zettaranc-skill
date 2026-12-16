@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [直接复制中文指令](daily-use.md) · [报告目录](../examples/reports/README.md) · [知识图谱](knowledge-map.md)
 
-先选适合你的入口。
+先选适合你的入口。想用鼠标完成一次复盘，可直接看[工作台操作指南](workbench.md)。
 
 |你想做什么|第一步|
 |---|---|
@@ -29,12 +29,12 @@
 Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/windows/)。已安装时无须重装。首次安装 Python 后重新打开文件资源管理器。日常使用不需要安装第三方 Python 包。
 
 1. 双击 **Start.cmd**，等待控制台完成检查。
-2. 它会在当前用户的 `.agents/skills/` 下建立指向仓库 `zettaranc-research` 的目录链接。没有复制第二份代码。如果同名目录指向别处，启动会停止，不覆盖原目录。
+2. 它会在当前用户的 `.agents/skills/` 下建立指向仓库 `zettaranc-research` 的目录链接。没有复制第二份代码。如果同名目录指向别处，保留原目录并提示链接未安装。仍能打开工作台。
 3. 它会在项目的 `local/starter/` 初始化股票池模板、计划模板和五天模拟复盘。默认不联网，不启用计划，不连接券商。
-4. 浏览器自动打开 **使用中心**。如果浏览器没有出现，双击 `local/starter/index.html`。页面在本机离线工作，点击顶部图片可以查看高清知识图谱。之后可直接双击此页面阅读。
-5. 再次双击 Start.cmd 可刷新阅读页。已有配置和同版本演示会保留。新版本的演示使用新的目录。
+4. 浏览器自动打开 **研究工作台**。在侧栏点 **离线阅读页** 可查使用中心和高清图谱。启动窗口请保持打开。浏览器没有出现时，可将窗口中的完整本机入口复制到自己的浏览器。链接含会话凭据，请勿发送给他人。单独阅读也可以双击 `local/starter/index.html`。
+5. 用完后在侧栏点 **退出**，工作台关闭后再次双击 Start.cmd 可刷新阅读页。已有配置和同版本演示会保留。新版本的演示使用新的目录。
 
-仅需离线初始化而不想安装全局技能时，可以让 Codex 在根目录运行 `python -B -X utf8 start.py --no-install --open`。macOS 或 Linux 可用 `python3 -B -X utf8 start.py --open` 建立用户级符号链接，首次发布主要在 Windows 验证。
+仅需离线初始化而不想安装全局技能时，可以让 Codex 在根目录运行 `python -B -X utf8 start.py --no-install --workbench --open`。macOS 或 Linux 可用 `python3 -B -X utf8 start.py --workbench --open` 建立用户级符号链接，首次发布主要在 Windows 验证。
 
 ## 3　让 Codex 认出技能
 
@@ -58,14 +58,14 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 |`local/starter/workflow.json`|离线模拟配置，演示时与真实行情分开|
 |`local/starter/schedule.json`|时间表样例，只有手动执行或注册计划才运行|
 |`local/starter/knowledge.json`|知识来源、搜索词及检查间隔。初始化时不联网|
-|`local/starter/demo-2.2.1/`|五份日报、周报、截至演示日的月报以及配套 JSON|
+|`local/starter/demo-2.3.0/`|五份日报、周报、截至演示日的月报以及配套 JSON|
 |`local/starter/pages/`|程序生成的阅读页，每次初始化重新生成，请勿在里面保存私人资料|
 
 日常用法见[中文提问指南](daily-use.md)。想自己指定输入、生成历史案例和各类报告时，查看[分步操作及排错](report-recipes.md)。
 
 ## 5　升级、迁移与卸载
 
-- **原目录升级。** 可双击 [BackupLocal.cmd](local-backup.md) 备份 local 中需要保留的私人资料，包括 `local/knowledge/` 的发现和审核记录、`local/updates/` 的增量正文和更正记录。再用 GitHub Desktop 拉取更新，重新双击 Start.cmd 更新图谱和阅读页。目录链接继续指向原项目，修改过的个人配置会保留。V2.2.1 仍可校验和汇总 2.0.0 至 2.2.0 的已发布版日报。新增[报告复核与知识重放](reliability.md)。冻结研究应保留对应版本的程序。
+- **原目录升级。** 可双击 [BackupLocal.cmd](local-backup.md) 备份 local 中需要保留的私人资料，包括 `local/knowledge/` 的发现和审核记录、`local/updates/` 的增量正文和更正记录。再用 GitHub Desktop 拉取更新，重新双击 Start.cmd 更新图谱和阅读页。目录链接继续指向原项目，修改过的个人配置会保留。V2.3.0 仍可校验和汇总 2.0.0 至 2.2.1 的已发布版日报。详见[报告复核与知识重放](reliability.md)。冻结研究应保留对应版本的程序。
 - **换目录。** 先核实技能链接指向的原文件夹。只解除当前用户技能目录内的那一个链接，再到新目录双击 Start.cmd。原仓库和 local 由你单独保管。
 - **卸载。** 可以直接告诉 Codex 下面这句话。若原来是手工复制的普通文件夹，先备份，避免误删。不会自动停止此前由你另行创建的操作系统任务。
 

@@ -9,10 +9,10 @@ if not errorlevel 1 goto run_py
 echo 需要 Python 3.9 或以上版本。请阅读 docs\getting-started.md 后重试。
 goto fail
 :run_py
-py -3 -I -B -X utf8 start.py --open
+py -3 -I -B -X utf8 start.py --workbench --open
 goto check
 :run_python
-python -I -B -X utf8 start.py --open
+python -I -B -X utf8 start.py --workbench --open
 :check
 if errorlevel 1 goto fail
 popd

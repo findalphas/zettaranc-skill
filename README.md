@@ -1,14 +1,16 @@
 # zettaranc-skill
 
-**V2.2.1 · 公开研究版**　用中文查证概念、术语和纪要，复盘沪深、港美股和 ETF，查看股票池、买点、反证和持仓风险。日报保留当时的判断和防线，周报与月报追踪后续变化。默认离线，定时执行与联网分别启用。
+**V2.3.0 · 本地研究工作台**　双击 **Start.cmd**，在浏览器里管理股票池、查阅 K 线、复核买点和反证、核算持仓、生成日周月报。首次打开使用模拟数据。切换到个人研究后，可导入本机 CSV。行情联网、公开知识检查和定时执行均由使用者选择。
 
-这版可以按本地采纳时刻回看增量知识，查出规则和原段的区别，用封存行情复算当日信号。升级前先双击 **BackupLocal.cmd** 备份已有资料，升级后双击 **Start.cmd** 刷新使用中心。恢复请用 **RestoreLocal.cmd**。
+**先试一遍**　顶部选 2026-06-10，打开 SIM.US，查看 B3 防线。切到次日，检查失效与反证，再到报告中心打开周报。旧用户升级前可双击 **BackupLocal.cmd** 备份，恢复用 **RestoreLocal.cmd**。
+
+[工作台中文操作指南](docs/workbench.md) ｜ [第一次安装](docs/getting-started.md) ｜ [日常中文指令](docs/daily-use.md)
 
 [复核与重放](docs/reliability.md) ｜ [跨年交易日历](docs/trading-calendar.md) ｜ [备份与恢复](docs/local-backup.md) ｜ [版本记录与后续规划](ROADMAP.md)
 
 ## 从一个称呼或观点追到出处
 
-双击 **Start.cmd**，在使用中心点击 **打开交互知识图谱**。搜索 B2、队长、688981 或段号，沿关系查看依据和反例。从名词表、纪要或来源目录也能点回相应节点。支持按资料日查看历史范围，基础库离线可读。
+双击 **Start.cmd**，进入 **知识中心** 或从侧栏的 **离线阅读页** 打开交互知识图谱。搜索 B2、队长、688981 或段号，沿关系查看依据和反例。从名词表、纪要或来源目录也能点回相应节点。支持按资料日查看历史范围，基础库离线可读。
 
 [图谱操作指南](docs/atlas.md) ｜ [106 个概念的释义与辨析](zettaranc-research/data/concept-cards.json) ｜ [290 组术语](zettaranc-research/references/glossary.md) ｜ [647 条资料来源](zettaranc-research/references/archive.md)
 
@@ -34,7 +36,7 @@
 
 ## 不写代码也能开始
 
-1. Windows 用户下载完整项目并解压，双击根目录的 **Start.cmd**。它会安装用户级技能链接、准备本地配置并打开中文阅读页。需要 Python 3.9 或更高版本。
+1. Windows 用户下载完整项目并解压，双击根目录的 **Start.cmd**。它会尝试安装用户级技能链接、准备本地配置并在浏览器打开中文工作台。需要 Python 3.9 或更高版本。使用期间请保留启动窗口，结束时点侧栏的 **退出**。
 2. 在 Codex 新对话中输入下方请求。首次运行使用模拟行情，不需要账户或真实持仓。
 3. 可以先在 GitHub 直接阅读 [23 份脱敏报告](examples/reports/README.md)，从[模拟周报](examples/reports/demo/week.md)或[13 只证券的历史回放](examples/reports/replay.md)开始。
 

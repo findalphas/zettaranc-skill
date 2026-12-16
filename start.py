@@ -81,6 +81,7 @@ def main():
     p.add_argument("--version", action="version", version="zettaranc-research " + VERSION)
     p.add_argument("--check", action="store_true", help="仅检查安装、配置及演示")
     p.add_argument("--open", action="store_true", help="用默认浏览器打开本地中文导航")
+    p.add_argument("--workbench", action="store_true", help="在本机启动交互研究工作台")
     p.add_argument("--no-install", action="store_true", help="仅作本地初始化，不创建用户级链接")
     a = p.parse_args()
     try:
@@ -90,8 +91,13 @@ def main():
             raise ValueError("请使用项目本地的 local/starter 目录")
         print(f"Z 哥研究助手  V{VERSION}", flush=True)
         if not a.no_install:
-            install(HOME, check=a.check)
-            print("技能链接正常。新对话中可使用 $zettaranc-research。", flush=True)
+            try:
+                install(HOME, check=a.check)
+                print("技能链接正常。新对话中可使用 $zettaranc-research。", flush=True)
+            except OSError as exc:
+                if a.check or not a.workbench:
+                    raise
+                print("技能链接未安装，仍可使用本机工作台。",exc,flush=True)
         index = LOCAL/"index.html"
         if a.check:
             if not all((LOCAL/f).is_file() for f in ("us.json","cn.json","hk.json","index.html","atlas.html","workflow.json","schedule.json","knowledge.json")):
@@ -106,7 +112,10 @@ def main():
             build(ROOT, LOCAL, VERSION)
         print("离线演示和阅读页已就绪。未启动联网、后台任务或交易。")
         print(index)
-        if a.open:
+        if a.workbench and not a.check:
+            from tools.desk.server import serve
+            serve(ROOT, auto_open=a.open)
+        elif a.open:
             webbrowser.open(index.as_uri())
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print("初始化检查失败，" + str(exc), file=sys.stderr)
