@@ -1,28 +1,16 @@
 # Z 哥研究台 · zettaranc-skill
 
-**把直播纪要里的投资方法，放回当时的行情里检验。**
+**Z 哥研究台** 是一款基于 Z 哥（zettaranc）投资方法的开源股票研究与复盘工具。
 
-这是一个面向个人投资者的中文研究工具。你可以在 GitHub 查阅 Z 哥的直播纪要，在本机工作台对照 K 线、记录判断，也可以用 Codex 技能追问每条结论的出处和反例。
+你可以用它分析 A 股、港股、美股和 ETF，跟踪自选股和持仓风险，生成复盘日报、周报和月报。你还可以查阅直播纪要，追溯一条判断的依据，看看相似的信号过去何时奏效、何时失效。
 
-[看一份模拟周报](examples/reports/demo/week.md) · [查直播纪要](zettaranc-research/references/calendar.md) · [安装与上手](docs/getting-started.md) · [浏览工作台截图](docs/previews.md)
+[预览工作台](docs/previews.md) · [看一份模拟周报](examples/reports/demo/week.md) · [查阅直播纪要](zettaranc-research/references/calendar.md) · [安装指南](docs/getting-started.md)
 
-## 昨天的买点，今天还成立吗？
+## 三种使用方式
 
-[6 月 10 日](examples/reports/demo/2026-06-10.md)，模拟股票 SIM.US 收在 11.26，研究台记录了一次趋势延续信号（B3），并将 11.10 记为失效线。[第二天](examples/reports/demo/2026-06-11.md)，收盘价跌到 11.00。图上保留了昨天的判断，也标出了今天的失效。
-
-![模拟个股研究。图右侧依次标出 B1、B2、B3 和 6 月 11 日的失效标记 ×](docs/assets/workbench/replay.png)
-
-图里为什么还写着「洗盘候选」？这次信号已有明确的失效线，而整段回调的原因仍有多种解释。你可以打开[量价规则与反证](zettaranc-research/references/rules.md)，核对两种判断各自依赖什么条件。
-
-## 从哪里开始
-
-|你想做什么|第一步|
-|---|---|
-|直接阅读，无需安装|从[投资逻辑导读](zettaranc-research/references/core.md)开始。遇到陌生称呼查[名词大全](zettaranc-research/references/glossary.md)，想看实际输出可翻阅[示例报告](examples/reports/README.md)。|
-|用鼠标复盘|Windows 安装 Python 3.9 或更高版本，下载并解压完整项目，双击根目录的 `Start.cmd`。在「模拟研究 → 个股研究」选择 SIM.US，切换 2026 年 6 月 10 日和 11 日。详见[工作台指南](docs/workbench.md)。|
-|用中文向 Codex 提问|启动脚本会尝试为当前用户创建[技能](zettaranc-research/SKILL.md)链接。安装后打开 Codex 新对话，试试下面的问题。[更多提问示例](docs/daily-use.md)|
-
-> 请用 $zettaranc-research 离线复盘 SIM.US。先只看 2026 年 6 月 10 日的材料，说明什么情况会推翻判断。再打开次日报告，核对实际发生了什么。
+- **直接在 GitHub 阅读**　无需安装。从[投资逻辑导读](zettaranc-research/references/core.md)了解选股和择时方法，遇到陌生术语可查[名词大全](zettaranc-research/references/glossary.md)。
+- **在电脑上复盘**　在 Windows 上安装 Python 3.9 或更高版本，解压项目后双击 `Start.cmd`。打开[本机工作台](docs/workbench.md)，用模拟数据看 K 线、生成[复盘报告](examples/reports/README.md)。
+- **用中文向 Codex 提问**　按[安装指南](docs/getting-started.md)启用 [Codex 技能](zettaranc-research/SKILL.md)，在新对话中输入 `$zettaranc-research` 和你的问题，或复制[提问示例](docs/daily-use.md)。
 
 ## 可以研究哪些问题
 
@@ -33,6 +21,23 @@
 |公司利润增长，为什么仍有人看空？|对照[财务估值](docs/valuation.md)、[产业供需](docs/supply.md)和[事件预期](docs/events.md)，在[七种方法比较](docs/compare.md)里逐项核对分歧。|
 |相似买点后来怎样了？|比较[历史案例与反例](zettaranc-research/references/casebook.md)，再看[历史检验](examples/reports/study.md)及[持续监测](docs/monitor.md)的样本是否足够。|
 |这次亏损源于判断、执行还是市场变化？|用[决策日志](docs/journal.md)还原当时的依据，对照[底仓与动态仓](zettaranc-research/references/portfolio.md)，检查[组合风险与收益来源](docs/allocation.md)。|
+
+## 复盘示例 · 跟踪一条买点信号
+
+在工作台打开「模拟研究 → 个股研究」，选择模拟股票 SIM.US。先看 2026 年 6 月 10 日的判断，再切换到第二天，检查原来的条件是否仍然成立。
+
+|日期|收盘价|研究台记录|
+|---|---|---|
+|[6 月 10 日](examples/reports/demo/2026-06-10.md)|11.26|出现趋势延续信号（B3）。如果收盘价跌破 11.10，这条信号就失效。|
+|[6 月 11 日](examples/reports/demo/2026-06-11.md)|11.00|收盘价跌破 11.10。图中保留了前一天的信号，并用 × 标出失效日期。|
+
+![模拟个股研究。图右侧依次标出 B1、B2、B3 和 6 月 11 日的失效标记 ×](docs/assets/workbench/replay.png)
+
+图中的「洗盘候选」是对这段回调原因的一种推测。收盘价足以判定这条信号失效，却无法单独说明股价为什么下跌。详见[量价规则与反证](zettaranc-research/references/rules.md)。
+
+也可以把下面这段话发给 Codex。
+
+> 请用 $zettaranc-research 离线复盘 SIM.US。先只看 2026 年 6 月 10 日的材料，说明什么情况会推翻判断。再打开次日报告，核对实际发生了什么。
 
 ## 怎样看待这些结论
 
