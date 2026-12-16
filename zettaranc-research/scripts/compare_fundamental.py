@@ -105,6 +105,8 @@ def _cycle(annual, history):
 
 
 def _supply(rows, product, day):
+    if product == "未指定":
+        return _card("supply", [], "未选择可比产品，供需视角保留缺项。")
     refs = [r for r in rows if r["kind"] == "supply" and r["product"] == product][-2:]
     if not refs:
         return _card("supply", refs, f"没有该厂商 {product} 月报，不能用其他产品替代。")

@@ -30,7 +30,7 @@
       maxLength:100,autocomplete:"off",required,placeholder:"同市场 ETF"});
     const number=(id,value,min,max,step=1)=>input(value,{type:"number",id:"compare-"+id,min,max,step,required:true});
     const benchmark=etf("benchmark","900099.SH",true),sector=etf("sector","900098.SH",false);
-    const product=select(["DRAM","NAND","HBM"],"DRAM",{id:"compare-product"});
+    const product=select(["DRAM","NAND","HBM","未指定"],"DRAM",{id:"compare-product"});
     const cost=number("cost",25,0,1000),budget=number("budget",100,1,10000),stress=number("stress",8,0,100,"any");
     stress.oninput=()=>stress.setCustomValidity(stress.value!==""&&stress.valueAsNumber<=0?"压力跌幅须大于零。":"");
     q.maxLength=100;
@@ -89,7 +89,7 @@
     const p=r.performance;
     return stack(panel("同一比较口径",[
       div("cp-stats",
-        fact("20 日净超额",percent(p.excess),"相对 "+r.benchmark.symbol+" · 已扣成本"),
+        fact("回看 20 日净超额",percent(p.excess),"收盘至收盘 · 标的扣费 / "+r.benchmark.symbol+" 毛收益"),
         fact("20 日最大回撤",percent(p.drawdown),"已核实 "+p.n+" 段"),
         fact("往返成本",r.cost_bps+" 基点","净值风险预算 "+r.budget_bps+" 基点"),
         fact("模拟暴露上限",percent(r.risk.ceiling),"压力跌幅 "+r.stress_pct+"% · 仅作测算")),

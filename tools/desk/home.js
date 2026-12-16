@@ -24,7 +24,7 @@
     const r=ctx.report,list=r?.rows||[],series=ctx.history.slice().reverse();
     const intro=div("row between",row(tag(ctx.demo?"模拟数据":"本地归档",ctx.demo?"warn":"good"),
       plain(ctx.demo?"五日模拟复盘 · 非真实行情":ctx.day?"复盘日 "+ctx.day:"尚未生成报告","muted")),
-      row(btn([icon("plus",16),"管理股票池"],()=>go("pools")),btn([icon("reports",16),ctx.demo?"查看日报":"生成日报"],()=>go("reports",ctx.demo?{open:ctx.day}:{}),"primary")));
+      row(btn([icon("lab",16),"一键研究"],()=>go("lab")),btn([icon("plus",16),"管理股票池"],()=>go("pools")),btn([icon("reports",16),ctx.demo?"查看日报":"生成日报"],()=>go("reports",ctx.demo?{open:ctx.day}:{}),"primary")));
     if(!list.length)return stack(intro,failures(r),missing(ctx));
     const last=series.at(-1),previous=series.at(-2);
     function card(title,key,glyph,number,hint,ink){

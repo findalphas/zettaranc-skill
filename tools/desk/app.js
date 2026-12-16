@@ -3,6 +3,7 @@
   const $=id=>document.getElementById(id), main=$("main"), routes=new Map();
   const pages=[
     ["home","今日首页","M3 11 12 3l9 8v10h-6v-7H9v7H3z"],
+    ["lab","一键研究","M3 5h18v14H3zM7 15l4-5 3 2 4-4M7 19v2m10-2v2"],
     ["markets","市场研究","M3 19h18M4 14l5-6 4 4 7-8m-6 0h6v6"],
     ["macro","宏观与市场状态","M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3Q4 12 12 21Q20 12 12 3Z"],
     ["pools","股票池","m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"],
@@ -141,7 +142,7 @@
     const date=current?div("date-select",icon("date",16),select(current.dates,ctx.day,{"aria-label":"复盘日期",onchange:e=>choose(ctx.archive,e.target.value,page,page==="stock"?params:{})})):null;
     const refresh=btn(icon("refresh"),()=>render(true),"icon-btn");
     refresh.title="重新读取本地数据";refresh.setAttribute("aria-label",refresh.title);
-    $("tools").replaceChildren(...[segments,...(["compare","journal","monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
+    $("tools").replaceChildren(...[segments,...(["lab","compare","journal","monitor","allocation","macro","structure","events","supply","valuation","quality","automation","settings"].includes(page)?[]:[archive,date]),refresh].filter(Boolean));
   }
   async function render(retain=false){
     const seq=++generation, [raw,query]=location.hash.slice(1).split("?");
@@ -182,7 +183,7 @@
     $("skip").onclick=e=>{e.preventDefault();main.focus()};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open")){drawer(false);$("menu").focus()}});
     $("footer").append(h("a",{href:"/reader/index.html",target:"_blank",rel:"noopener"},icon("knowledge",17),"离线阅读页",div("spacer"),icon("link",14)),
-      div("row",plain("本机运行","status"),plain("v2.12.2","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
+      div("row",plain("本机运行","status"),plain("v2.13.0","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
         if(await confirm("退出工作台","关闭本地服务并停止本次会话的任务。已保存的文件会保留。","退出")){
           await api("system.stop",{confirmed:true});
           sessionStorage.clear();document.body.replaceChildren(empty("工作台已关闭","下次双击 Start.cmd 可重新打开。"));

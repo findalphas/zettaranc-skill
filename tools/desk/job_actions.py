@@ -10,6 +10,7 @@ from automation_engine import Blocked, Retryable
 from casebook import sha
 import discovery
 import knowledge
+import paper_automation
 from lookup import load
 from portfolio import unique
 from quotes import MarketUnavailable, ScopeError, digest
@@ -185,7 +186,11 @@ def _close(root, job, info, day):
                   and (row["sector_symbol"] or "")==rows[row["symbol"]]["sector"] for row in report["rows"]),
           "已有日报的股票池、基准或价格口径不同，请在报告中心核对")
     prefix = "同日已有日报，已核验，未重复执行" if existed else "日报已核验"
-    return f"{prefix}，有效 {len(report['rows'])} 项，缺项 {len(report['failures'])} 项"
+    try:
+        recorded = paper_automation.capture(root, out, report)
+    except INVALID:
+        raise Blocked("日报已保留，模拟登记受阻，请检查授权、证据、日线口径及同日判断冲突") from None
+    return f"{prefix}，有效 {len(report['rows'])} 项，缺项 {len(report['failures'])} 项"+recorded
 
 
 def _incoming(root, now):

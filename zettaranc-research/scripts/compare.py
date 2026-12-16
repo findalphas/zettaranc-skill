@@ -22,7 +22,7 @@ DEMO = Path(__file__).resolve().parents[1] / "data/compare-demo.json"
 DAY, AT = "2026-06-12", "2026-06-12T23:00:00+08:00"
 PARAMETERS = {"cost_bps", "budget_bps", "stress_pct", "product"}
 INPUTS = FIELDS | PARAMETERS | {"sector"}
-PRODUCTS = ("DRAM", "HBM", "NAND")
+PRODUCTS = ("DRAM", "HBM", "NAND", "未指定")
 
 
 def _settings(args):
@@ -33,7 +33,7 @@ def _settings(args):
     qe._number(stress, "压力跌幅", positive=True)
     check(stress <= 100 and stress / 100 > 0, "压力跌幅须在 0 到 100 之间，不能为零")
     product = args.get("product", "DRAM")
-    check(product in PRODUCTS, "产品须为 DRAM、HBM 或 NAND")
+    check(product in PRODUCTS, "产品须为 DRAM、HBM、NAND 或未指定")
     return dict(cost_bps=cost, budget_bps=budget, stress_pct=float(stress), product=product)
 
 

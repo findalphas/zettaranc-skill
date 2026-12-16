@@ -16,10 +16,12 @@
 
 |问题|可用工具|
 |---|---|
-|同一个术语，在不同直播里含义一样吗？|从[交互知识图谱](docs/atlas.md)追到纪要原段，查[观点演变](zettaranc-research/references/evolution.md)和[资料来源](zettaranc-research/references/sources.md)。|
+|只有一份股票日线，能先看什么？|打开[一键研究](docs/one-click.md)，分别核对长期配置、量价形态、市场环境与持仓预算。缺少的资料会单独列出。|
+|同一个术语，在不同直播里含义一样吗？|从[交互知识图谱](docs/atlas.md)追到纪要原段，查[投资体系与战法](zettaranc-research/references/thesis.md)、[观点演变](zettaranc-research/references/evolution.md)和[资料来源](zettaranc-research/references/sources.md)。|
 |涨势来自整个市场、行业还是个股？|结合[宏观环境](docs/macro.md)、[市场结构](docs/structure.md)和[股票池复盘](docs/report-recipes.md)，检查支持与反对的证据。|
 |公司利润增长，为什么仍有人看空？|对照[财务估值](docs/valuation.md)、[产业供需](docs/supply.md)和[事件预期](docs/events.md)，在[七种方法比较](docs/compare.md)里逐项核对分歧。|
 |相似买点后来怎样了？|比较[历史案例与反例](zettaranc-research/references/casebook.md)，再看[历史检验](examples/reports/study.md)及[持续监测](docs/monitor.md)的样本是否足够。|
+|收益变化来自买点、退出还是持有现金？|看[九组对照实验](docs/cohorts.md)、[美国历史成分回放](docs/us-cohort.md)与[沪深、香港、韩国复核](docs/market-checks.md)，再用[模拟账本](docs/paper.md)跟踪事前判断。|
 |这次亏损源于判断、执行还是市场变化？|用[决策日志](docs/journal.md)还原当时的依据，对照[底仓与动态仓](zettaranc-research/references/portfolio.md)，检查[组合风险与收益来源](docs/allocation.md)。|
 
 ## 复盘示例 · 跟踪一条买点信号
@@ -44,7 +46,7 @@
 项目收录 146 个日期页，包括 60 份微博整理稿和 86 份公开资料摘要。研究台区分纪要转述、编辑归纳和程序规则。模拟报告用于演练，历史样本有覆盖限制。项目不连接券商、不自动下单。
 
 - [如何评价 Z 哥的投资体系](docs/investment-method.md)　从选股、择时到退出，哪些经验值得学习，哪些还需要验证？
-- [V2.x 最值得反思的八个问题](docs/v2-review.md)　程序还原了什么，在哪些情形下容易误读结果？
+- [V2.x 最值得反思的八个问题](docs/v2-review.md)　程序还原了什么，在哪些情形下容易误读结果？可对照[独立验收与口径说明](docs/v2-audit.md)。
 
 ## 使用与维护
 

@@ -214,6 +214,14 @@ def build(root, local, version):
                       ("核心逻辑","配置仓与动态仓","zettaranc-research/references/core.md"),
                       ("观点演变","13 个主题与 54 条判断","zettaranc-research/references/evolution.md"),
                       ("来源目录","查原始资料与时间","zettaranc-research/references/archive.md")])
+    content += "<h2>一键研究与模拟验证</h2>"
+    content += cards([("一键研究","用一份日线开始，核对 15 项研究依据","docs/one-click.md"),
+                      ("投资体系与战法","查原文、变体和放弃条件","zettaranc-research/references/thesis.md"),
+                      ("九组实验","区分选股、退出和持现贡献","docs/cohorts.md"),
+                      ("美国历史回放","历史成分、留出期与未知价格","docs/us-cohort.md"),
+                      ("沪深、香港与韩国","各市场独立验证与限制","docs/market-checks.md"),
+                      ("模拟账本","提前登记，跟踪实际变化","docs/paper.md"),
+                      ("独立验收与判断口径","同样写 20 日，结果为何相反","docs/v2-audit.md")])
     content += "<h2>方法与局限</h2>"
     content += cards([("如何评价 Z 哥的投资体系","从铜的三次讨论看选股、风险与退出","docs/investment-method.md"),
                       ("V2.x 最值得反思的八个问题","核对模拟判断和历史检验的证据边界","docs/v2-review.md")])

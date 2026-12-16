@@ -1,0 +1,24 @@
+.lab :where(.stack,.field,.panel,.panel-body,.row){min-width:0}
+.lab{overflow-wrap:anywhere}
+.lab-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.lab-grid,.lab-facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr))}
+.lab-grid{align-items:start}
+.lab-grid input:not([type=checkbox]),.lab-grid select{width:100%;max-width:100%}
+.lab input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.lab .field:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:6px;align-self:center}
+.lab-facts{gap:1px;background:var(--line);padding:1px;border-radius:10px;overflow:hidden}
+.lab-fact{padding:14px 16px;background:linear-gradient(140deg,#f5fbfa,#fff)}
+.lab-fact b{display:block;font-size:19px;color:var(--accent);margin:3px 0}
+.lab-fold,.lab-source{border-top:1px solid var(--line);padding:10px 0;min-width:0}
+.lab-fold summary{cursor:pointer;font-weight:600;color:#255452;padding:4px 0}
+.lab-fold[open]>summary{margin-bottom:10px}
+.lab-fold[open]>.stack{gap:12px}
+.lab-fold .tablewrap{max-width:100%}
+.lab .sub{overflow-wrap:anywhere}
+@media(max-width:650px){
+  .lab-tabs,.lab-facts{display:grid;grid-template-columns:1fr 1fr}
+  .lab-tabs button{padding:7px 4px}
+  .lab-fact{padding:10px}
+  .lab-fact b{font-size:16px}
+  .lab-grid{grid-template-columns:minmax(0,1fr)}
+}

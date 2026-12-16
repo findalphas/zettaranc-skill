@@ -97,7 +97,11 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 39)
+        additions = ("一键研究", "投资体系与战法", "九组实验", "美国历史回放",
+                     "沪深、香港与韩国", "模拟账本", "独立验收与判断口径")
+        self.assertEqual(index.count('href="pages/'), 39 + len(additions))
+        for name in additions:
+            self.assertIn(f"<strong>{name}</strong>", index)
         for doc in ("investment-method", "v2-review", "command-line"):
             title = (ROOT/"docs"/(doc+".md")).read_text("utf8").splitlines()[0].lstrip("# ")
             self.assertIn(f"<strong>{title}</strong>", index)

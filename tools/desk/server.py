@@ -20,13 +20,13 @@ import monitor
 import journal
 import compare
 from tools import source_archive
-from . import archive, automation, library, pools, research
+from . import archive, automation, library, pools, research, lab
 from .preferences import Preferences
 from casebook import VERSION
 from portfolio import unique
 
 LIMIT=16*1024*1024
-PAGES={"app.js","app.css","home.js","chart.js","reports.js","options.js",
+PAGES={"lab.js","lab.css","app.js","app.css","home.js","chart.js","reports.js","options.js",
        "macro.js","macro.css","report-tools.js","allocation.js","allocation.css","monitor.js","monitor.css","journal.js","journal.css","compare.js","compare.css",
        "structure.js","structure.css","events.js","events.css","supply.js","supply.css","valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
@@ -82,7 +82,7 @@ class LocalServer(ThreadingHTTPServer):
                 raise ValueError("请移步自动化中心，重新预览并确认计划。")
             if action.startswith("settings."):
                 return self.preferences.handle(action,obj)
-            module={"desk":archive,"quality":quality,"valuation":valuation,"supply":supply,"events":events,
+            module={"lab":lab,"desk":archive,"quality":quality,"valuation":valuation,"supply":supply,"events":events,
                     "structure":structure,"macro":macro,"allocation":allocation,"monitor":monitor,"journal":journal,"compare":compare,
                     "pool":pools,"research":research,"library":library}.get(action.partition(".")[0])
             if not module:

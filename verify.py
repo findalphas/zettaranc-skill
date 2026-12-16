@@ -24,14 +24,15 @@ for folder in [root,root/"zettaranc-research",root/"docs",root/"examples",root/"
 print(f"通过 {len(files)} 项文件校验",flush=True)
 scripts = root/"zettaranc-research"/"scripts"
 py = [sys.executable,"-B","-X","utf8"]
-for script in ("market.py","analyze.py","casebook.py","study.py","portfolio.py",
+for script in ("dossier.py","cohort.py","paper.py","market.py","analyze.py","casebook.py","study.py","portfolio.py",
                "workflow.py","schedule_review.py","knowledge.py","rule_review.py","atlas.py",
                "report_evidence.py","quality.py","valuation.py","supply.py","events.py","structure.py","macro.py","allocation.py","monitor.py","journal.py","compare.py",root/"tools"/"automation.py",root/"tools"/"source_archive.py",
                "evidence_layers.py",root/"start.py"):
     version = subprocess.check_output(py+[str(scripts/script),"--version"],encoding="utf8")
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
         raise SystemExit("版本不符")
-for suite in ("test_market.py","test_review.py","test_casebook.py","test_study.py","test_portfolio.py",
+for suite in ("test_dossier.py","test_thesis.py","test_paper.py","test_cohort.py",root/"tools"/"test_v2_audit.py",
+              "test_market.py","test_review.py","test_casebook.py","test_study.py","test_portfolio.py",
               "test_scan.py","test_tracking.py","test_schedule_review.py","test_workflow.py",
               "check_notes.py","test_notes.py","test_updates.py","test_discovery.py",
               "test_note_versions.py","test_rule_review.py","test_knowledge.py","test_atlas_terms.py",

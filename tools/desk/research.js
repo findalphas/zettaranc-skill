@@ -244,7 +244,7 @@
         report,
         note(target.value+"　"+item.reason+"。有效月份 "+item.months+"，正超额月 "+item.positive+
           "，校正后 p 值 "+amount(item.adjusted,4)+"。按原计划同时检验 "+stats.family+" 个假设。"),
-        sub("持有 "+plan.horizon+" 个交易日。净收益、胜率和回撤均按实际完成样本计算。无触发组来自独立时点。"+
+        sub("信号后次开进入，持有 "+plan.horizon+" 个交易日后按开盘退出，延卖另计，标的与基准均扣成本。净收益、胜率和回撤均按实际完成样本计算。无触发组来自独立时点。"+
           "已假设可成交 "+item.assumed+" 笔。未知、重叠与截尾样本保留状态，不计为零收益。"),
         title("年度留出与环境对照"),
         div("grid2",

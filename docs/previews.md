@@ -2,6 +2,16 @@
 
 [项目首页](../README.md) · [首次安装](getting-started.md) · [工作台操作指南](workbench.md) · [按日期查纪要](knowledge-library.md)
 
+## 一键研究与九组实验
+
+以下截图来自 V2.13.0 的模拟模式。桌面和手机均可使用相同入口。[操作说明](one-click.md) · [手机宽度预览](assets/workbench/dossier-mobile.png)
+
+![一键研究的四项判断](assets/workbench/dossier.png)
+
+![九组实验的时间留出、交易成本与持现](assets/workbench/cohort.png)
+
+## 其他工作台页面
+
 首批 9 个工作台页面和 1 张窄屏首页来自 V2.3.1 内置的**模拟研究**。行情、持仓和验证结果仅供演练。双击 `Start.cmd`，选择 2026 年 6 月 12 日的“五日模拟复盘”，即可对照查看。
 
 桌面截图放在 `docs/assets/workbench/`，后续新增的页面单独标注版本。下表可直接打开原图，向下浏览可查看每页说明。

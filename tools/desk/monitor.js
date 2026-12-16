@@ -81,7 +81,7 @@
     if(!active) return stack(snapshot,div("note","当前截点尚无可分组的信号登记。请核对计划日期、信号与采集时刻。"),
       btn("核对观察窗口",()=>open(2)));
     const dims=div("mn-select mn-keys"),plot=div("stack"),info=div("stack");
-    const plan=panel("净超额变化",[dims,plot],sub("选择期限查看右侧或下方详情"));
+    const plan=panel("净超额变化",[dims,plot],sub("信号后次开至期末收盘 · 标的扣费，基准毛收益"));
     const controls={};
     function draw(key) {
       let rows=r.groups,reset=false;
