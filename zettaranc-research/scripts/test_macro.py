@@ -228,7 +228,11 @@ class MacroTests(unittest.TestCase):
         base = macro.DEMO.parents[2] / "examples/reports/macro"
         for name, hour in (("partial", "16:00"), ("collected", "22:15"), ("revision", "23:00")):
             r = self.demo(at=f"{macro.DAY}T{hour}:00+08:00", strict=name == "collected")
-            self.assertEqual((base / (name + ".md")).read_bytes(), r["markdown"].encode())
+            # 公开样例保留发行时的程序版本。用本次同一组计算字段单独重建旧版指纹。
+            original = {k: v for k, v in r.items() if k not in ("fingerprint", "markdown")}
+            original["version"] = "2.8.0"
+            original["fingerprint"] = quality.digest(original)
+            self.assertEqual((base / (name + ".md")).read_bytes(), macro.render(original).encode())
 
 
 if __name__ == "__main__":

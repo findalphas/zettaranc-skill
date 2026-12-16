@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from casebook import VERSION, check
 from portfolio import unique
-from quality_engine import PANEL_KINDS, _issues, validate, snapshot, resolve, lookthrough
+from quality_engine import NON_SECURITIES, PANEL_KINDS, _issues, validate, snapshot, resolve, lookthrough
 
 ROOT = Path(__file__).resolve().parents[2]
 BEIJING = timezone(timedelta(hours=8))
@@ -137,16 +137,22 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
         if row["kind"] == "identity":
             latest[row["id"]] = row
     panels = sorted({r["id"] for r in visible if r["kind"] in PANEL_KINDS})
+    accounts = sorted({r["id"] for r in visible if r["kind"] == "account"})
     q = q.strip()
+    account = q if q in accounts else ""
+    if not q and accounts and not panels:
+        account = accounts[0]
     panel = q if q in panels else ""
     if not q and not latest and panels:
         panel = panels[0]
     identity = None
-    if not panel:
-        check(not q or latest, "截点内找不到该证券或宏观面板，请核对编号与可见时刻")
+    if not (panel or account):
+        check(not q or latest, "截点内找不到该证券、组合或宏观面板，请核对编号与可见时刻")
         identity = resolve(snap, q) if q else next(iter(latest.values()), None)
 
     def wanted(r):
+        if account:
+            return r["kind"] == "account" and r["id"] == account
         if panel:
             return r["kind"] in PANEL_KINDS and r["id"] == panel
         return identity and (r["market"] == identity["market"] if r["kind"] == "calendar" else r["id"] == identity["id"])
@@ -154,16 +160,21 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
     records = [r for r in visible if wanted(r)]
     history = [r for r in snap["history"] if wanted(r)]
     # 面板之间不共享缺报与修订说明。证券仍在整个证券批次内诊断，保留成分依赖。
-    if panel:
+    if panel or account:
         issues = list(_issues(dict(records=records, history=history)))
-    elif panels:
-        securities = {key: [r for r in snap[key] if r["kind"] not in PANEL_KINDS]
+    elif panels or accounts:
+        securities = {key: [r for r in snap[key] if r["kind"] not in NON_SECURITIES]
                       for key in ("records", "history")}
         issues = list(_issues(securities))
     else:
         issues = list(snap["issues"])
     exposure = None
-    if panel:
+    if account:
+        if records[-1]["date"] != day:
+            issues.append("当前截点没有当日组合估值，最近一行只供对照")
+        if any(r["statement"] is None for r in records):
+            issues.append("部分估值日没有外部对账单，请核实现金和股数")
+    elif panel:
         if not any(r["kind"] == "macro" for r in records):
             issues.append("当前面板缺可见的宏观观测值")
         if not any(r["kind"] == "exposure" for r in records):
@@ -179,8 +190,8 @@ def inspect_dataset(dataset, day, at, q="", strict=False):
             issues.append("快照缺少当日日历，请查交易日历。未按工作日推断开市")
         if not any(r["kind"] == "bar" for r in records):
             issues.append("当前截点无可见行情，不能据此计算信号")
-    return dict(day=day, at=at, q=q or panel or (identity or {}).get("id",""), strict=strict,
-                panel=panel, panels=panels,
+    return dict(day=day, at=at, q=q or account or panel or (identity or {}).get("id",""), strict=strict,
+                panel=panel, panels=panels, account=account, accounts=accounts,
                 identity=identity, instruments=list(latest.values()), records=records, history=history,
                 issues=list(dict.fromkeys(issues)), exposure=exposure,
                 counts=dict(Counter(r["kind"] for r in visible)),
@@ -200,7 +211,7 @@ def view(root, args):
         revision, dataset, versions = load(root, args.get("revision", ""), vintage)
     meta = dict(revision=revision, revisions=versions)
     if dataset is None:
-        return dict(**meta, day=day, at=at, q="", identity=None, instruments=[], panel="", panels=[], records=[], history=[],
+        return dict(**meta, day=day, at=at, q="", identity=None, instruments=[], panel="", panels=[], account="", accounts=[], records=[], history=[],
                     exposure=None, counts={}, issues=["当前范围没有个人数据快照，请先预览并导入完整文件"])
     return dict(**meta, **inspect_dataset(dataset, day, at, args.get("q", ""), args.get("strict", False)))
 

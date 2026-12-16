@@ -1,0 +1,1082 @@
+{
+  "schema": 1,
+  "records": [
+    {
+      "kind": "identity",
+      "id": "C",
+      "date": "2026-06-02",
+      "known": "2026-06-02T08:00:00+08:00",
+      "collected": "2026-06-02T08:00:30+08:00",
+      "source": "虚构教学 · 证券身份表",
+      "license": "模拟资料，可公开分发",
+      "symbol": "600123.SH",
+      "market": "CN",
+      "currency": "CNY",
+      "name": "模拟甲",
+      "asset": "stock",
+      "aliases": [],
+      "state": "listed"
+    },
+    {
+      "kind": "identity",
+      "id": "H",
+      "date": "2026-06-02",
+      "known": "2026-06-02T08:00:00+08:00",
+      "collected": "2026-06-02T08:00:30+08:00",
+      "source": "虚构教学 · 证券身份表",
+      "license": "模拟资料，可公开分发",
+      "symbol": "0001.HK",
+      "market": "HK",
+      "currency": "HKD",
+      "name": "模拟乙",
+      "asset": "stock",
+      "aliases": [],
+      "state": "listed"
+    },
+    {
+      "kind": "identity",
+      "id": "K",
+      "date": "2026-06-02",
+      "known": "2026-06-02T08:00:00+08:00",
+      "collected": "2026-06-02T08:00:30+08:00",
+      "source": "虚构教学 · 证券身份表",
+      "license": "模拟资料，可公开分发",
+      "symbol": "123456.KS",
+      "market": "KR",
+      "currency": "KRW",
+      "name": "模拟丙",
+      "asset": "stock",
+      "aliases": [],
+      "state": "listed"
+    },
+    {
+      "kind": "identity",
+      "id": "F",
+      "date": "2026-06-02",
+      "known": "2026-06-02T08:00:00+08:00",
+      "collected": "2026-06-02T08:00:30+08:00",
+      "source": "虚构教学 · 证券身份表",
+      "license": "模拟资料，可公开分发",
+      "symbol": "0900.HK",
+      "market": "HK",
+      "currency": "HKD",
+      "name": "模拟跨市基金",
+      "asset": "etf",
+      "aliases": [],
+      "state": "listed"
+    },
+    {
+      "kind": "identity",
+      "id": "X",
+      "date": "2026-06-02",
+      "known": "2026-06-02T08:00:00+08:00",
+      "collected": "2026-06-02T08:00:30+08:00",
+      "source": "虚构教学 · 证券身份表",
+      "license": "模拟资料，可公开分发",
+      "symbol": "0901.HK",
+      "market": "HK",
+      "currency": "HKD",
+      "name": "模拟嵌套基金",
+      "asset": "etf",
+      "aliases": [],
+      "state": "listed"
+    },
+    {
+      "kind": "identity",
+      "id": "Y",
+      "date": "2026-06-02",
+      "known": "2026-06-02T08:00:00+08:00",
+      "collected": "2026-06-02T08:00:30+08:00",
+      "source": "虚构教学 · 证券身份表",
+      "license": "模拟资料，可公开分发",
+      "symbol": "600789.SH",
+      "market": "CN",
+      "currency": "CNY",
+      "name": "模拟丁",
+      "asset": "stock",
+      "aliases": [],
+      "state": "listed"
+    },
+    {
+      "kind": "holding",
+      "id": "X",
+      "date": "2026-06-02",
+      "known": "2026-06-02T17:10:00+08:00",
+      "collected": "2026-06-02T17:10:30+08:00",
+      "source": "虚构教学 · 模拟基金持仓披露",
+      "license": "模拟资料，可公开分发",
+      "members": [
+        {
+          "id": "K",
+          "weight": 0.5
+        },
+        {
+          "id": "Y",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "kind": "holding",
+      "id": "F",
+      "date": "2026-06-02",
+      "known": "2026-06-02T17:10:00+08:00",
+      "collected": "2026-06-02T17:10:30+08:00",
+      "source": "虚构教学 · 模拟基金持仓披露",
+      "license": "模拟资料，可公开分发",
+      "members": [
+        {
+          "id": "C",
+          "weight": 0.25
+        },
+        {
+          "id": "H",
+          "weight": 0.25
+        },
+        {
+          "id": "X",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "kind": "holding",
+      "id": "F",
+      "date": "2026-06-10",
+      "known": "2026-06-10T17:10:00+08:00",
+      "collected": "2026-06-10T17:10:30+08:00",
+      "source": "虚构教学 · 模拟基金持仓披露",
+      "license": "模拟资料，可公开分发",
+      "members": [
+        {
+          "id": "C",
+          "weight": 0.5
+        },
+        {
+          "id": "H",
+          "weight": 0.1
+        },
+        {
+          "id": "X",
+          "weight": 0.3
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-02",
+      "known": "2026-06-02T20:00:00+08:00",
+      "collected": "2026-06-02T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.9",
+        "KRW": "0.0051"
+      },
+      "prices": {
+        "600123.SH": "14.8",
+        "0001.HK": "19.6",
+        "0900.HK": "25.7",
+        "123456.KS": "61000"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "100",
+      "events": [
+        {
+          "id": "CNY0",
+          "date": "2026-06-02",
+          "type": "deposit",
+          "currency": "CNY",
+          "amount": "50000"
+        },
+        {
+          "id": "HKD0",
+          "date": "2026-06-02",
+          "type": "deposit",
+          "currency": "HKD",
+          "amount": "50000"
+        },
+        {
+          "id": "KRW0",
+          "date": "2026-06-02",
+          "type": "deposit",
+          "currency": "KRW",
+          "amount": "10000000"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-02",
+        "cash": {
+          "CNY": "50000",
+          "HKD": "50000",
+          "KRW": "10000000"
+        },
+        "shares": {
+          "600123.SH": 0,
+          "0001.HK": 0,
+          "0900.HK": 0,
+          "123456.KS": 0
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-04",
+      "known": "2026-06-04T20:00:00+08:00",
+      "collected": "2026-06-04T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-02",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.91",
+        "KRW": "0.0052"
+      },
+      "prices": {
+        "600123.SH": "15.2",
+        "0001.HK": "20.5",
+        "0900.HK": "26.2",
+        "123456.KS": "61400"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "101",
+      "events": [
+        {
+          "id": "C1",
+          "date": "2026-06-04",
+          "type": "buy",
+          "currency": "CNY",
+          "symbol": "600123.SH",
+          "book": "core",
+          "basis": "raw",
+          "shares": 2000,
+          "price": "15",
+          "fee": "6"
+        },
+        {
+          "id": "H1",
+          "date": "2026-06-04",
+          "type": "buy",
+          "currency": "HKD",
+          "symbol": "0001.HK",
+          "book": "core",
+          "basis": "raw",
+          "shares": 600,
+          "price": "20",
+          "fee": "8"
+        },
+        {
+          "id": "F1",
+          "date": "2026-06-04",
+          "type": "buy",
+          "currency": "HKD",
+          "symbol": "0900.HK",
+          "book": "core",
+          "basis": "raw",
+          "shares": 1000,
+          "price": "26",
+          "fee": "10"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-04",
+        "cash": {
+          "CNY": "19994",
+          "HKD": "11982",
+          "KRW": "10000000"
+        },
+        "shares": {
+          "600123.SH": 2000,
+          "0001.HK": 600,
+          "0900.HK": 1000,
+          "123456.KS": 0
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-05",
+      "known": "2026-06-05T20:00:00+08:00",
+      "collected": "2026-06-05T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-04",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.905",
+        "KRW": "0.0051"
+      },
+      "prices": {
+        "600123.SH": "15.5",
+        "0001.HK": "20.2",
+        "0900.HK": "26.8",
+        "123456.KS": "63000"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "101.5",
+      "events": [
+        {
+          "id": "K1",
+          "date": "2026-06-05",
+          "type": "buy",
+          "currency": "KRW",
+          "symbol": "123456.KS",
+          "book": "core",
+          "basis": "raw",
+          "shares": 100,
+          "price": "62000",
+          "fee": "2000"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-05",
+        "cash": {
+          "CNY": "19994",
+          "HKD": "11982",
+          "KRW": "3798000"
+        },
+        "shares": {
+          "600123.SH": 2000,
+          "0001.HK": 600,
+          "0900.HK": 1000,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-08",
+      "known": "2026-06-08T20:00:00+08:00",
+      "collected": "2026-06-08T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-05",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.9",
+        "KRW": "0.0052"
+      },
+      "prices": {
+        "600123.SH": "16",
+        "0001.HK": "21",
+        "0900.HK": "26.9",
+        "123456.KS": "64800"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "103",
+      "events": [
+        {
+          "id": "T1",
+          "date": "2026-06-08",
+          "type": "buy",
+          "currency": "CNY",
+          "symbol": "600123.SH",
+          "book": "trade",
+          "basis": "raw",
+          "shares": 500,
+          "price": "15.8",
+          "fee": "4"
+        },
+        {
+          "id": "HD",
+          "date": "2026-06-08",
+          "type": "dividend",
+          "currency": "HKD",
+          "lot": "H1",
+          "amount": "240"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-08",
+        "cash": {
+          "CNY": "12090",
+          "HKD": "12222",
+          "KRW": "3798000"
+        },
+        "shares": {
+          "600123.SH": 2500,
+          "0001.HK": 600,
+          "0900.HK": 1000,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-09",
+      "known": "2026-06-09T20:00:00+08:00",
+      "collected": "2026-06-09T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-08",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.897",
+        "KRW": "0.00515"
+      },
+      "prices": {
+        "600123.SH": "16.4",
+        "0001.HK": "21.6",
+        "0900.HK": "27.5",
+        "123456.KS": "63700"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "104",
+      "events": [
+        {
+          "id": "CNIN",
+          "date": "2026-06-09",
+          "type": "deposit",
+          "currency": "CNY",
+          "amount": "8000"
+        },
+        {
+          "id": "F2",
+          "date": "2026-06-09",
+          "type": "buy",
+          "currency": "HKD",
+          "symbol": "0900.HK",
+          "book": "trade",
+          "basis": "raw",
+          "shares": 300,
+          "price": "27",
+          "fee": "4"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-09",
+        "cash": {
+          "CNY": "20090",
+          "HKD": "4118",
+          "KRW": "3798000"
+        },
+        "shares": {
+          "600123.SH": 2500,
+          "0001.HK": 600,
+          "0900.HK": 1300,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-10",
+      "known": "2026-06-10T20:00:00+08:00",
+      "collected": "2026-06-10T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-09",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.901",
+        "KRW": "0.0051"
+      },
+      "prices": {
+        "600123.SH": "15.6",
+        "0001.HK": "22",
+        "0900.HK": "26.5",
+        "123456.KS": null
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "102",
+      "events": [
+        {
+          "id": "S1",
+          "date": "2026-06-10",
+          "type": "sell",
+          "currency": "HKD",
+          "lot": "H1",
+          "shares": 200,
+          "price": "22.2",
+          "fee": "5"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-10",
+        "cash": {
+          "CNY": "20090",
+          "HKD": "8553",
+          "KRW": "3798000"
+        },
+        "shares": {
+          "600123.SH": 2500,
+          "0001.HK": 400,
+          "0900.HK": 1300,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ],
+      "reason": "韩股收盘价缺报，等待补充"
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-11",
+      "known": "2026-06-11T20:00:00+08:00",
+      "collected": "2026-06-11T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-10",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.89",
+        "KRW": "0.005"
+      },
+      "prices": {
+        "600123.SH": "14.1",
+        "0001.HK": "20",
+        "0900.HK": "24.9",
+        "123456.KS": "59000"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "98",
+      "events": [
+        {
+          "id": "S2",
+          "date": "2026-06-11",
+          "type": "sell",
+          "currency": "CNY",
+          "lot": "T1",
+          "shares": 300,
+          "price": "14.3",
+          "fee": "5"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-11",
+        "cash": {
+          "CNY": "24370",
+          "HKD": "8553",
+          "KRW": "3798000"
+        },
+        "shares": {
+          "600123.SH": 2200,
+          "0001.HK": 400,
+          "0900.HK": 1300,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-12",
+      "known": "2026-06-12T20:00:00+08:00",
+      "collected": "2026-06-12T20:00:30+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-11",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.895",
+        "KRW": "0.00508"
+      },
+      "prices": {
+        "600123.SH": "15.4",
+        "0001.HK": "21.4",
+        "0900.HK": "26.7",
+        "123456.KS": "62500"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "103",
+      "events": [
+        {
+          "id": "HKOUT",
+          "date": "2026-06-12",
+          "type": "withdraw",
+          "currency": "HKD",
+          "amount": "1000"
+        },
+        {
+          "id": "KD",
+          "date": "2026-06-12",
+          "type": "dividend",
+          "currency": "KRW",
+          "lot": "K1",
+          "amount": "32000"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-12",
+        "cash": {
+          "CNY": "24375",
+          "HKD": "7553",
+          "KRW": "3830000"
+        },
+        "shares": {
+          "600123.SH": 2200,
+          "0001.HK": 400,
+          "0900.HK": 1300,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ]
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-10",
+      "known": "2026-06-12T21:00:00+08:00",
+      "collected": "2026-06-12T21:30:00+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-09",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.901",
+        "KRW": "0.0051"
+      },
+      "prices": {
+        "600123.SH": "15.6",
+        "0001.HK": "22",
+        "0900.HK": "26.5",
+        "123456.KS": "62700"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "102",
+      "events": [
+        {
+          "id": "S1",
+          "date": "2026-06-10",
+          "type": "sell",
+          "currency": "HKD",
+          "lot": "H1",
+          "shares": 200,
+          "price": "22.2",
+          "fee": "5"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-10",
+        "cash": {
+          "CNY": "20090",
+          "HKD": "8553",
+          "KRW": "3798000"
+        },
+        "shares": {
+          "600123.SH": 2500,
+          "0001.HK": 400,
+          "0900.HK": 1300,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ],
+      "reason": "补回 6 月 10 日韩股收盘价"
+    },
+    {
+      "kind": "account",
+      "id": "SIMBOOK",
+      "date": "2026-06-11",
+      "known": "2026-06-12T19:00:00+08:00",
+      "collected": "2026-06-12T19:05:00+08:00",
+      "source": "虚构教学 · 多市场估值账单",
+      "license": "模拟资料，可公开分发",
+      "previous": "2026-06-10",
+      "base": "CNY",
+      "fx": {
+        "CNY": "1",
+        "HKD": "0.89",
+        "KRW": "0.005"
+      },
+      "prices": {
+        "600123.SH": "14.1",
+        "0001.HK": "20",
+        "0900.HK": "24.9",
+        "123456.KS": "59000"
+      },
+      "benchmark_name": "模拟等比参照指数",
+      "benchmark": "98",
+      "events": [
+        {
+          "id": "S2",
+          "date": "2026-06-11",
+          "type": "sell",
+          "currency": "CNY",
+          "lot": "T1",
+          "shares": 300,
+          "price": "14.3",
+          "fee": "5"
+        }
+      ],
+      "statement": {
+        "date": "2026-06-11",
+        "cash": {
+          "CNY": "24375",
+          "HKD": "8553",
+          "KRW": "3798000"
+        },
+        "shares": {
+          "600123.SH": 2200,
+          "0001.HK": 400,
+          "0900.HK": 1300,
+          "123456.KS": 100
+        }
+      },
+      "limits": {
+        "invested": 0.8,
+        "single": 0.3,
+        "trade": 0.1,
+        "loss": 0.1
+      },
+      "scenarios": [
+        {
+          "name": "股票普跌",
+          "price": -0.12,
+          "overrides": {},
+          "fx": {}
+        },
+        {
+          "name": "汇率逆风",
+          "price": 0,
+          "overrides": {},
+          "fx": {
+            "HKD": -0.05,
+            "KRW": -0.1
+          }
+        },
+        {
+          "name": "集中持仓与汇率共振",
+          "price": -0.08,
+          "overrides": {
+            "600123.SH": -0.28,
+            "123456.KS": -0.22
+          },
+          "fx": {
+            "HKD": -0.04,
+            "KRW": -0.07
+          }
+        }
+      ],
+      "reason": "按原始对账单更正人民币余额，撤销重复扣录的费用"
+    }
+  ]
+}

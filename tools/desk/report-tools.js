@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const {api,h,btn,input,table,row,div,stack}=window.Desk;
+  const {api,h,btn,input,table,row,div,stack,field,select,panel,tag,icon,go}=window.Desk;
   const sub=(...nodes)=>div("sub",...nodes);
   const bold=value=>h("strong",null,value);
   const details=(title,...nodes)=>h("details",null,h("summary",null,title),stack(nodes));
@@ -73,5 +73,101 @@
     return details("复核已导出的报告",sub("选择当前模式导出的原始 JSON。复核不改变当前查询。"),row(file,verify),note);
   }
 
-  window.Desk.reportTools={sub,bold,details,short,time,local,listing,downloads,verifierBox};
+  // 共用日期、可见截止和批次选择。条件变化后清空旧结果，迟到的请求不得覆盖新查询。
+  async function queryPage(ctx,{kind,label,guide,example,queryLabel,dayLabel,action,title,presets},report) {
+    const root=div(kind+" report-page stack"),verifier=verifierBox(kind,label);
+    const file=kind+"-demo.json";
+    const template=h("a",{href:"/zettaranc-research/data/"+file,download:file},
+      icon("down",15)," 下载"+label+"模板");
+    const versions=ctx.demo?{revisions:[]}:await api(kind+".list");
+    const sources=row(template,btn("前往数据质量",()=>go("quality"),"small"));
+    if(!ctx.demo&&!versions.revisions.length) {
+      root.append(panel("准备个人"+label+"资料",[
+        div("note",guide),
+        sub("在数据质量页预览并保存完整批次，再回来填写"+queryLabel+"。也可以切换到模拟研究练习。"),sources,verifier]));
+      return root;
+    }
+    const now=time(new Date());
+    const demoDay="2026-06-12";
+    const q=input(ctx.demo?example:"",{id:kind+"-query",maxLength:80,required:true,autocomplete:"off",placeholder:"例如 "+example});
+    const day=input(ctx.demo?demoDay:now.slice(0,10),{id:kind+"-day",required:true,type:"date"});
+    const at=input(ctx.demo?demoDay+"T23:00":now.replace(" ","T"),
+      {id:kind+"-at",type:"datetime-local",required:true,step:1});
+    const strict=input("",{id:kind+"-strict",type:"checkbox"});
+    const revision=select([["","最新可用批次"],...versions.revisions.map(x=>
+      [x.revision,time(x.imported)+" · "+x.count+" 条 · "+x.revision.slice(0,12)])],"",{id:kind+"-revision"});
+    const vintage=input("",{type:"datetime-local",step:1,id:kind+"-vintage"});
+    const past=ctx.demo?null:details("回看历史批次",div("grid2",
+      field("个人资料批次 · 北京时间",revision),field("本机入库截止 · 北京时间",vintage)),
+      sub("选择已在入库截止时刻保存的批次。留空取范围内最新版本。"));
+    const message=h("div",{role:"status",class:"note caution",hidden:true});
+    const result=div("stack");
+    let seq=0,manualTime=false;
+    const calculate=btn(action,run,"primary");
+    const demos=ctx.demo?div("row mc-presets",...presets.map(([name,date,hour,collected])=>{
+      const preset=btn(name,()=>{
+        q.value=example;
+        day.value=demoDay.slice(0,8)+date;
+        at.value=day.value+"T"+hour;
+        manualTime=false;
+        strict.checked=!!collected;
+        return run();
+      },"small");
+      preset.title=demoDay.slice(0,8)+date+" "+hour+" 北京时间"+(collected?" · 严格模式":"");
+      return preset;
+    })):null;
+    const toolbar=panel(title,[
+      div("mc-query",field(queryLabel,q),field(dayLabel,day),
+        field("可用截止 · 北京时间",at),calculate),
+      div("row between",h("label",{class:"row muted"},strict,"仅用当时已采集的资料"),demos),
+      past,verifier,message
+    ],ctx.demo?[tag("模拟数据","info"),template]:sources);
+
+    function dirty(text) {
+      seq++;
+      demos?.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));
+      message.hidden=false;
+      message.textContent=text;
+      result.replaceChildren();
+    }
+    toolbar.addEventListener("input",event=>{
+      if(!verifier.contains(event.target)) dirty("条件已变更，请"+action+"。");
+    });
+    at.oninput=()=>{manualTime=true};
+    day.onchange=()=>{
+      if(day.value&&!manualTime) at.value=day.value+"T23:00";
+    };
+    q.onkeydown=ev=>{if(ev.key==="Enter"&&!ev.isComposing) calculate.click()};
+    async function run() {
+      if(past&&!vintage.validity.valid) past.open=true;
+      for(const c of [q,day,at,vintage]) if(!c.reportValidity()) return;
+      if(!q.value.trim()) {q.focus();return}
+      const params={q:q.value.trim(),day:day.value,at:local(at.value),strict:strict.checked};
+      if(revision.value) params.revision=revision.value;
+      if(vintage.value) params.vintage=local(vintage.value);
+      dirty("正在核对"+label+"资料…");
+      const token=seq;
+      try {
+        const r=await api(kind+".run",params);
+        if(token!==seq) return;
+        result.replaceChildren(report(r,verifier));
+        message.hidden=true;
+        demos?.querySelectorAll("button").forEach((b,i)=>{
+          const [,date,hour,collected]=presets[i];
+          b.setAttribute("aria-pressed",String(params.q===example&&r.day===demoDay.slice(0,8)+date&&
+            time(r.at)===r.day+" "+hour+":00"&&r.strict===!!collected));
+        });
+      } catch(e) {
+        if(token!==seq) return;
+        message.textContent=e.message+" 请核对"+queryLabel+"、资料批次与截止时间。";
+        if(!e.shown) throw e;
+      }
+    }
+    root.append(toolbar,result);
+    if(ctx.demo) await run();
+    else result.append(div("note","输入资料中的"+queryLabel+"后"+action+"。可以先在数据质量页核对各项资料的可见时间。"));
+    return root;
+  }
+
+  window.Desk.reportTools={sub,bold,details,short,time,local,listing,downloads,verifierBox,queryPage};
 })();

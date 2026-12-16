@@ -8,6 +8,7 @@
 
 | 研究 | 查证与复盘 | 设置与图谱 |
 | --- | --- | --- |
+| [组合风险与归因](assets/workbench/allocation.png) | [操作指南](allocation.md) | [组合模板](../zettaranc-research/data/allocation-demo.json) |
 | [宏观与市场状态](assets/workbench/macro.png) | [操作指南](macro.md) | [宏观模板](../zettaranc-research/data/macro-demo.json) |
 | [市场结构与资金行为](assets/workbench/structure.png) | [操作指南](structure.md) | [结构模板](../zettaranc-research/data/structure-demo.json) |
 | [事件与预期差](assets/workbench/events.png) | [操作指南](events.md) | [事件模板](../zettaranc-research/data/events-demo.json) |
@@ -19,6 +20,12 @@
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
 | [个股研究](assets/workbench/stock.png) · [持仓管理](assets/workbench/portfolio.png) | [报告样例](../examples/reports/README.md) | [投资逻辑总图](assets/map-preview.png) |
+
+## 组合风险与归因 · V2.9.0
+
+[从三币种模拟账单复核收益](allocation.md)。曲线按估值截面展示剔除外部资金流的单位净值和回撤，右侧将账面损益拆成七项来源。
+
+![多币种组合净值和收益归因](assets/workbench/allocation.png)
 
 ## 宏观与市场状态 · V2.8.0
 

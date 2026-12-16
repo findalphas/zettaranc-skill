@@ -222,6 +222,7 @@ def build(root, local, version):
                       ("复核与重放","查采纳时间、规则与日报快照","docs/reliability.md"),
                       ("交易日历","查看已核定的年份与半日市","docs/trading-calendar.md"),
                       ("数据质量","按日期复原证券、财务和基金成分","docs/quality.md"),
+                      ("组合风险与归因","从多币种账单到损益拆分、持仓重叠与压力测试","docs/allocation.md"),
                       ("宏观与市场状态","核对首发和修订，复查跨市场行业假设","docs/macro.md"),
                       ("市场结构与资金行为","跟踪板块与资金，逐日核对四种阶段假设","docs/structure.md"),
                       ("事件与预期差","对照公告前预期、首发和后续价格","docs/events.md"),

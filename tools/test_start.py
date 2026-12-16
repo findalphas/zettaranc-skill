@@ -97,7 +97,8 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 32)
+        self.assertEqual(index.count('href="pages/'), 33)
+        self.assertIn("组合风险与归因", index)
         self.assertIn("宏观与市场状态", index)
         self.assertIn("市场结构与资金行为", index)
         self.assertIn("事件与预期差", index)
@@ -158,8 +159,10 @@ class StartTests(unittest.TestCase):
         self.assertTrue(structures <= reports)
         macros = {base / "macro" / (name + ".md") for name in ("partial", "collected", "revision")}
         self.assertTrue(macros <= reports)
-        self.assertEqual(len(reports - estimates - supply - events - structures - macros), 23)
-        for sample in estimates | supply | events | structures | macros:
+        allocations = {base / "allocation" / (name + ".md") for name in ("complete", "missing", "mismatch")}
+        self.assertTrue(allocations <= reports)
+        self.assertEqual(len(reports - estimates - supply - events - structures - macros - allocations), 23)
+        for sample in estimates | supply | events | structures | macros | allocations:
             self.assertIn("计算结果 SHA-256", sample.read_text("utf8"))
         index = (base / "README.md").read_text("utf8")
         for f in reports:

@@ -1,18 +1,18 @@
 @media (min-width:991px) and (max-width:1190px) {
-  #nav button[data-page=macro] {padding-right:3px;gap:9px;font-size:13px}
+  #nav button:is([data-page=macro],[data-page=allocation]) {padding-right:3px;gap:9px;font-size:13px}
 }
-.macro .mc-query {display:grid;align-items:end;gap:12px;grid-template-columns:1fr minmax(154px,.84fr) minmax(238px,1.3fr) auto}
-.macro .mc-query button {min-height:39px}
-.macro .mc-presets {gap:6px}
-.macro .mc-presets button[aria-pressed=true] {background:var(--soft);border-color:#afcfc8;color:var(--accent)}
-.macro .panel-head a {font-size:13px;font-weight:600;text-decoration:none}
-.macro .panel-head a:hover {text-decoration:underline}
-.macro .panel-body>.text {align-self:flex-start}
-.macro summary {color:var(--accent);font-size:13px;font-weight:600}
-.macro .note summary {color:inherit}
-.macro details>.stack {margin-top:10px;gap:8px}
-.macro [role=status]:empty,.macro .stack:empty {display:none}
-.macro li+li {margin-top:6px}
+.report-page .mc-query {display:grid;align-items:end;gap:12px;grid-template-columns:1fr minmax(154px,.84fr) minmax(238px,1.3fr) auto}
+.report-page .mc-query button {min-height:39px}
+.report-page .mc-presets {gap:6px}
+.report-page .mc-presets button[aria-pressed=true] {background:var(--soft);border-color:#afcfc8;color:var(--accent)}
+.report-page .panel-head a {font-size:13px;font-weight:600;text-decoration:none}
+.report-page .panel-head a:hover {text-decoration:underline}
+.report-page .panel-body>.text {align-self:flex-start}
+.report-page summary {color:var(--accent);font-size:13px;font-weight:600}
+.report-page .note summary {color:inherit}
+.report-page details>.stack {margin-top:10px;gap:8px}
+.report-page [role=status]:empty,.report-page .stack:empty {display:none}
+.report-page li+li {margin-top:6px}
 .macro .mc-overview {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
 .macro .mc-matrix {display:flex;flex-direction:column}
 .macro .mc-line {
@@ -62,14 +62,14 @@
 .macro .mc-step .row {gap:6px;margin-top:4px}
 .macro .mc-step .mc-balance strong {font-size:15px}
 .macro .mc-step .mc-explain {font-size:13px}
-.macro pre {white-space:pre-wrap;overflow:auto;max-height:420px;background:#f7f9f9;padding:12px;line-height:1.7}
-.macro code {user-select:all;font-size:13px}
-.macro .tablewrap {max-height:510px}
-.macro .tablewrap:focus-visible {outline-offset:-3px}
-.macro .tablewrap th {position:sticky;top:0;z-index:1}
-.macro .tablewrap td {min-width:91px}
-.macro .tablewrap details[open] {min-width:230px;max-width:420px}
-.macro .st-empty {padding:12px;border-radius:7px;border:1px dashed var(--line);color:var(--muted)}
+.report-page pre {white-space:pre-wrap;overflow:auto;max-height:420px;background:#f7f9f9;padding:12px;line-height:1.7}
+.report-page code {user-select:all;font-size:13px}
+.report-page .tablewrap {max-height:510px}
+.report-page .tablewrap:focus-visible {outline-offset:-3px}
+.report-page .tablewrap th {position:sticky;top:0;z-index:1}
+.report-page .tablewrap td {min-width:91px}
+.report-page .tablewrap details[open] {min-width:230px;max-width:420px}
+.report-page .st-empty {padding:12px;border-radius:7px;border:1px dashed var(--line);color:var(--muted)}
 @media(max-width:1190px) {
   .macro .mc-compare strong {font-size:19px}
   .macro .mc-line {font-size:13px;gap:5px;padding-inline:7px}
@@ -82,15 +82,15 @@
   .macro .mc-hashes {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px) {
-  .macro .mc-query {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-page .mc-query {grid-template-columns:repeat(2,minmax(0,1fr))}
   .macro .mc-step {grid-template-columns:1fr 1fr}
   .macro .mc-step .mc-balance {grid-column:1/-1}
   .macro .mc-step .mc-balance>div {flex-direction:row;gap:7px;align-items:center}
 }
 @media(max-width:590px) {
-  .macro .mc-query {grid-template-columns:minmax(0,1fr)}
-  .macro .mc-query input {font-size:16px}
-  .macro .mc-presets button {min-height:36px}
+  .report-page .mc-query {grid-template-columns:minmax(0,1fr)}
+  .report-page .mc-query input {font-size:16px}
+  .report-page .mc-presets button {min-height:36px}
   .macro .tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
   .macro .tabs button {min-height:38px;padding-inline:2px}
   .macro .mc-line {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left;padding:12px 8px}

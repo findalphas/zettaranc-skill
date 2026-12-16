@@ -1,0 +1,60 @@
+.allocation .al-fact {padding:14px 17px;border-radius:11px;border:1px solid var(--line);background:var(--paper);min-width:0}
+.allocation .al-fact .sub:first-child {color:#405c60;font-weight:600;font-size:13px}
+.allocation .al-value {margin:3px 0 5px;font-weight:650;font-size:clamp(20px,1.8vw,28px);letter-spacing:-.03em;line-height:1.4}
+.allocation .al-value .num {white-space:normal}
+.allocation .al-main {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(325px,1fr);gap:var(--gap)}
+.allocation .al-main .panel-body {gap:10px}
+.allocation .al-checks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.allocation .al-check {border:1px solid var(--line);border-radius:8px;padding:13px}
+.allocation .al-check>.row:nth-child(2) {margin-block:6px;align-items:baseline}
+.allocation .al-check>.row:nth-child(2) strong {font-size:18px}
+.allocation .al-chart {display:grid;gap:12px}
+.allocation .al-plot {display:grid;grid-template-columns:65px minmax(0,1fr);gap:8px;color:var(--accent)}
+.allocation .al-axis {display:flex;flex-direction:column;justify-content:space-between;align-items:end;font-size:12px}
+.allocation .al-axis span {color:var(--muted)}
+.allocation .al-plot svg {display:block;width:100%;height:127px;cursor:crosshair;overflow:visible}
+.allocation .al-loss svg {height:68px}
+.allocation .al-loss {color:#a16315}
+.allocation .al-grid {stroke:#dfe8e8;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.allocation .al-cursor {stroke:#617376;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.allocation .al-plot polygon {fill:currentColor;opacity:.1}
+.allocation .al-plot polyline {fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.allocation .al-plot circle {fill:currentColor}
+.allocation .al-readout {gap:4px 15px;min-height:26px}
+.allocation .al-readout .row {gap:5px}
+.allocation .al-attribution {display:grid;gap:9px}
+.allocation .al-part {display:grid;grid-template-columns:34px minmax(0,1fr) minmax(92px,auto);gap:10px;align-items:center}
+.allocation .al-part svg {width:100%;height:13px}
+.allocation .al-plus {fill:var(--red)}
+.allocation .al-minus {fill:var(--green)}
+.allocation .al-track {fill:#f1f4f4}
+.allocation .al-zero {stroke:#aebfbe;vector-effect:non-scaling-stroke}
+.allocation .al-part .num {white-space:normal;text-align:right}
+.allocation .al-total {border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.allocation .al-definitions>div {display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding-block:8px;border-bottom:1px solid #eaf0f0}
+.allocation .al-definitions span {color:#42595d}
+.allocation .tablewrap td {min-width:85px}
+.allocation .tablewrap td:last-child {min-width:110px}
+@media(max-width:1190px) {
+  .allocation .al-checks {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .allocation .al-main {grid-template-columns:minmax(0,1fr) minmax(300px,.85fr)}
+}
+@media(max-width:870px), (min-width:991px) and (max-width:1075px) {
+  .allocation .al-main {grid-template-columns:minmax(0,1fr)}
+  .allocation .al-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:590px) {
+  .allocation .tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .allocation .tabs button {min-height:38px;padding-inline:2px}
+  .allocation .al-plot {grid-template-columns:54px minmax(0,1fr)}
+  .allocation .al-fact,.allocation .al-check {padding:11px}
+  .allocation .al-value {font-size:18px}
+  .allocation .al-fact .sub {font-size:11px}
+  .allocation .al-part {gap:7px}
+  .allocation .al-checks {grid-template-columns:minmax(0,1fr)}
+  .allocation .al-main .panel-head select {font-size:13px}
+}
+@media(max-width:349px) {
+  .allocation .al-value {font-size:16px}
+  .allocation .al-fact {padding:9px 8px}
+}

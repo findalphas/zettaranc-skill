@@ -194,6 +194,77 @@ class LoopbackTests(Fixture):
         self.assertEqual(self.request("/api/macro.verify",body=req)[0],200)
         self.assertEqual(self.request("/api/macro.verify",body=dict(req,demo=True))[0],400)
 
+    def test_allocation_assets_and_permissions(self):
+        for name in ("allocation.js","allocation.css"):
+            path=self.root/"tools"/"desk"/name
+            path.write_bytes((BASE/"tools"/"desk"/name).read_bytes())
+            code,headers,raw=self.request("/desk/"+name)
+            self.assertEqual(code,200)
+            self.assertEqual(headers.get_content_type(),"text/css" if name.endswith(".css") else "text/javascript")
+            self.assertEqual(raw,path.read_bytes())
+        query=dict(demo=True,q="SIMBOOK")
+        self.assertEqual(self.request("/api/allocation.run",body=query,headers={"X-Desk-Key":""})[0],403)
+        self.assertEqual(self.request("/api/allocation.run",body=dict(query,demo=False))[0],400)
+        self.assertEqual(self.request("/api/allocation.list",body=dict(demo=False))[0],200)
+        self.assertFalse((self.root/"local/quality").exists())
+
+    def test_allocation_export_and_integrity(self):
+        code,_,raw=self.request("/api/allocation.run",body=dict(demo=True,q="SIMBOOK"))
+        self.assertEqual(code,200)
+        result=json.loads(raw)
+        b=result["book"]
+        self.assertEqual(b["reconciliation"],"matched")
+        self.assertEqual(b["attribution"]["residual"],0)
+        self.assertEqual(b["attribution"]["total"],b["pnl"])
+        self.assertGreater(result["risk"]["overlap"],0)
+        req=dict(demo=True,report_text=result["json_text"])
+        code,_,raw=self.request("/api/allocation.verify",body=req)
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(raw)["fingerprint"],result["fingerprint"])
+        self.assertEqual(self.request("/api/allocation.verify",body=dict(req,demo=False))[0],400)
+        edited=json.loads(req["report_text"])
+        edited["book"]["history"][-1]["nav"]=0
+        req["report_text"]=json.dumps(edited)
+        self.assertEqual(self.request("/api/allocation.verify",body=req)[0],400)
+
+    def test_allocation_correction_and_strict_time(self):
+        for day,hour,strict,complete in [("11","23:00",False,False),("12","20:30",False,False),
+                                          ("12","21:15",True,False),("12","21:15",False,True)]:
+            with self.subTest(day=day,hour=hour,strict=strict):
+                date="2026-06-"+day
+                query=dict(demo=True,q="SIMBOOK",day=date,at=date+"T"+hour+":00+08:00",strict=strict)
+                code,_,raw=self.request("/api/allocation.run",body=query)
+                self.assertEqual(code,200)
+                book=json.loads(raw)["book"]
+                self.assertEqual(book["reconciliation"],"mismatch" if day=="11" else "matched")
+                self.assertEqual(book["attribution"] is not None,complete)
+                self.assertEqual(book["coverage"]==1,complete)
+
+    def test_allocation_quality_and_personal_restore(self):
+        dataset=(BASE/"zettaranc-research/data/allocation-demo.json").read_text("utf8")
+        req=dict(demo=False,dataset_text=dataset)
+        code,_,raw=self.request("/api/quality.preview",body=req)
+        self.assertEqual(code,200)
+        req.update(confirmed=True,token=json.loads(raw)["token"])
+        code,_,raw=self.request("/api/quality.save",body=req)
+        self.assertEqual(code,200)
+        query=dict(demo=False,q="SIMBOOK",day="2026-06-12",at="2026-06-12T23:00:00+08:00",
+                   revision=json.loads(raw)["revision"])
+        code,_,raw=self.request("/api/quality.view",body=query)
+        self.assertEqual(code,200)
+        view=json.loads(raw)
+        self.assertEqual(view["account"],"SIMBOOK")
+        self.assertIn("SIMBOOK",view["accounts"])
+        self.assertEqual({r["kind"] for r in view["records"]},{"account"})
+        code,_,raw=self.request("/api/allocation.run",body=query)
+        self.assertEqual(code,200)
+        study=json.loads(raw)
+        self.assertEqual(study["revision"],query["revision"])
+        self.assertFalse(study["demo"])
+        req=dict(demo=False,report_text=study["json_text"])
+        self.assertEqual(self.request("/api/allocation.verify",body=req)[0],200)
+        self.assertEqual(self.request("/api/allocation.verify",body=dict(req,demo=True))[0],400)
+
     def test_structure_report_and_isolation(self):
         query=dict(demo=True,q="PEAK.US",benchmark="MKT.US")
         code,_,raw=self.request("/api/structure.run",body=query)

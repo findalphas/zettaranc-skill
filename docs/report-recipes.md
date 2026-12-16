@@ -2,6 +2,8 @@
 
 [安装与首次使用](getting-started.md) · [中文对话示例](daily-use.md) · [公开报告目录](../examples/reports/README.md)
 
+**组合风险与归因报告**　打开[组合风险与归因](allocation.md)，选择组合、估值日和批次。先对账，再比较归因和预算。在 **证据与导出** 下载 Markdown 和 JSON。对照[完整账单](../examples/reports/allocation/complete.md)、[历史缺价](../examples/reports/allocation/missing.md)和[对账差异](../examples/reports/allocation/mismatch.md)。
+
 **宏观报告**　打开[宏观与市场状态](macro.md)，核对五项指标、版本和原行业假设。在 **证据与导出** 保存 Markdown 与复核 JSON。对照[发布时差](../examples/reports/macro/partial.md)、[采集滞后](../examples/reports/macro/collected.md)及[修订](../examples/reports/macro/revision.md)。
 
 **市场结构报告**　打开[市场结构与资金行为](structure.md)，输入股票和基准 ETF，核对当时观察池与市场广度。重算后到 **证据与导出** 保存 Markdown 与 JSON。对照[假突破](../examples/reports/structure/breakout.md)、[洗盘转弱](../examples/reports/structure/pullback.md)和[证据冲突](../examples/reports/structure/conflict.md)。

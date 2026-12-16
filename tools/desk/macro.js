@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-  const {register,api,h,btn,field,select,input,panel,tag,icon,go,row,div,stack,plain}=window.Desk;
-  const {sub,bold,details,short,time,local,listing,downloads,verifierBox}=window.Desk.reportTools;
+  const {register,h,btn,select,panel,tag,icon,row,div,stack,plain}=window.Desk;
+  const {sub,bold,details,short,time,listing,downloads,queryPage}=window.Desk.reportTools;
   const list=lines=>h("ul",null,lines.map(t=>h("li",null,t)));
   const release={first:"首发",revision:"修订",withdrawn:"撤回"};
   const counts=[["support","支持","up"],["pressure","承压","down"],["neutral","持平","flat"],["missing","待核","unknown"]];
@@ -164,98 +164,11 @@
       sub("批次 ",short(r.revision),"。宏观状态用于复核原有假设，不参与正式交易信号。"));
   }
 
-  register("macro",async ctx=>{
-    const root=div("macro stack"),verifier=verifierBox("macro","宏观");
-    const template=h("a",{href:"/zettaranc-research/data/macro-demo.json",download:"macro-demo.json"},
-      icon("down",15)," 下载宏观模板");
-    const versions=ctx.demo?{revisions:[]}:await api("macro.list");
-    const sources=row(template,btn("前往数据质量",()=>go("quality"),"small"));
-    if(!ctx.demo&&!versions.revisions.length) {
-      root.append(panel("准备个人宏观资料",[
-        div("note","下载模板，将模拟内容替换为有权使用的指标原值、披露和采集时间，以及风格与行业假设。"),
-        sub("在数据质量页预览并保存完整批次，再回来填写面板编号。也可以切换到模拟研究，比较首发和修订。"),sources,verifier]));
-      return root;
-    }
-    const now=time(new Date());
-    const q=input(ctx.demo?"GLOBAL":"",{id:"macro-query",maxLength:80,required:true,autocomplete:"off",placeholder:"例如 GLOBAL"});
-    const day=input(ctx.demo?"2026-06-12":now.slice(0,10),{id:"macro-day",required:true,type:"date"});
-    const at=input(ctx.demo?"2026-06-12T23:00":now.replace(" ","T"),
-      {id:"macro-at",type:"datetime-local",required:true,step:1});
-    const strict=input("",{id:"macro-strict",type:"checkbox"});
-    const revision=select([["","最新可用批次"],...versions.revisions.map(x=>
-      [x.revision,time(x.imported)+" · "+x.count+" 条 · "+x.revision.slice(0,12)])],"",{id:"macro-revision"});
-    const vintage=input("",{type:"datetime-local",step:1,id:"macro-vintage"});
-    const past=ctx.demo?null:details("回看历史批次",div("grid2",
-      field("个人资料批次 · 北京时间",revision),field("本机入库截止 · 北京时间",vintage)),
-      sub("选择已在入库截止时刻保存的批次。留空取范围内最新版本。"));
-    const message=h("div",{role:"status",class:"note caution",hidden:true});
-    const result=div("stack");
-    let seq=0,manualTime=false;
-    const calculate=btn("重算状态",run,"primary");
-    const presets=[["顺风","09","23:00"],["分歧","10","23:00"],["承压","11","23:00"],
-      ["时差","12","16:00"],["首发","12","21:00"],["采集滞后","12","22:15",true],["修订","12","23:00"]];
-    const demos=ctx.demo?div("row mc-presets",...presets.map(([name,date,hour,collected])=>{
-      const preset=btn(name,()=>{
-        q.value="GLOBAL";
-        day.value="2026-06-"+date;
-        at.value=day.value+"T"+hour;
-        manualTime=false;
-        strict.checked=!!collected;
-        return run();
-      },"small");
-      preset.title="6 月 "+date+" 日 "+hour+" 北京时间"+(collected?" · 严格模式":"");
-      return preset;
-    })):null;
-    const toolbar=panel("按当时可见的资料判断市场环境",[
-      div("mc-query",field("面板编号",q),field("观测日截止",day),
-        field("可用截止 · 北京时间",at),calculate),
-      div("row between",h("label",{class:"row muted"},strict,"仅用当时已采集的资料"),demos),
-      past,verifier,message
-    ],ctx.demo?[tag("模拟数据","info"),template]:sources);
-
-    function dirty(text) {
-      seq++;
-      demos?.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));
-      message.hidden=false;
-      message.textContent=text;
-      result.replaceChildren();
-    }
-    toolbar.addEventListener("input",event=>{
-      if(!verifier.contains(event.target)) dirty("条件已变更，请重算状态。");
-    });
-    at.oninput=()=>{manualTime=true};
-    day.onchange=()=>{
-      if(day.value&&!manualTime) at.value=day.value+"T23:00";
-    };
-    q.onkeydown=ev=>{if(ev.key==="Enter"&&!ev.isComposing) calculate.click()};
-    async function run() {
-      if(past&&!vintage.validity.valid) past.open=true;
-      for(const c of [q,day,at,vintage]) if(!c.reportValidity()) return;
-      if(!q.value.trim()) {q.focus();return}
-      const params={q:q.value.trim(),day:day.value,at:local(at.value),strict:strict.checked};
-      if(revision.value) params.revision=revision.value;
-      if(vintage.value) params.vintage=local(vintage.value);
-      dirty("正在核对五项指标与历史修订…");
-      const token=seq;
-      try {
-        const r=await api("macro.run",params);
-        if(token!==seq) return;
-        result.replaceChildren(report(r,verifier));
-        message.hidden=true;
-        demos?.querySelectorAll("button").forEach((b,i)=>{
-          const [,date,hour,collected]=presets[i];
-          b.setAttribute("aria-pressed",String(r.panel==="GLOBAL"&&r.day==="2026-06-"+date&&
-            time(r.at)===r.day+" "+hour+":00"&&r.strict===!!collected));
-        });
-      } catch(e) {
-        if(token!==seq) return;
-        message.textContent=e.message+" 请核对面板编号、资料批次与截止时间。";
-        if(!e.shown) throw e;
-      }
-    }
-    root.append(toolbar,result);
-    if(ctx.demo) await run();
-    else result.append(div("note","输入资料中的面板编号后重算状态。可以先在数据质量页核对各项资料的披露时间。"));
-    return root;
-  });
+  register("macro",ctx=>queryPage(ctx,{
+    kind:"macro",label:"宏观",example:"GLOBAL",queryLabel:"面板编号",dayLabel:"观测日截止",action:"重算状态",
+    title:"按当时可见的资料判断市场环境",
+    guide:"下载模板，将模拟内容替换为有权使用的指标原值、披露和采集时间，以及风格与行业假设。",
+    presets:[["顺风","09","23:00"],["分歧","10","23:00"],["承压","11","23:00"],
+      ["时差","12","16:00"],["首发","12","21:00"],["采集滞后","12","22:15",true],["修订","12","23:00"]]
+  },report));
 })();

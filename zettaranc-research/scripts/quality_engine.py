@@ -22,6 +22,7 @@ INSTRUMENTS = ("prepayment", "expansion", "contract", "warrant", "financing")
 EVENT_CATEGORIES = ("announcement", "news", "earnings", "call", "policy", "contract", "financing")
 MACRO_METRICS = ("rate", "fx", "credit", "liquidity", "risk")
 PANEL_KINDS = ("macro", "exposure")
+NON_SECURITIES = (*PANEL_KINDS, "account")
 BEIJING = timezone(timedelta(hours=8))
 FIELDS = {
     "identity": "symbol market currency name aliases state asset",
@@ -36,6 +37,7 @@ FIELDS = {
     "expectation": "event metric unit value",
     "universe": "members",
     "tape": "method currency turnover net_flow band_low band_high holders",
+    "account": "previous base fx prices benchmark_name benchmark events statement limits scenarios",
     "macro": "metric name unit direction value max_age release",
     "exposure": "members",
     "calendar": "market open close timezone",
@@ -340,7 +342,7 @@ def _validate_row(row):
     elif kind == "calendar":
         allowed.add("start")
     _check(required <= row.keys() <= allowed, kind + " 字段缺失或存在未识别字段")
-    _id(row["id"], "宏观面板编号" if kind in PANEL_KINDS else "证券 ID")
+    _id(row["id"], "组合编号" if kind == "account" else "宏观面板编号" if kind in PANEL_KINDS else "证券 ID")
     _day(row["date"])
     known = _instant(row["known"])
     _string(row["source"], "资料来源", 1024)
@@ -363,6 +365,9 @@ def _validate_row(row):
         _universe(row)
     elif kind == "tape":
         _tape(row)
+    elif kind == "account":
+        import account_data
+        account_data.validate(row)
     elif kind == "macro":
         _macro(row)
     elif kind == "exposure":
@@ -410,6 +415,7 @@ def validate(dataset):
            and isinstance(dataset["records"], list), "数据集须为 schema=1 和 records 数组")
     observed, identities, deals, releases = set(), {}, {}, {}
     definitions, firsts, panels = {}, {}, set()
+    books = {}
     sessions = defaultdict(list)
     for i, row in enumerate(dataset["records"], 1):
         try:
@@ -417,6 +423,9 @@ def validate(dataset):
             key = (_key(row), known)
             _check(key not in observed, "同一记录的可用时刻重复或冲突")
             observed.add(key)
+            if row["kind"] == "account":
+                check_base = books.setdefault(row["id"], row["base"])
+                _check(check_base == row["base"], "同一组合不得切换本位币")
             if row["kind"] in PANEL_KINDS:
                 panels.add(row["id"])
             if row["kind"] == "macro":
@@ -444,6 +453,9 @@ def validate(dataset):
     for i, row in enumerate(dataset["records"], 1):
         if row["kind"] == "calendar":
             continue
+        if row["kind"] == "account":
+            continue
+        _check(row["id"] not in books, f"第 {i} 条 · 组合编号不能与证券或宏观面板共用")
         if row["kind"] in PANEL_KINDS:
             if row["kind"] == "macro" and row["release"] != "first":
                 first = firsts.get(_key(row))
@@ -541,7 +553,7 @@ def _issues(view):
             yield f"{uid} {day} · {row['reason']}"
         if kind == "calendar":
             continue
-        if kind in PANEL_KINDS:
+        if kind in NON_SECURITIES:
             if kind == "macro" and not row["first_known"]:
                 yield f"{uid} {day} {row['name']} 缺当时可见的首发，不能用修订或撤回代替"
             continue

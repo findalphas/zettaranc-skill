@@ -1,4 +1,4 @@
 interface:
   display_name: "Z哥多市场复盘与研究"
-  short_description: "核查宏观状态、市场结构、资金行为、买点、事件预期差、供需量价、财报与估值，追踪持仓、历史反证和样本外结果"
+  short_description: "复核多币种组合归因、压力与重叠，核查宏观、量价、买点、事件、供需、估值和历史反证"
   default_prompt: "请用 $zettaranc-research 复盘指定股票池和持仓，核对上次判断，生成含反证和次日观察计划的日报。"
