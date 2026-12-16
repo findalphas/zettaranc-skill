@@ -4,11 +4,15 @@
 
 ## 一键研究与九组实验
 
-以下截图来自 V2.13.0 的模拟模式。桌面和手机均可使用相同入口。[操作说明](one-click.md) · [手机宽度预览](assets/workbench/dossier-mobile.png)
+以下截图来自 V2.14.0 的模拟模式。桌面和手机均可使用相同入口。[操作说明](one-click.md) · [手机宽度预览](assets/workbench/dossier-mobile.png)
 
 ![一键研究的四项判断](assets/workbench/dossier.png)
 
-![九组实验的时间留出、交易成本与持现](assets/workbench/cohort.png)
+![九组实验的资料覆盖与共同窗口](assets/workbench/cohort.png)
+
+[模拟账本](paper.md)把个人预算下的新增 8 股和标准资金下的 1,774 股分别演算。
+
+![个人新增额度与标准模拟](assets/workbench/paper-214.png)
 
 ## 其他工作台页面
 

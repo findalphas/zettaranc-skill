@@ -1,0 +1,329 @@
+[
+  {
+    "symbol": "000660.KS",
+    "period": "2025-03-31",
+    "published": "2025-04-24",
+    "url": "https://news.skhynix.com/en/sk-hynix-announces-1q25-financial-results/",
+    "facts": {
+      "unit": "十亿韩元",
+      "revenue": 17639.1,
+      "operating": 7440.5,
+      "net": 8108.2
+    },
+    "collected": "2026-12-16T13:51:24.895276+00:00",
+    "sha256": "7ea5fe0ba6ec5a09a1860c813a29876d2dba0264923579b7d53d59d6432961c4"
+  },
+  {
+    "symbol": "000660.KS",
+    "period": "2025-06-30",
+    "published": "2025-07-24",
+    "url": "https://news.skhynix.com/en/sk-hynix-announces-2q25-financial-results/",
+    "facts": {
+      "unit": "十亿韩元",
+      "revenue": 22232.0,
+      "operating": 9212.9,
+      "net": 6996.2
+    },
+    "collected": "2026-12-16T13:55:44.624073+00:00",
+    "sha256": "a48d5aef5975d14482a47205dd37ac60b26170234edfab85eb2cba7cc53c6522"
+  },
+  {
+    "symbol": "000660.KS",
+    "period": "2025-09-30",
+    "published": "2025-10-29",
+    "url": "https://news.skhynix.com/en/sk-hynix-announces-3q25-financial-results/",
+    "facts": {
+      "unit": "十亿韩元",
+      "revenue": 24448.9,
+      "operating": 11383.4,
+      "net": 12597.5
+    },
+    "collected": "2026-12-16T13:55:49.701763+00:00",
+    "sha256": "b31ca9dfc506bd7a8bd072fc9dd7bb7e09ac7975b72388e8933a43bccbd952ba"
+  },
+  {
+    "symbol": "000660.KS",
+    "period": "2025-12-31",
+    "published": "2026-01-28",
+    "url": "https://news.skhynix.com/en/sk-hynix-announces-fy25-financial-results/",
+    "facts": {
+      "unit": "十亿韩元",
+      "revenue": 32826.7,
+      "operating": 19169.6,
+      "net": 15246.0
+    },
+    "collected": "2026-12-16T13:51:23.138175+00:00",
+    "sha256": "f65cb206d7d7c4eb1fb85a0b859adec9418d88f1f971f2691e6c54b0ab39739a"
+  },
+  {
+    "symbol": "000660.KS",
+    "period": "2026-03-31",
+    "published": "2026-04-23",
+    "url": "https://news.skhynix.com/en/q1-2026-business-results/",
+    "facts": {
+      "unit": "十亿韩元",
+      "revenue": 52576.3,
+      "operating": 37610.3,
+      "net": 40345.9
+    },
+    "collected": "2026-12-16T13:52:38.361441+00:00",
+    "sha256": "f36337c768184d3166dffbf3de623ccc910257da99e70845c78bd336441a0da3"
+  },
+  {
+    "symbol": "000660.KS",
+    "period": "2026-06-30",
+    "published": "2026-07-29",
+    "url": "https://news.skhynix.com/en/q2-2026-business-results/",
+    "facts": {
+      "unit": "十亿韩元",
+      "revenue": 79318.7,
+      "operating": 60542.6,
+      "net": 93922.6
+    },
+    "collected": "2026-12-16T13:52:39.438404+00:00",
+    "sha256": "367d40d852ee558aa7cc88bc816964d1662509009dc3e9bdff5a99353d8f3cba"
+  },
+  {
+    "symbol": "000660.KS",
+    "period": "2026-09-30",
+    "published": "2026-10-28",
+    "url": "https://news.skhynix.com/en/q3-2026-business-results/",
+    "facts": {
+      "unit": "十亿韩元",
+      "revenue": 104615.5,
+      "operating": 83333.8,
+      "net": 39775.6
+    },
+    "collected": "2026-12-16T13:51:21.469487+00:00",
+    "sha256": "3755cec0fe11f6a25364f89ba26f92b996ec33df6714ba88d932c5096d709a8f"
+  },
+  {
+    "symbol": "MU.US",
+    "period": "2026-05-28",
+    "published": "2026-06-24",
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-Third-Quarter-of-Fiscal-2026/",
+    "facts": {
+      "unit": "百万美元",
+      "revenue": 41456.0,
+      "gross": 35056.0,
+      "operating": 33318.0,
+      "net": 28243.0,
+      "diluted_eps": 24.67,
+      "inventory": 8567.0,
+      "guidance_eps": 30.73
+    },
+    "collected": "2026-12-16T13:52:46.319044+00:00",
+    "sha256": "4b20a803e2105e839a08f0fcae0e112e844c7b12dd36f141fd44fc67dfcaec0c"
+  },
+  {
+    "symbol": "MU.US",
+    "period": "2026-09-03",
+    "published": "2026-09-30",
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/",
+    "facts": {
+      "unit": "百万美元",
+      "revenue": 54229.0,
+      "gross": 47047.0,
+      "operating": 43751.0,
+      "net": 37701.0,
+      "diluted_eps": 32.87,
+      "inventory": 10372.0,
+      "guidance_eps": 37.84
+    },
+    "collected": "2026-12-16T13:52:40.918978+00:00",
+    "sha256": "7ded23d6ce07d5e848867fc6f9a92017a37c10df41fcfcb6aa07fd4e3317845a"
+  },
+  {
+    "symbol": "AAPL.US",
+    "period": "2026-03-28",
+    "published": "2026-04-30",
+    "url": "https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/",
+    "facts": {
+      "unit": "十亿美元",
+      "revenue": 111.2,
+      "diluted_eps": 2.01
+    },
+    "collected": "2026-12-16T13:55:43.356581+00:00",
+    "sha256": "f69329daf7bae248bc021945d0fc20f183e898910dcef6d99ac05530000375d6"
+  },
+  {
+    "symbol": "DRAM.US",
+    "period": "2026-06-10",
+    "published": null,
+    "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_06092026.csv",
+    "facts": {
+      "period": "2026-06-10",
+      "components": {
+        "000660.KS": {
+          "direct": 19.38,
+          "swap": 7.79,
+          "combined": 27.17
+        },
+        "005930.KS": {
+          "direct": 13.7,
+          "swap": 5.5,
+          "combined": 19.2
+        },
+        "MU.US": {
+          "direct": 3.86,
+          "swap": 23.77,
+          "combined": 27.63
+        }
+      },
+      "count": 18,
+      "selected": 74.0
+    },
+    "collected": "2026-12-16T13:53:37.153898+00:00",
+    "sha256": "63ceea76fa68b5caec6dec768c33cdb19432d799087eb38ebd32346aaa3fd4ee"
+  },
+  {
+    "symbol": "DRAM.US",
+    "period": "2026-09-21",
+    "published": null,
+    "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_09182026.csv",
+    "facts": {
+      "period": "2026-09-21",
+      "components": {
+        "000660.KS": {
+          "direct": 18.01,
+          "swap": 5.56,
+          "combined": 23.57
+        },
+        "005930.KS": {
+          "direct": 18.380000000000003,
+          "swap": 5.77,
+          "combined": 24.15
+        },
+        "MU.US": {
+          "direct": 0.4,
+          "swap": 25.41,
+          "combined": 25.81
+        }
+      },
+      "count": 28,
+      "selected": 73.53
+    },
+    "collected": "2026-12-16T13:53:45.786310+00:00",
+    "sha256": "fb490dcb67656830b080d02e30d58ea69d61325b9b0ff60d8a7e4e95fbb95b8e"
+  },
+  {
+    "symbol": "DRAM.US",
+    "period": "2026-09-30",
+    "published": null,
+    "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_09292026.csv",
+    "facts": {
+      "period": "2026-09-30",
+      "components": {
+        "000660.KS": {
+          "direct": 17.0,
+          "swap": 5.35,
+          "combined": 22.35
+        },
+        "005930.KS": {
+          "direct": 19.04,
+          "swap": 6.09,
+          "combined": 25.13
+        },
+        "MU.US": {
+          "direct": 0.01,
+          "swap": 26.46,
+          "combined": 26.47
+        }
+      },
+      "count": 26,
+      "selected": 73.95
+    },
+    "collected": "2026-12-16T13:53:31.438849+00:00",
+    "sha256": "ba460ad5606fe5a48f7bf87f5d8d18eb66792b1556cb7458e73a4e4504cb4a56"
+  },
+  {
+    "symbol": "DRAM.US",
+    "period": "2026-12-14",
+    "published": null,
+    "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_12112026.csv",
+    "facts": {
+      "period": "2026-12-14",
+      "components": {
+        "000660.KS": {
+          "direct": 15.67,
+          "swap": 7.49,
+          "combined": 23.16
+        },
+        "005930.KS": {
+          "direct": 17.01,
+          "swap": 8.34,
+          "combined": 25.35
+        },
+        "MU.US": {
+          "direct": 2.06,
+          "swap": 26.689999999999998,
+          "combined": 28.75
+        }
+      },
+      "count": 27,
+      "selected": 77.26
+    },
+    "collected": "2026-12-16T13:55:47.064294+00:00",
+    "sha256": "ef4f73c0fc27655ec8bd77b5ce69a818d129abbfd25e39b746bc166aecce98fb"
+  },
+  {
+    "symbol": "DRAM.US",
+    "period": "2026-12-15",
+    "published": null,
+    "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_12142026.csv",
+    "facts": {
+      "period": "2026-12-15",
+      "components": {
+        "000660.KS": {
+          "direct": 15.82,
+          "swap": 7.87,
+          "combined": 23.69
+        },
+        "005930.KS": {
+          "direct": 16.8,
+          "swap": 8.56,
+          "combined": 25.36
+        },
+        "MU.US": {
+          "direct": 1.34,
+          "swap": 26.71,
+          "combined": 28.05
+        }
+      },
+      "count": 27,
+      "selected": 77.1
+    },
+    "collected": "2026-12-16T13:53:31.685572+00:00",
+    "sha256": "24985853e26f5c56adfe30b2ccb9dfccd65f6c594bcef4026339c8f776f7087a"
+  },
+  {
+    "symbol": "DRAM.US",
+    "period": "2026-12-16",
+    "published": null,
+    "url": "https://www.roundhillinvestments.com/assets/data/filepointroundhill.40ru.ru_holdings_12152026.csv",
+    "facts": {
+      "period": "2026-12-16",
+      "components": {
+        "000660.KS": {
+          "direct": 15.42,
+          "swap": 7.73,
+          "combined": 23.15
+        },
+        "005930.KS": {
+          "direct": 16.52,
+          "swap": 8.48,
+          "combined": 25.0
+        },
+        "MU.US": {
+          "direct": 1.24,
+          "swap": 27.62,
+          "combined": 28.86
+        }
+      },
+      "count": 28,
+      "selected": 77.01
+    },
+    "collected": "2026-12-16T13:53:35.585348+00:00",
+    "sha256": "135d6fd16cecd73917f55300cb577ceaaaca5e942fcd887bb9c273b8010f908a"
+  }
+]

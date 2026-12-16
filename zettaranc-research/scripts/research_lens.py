@@ -49,7 +49,7 @@ def industry(s, a):
             continue
         changes = [_growth(q[k],p[k]) for k in ("asp","shipments","inventory")]
         history.append(dict(start=p["date"],end=q["date"],stage=_cycle(*changes),changes=changes))
-    if not history and s["mode"] in ("live","csv"):
+    if not history and s["mode"] in ("live","csv","kr_public"):
         changes = [number(a.get(k),k,-100,10000) for k in ("asp","volume","inventory")]
         if any(x is not None for x in changes):
             history.append(dict(start="手录",end="情景",stage=_cycle(*changes),changes=changes))
@@ -109,7 +109,7 @@ def valuation(s, a, close):
             cash = 100*r["cfo"]/r["net_income"]
         if (r["revenue"] or 0) > 0 and r["net_income"] is not None:
             margin = 100*r["net_income"]/r["revenue"]
-    elif s["mode"] in ("csv","live"):
+    elif s["mode"] in ("csv","live","kr_public"):
         eps = number(a.get("eps"), "每股收益")
         forecast = number(a.get("forecast"), "预测每股收益")
         cash = number(a.get("cash"), "现金覆盖率")
@@ -207,7 +207,7 @@ def holding(s, a, price, line):
     passed = cap is not None and cap>0 and cap>=units
     state = ("已触线" if price and stop and price<=stop else "缺资料" if cap is None else
              "预算内" if passed else "超预算")
-    return dict(cost=cost, shares=units, nav=nav, pnl_pct=_growth(price,cost), risk_pct=risk,
+    return dict(cost=cost, shares=units, nav=nav, pnl_pct=_growth(price,cost), risk_pct=risk, cap_pct=limit,
                 stop=stop, line=line, weight_pct=weight, loss=loss, cap=cap, state=state,
                 summary=f"成本 {fmt(cost)}，浮动 {fmt(_growth(price,cost),'%')}，含间接敞口 {fmt(weight,'%')}。"
                         f"防线 {fmt(stop)}，直接仓到线损失 {fmt(loss)}，预算内总股数上界 {cap if cap is not None else '待核'}。",

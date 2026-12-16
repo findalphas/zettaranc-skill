@@ -188,6 +188,7 @@ def simulate(plans, quotes, cfg, until):
     market, mode = plans[0]["market"], plans[0]["mode"]
     rows = [_initial(p) for p in sorted(plans, key=lambda p: (p["date"], p["symbol"]))]
     sessions = set()
+    curve = []
     close = defaultdict(list)
     for r in rows:
         close[r["date"]].append(r)
@@ -217,6 +218,13 @@ def simulate(plans, quotes, cfg, until):
                 r.update(trigger=d, status="触线待退出")
         metrics = allocate(close[d], cfg, cash, held)
         equity = metrics["equity"]
+        # 个人单笔复核单独开账，沿用冻结额度。禁止把另一套本金再次按标准组合切分。
+        for r in close[d]:
+            if "personal_limit" in r:
+                check(len(rows) == 1, "个人计划须按单笔复核")
+                for key in ("planned", "budget", "allocation", "block"):
+                    r[key] = r["personal_limit"][key]
+        curve.append(dict(date=d, equity=value(equity), net_pct=value(100*(equity/cfg["capital"]-1))))
         high = max(high, equity)
         drawdown = min(drawdown, (equity/high-1)*100)
         waiting = []
@@ -266,7 +274,7 @@ def simulate(plans, quotes, cfg, until):
     if not gap:
         check(abs(equity-cfg["capital"]-sum((r["pnl"] or 0) for r in rows))
               <= max(.01, len(rows)*.000001, cfg["capital"]*1e-10), "模拟损益不平")
-    book = dict(market=market, mode=mode, currency=MARKETS[market][1], capital=cfg["capital"],
+    book = dict(curve=curve, market=market, mode=mode, currency=MARKETS[market][1], capital=cfg["capital"],
                 as_of=as_of, until=until, cash=value(cash), equity=None if gap else value(equity),
                 last_equity=value(equity), fees=value(total_fees), gap=gap, count=len(rows),
                 drawdown_pct=value(drawdown), net_pct=None if gap else value((equity/cfg["capital"]-1)*100),

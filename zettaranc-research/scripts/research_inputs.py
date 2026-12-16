@@ -5,6 +5,8 @@ from tempfile import TemporaryDirectory
 import csv
 from io import StringIO
 import math
+from hashlib import sha256
+import json
 
 from casebook import check
 import compare
@@ -21,7 +23,7 @@ ALIASES = {"SK海力士": "000660.KS", "海力士": "000660.KS", "SKHYNIX": "000
            "美光": "MU.US", "腾讯": "0700.HK", "英伟达": "NVDA.US"}
 FUNDS = {"DRAM.US", "SPY.US", "QQQ.US", "VTI.US", "SOXX.US", "SMH.US", "2800.HK",
          "2828.HK", "3033.HK", "510300.SH", "510500.SH"}
-SOURCES = {"csv": "本地 CSV", "live": "本次联网", "quality": "质量中心", "demo": "内置模拟"}
+SOURCES = {"csv": "本地 CSV", "live": "本次联网", "kr_public": "韩股公开日线", "quality": "质量中心", "demo": "内置模拟"}
 
 
 def number(raw, name, low=-1e12, high=1e12):
@@ -79,13 +81,28 @@ def contiguous(rows, day, region, notes, label):
     return rows
 
 
+def _korean(symbol,day):
+    # 本入口单次授权，旧自动化与批量行情接口仍使用本地韩股。
+    start = max(day-timedelta(days=550),date(day.year,1,1))
+    if calendar.covered("KR",day.year-1):
+        start = max(day-timedelta(days=550),date(day.year-1,1,1))
+    def epoch(d):
+        return int(datetime.combine(d,datetime.min.time(),tzinfo=quotes.zone("KR",d)).timestamp())
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+           f"?period1={epoch(start)}&period2={epoch(day+quotes.DAY)}&interval=1d")
+    raw = quotes.fetch(url)
+    data = json.loads(raw)["chart"]["result"][0]
+    result = quotes.parse(symbol, data, start, day)
+    result.update(response_sha256=sha256(raw).hexdigest(),fetched_at=datetime.now(quotes.UTC).isoformat())
+    return result
+
+
 def download(symbol, day):
     market = quotes.identity(symbol)[1]
-    check(market != "KR", "韩国仅接受本地日线或已授权质量批次")
     cn = market == "CN"
     token = quotes.AUTOMATIC_LIVE.set("web.ifzq.gtimg.cn" if cn else "query1.finance.yahoo.com")
     try:
-        item = (quotes.tencent if cn else quotes.download)(symbol, day-timedelta(days=550), day)
+        item = _korean(symbol,day) if market=="KR" else (quotes.tencent if cn else quotes.download)(symbol, day-timedelta(days=550), day)
     finally:
         quotes.AUTOMATIC_LIVE.reset(token)
     stream = StringIO()
@@ -198,9 +215,9 @@ def prepare(root, a):
         asset, basis = ident["asset"], "adjusted-at-close"
     else:
         check(not strict, "CSV 或本次查询无历史采集凭证。严格模式请使用质量中心")
-        if mode == "live":
+        if mode in ("live","kr_public"):
             check(a.get("online") is True, "请显式同意向行情源发送证券代码")
-            check(market != "KR", "韩国市场仅支持本地数据")
+            check((market=="KR") == (mode=="kr_public"), "韩股联网须选择专用公开日线入口")
             basis = "qfq" if market == "CN" else "split"
         notes.append("本次取得的日线仅供重建，不能证明当时已采集。请核对复权、停牌和证券身份")
         series = []
@@ -208,7 +225,7 @@ def prepare(root, a):
             raw = a.get(key,"")
             if not code:
                 check(not raw, "提供参照日线时请填写对应证券代码")
-            if code and mode == "live":
+            if code and mode in ("live","kr_public"):
                 try:
                     raw, meta = download(code,day)
                     captures[code] = {k:meta[k] for k in ("provider","response_sha256","fetched_at","kind")}

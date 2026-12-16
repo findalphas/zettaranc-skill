@@ -8,13 +8,13 @@ import paper
 import quotes
 import research_inputs
 from research_lens import environment, industry, valuation, holding, fmt
-import thesis
+import study_evidence
 
 
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = ("q benchmark sector day at product asset mode basis cost shares nav risk_pct cap_pct "
           "used_risk overlap stop global_return eps forecast pe cash margin asp volume inventory lot "
-          "advantage contrary evidence_source").split()
+          "base_sales base_cost period_expense tax_rate share_count price_change bits_change unit_cost_change share_change pe_change advantage contrary evidence_source").split()
 
 
 def _text(a, key):
@@ -22,16 +22,6 @@ def _text(a, key):
     check(isinstance(value,str) and len(value) <= 300 and (not value or value.isprintable()),
           "请将依据限制在单行 300 字内")
     return value.strip()
-
-
-def _links(s):
-    history = thesis.research("", s["day"], s["strict"], 100)
-    wanted = ("行业寿命","龙头筛选","基本面与估值","市场环境","失败复盘","投资哲学","B1 个股差异")
-    found = {}
-    for x in history["decisions"]:
-        if x["topic"] in wanted:
-            found[x["topic"]] = {k:x[k] for k in ("topic","ref","claim","trigger","counter","link")}
-    return list(found.values())
 
 
 def _gates(s, a, last, local, cycle, finance, position):
@@ -139,12 +129,14 @@ def render(r):
              f"形态 {g['shape']} / 环境 {g['environment']} / 个人预算 {g['budget']} / 长期配置 {g['allocation']}"]
     for n,b in enumerate(r["sections"],1):
         lines.extend(["",f"## {n}　{b['title']}","",b["fact"],"","复核　"+b["counter"],"","依据　"+b["source"]])
+        lines.extend("- "+x for x in b.get("facts",[]))
     lines.extend(["","## 数据出处与截点",""])
     for symbol, window in r["checks"].items():
         lines.append(f"- {symbol} · {window['count']} 根 · {window['start'] or '缺'} 至 {window['end'] or '缺'}")
     for x in r["sources"]:
         lines.append(f"- {x['kind']} {x['date']} · 可见 {x['known']} · 采集 {x.get('collected','未核')} · {x['source']}")
-    lines.extend(["","## 知识出处与反证",""])
+    lines.extend(study_evidence.appendix(r))
+    lines.extend(["","## 知识出处与反证","","以下是方法依据，不构成个股经营证据。"])
     lines.extend(x["ref"]+"　"+x["claim"]+"。"+x["counter"]+"\n" for x in r["references"])
     if not r["references"]:
         lines.append("截点内缺可核对的纪要，保留项目计算规则。")
@@ -174,13 +166,24 @@ def run(root, a):
                         for code,rows in zip((s["symbol"],s["benchmark"],s["sector"]),s["series"]) if code}
     result.update(schema="dossier-1", version=VERSION, price=price, gates=gates, cycle=cycle,
                   valuation=val, local=local, position=pos, variants=variants, cases=cases,
-                  references=_links(s), assumptions={k:a[k] for k in FIELDS if a.get(k) not in ("",None)},
+                  assumptions={k:a[k] for k in FIELDS if a.get(k) not in ("",None)},
                   metrics=dict(direction="trailing",benchmark=s["benchmark"], end=s["day"],
                                start=stock[-21]["date"] if len(stock)>=21 else None, price="close",cost="gross"),
                   comparison=(s["comparison"] or {}).get("fingerprint"))
+    study_evidence.attach(s,a,result)
+    trial = paper.preview(root/"local"/"paper",result)
+    identity = {k:result[k] for k in ("day","symbol","price","basis","assumptions","gates","position","version")}
+    identity["prices"] = quotes.digest(s["series"])
+    identity["snapshot"] = quotes.digest([s["evidence"],s["fund"],result["mentions"],result["product_record"]])
+    identity["disclosed"] = [v["sha256"] for v in result["disclosures"]["items"]]
+    result["plan_id"] = quotes.digest([identity,trial])
+    if a.get("record") and "plan_id" in a:
+        check(a["plan_id"]==result["plan_id"],"行情、证据或预算已变化。请重新预览计划。")
     result["registration"] = ("已选择登记，结果以本机模拟账本记载为准。" if a.get("record") else
                               "仅预览。个人模式可在研究时勾选登记，或为收盘计划启用自动跟踪。")
+    result["registration"] += " " + trial
     result["sections"] = _sections(s,a,result,last)
+    study_evidence.annotate(result)
     result["fingerprint"] = quotes.digest(result)
     if a.get("record"):
         check(price is not None,"没有当日行情，不登记模拟判断")
@@ -199,8 +202,11 @@ def run(root, a):
         cfg = paper.summary(folder)["config"] or {}
         frozen = {k:v for k,v in result.items() if k!="fingerprint"}
         report = paper.update(folder,[decision],bars,research=frozen,**cfg)
-        row = next(x for x in report["rows"] if x["symbol"]==s["symbol"] and x["date"]==s["day"])
+        row = next(x for x in report["rows"] if x["symbol"]==s["symbol"] and x["date"]==s["day"]
+                   and (x.get("source")==result["fingerprint"] or x.get("channel")=="一键研究"))
         result["receipt"] = row["mode"]+" · "+row["status"]+"。账本校验 "+report["head"]
+        if row.get("personal"):
+            result["receipt"] += f"。个人计划 {row['personal']['planned']} 股，标准模拟 {row['planned']} 股，仅作模拟，按各自条件复核。"
     result["markdown"] = render(result)
     return result
 
@@ -210,6 +216,7 @@ def main():
     p.add_argument("--version",action="version",version="zettaranc-research "+VERSION)
     for key in FIELDS:
         p.add_argument("--"+key.replace("_","-"))
+    p.add_argument("--check-public",action="store_true")
     for key in ("online","demo","strict","record","json"):
         p.add_argument("--"+key, action="store_true")
     for key in ("stock","market","sector"):

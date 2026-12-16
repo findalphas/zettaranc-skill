@@ -31,7 +31,7 @@ for script in ("dossier.py","cohort.py","paper.py","market.py","analyze.py","cas
     version = subprocess.check_output(py+[str(scripts/script),"--version"],encoding="utf8")
     if version.strip() != "zettaranc-research "+(root/"VERSION").read_text().strip():
         raise SystemExit("版本不符")
-for suite in ("test_dossier.py","test_thesis.py","test_paper.py","test_cohort.py",root/"tools"/"test_v2_audit.py",
+for suite in ("test_evidence_214.py","test_note_pool.py",root/"tools"/"test_public_markets.py","test_dossier.py","test_thesis.py","test_paper.py","test_cohort.py",root/"tools"/"test_v2_audit.py",
               "test_market.py","test_review.py","test_casebook.py","test_study.py","test_portfolio.py",
               "test_scan.py","test_tracking.py","test_schedule_review.py","test_workflow.py",
               "check_notes.py","test_notes.py","test_updates.py","test_discovery.py",

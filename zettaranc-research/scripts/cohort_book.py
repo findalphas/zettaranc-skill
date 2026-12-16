@@ -20,10 +20,16 @@ def window(prices, days, costs, line=None, strict=False, delist=None):
     closes, trigger, blocked = [], None, 0
     for n, d in enumerate(days):
         if delist and d >= delist:
+            if n == 0:
+                return dict(status="blocked", reason="退市后不可买入")
             return missing(d, "退市且无清算价")
         row = prices.get(d)
-        if not row or row["late"] or (strict and not row["status"]):
-            return missing(d, "缺成交路径或可见时间不符")
+        if not row:
+            return missing(d, "持有路径缺行情" if n else "入场缺行情")
+        if row["late"]:
+            return missing(d, "行情晚于判断日")
+        if strict and not row["status"]:
+            return missing(d, "交易状态未核实")
         flag = row["status"]
         if n == 0:
             if flag in ("halt", "limit_up"):
@@ -86,10 +92,12 @@ class Book:
         self.usage = self.turnover = self.cost = 0.
         self.completed = self.orders = self.losses = self.stops = self.blocks = 0
         self.unknown = self.missing_signal = self.control_missing = 0
-        self.missed = self.avoided = self.unobserved = 0
+        self.filtered = dict.fromkeys(("up", "down", "flat", "unknown"), 0)
+        self.missing = self.filtered.copy()
         self.why = Counter()
+        self.unsettled = Counter()
 
-    def step(self, i, candidates, forward, controls):
+    def step(self, i, candidates, forward, controls, missing=()):
         """加权使用事前筛选结果。买入失败的份额保留现金，不重排权重。"""
         h = len(self.balance)
         k = i % h
@@ -103,6 +111,7 @@ class Book:
                 self.why[trade["reason"]] += 1
                 if trade["status"] == "unknown":
                     self.unknown += 1
+                    self.unsettled[trade["reason"]] += 1
                 else:
                     self.blocks += 1
                 continue
@@ -125,23 +134,30 @@ class Book:
                 match += self.matched[k]*scale/size*(control["factor"]-1)
         self.balance[k] += profit
         self.matched[k] += match
+        self.missing_signal += len(missing)
         for ident, net in forward.items():
             if ident not in candidates:
+                outcomes = self.missing if ident in missing else self.filtered
                 if net is None:
-                    self.unobserved += 1
+                    outcomes["unknown"] += 1
                 elif net > 0:
-                    self.missed += 1
+                    outcomes["up"] += 1
                 elif net < 0:
-                    self.avoided += 1
+                    outcomes["down"] += 1
+                else:
+                    outcomes["flat"] += 1
 
     def report(self, dates, horizon, benchmark, detail):
         windows = max(0, len(dates)-horizon-1)
         missing_only = bool(self.missing_signal and not self.orders)
         measured = bool(windows and not self.unknown and not missing_only)
+        legacy = {k: count+self.missing[k] for k, count in self.filtered.items()}
         result = dict(unavailable=missing_only, windows=windows, orders=self.orders, trades=self.completed, losses=self.losses,
                       stopped=self.stops, blocked=self.blocks, unknown=self.unknown,
-                      missing_signal=self.missing_signal, missed=self.missed, avoided=self.avoided,
-                      unobserved=self.unobserved, reasons=dict(self.why))
+                      missing_signal=self.missing_signal, missed=self.filtered["up"], avoided=self.filtered["down"],
+                      filtered=self.filtered.copy(), missing=self.missing.copy(), legacy=legacy,
+                      unobserved=self.filtered["unknown"], reasons=dict(self.why),
+                      unsettled=dict(self.unsettled), control_missing=self.control_missing)
         for k in ("net_pct", "drawdown_pct", "volatility_pct", "excess_pct", "turnover", "costs_pct",
                   "cash_pct", "matched_pct", "selection_pct"):
             result[k] = None

@@ -21,6 +21,32 @@ def _approval(on):
     return json.dumps(dict(schema="paper-close-1", enabled=on), sort_keys=True).encode()
 
 
+def coverage(root, at=None):
+    """按收盘任务及归属日保留已核日志的末次状态。未产生日志不推断为缺跑。"""
+    import automation_engine as engine
+    now = store.now()
+    stamp = instant(at) if at else now
+    check(stamp <= now, "不能提前查看未来的任务日志")
+    by_job = {}
+    # recent 按登记时刻倒序，同一时刻以最终状态在前。全量使用同一套签名核验。
+    for event in engine.recent(root, limit=2**63-1):
+        if event["kind"] == "close" and instant(event["at"]) <= stamp:
+            by_job.setdefault(event["id"], {}).setdefault(event["date"], event)
+    result = []
+    for job, days in sorted(by_job.items()):
+        group = dict(job=job, first=min(days), last=max(days), logged_days=len(days),
+                     success=0, missed=0, failed=0, blocked=0, pending=0, rest=0,
+                     missed_dates=[], failed_dates=[], blocked_dates=[], pending_dates=[])
+        for day in sorted(days):
+            state = days[day]["status"]
+            key = state if state in ("success","missed","failed","blocked","rest") else "pending"
+            group[key] += 1
+            if key+"_dates" in group:
+                group[key+"_dates"].append(day)
+        result.append(group)
+    return result
+
+
 def status(root):
     path = _path(root)
     info = _inspect(path)
@@ -111,8 +137,9 @@ def capture(root, folder, report):
     path = Path(root)/"local/paper"
     chain = store.read(store.ledger(path))
     cfg = chain[0]["payload"]["config"] if chain else {}
-    # 个人页可能已先登记同一判断。保留最早一份，报告重复数，新增日线仍须核验。
-    existing = {(p["symbol"], p["date"]): p for e in chain for p in e["payload"]["decisions"]}
+    # 同一入口保留首次判断。主动与自动登记分账，共享原行情校验。
+    existing = {(p["symbol"], p["date"]): p for e in chain
+                for p in e["payload"]["decisions"] if p.get("channel") == paper.plans_api.AUTO}
     additions = []
     for r in decisions:
         prior = existing.get((r["symbol"], r["date"]))
@@ -126,5 +153,5 @@ def capture(root, folder, report):
                   "既有判断收盘价不符")
     if not status(root)["enabled"]:
         return ""
-    result = paper.update(path, additions, bars, **cfg)
+    result = paper.update(path, additions, bars, automatic=True, **cfg)
     return f"，模拟登记新增 {len(additions)} 项，保留原判断 {len(decisions)-len(additions)} 项，账本共 {result['count']} 项"

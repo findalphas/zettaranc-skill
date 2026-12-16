@@ -272,6 +272,236 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["books"][0]["completed"], 0)
         self.assertIn("仍有持仓", second["block"])
 
+    def manual(self, cap=8, shares=0, nav=1000, **extra):
+        raw = decision(close=11.26, stop=11.10, basis="raw", signal="B3")
+        body = dict(version=paper.VERSION, demo=False, schema="dossier-1", day=raw["date"],
+                    symbol=raw["symbol"], basis="raw", benchmark="REF.US", price=11.26,
+                    gates=dict(passed=True, signal="B3", reasons=[], environment=raw["environment"]),
+                    position=dict(nav=nav, shares=shares, cap=cap, stop=11.10, risk_pct=1),
+                    assumptions=dict(dict(cap_pct=10, overlap=0, used_risk=0), **extra))
+        raw["source"] = paper.quotes.digest(body)
+        return raw, body
+
+    def test_individual_vs_standard(self):
+        raw, body = self.manual()
+        text = paper.preview(self.home, body)
+        self.assertIn("新增 8 股", text)
+        self.assertIn("1774 股", text)
+        self.assertFalse(self.file.exists())
+        row, = paper.update(self.home, [raw], research=body)["rows"]
+        self.assertEqual((row["planned"], row["personal"]["planned"]), (1774, 8))
+        self.assertEqual(row["channel"], "一键研究")
+        self.assertEqual(row["rule_version"], paper.VERSION)
+        self.assertIsNone(row["personal"]["pnl"])
+        self.later()
+        report = paper.update(self.home, bars=bars(seq=(11.25, 11, 10.9, 10, 10, 11)))
+        row, = report["rows"]
+        personal = row["personal"]
+        self.assertEqual(personal["status"], "已退出")
+        self.assertEqual(personal["filled"], 8)
+        self.assertAlmostEqual(personal["pnl"], 8*(10.9*.999-11.25*1.001))
+        self.assertAlmostEqual(personal["curve"][-1]["equity"], 1000+personal["pnl"])
+        self.assertEqual(personal["nav_change_pct"], personal["curve"][-1]["net_pct"])
+        self.assertEqual(report["books"][0]["net_pct"], report["books"][0]["curve"][-1]["net_pct"])
+        self.assertIn("个人计划与标准模拟", paper.markdown(report))
+        self.assertEqual(paper.research_at(self.home,raw["source"])["position"],body["position"])
+
+    def test_personal_existing_overlap_and_gap(self):
+        raw, body = self.manual(shares=5, overlap=10)
+        row, = paper.update(self.home, [raw], research=body)["rows"]
+        self.assertEqual(row["personal"]["planned"], 2)
+        self.later()
+        missing = paper.summary(self.home)["rows"][0]["personal"]
+        self.assertEqual(missing["status"], "待补数据")
+        self.assertIsNone(missing["nav_change_pct"])
+        report = paper.update(self.home, bars=bars(seq=(12, 13, 12, 11, 10, 10)))
+        self.assertEqual(report["rows"][0]["personal"]["filled"], 2)
+
+    def test_missing_budget_cannot_create_personal_quantity(self):
+        raw, body = self.manual(used_risk=None)
+        row, = paper.update(self.home, [raw], research=body)["rows"]
+        self.assertEqual(row["personal"]["planned"], 0)
+        self.assertIn("不全", row["personal"]["block"])
+
+    def test_personal_disagreement_rejected(self):
+        raw, body = self.manual()
+        with self.assertRaises(ValueError):
+            paper.update(self.home, [dict(raw,stop=11)], research=body)
+        self.assertFalse(self.file.exists())
+
+    def test_distinct_manual_auto_same_day(self):
+        raw, body = self.manual()
+        r = dict(raw, passed=False, reason="自动未通过", source="教学日报")
+        paper.update(self.home, [r], automatic=True)
+        self.clock.return_value += timedelta(seconds=2)
+        report = paper.update(self.home, [raw], research=body)
+        self.assertEqual(report["count"], 2)
+        self.assertEqual({b["channel"] for b in report["books"]}, {"一键研究","收盘任务"})
+        comp, = report["comparisons"]
+        self.assertTrue(comp["manual_passed"])
+        self.assertFalse(comp["auto_passed"])
+        self.assertIsNone(comp["manual_minus_auto_pct"])
+        self.assertEqual(paper.summary(self.home, at=NOW)["count"], 1)
+        self.assertEqual(paper.update(self.home, [raw], research=body), report)
+        with self.assertRaises(ValueError):
+            paper.update(self.home, [decision(close=10, basis="raw")])
+
+    def test_same_day_paired_results(self):
+        raw, body = self.manual()
+        paper.update(self.home, [raw], research=body)
+        self.clock.return_value += timedelta(seconds=2)
+        paper.update(self.home, [dict(raw, source="日报")], automatic=True)
+        self.later()
+        result = paper.update(self.home, bars=bars(seq=(11.25, 11, 10.9, 10, 10, 11)))
+        self.assertEqual(result["comparisons"][0]["manual_minus_auto_pct"], 0.)
+        for b in result["books"]:
+            self.assertEqual((b["due"],b["unresolved"]), (1,0))
+
+    def test_separate_replay_from_forward(self):
+        raw, body = self.manual()
+        paper.update(self.home, [raw], research=body)
+        self.later()
+        result = paper.update(self.home, [dict(raw,source="日报")],
+                              bars(seq=(11.25, 11, 10.9, 10, 10, 11)), automatic=True)
+        self.assertEqual([x["completed"] for x in result["books"]], [1,1])
+        self.assertFalse(result["comparisons"][0]["same_basis"])
+        self.assertIsNone(result["comparisons"][0]["manual_minus_auto_pct"])
+
+    def test_day_coverage_and_maturity(self):
+        paper.update(self.home,[decision(passed=False)])
+        self.later("2026-06-12T21:00:01Z")
+        paper.update(self.home,[decision(passed=False,date="2026-06-12")])
+        self.later()
+        b, = paper.summary(self.home)["books"]
+        self.assertEqual(b["registered_days"],2)
+        self.assertEqual(b["missing_dates"],["2026-06-11"])
+        self.assertEqual((b["due"],b["unresolved"]), (1,1))
+
+    def test_legacy_ledger_is_preserved(self):
+        cfg = paper.config(100000, 2, 20, 10, 5)
+        original = paper._freeze(paper._decision(decision()), instant(NOW), 5, False)
+        payload = dict(version="2.13.0", calendar="original", config=cfg, decisions=[original], bars={})
+        chain = store.extend([],payload,instant(NOW))
+        with store.writing(self.file):
+            store.commit(self.file,chain)
+        self.later()
+        row, = paper.update(self.home, bars=bars())["rows"]
+        self.assertEqual((row["channel"],row["rule_version"],row["status"]),("旧版合并","2.13.0","已退出"))
+        self.assertEqual(store.read(self.file)[0],chain[0])
+
+    def lots(self):
+        return ("symbol,lot,since,until,known_on,source\n"
+                "0700.HK,100,2026-06-09,2026-06-11,2026-06-10,https://www.hkex.com.hk/teaching.xlsx\n")
+
+    def test_lot_dates_and_consent(self):
+        lots = paper.paper_lots
+        for text, approved in [(self.lots(),False), (self.lots().replace(",100,",",1.5,"), True),
+              (self.lots().replace("hkex.com.hk","hkex.com.hk.invalid"),True),
+              (self.lots().replace("0700.HK","SIM.US"),True), (self.lots()+self.lots().splitlines()[1],True)]:
+            with self.assertRaises(ValueError):
+                lots.save(self.home,text,approved)
+        result = lots.save(self.home,self.lots(),True)
+        self.assertEqual(result["count"],1)
+        table = lots.load(self.home)
+        self.assertIsNone(lots.resolve(table,"0700.HK","2026-06-09"))
+        self.assertEqual(lots.resolve(table,"0700.HK","2026-06-11")["lot"],100)
+        self.assertIsNone(lots.resolve(table,"0700.HK","2026-06-12"))
+        self.assertIsNone(lots.resolve(table,"0005.HK","2026-06-11"))
+
+    def test_hk_auto_frozen_lot(self):
+        raw = decision(symbol="0700.HK",benchmark="2800.HK")
+        saved = paper.paper_lots.save(self.home,self.lots(),True)
+        row, = paper.update(self.home,[raw], automatic=True)["rows"]
+        self.assertEqual(row["planned"], 100)
+        self.assertEqual(row["lot_evidence"]["sha256"],saved["sha256"])
+        with self.assertRaises(ValueError):
+            paper.update(self.home,[dict(raw,lot=500)])
+        paper.paper_lots.save(self.home,self.lots().replace(",100,",",500,"),True)
+        self.assertEqual(paper.summary(self.home)["rows"][0]["lot"],100)
+        self.assertEqual(paper.summary(self.home)["rows"][0]["planned"],100)
+
+    def test_hk_no_default_and_no_contact(self):
+        raw = decision(symbol="0700.HK",benchmark="2800.HK")
+        paper.paper_lots.save(self.home,self.lots().replace("2026-06-10","2026-06-11"),True)
+        row, = paper.update(self.home,[raw], automatic=True)["rows"]
+        self.assertEqual((row["planned"],row["block"]),(0,"缺交易单位"))
+        with patch.object(store,"read",side_effect=AssertionError("不应读取个人资料")), \
+                patch.object(paper.paper_lots,"load",side_effect=AssertionError("不应读取个人单位表")):
+            _, body = self.manual()
+            text = paper.preview(self.home,dict(body,symbol="0700.HK",demo=True))
+            self.assertIn("待核",text)
+
+    def test_forward_completion_requires_mature_window_and_known_exit(self):
+        paper.update(self.home, [decision()])
+        prices = bars(seq=(100, 91, 90, 99, 99, 97))
+        self.later("2026-06-15T21:00:00Z")
+        r = paper.update(self.home, bars={k:v[:3] for k,v in prices.items()})
+        book = r["books"][0]
+        self.assertEqual((book["completed"],book["forward_samples"],book["due"]), (1,0,0))
+        self.later()
+        r = paper.update(self.home, bars=prices)
+        b = r["books"][0]
+        self.assertEqual((b["due_settled"], b["forward_samples"], b["forward_assumed"]), (1,1,1))
+        self.assertEqual((b["forward_paired"],b["forward_outperformed"],b["forward_gains"]), (1,0,0))
+        self.assertEqual(paper.demo()["books"][0]["forward_samples"], 0)
+
+    def test_forward_missing_benchmark_distinct_from_zero(self):
+        paper.update(self.home, [decision()])
+        self.later()
+        book = paper.update(self.home, bars={"SIM.US":bars()["SIM.US"]})["books"][0]
+        self.assertEqual((book["forward_samples"],book["forward_gains"],book["forward_paired"]),(1,1,0))
+        self.assertIsNone(book["matched_excess_pct"])
+
+    def test_logged_close_coverage_terminal_state_and_cutoff(self):
+        import automation_engine as engine
+        job = dict(id="a"*16,kind="close",time="06:00",retries=0)
+        def record(day, state, now, task=job):
+            slot = dict(date=day,status=state,reason="教学时段",end=(now+timedelta(minutes=30)).isoformat())
+            return engine.run(self.base,task,slot,now,lambda *args:"完成")
+        self.assertEqual(auto.coverage(self.base), [])
+        record("2026-06-10","due", instant(NOW))
+        record("2026-06-11","missed", instant(NOW)+timedelta(days=1))
+        record("2026-06-12","blocked", instant(NOW)+timedelta(days=2))
+        record("2026-06-12","rest", instant(NOW)+timedelta(days=2),
+               dict(job,id="b"*16,kind="knowledge"))
+        self.later()
+        r, = auto.coverage(self.base, at=NOW)
+        self.assertEqual((r["logged_days"],r["success"],r["pending"],r["missed"]), (1,1,0,0))
+        r, = auto.coverage(self.base)
+        self.assertEqual(r["logged_days"], 3)
+        self.assertEqual(r["missed_dates"], ["2026-06-11"])
+        self.assertEqual(r["blocked_dates"], ["2026-06-12"])
+        self.assertEqual(r["rest"],0)
+        with self.assertRaises(ValueError):
+            auto.coverage(self.base,at="2026-06-19T00:00:00Z")
+
+    def test_hk_sheet_to_automatic_lot(self):
+        from io import BytesIO
+        import hk_reference, zipfile
+        # 只生成与官方文件相同结构的测试行，不能依赖本机原表。
+        fixture = [
+            dict(A="Updated as at 10/06/2026"),
+            dict(A="Stock Code",C="Category",E="Board Lot"),
+            dict(A="00001",C="Equity",E="100"),
+            dict(A="00002",C="Exchange Traded Products",D="Exchange Traded Funds",E="500"),
+            dict(A="00003",C="Warrants",E="10"),
+            dict(A="00004",C="Equity",E="N/A")]
+        body = "".join("<row>"+"".join(f'<c r="{k}{i}" t="str"><v>{v}</v></c>'
+                       for k,v in fields.items())+"</row>" for i,fields in enumerate(fixture,1))
+        stream = BytesIO()
+        with zipfile.ZipFile(stream, "w") as z:
+            z.writestr("xl/worksheets/sheet1.xml", '<sheet xmlns="test">'+body+'</sheet>')
+        table = hk_reference.convert(stream.getvalue())
+        self.assertEqual((table["day"],table["count"],table["skipped"]), ("2026-06-10",2,1))
+        paper.paper_lots.save(self.home,table["csv"],True)
+        rows = paper.update(self.home, [decision(symbol=f"{i}.HK",benchmark="2800.HK")
+                            for i in (1,2,3)],automatic=True)["rows"]
+        self.assertEqual([r["lot"] for r in rows], [100,500,None])
+        self.assertEqual([r["planned"] for r in rows], [100,0,0])
+        self.assertEqual(rows[2]["block"], "缺交易单位")
+        with self.assertRaises(ValueError):
+            hk_reference.convert(b"corrupt")
+
     def test_auto_consent_and_disable(self):
         for on, confirm in [(True, False), (False, 1), ("true", True)]:
             with self.assertRaises(ValueError):

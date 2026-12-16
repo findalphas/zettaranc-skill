@@ -49,20 +49,30 @@
       text(r.receipt||(r.recorded?"原始登记　"+r.recorded:r.registration)),text("数据批次 ",r.revision.slice(0,14),"　研究指纹 ",r.fingerprint.slice(0,14))),downloads("study",r)),
       panel("逐项核对 · 15 项",div("lab-sections",r.sections.map((x,i)=>fold(
         String(i+1).padStart(2,"0")+"　"+x.title,stack(div("",explain(x.fact)),extras[i],div("note caution",explain(x.counter)),
-          text("依据　",x.source)),[1,2,4,10].includes(i))))),
+          ...(x.facts||[]).map(value=>div("lab-source",value)),text(x.evidence_kind||"依据","　",x.source)),[1,2,4,10].includes(i))))),
       panel("数据出处与截点",stack(table(["证券","根数","起始日","末日"],Object.entries(r.checks).map(([k,v])=>[k,v.count,v.start||"—",v.end||"—"])),
         r.sources.length?fold("披露、修订和采集记录",listing(["类型","资料日","首次可用或修订","采集","来源"],r.sources,
           x=>[x.kind,x.date,x.known,x.collected||"—",x.source])):text("需区分资料日期和实际采集时间。"))),
-      panel("知识出处与反证",r.references.length?stack(r.references.map(x=>div("lab-source",row(noteRef(x),b(x.topic)),div("",x.claim),text(x.counter)))):
+      ...(r.disclosures?[panel("公司披露与基金敞口",stack(
+        r.product_record?h("a",{href:r.product_record.url,target:"_blank",rel:"noopener noreferrer"},"美光 2026 财年 10-K · 产品收入、单价和位元出货 ↗"):null,
+        r.disclosures.notes.map(n=>text(n)),
+        r.disclosures.items.length?r.disclosures.items.map((v,i)=>div("lab-source",
+          row(b(v.period),h("a",{href:v.url,target:"_blank",rel:"noopener noreferrer"},"核对原件 ↗")),
+          div("",r.disclosures.summary[i]),text("公告 ",v.published||"未核"," · 采集 ",v.collected),
+          fold("原始响应指纹",text(v.sha256)))):text("当前对象或时点缺发行人档案。请查原始批次。"),
+        r.disclosures.summary.slice(r.disclosures.items.length).map(x=>div("",x)),
+        fold("对象纪要与反证 · "+r.mentions.items.length+" 条",stack(text(r.mentions.limitation),
+          r.mentions.items.map(v=>div("lab-source",noteRef(v),div("",v.excerpt)))))))]:[]),
+      panel("方法出处与反证",r.references.length?stack(r.references.map(x=>div("lab-source",row(noteRef(x),b(x.topic)),div("",x.claim),text(x.counter)))):
         text("截点内缺可核对的纪要。"),btn("查阅完整体系",()=>go("lab",{tab:"method",day:r.day}))));
   }
   async function study(ctx){
     const demo=ctx.demo, out=stack(), controls={}, loaded=demo?[]:(await api("lab.sources")).pools;
     const source=select([["csv","本地 CSV"],...(loaded.length?[["pool","已有股票池"]]:[]),
-      ["quality","质量中心已存批次"],["live","联网日线"]],loaded.length?"pool":"csv");
+      ["quality","质量中心已存批次"],["live","联网日线"],["kr_public","韩股公开日线"]],loaded.length?"pool":"csv");
     const saved=select(loaded.map((x,i)=>[i,x.name+" · "+x.symbol]),0);
     const q=input(ctx.params.q||"",{placeholder:"如 000660.KS 或 SK 海力士"}), day=date(demo?"2026-06-12":"");
-    const stock=file(),index=file(),industry=file(), strict=tick(), record=tick();
+    const stock=file(),index=file(),industry=file(),strict=tick(),record=tick(),publicCheck=tick();
     const bench=input("",{placeholder:"同市场基金"}),sector=input("",{placeholder:"行业 ETF"});
     const basis=select([["split","拆股调整"],["raw","原始价"],["total","总回报"],["qfq","沪深前复权"]],"split");
     const asset=select([["stock","股票"],["etf","ETF"]],"stock");
@@ -73,6 +83,9 @@
       ["risk_pct","风险预算 %"],["cap_pct","单股上限 %"],["used_risk","其他风险金额"],["overlap","间接市值"],["lot","每手股数"]]);
     const ops=fields([["asp","均价变化 %"],["volume","出货变化 %"],["inventory","库存变化 %"],["eps","每股收益"],
       ["forecast","预测每股收益"],["cash","现金流/利润 %"],["margin","净利率 %"]]);
+    const stress=fields([["base_sales","年度收入"],["base_cost","年度变动成本"],["period_expense","期间费用"],
+      ["tax_rate","税率 %"],["share_count","总股本"],["price_change","均价变化 %"],["bits_change","出货变化 %"],
+      ["unit_cost_change","单位成本变化 %"],["share_change","股数变化 %"],["pe_change","估值倍数变化 %"]]);
     const independent=fields([["global_return","全球参照 20 日变化 %"],["pe","情景估值倍数"]]);
     const words=grid([["advantage","竞争优势"],["contrary","反面证据"],["evidence_source","依据与日期"]].map(
       ([k,l])=>field(l,controls[k]=input("",{maxLength:300}))));
@@ -89,10 +102,12 @@
         ...(demo||pool?[]:[grid(field("市场基准",bench),field("行业参照",sector),batch?null:field("类型",asset))]));
       if(mode==="csv")box.append(grid(field("标的 CSV",stock),field("基准 CSV",index),field("行业 CSV",industry),field("价格口径",basis)),
         text("日线表头 date,open,high,low,close,volume。只给标的也能研究形态，缺失项单列。"));
-      if(mode==="live")box.append(blank("沪深使用腾讯前复权，港美使用 Yahoo。韩国请使用本地资料。仅在确认后查询。"));
+      if(mode==="live")box.append(blank("沪深使用腾讯前复权，港美使用 Yahoo。韩股另选专用入口。"));
+      if(mode==="kr_public")box.append(text("仅向 Yahoo 请求已核交易年表内的韩国日线。如标的 000660.KS、基准 069500.KS。"));
+      if(!demo)box.append(field("联网复核发行人资料",publicCheck,"可选。海力士、美光、苹果核对本版已收录公告，DRAM.US 匹配当期基金文件。严格采集模式禁用。"));
       if(batch)box.append(row(field("严格采集",strict),text("按当时可见且已采集的版本研究。")));
       params.replaceChildren(fold("行业、盈利和估值假设",stack(batch?text("经营数据来自资料批次。可补充情景和竞争依据。"):ops,
-          independent,words)),fold("持仓成本与风险预算",stack(text("同币种同口径，无持仓或其他占用时请输入 0。"),portfolio)),
+          independent,words)),fold("量价、成本与估值联动",stack(text("仅用于公司年度假设。收入、成本、费用与股数采用同一数量级，倍数填在上栏。变化为零也须填写 0。未填写时不计算。"),stress)),fold("持仓成本与风险预算",stack(text("同币种同口径，无持仓或其他占用时请输入 0。"),portfolio)),
           fold("调整资料截止时刻",field("北京时间",at)));
       out.replaceChildren();
     }
@@ -105,18 +120,27 @@
       if(mode==="csv")Object.assign(body,{stock_csv:await read(stock),market_csv:await read(index),sector_csv:await read(industry),basis:basis.value});
       if(mode==="pool")body.pool=loaded[+saved.value].id;
       if(mode==="quality"||demo)body.strict=strict.checked;
-      if(mode==="live"){
+      if(mode==="live"||mode==="kr_public"){
         if(!await confirm("联网查询行情","向相应行情源发送标的、基准及行业参照代码与日期。请确认使用权限。","查询"))return;
         body.online=true;
       }
-      if(!demo&&record.checked){
-        if(!await confirm("封存本次模拟判断","本机保存当日完整报告、手录资料与后续日线，同股同日保留首份判断，个人预算只用于筛查，模拟资金独立结算。","确认登记"))return;
-        body.record=body.confirmed=true;
+      if(!demo&&publicCheck.checked){
+        if(!await confirm("联网核实发行人资料","访问标的对应的公司或基金官网。仅请求公开页面，不传持仓或资金。登记时会再次核对。","核实"))return;
+        body.check_public=true;
       }
       if(!box.isConnected&&!demo)return;
       status.textContent="正在核对资料…";out.replaceChildren();
-      try{const r=await api("lab.study",body);out.append(studyView(r));status.textContent="完成 · "+r.day}
-      catch(e){status.textContent="未生成报告";throw e}
+      try{
+        const r=await api("lab.study",body);
+        out.replaceChildren(studyView(r));status.textContent="完成 · "+r.day;
+        if(!demo&&record.checked){
+          if(r.price==null){status.textContent="无行情，仅预览";return}
+          if(!await confirm("核对个人计划和标准模拟",r.registration+" 同入口同股同日保留首份。确认后在本机封存报告与模拟计划。","确认登记"))return;
+          const saved=await api("lab.study",{...body,plan_id:r.plan_id,record:true,confirmed:true});
+          out.replaceChildren(studyView(saved));status.textContent="登记完成 · "+saved.day;
+        }
+      }
+      catch(e){status.textContent="核对未完成";throw e}
     }
     const form=panel("输入研究对象",stack(box,params,div("row between",row(btn("生成研究报告",calculate,"primary"),status),
       demo?tag("教学数据 · 不写个人账本","warn"):field("同时登记模拟判断",record))));
@@ -129,6 +153,9 @@
       const r=await api("lab.method",{term:term.value,day:day.value,strict:strict.checked});
       const parts=(xs,content)=>xs.length?xs.map(content):text("当前范围没有记录。");
       out.replaceChildren(panel("按资料日查证",stack(div("",r.summary),r.warnings.map(text=>div("note",text))),downloads("method",r)),
+        panel("历史观察池",stack(text(r.pool.summary),r.pool.warnings.map(x=>text(x)),
+          r.pool.rows.map(x=>fold(x.name+" · "+x.state,stack(text(x.mention),
+            x.events.map(v=>div("lab-source",row(noteRef(v),b(v.state)),div("",v.claim),text(v.excerpt),blank(v.counter)))))))),
         panel("决策与调整依据",stack(parts(r.decisions,x=>fold(x.topic+" · "+x.ref,stack(
           row(tag(x.layer),noteRef(x)),b(x.claim),div("",x.trigger),blank(x.counter),text(x.excerpt)))))),
         panel("战法条件与失效",stack(parts(r.tactics,x=>fold(x.name,stack(row(tag(x.layer),text(x.scope)),
@@ -138,18 +165,32 @@
     }
     await search();
     return stack(panel("查投资体系与原始记录",stack(grid(field("关键词",term),field("截至资料日",day),field("严格资料日",strict)),
-      row(btn("检索",search,"primary"),["完整体系","曼城","B1","B2","B3","失败"].map(k=>btn(k,()=>{term.value=k==="完整体系"?"":k;return search()}))))),out);
+      row(btn("检索",search,"primary"),["完整体系","曼城","B1","B2","B3","失败","重提","暂缓","淘汰"].map(k=>btn(k,()=>{term.value=k==="完整体系"?"":k;return search()}))))),out);
   }
   async function history(ctx){
     const out=stack(),bars=file(),pool=file(),source=input(""),basis=input(""),start=date(),split=date(),end=date(),flags=tick();
     const fee=input("5",{type:"number"}),slip=input("5",{type:"number"}),tax=input("0",{type:"number"}),hold=input("20",{type:"number"});
     const names=["基准持有","行业龙头","单纯低 J","完整 B1","市场环境","行业强度","破位退出","动态仓位","质量估值"];
+    function diagnostics(s){
+      const d=s.diagnostics,p=d.paired;
+      const line=(name,r)=>[name,r?.trades??"—",pct(r?.net_pct??null),pct(r?.matched_pct??null),pct(r?.cash_pct??null),pct(r?.drawdown_pct??null)];
+      return stack(text("在风险定仓 H 和质量估值 I 之间，先只要求两项资料齐全。"),
+        table(["分组","成交","净收益","同仓基准","持现","回撤"],[line("H",s.groups.H),line("仅资料齐全",d.coverage),line("I",s.groups.I)]),
+        text("C 和 D 共同可算 "+p.eligible+" 个窗口，至少一组无订单排除 "+p.excluded_no_pair+" 个，未结排除 "+p.excluded_unknown+" 个，成交受阻排除 "+p.excluded_blocked+" 个，对照缺失排除 "+p.excluded_unmatched+" 个。"),
+        blank("事后选择的共同窗口只用于敏感性检查，不能替代完整样本。"),
+        table(["共同窗口","成交","净收益","同仓基准","持现","回撤"],[line("低 J",p.C),line("完整 B1",p.D)]),
+        d.failures.length?table(["组别","未结原因","笔数"],d.failures.map(x=>[x.group,x.reason,x.count])):text("没有未结交易。"));
+    }
     const view=(s,label)=>fold(label+"　"+s.first+" — "+s.last,stack(
       text("候选 "+s.candidates+" 次 · B1 "+s.b1+" 次 · 到期 "+s.mature_b1+" 次 · 统一成本"),
       table(["组别","成交","净收益","相对基准","回撤","持现","费用","未结"],Object.entries(s.groups).map(([key,x],i)=>
         [key+" "+names[i],x.trades,pct(x.net_pct),pct(x.excess_pct),pct(x.drawdown_pct),pct(x.cash_pct),pct(x.costs_pct),x.unknown])),
       fold("逐项贡献 · 后组减前组",table(["组别","净变化（百分点）","回撤差","持现差","成交数差"],Object.entries(s.contributions).map(([k,v])=>
         [k,fmt(v.net_pct),fmt(v.drawdown_pct),fmt(v.cash_pct),v.trades]))),
+      fold("资料覆盖与可比窗口",diagnostics(s)),
+      fold("未入选原因与后续方向",stack(text("仅明确过滤计入错过或避跌。按可重叠的证券日统计，旧口径包含缺项。"),
+        table(["组","分类","上涨","下跌","持平","端点未知"],Object.entries(s.groups).slice(1).flatMap(([k,x])=>
+          [["明确过滤",x.filtered],["资料不足",x.missing],["旧口径",x.legacy]].map(([t,z])=>[k,t,z.up,z.down,z.flat,z.unknown]))))),
       ...[["failures","失败"],["rejections","淘汰"],["missing","缺资料"]].map(([key,title])=>
         fold(title+"样本",listing(["日期","证券","原始状态","筛查记录"],s[key],x=>[x.date,x.symbol,x.state,x.reason])))),label==="时间留出");
     async function compute(){
@@ -171,7 +212,15 @@
       row(btn("运行九组实验",compute,"primary"),field("要求交易状态",flags),h("a",{href:"/docs/cohorts.md",target:"_blank"},"输入与计算说明")))),out);
   }
   async function book(ctx){
-    const out=stack(),original=stack();
+    const out=stack(),original=stack(), feedback=div("sub");
+    const lots=file();
+    async function importLots(){
+      const csv=await read(lots);
+      if(!csv)throw Error("请选择已核实日期的港交所交易单位 CSV。");
+      if(!await confirm("确认更新港股每手股数","我已核对代码、每手股数、有效期间、可知日和出处。替换本机交易单位表，保留已封存判断。","确认替换"))return;
+      const saved=await api("lab.lots",{csv,confirmed:true});
+      feedback.textContent="已保存 "+saved.count+" 条。资料指纹 "+saved.sha256.slice(0,14);
+    }
     async function show(){
       const r=await api("lab.paper"), a=r.automatic;
       const switcher=a?panel("收盘后自动登记",stack(row(tag(a.enabled?"已开启":"已关闭",a.enabled?"good":""),
@@ -179,17 +228,49 @@
           if(await confirm("调整个人收盘登记",a.note,"确认")){
             await api("lab.automatic",{enabled:!a.enabled,confirmed:true});await show();
           }
-        }),btn("查看收盘计划",()=>go("automation"))),text(a.note))):null;
-      out.replaceChildren(...[switcher,panel("模拟判断 · "+r.count+" 条",stack(text(ctx.demo?"仅演示流程，不写入个人数据":"按本机登记时刻区分前瞻和补录。模拟不下单。"),
-        r.books.map(x=>div("lab-facts",card(x.market+" · "+x.mode,fmt(x.equity),x.currency+" 权益"),
+        }),btn("查看收盘计划",()=>go("automation"))),text(a.note),
+        fold("港股交易单位 · 本机证据表",stack(
+          text("仅在资料有效且判断日已可知时取用。没有对应手数时保留观察。"),
+          text("表头 symbol,lot,since,until,known_on,source"),
+          field("港交所交易单位 CSV",lots),row(btn("下载港交所当日 CSV",async()=>{
+            if(!await confirm("下载港交所证券名单","仅访问 www.hkex.com.hk 的公开名单。核对日期和交易单位后，再选择下载的文件导入。","下载"))return;
+            const info=await api("lab.hkex",{confirmed:true});
+            const url=URL.createObjectURL(new Blob([info.csv],{type:"text/csv;charset=utf-8"}));
+            h("a",{href:url,download:"HKEX-"+info.day+".csv"}).click();
+            setTimeout(()=>URL.revokeObjectURL(url),2000);
+            feedback.textContent=info.day+" · "+info.count+" 条，略过 "+info.skipped+" 条，仅当日有效。原表 SHA-256 "+info.sha256;
+          }), btn("导入已核单位表",importLots),
+          h("a",{href:"/docs/paper.md",target:"_blank"},"准备资料")),feedback)))):null;
+      const personal=r.rows.filter(x=>x.personal);
+      out.replaceChildren(...[switcher,r.operations.length?panel("收盘任务日志",stack(
+          text("无日志日未知，任务成功不代表登记成功。"),
+          listing(["任务","首日","末日","成功","错过","失败","阻断","待核","休市","错过日期"],r.operations,
+            x=>[x.job,x.first,x.last,x.success,x.missed,x.failed,x.blocked,x.pending,x.rest,x.missed_dates.join("、")||"—"]))):null,panel("模拟判断 · "+r.count+" 条",stack(text(ctx.demo?"仅演示流程，不写入个人数据":"按登记时刻区分前瞻和补录。各入口的模拟资金分开，不合并统计。"),
+        r.books.map(x=>stack(row(b(x.market+" · "+x.mode+" · "+x.channel+" · V"+x.rule_version),tag(x.currency)),
+          div("lab-facts",card("标准模拟权益",fmt(x.equity),"初始资金 "+fmt(x.capital)),
           card("模拟净收益",pct(x.net_pct),"费用 "+fmt(x.fees)),card("回撤",pct(x.drawdown_pct),"现金 "+fmt(x.cash)),
-          card("已完成",x.completed+" / "+x.count,"同窗超额 "+fmt(x.matched_excess_pct)+" 个百分点"))),
-        listing(["日期","证券","类型","信号","原因","防线","状态","净收益","超额（百分点）"],r.rows,
+          card("已退出",x.completed+" / "+x.count,"同窗超额 "+fmt(x.matched_excess_pct)+" 个百分点")),
+          text(x.first," 至 ",x.last," 登记 ",x.registered_days," 天，期间无登记交易日 ",x.missing_days??"待核",
+            " 天。观察到期 ",x.due," 条，其中待补 ",x.unresolved," 条。年表不足 ",x.unverified_calendar," 条。"),
+          text("前瞻已到期且退出 ",x.forward_samples," 条，其中假定成交 ",x.forward_assumed," 条，盈利 ",x.forward_gains," 条，可配对 ",x.forward_paired," 条，其中跑赢 ",x.forward_outperformed," 条。"),
+          x.gap.length?blank("暂停核算 · "+x.gap.join("、")):null)),
+        listing(["日期","证券","类别","入口","信号","原因","防线","每手","计划股数","状态","复核","净收益","超额（百分点）"],r.rows,
           x=>[x.date,x.has_research?btn(x.symbol,async()=>{
             const study=await api("lab.saved",{fingerprint:x.source});
             original.replaceChildren(studyView(study));original.scrollIntoView({block:"start"});
-          },"text"):x.symbol,x.mode,x.signal||"—",x.reason,fmt(x.stop),x.status,pct(x.net_pct),fmt(x.excess_pct)],
-          "尚未登记。回到一键研究生成第一份个人报告，勾选同时登记模拟判断。")),downloads("paper",r))].filter(Boolean));
+          },"text"):x.symbol,x.mode,x.channel,x.signal||"—",x.reason,fmt(x.stop),x.lot??"待核",x.planned,
+          x.status,x.review,pct(x.net_pct),fmt(x.excess_pct)],
+          "尚未登记。回到一键研究生成第一份个人报告，勾选同时登记模拟判断。")),downloads("paper",r)),
+        personal.length?panel("个人新增额度与标准模拟",stack(
+        text("个人栏单独复核每笔假设新增仓位，不合计为组合收益。股数上界包括已持有数量。"),
+        listing(["日期","证券","个人净值","总股数上界","原持股","个人新增","标准计划","个人成交","个人状态","单笔净损益","净值影响","复核"],personal,
+          x=>[x.date,x.symbol,fmt(x.personal.nav),x.personal.cap??"待核",fmt(x.personal.shares),
+            x.personal.planned,x.planned,x.personal.filled,x.personal.status,fmt(x.personal.pnl),
+            pct(x.personal.nav_change_pct),x.personal.block||x.personal.review]))):null,
+        r.comparisons.length?panel("同股同日的两种筛选",stack(text("只对相同口径、同类、同版本且均已退出的标准模拟计算差值。"),
+          listing(["日期","证券","主动筛选","自动筛选","主动状态","自动状态","主动减自动（百分点）"],r.comparisons,
+            x=>[x.date,x.symbol,x.manual_passed?"通过":"未通过",x.auto_passed?"通过":"未通过",
+              x.manual_status,x.auto_status,fmt(x.manual_minus_auto_pct)]))):null].filter(Boolean));
     }
     await show();return stack(out,original);
   }

@@ -1,0 +1,74 @@
+{
+  "version": "2.14.0",
+  "registered": "2026-12-16",
+  "warmup": "2026-01-01",
+  "start": "2027-01-01",
+  "end": "2027-12-31",
+  "markets": {
+    "CN": [
+      "510300.SS",
+      "603986.SS",
+      "002371.SZ",
+      "600584.SS",
+      "002049.SZ",
+      "300782.SZ"
+    ],
+    "US": [
+      "SPY",
+      "MU",
+      "NVDA",
+      "INTC",
+      "AMD",
+      "AMAT"
+    ],
+    "HK": [
+      "2800.HK",
+      "0981.HK",
+      "1347.HK",
+      "0700.HK",
+      "1810.HK",
+      "2382.HK"
+    ],
+    "TW": [
+      "0050.TW",
+      "2330.TW",
+      "2408.TW",
+      "2344.TW",
+      "2454.TW",
+      "2303.TW"
+    ],
+    "JP": [
+      "1306.T",
+      "8035.T",
+      "6857.T",
+      "6723.T",
+      "4063.T",
+      "6920.T"
+    ],
+    "KR": [
+      "069500.KS",
+      "000660.KS",
+      "005930.KS",
+      "042700.KS",
+      "009150.KS",
+      "000990.KS"
+    ]
+  },
+  "horizon": 20,
+  "buy_fee_bps": 5,
+  "sell_fee_bps": 5,
+  "slippage_bps_each_side": 5,
+  "primary": "D.spaced_pp",
+  "control": "C.spaced_pp",
+  "diagnostic": "D.paired_pp",
+  "incomplete": "report separately",
+  "assumptions": "prices assume fills, no taxes or dividends",
+  "rules": {
+    "tools/public_markets.py": "6b1ae2be38f63cdcbd1da25e4ad2e9f1f9670b1cf14c63242daf18b38e06241a",
+    "tools/forward_study.py": "e48dee6247a7a1bbd82c473d71b6e7791fceee086af0aafddb27c77fb15ce351",
+    "zettaranc-research/scripts/cohort_data.py": "561f962660136a4bbf7551eed4a6a392d5be002d4df7da7bc45d06a72945ca7a",
+    "zettaranc-research/scripts/engine.py": "07d09a068b0384423d50bfaf558fa50c78baeb6889688d50a6d73c8afd222fdf",
+    "zettaranc-research/scripts/quotes.py": "5743d4e7daf5699038764daf8041109cdbe4134aacbcde9a4dcde38ee80afe13",
+    "zettaranc-research/scripts/metrics.py": "1e6066a5e5b3ebec30f51002daf3502b61de2d22759db84e161ecbab57236cba"
+  }
+}

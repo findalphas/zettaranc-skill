@@ -40,9 +40,15 @@ def number(s, name):
 
 def pool_records(data, end):
     groups, ids, symbols, timeline = {}, {}, {}, set()
+    corrections = []
     for row in records(data):
         since, known = day(row.get("since")), day(row.get("known_on"))
-        if max(since, known) > end:
+        if since > end:
+            continue
+        if known > end:
+            # 截止日后的更正只供复核成交，不可借此增添一名历史候选或改变当时资料。
+            if row.get("decision") == "delist":
+                corrections.append(row)
             continue
         ident = row.get("id", "")
         check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", ident), "缺少稳定证券 id")
@@ -76,9 +82,29 @@ def pool_records(data, end):
         check(group["benchmark"] == bench, "分市场分别固定唯一基准")
         group["members"].setdefault(ident, []).append(record)
     check(groups, "截止日没有已知且生效的名单记录")
-    for group in groups.values():
-        for revisions in group["members"].values():
+    for market, group in groups.items():
+        exits = group["delistings"] = {}
+        for ident, revisions in group["members"].items():
             revisions.sort(key=lambda r: (r["since"], r["known_on"]))
+            for r in revisions:
+                if r["decision"] == "delist":
+                    exits.setdefault(ident, []).append({k: r[k] for k in ("since", "known_on", "source")})
+    for row in corrections:
+        ident = row.get("id")
+        if ident not in ids:
+            continue
+        symbol, market, _ = identity(row.get("symbol", ""))
+        check(ids[ident] == symbol, "退市更正与证券身份不符")
+        group = groups[market]
+        check(identity(row.get("benchmark", ""))[0] == group["benchmark"], "退市更正与基准不符")
+        key = (ident, row["since"], row["known_on"])
+        check(key not in timeline, "同日出现冲突的名单版本")
+        timeline.add(key)
+        group["delistings"].setdefault(ident, []).append(
+            dict(since=row["since"], known_on=row["known_on"], source=row.get("source", "")))
+    for group in groups.values():
+        for events in group["delistings"].values():
+            events.sort(key=lambda x: (x["since"], x["known_on"]))
     return groups
 
 

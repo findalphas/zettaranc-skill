@@ -9,6 +9,7 @@ import sys
 sys.dont_write_bytecode = True
 from casebook import VERSION, check, encoded, sha
 from cohort_book import Book, factors, reference, simple_hold, window
+from cohort_controls import Controls
 import cohort_data as data
 from cohort_data import demo
 from engine import environment
@@ -98,17 +99,26 @@ def evaluate(days, group, panels, signals, refs, region, plan, detail, archive, 
     archives, failures, missing, rejections = [], [], [], []
     states, reasons = Counter(), Counter()
     triggers = candidates = observed_n = matured_b1 = b1_losses = 0
-    delisting = {k: min((max(v["since"], v["known_on"]) for v in history
-                         if v["decision"] == "delist"), default=None) for k, history in members.items()}
+    diagnostics = Controls(days, horizon)
+    delisting = group["delistings"]
     for i, d in enumerate(days):
         period = days[i+1:i+2+horizon]
         valid = len(period) == horizon+1
         selections, forward = {g: {} for g in books}, {}
+        gaps = {g: set() for g in books}
         market = refs[group["benchmark"]].get(d)
         for ident, history in members.items():
             row, state = data.at(history, d)
             if not row:
                 continue
+            # 当时的选股只能使用已获知事件。回查实际成交时用生效日，退市后不沿用残余报价。
+            exits = delisting.get(ident, ())
+            last_trade_cut = exits[0]["since"] if exits else None
+            if exits and any(x["since"] <= d and x["known_on"] <= d for x in exits):
+                state = "delist"
+                if row["decision"] != "delist":
+                    row = next(x for x in reversed(history) if x["decision"] == "delist"
+                               and x["since"] <= d and x["known_on"] <= d)
             states[state] += 1
             symbol = row["symbol"]
             signal = signals[ident].get(d)
@@ -124,18 +134,19 @@ def evaluate(days, group, panels, signals, refs, region, plan, detail, archive, 
             result = None
             trades = {}
             if valid and (active or state == "reject" or detail or archive):
-                result = observed(panel, period, costs, strict, delisting[ident])
+                result = observed(panel, period, costs, strict, last_trade_cut)
                 if active:
+                    diagnostics.inspect(row, sizes)
                     forward[ident] = result
                     observed_n += int(result is not None)
                     for g, scale in sizes.items():
                         if scale is None:
-                            books[g].missing_signal += 1
+                            gaps[g].add(ident)
                         elif scale:
                             style = "stop" if g in "GHI" else "hold"
                             if style not in trades:
                                 line = signal["line"] if style == "stop" else None
-                                trades[style] = window(panel, period, costs, line, strict, delisting[ident])
+                                trades[style] = window(panel, period, costs, line, strict, last_trade_cut)
                             selections[g][ident] = (scale, trades[style])
             failed = b1 and result is not None and result < 0
             b1_losses += int(failed)
@@ -149,6 +160,7 @@ def evaluate(days, group, panels, signals, refs, region, plan, detail, archive, 
                              sector_excess=sector["r20"]-market["r20"] if sector and market else None,
                              after=dict(complete_window=valid, start=period[0] if valid else None,
                                         end=period[-1] if valid else None, endpoint_pct=result,
+                                        delisting=exits[0] if valid and exits and last_trade_cut <= period[-1] else None,
                                         trades={k: compact(t) for k, t in trades.items()}))
                 if archive:
                     archive(audit)
@@ -164,7 +176,8 @@ def evaluate(days, group, panels, signals, refs, region, plan, detail, archive, 
                     n = trade.get("sessions")
                     if n and n not in controls:
                         controls[n] = window(benchmark, period[:n+1], costs, strict=strict)
-                book.step(i, selections[g], forward, controls)
+                book.step(i, selections[g], forward, controls, gaps[g])
+            diagnostics.step(i, selections, controls, forward, gaps)
     groups = {"A": benchmark_result}
     for g, book in books.items():
         groups[g] = book.report(days, horizon, benchmark_result["net_pct"], detail)
@@ -178,6 +191,7 @@ def evaluate(days, group, panels, signals, refs, region, plan, detail, archive, 
                 sessions=len(days), windows=max(0, len(days)-horizon-1), candidates=candidates,
                 b1=triggers, mature_b1=matured_b1, b1_losses=b1_losses, observed=observed_n,
                 states=dict(states), reasons=dict(reasons), groups=groups, contributions=contributions,
+                diagnostics=diagnostics.report(groups, detail),
                 failures=failures, missing=missing, rejections=rejections, archive=archives)
 
 
@@ -203,7 +217,8 @@ def analyze_market(region, group, panels, plan, detail, archive):
             assumed += int(not r["status"])
             late += int(r["late"])
     result = dict(benchmark=benchmark, currency=MARKETS[region][1], ids=len(signals), absent=absent,
-                  outside_calendar=extras, assumed=assumed, late=late, pool=group["members"])
+                  outside_calendar=extras, assumed=assumed, late=late, pool=group["members"],
+                  delistings=group["delistings"])
     days = [d for d in calendar if d >= plan["start"]]
     for key in ("train", "test"):
         split = [d for d in days if (d < plan["test_start"]) == (key == "train")]
@@ -211,28 +226,51 @@ def analyze_market(region, group, panels, plan, detail, archive):
     return result
 
 
-def run(prices, pool, *, start, test_start, end, horizon=20, fee_bps=5, slippage_bps=5,
-        sell_tax_bps=0, source="用户 CSV", basis="adjusted", detail=False, require_flags=False, archive=None):
+def protocol(pool, *, start, test_start, end, horizon=20, fee_bps=5, slippage_bps=5,
+             sell_tax_bps=0, source="用户 CSV", basis="adjusted", require_flags=False):
+    """不需要行情便能固定名单、规则、分段、成本和交易状态要求。"""
     check(data.day(start) < data.day(test_start) <= data.day(end), "请检查校准、留出与截止日期")
     check(type(horizon) is int and 1 <= horizon <= 250, "窗口须为 1 至 250 个交易日")
     for x in (fee_bps, slippage_bps, sell_tax_bps):
         check(type(x) in (float, int) and 0 <= x <= 1000, "每项成本须为 0 至 1000 基点")
-    check(type(require_flags) is bool and type(detail) is bool, "明细和交易状态开关必须为布尔值")
+    check(type(require_flags) is bool, "交易状态开关必须为布尔值")
     check(isinstance(source, str) and source.strip() and isinstance(basis, str) and basis.strip(),
           "请说明来源和价格口径")
-    check(isinstance(prices, (list, str)) and isinstance(pool, (list, str)), "需要两份 CSV 或记录数组")
-    groups = data.pool_records(pool, end)
-    panels = data.prices(prices, end)
-    fingerprint_files = ("cohort.py", "cohort_data.py", "cohort_book.py", "engine.py", "metrics.py", "quotes.py")
+    check(isinstance(pool, (list, str)), "需要名单 CSV 或记录数组")
+    fingerprint_files = ("cohort.py", "cohort_data.py", "cohort_book.py", "cohort_controls.py",
+                         "engine.py", "metrics.py", "quotes.py")
     plan = dict(start=start, test_start=test_start, end=end, horizon=horizon, fee_bps=float(fee_bps),
                 slippage_bps=float(slippage_bps), sell_tax_bps=float(sell_tax_bps), source=source, basis=basis,
                 require_flags=require_flags, version=VERSION, pool_sha256=fingerprint(pool),
-                prices_sha256=fingerprint(prices), rules={f:sha(Path(__file__).with_name(f).read_bytes())
-                                                        for f in fingerprint_files})
+                rules={f: sha(Path(__file__).with_name(f).read_bytes()) for f in fingerprint_files})
+    return plan
+
+
+def check_frozen(pool, test_start):
+    check(all(row["known_on"] < test_start for row in data.records(pool)),
+          "预先固定的名单含留出期或更晚才知道的资料，只能回放或重新划分时段")
+
+
+def run(prices, pool, *, start, test_start, end, horizon=20, fee_bps=5, slippage_bps=5,
+        sell_tax_bps=0, source="用户 CSV", basis="adjusted", detail=False, require_flags=False, archive=None,
+        expected_protocol=None):
+    check(type(detail) is bool, "明细开关必须为布尔值")
+    check(isinstance(prices, (list, str)), "需要行情 CSV 或记录数组")
+    plan = protocol(pool, start=start, test_start=test_start, end=end, horizon=horizon, fee_bps=fee_bps,
+                    slippage_bps=slippage_bps, sell_tax_bps=sell_tax_bps, source=source, basis=basis,
+                    require_flags=require_flags)
+    digest = sha(encoded(plan))
+    check(expected_protocol is None or digest == expected_protocol, "预先固定的规则、名单或参数已改变")
+    plan.update(protocol_sha256=digest, prices_sha256=fingerprint(prices))
+    groups = data.pool_records(pool, end)
+    if expected_protocol is not None:
+        check_frozen(pool, test_start)
+    panels = data.prices(prices, end)
     markets = {k: analyze_market(k, groups[k], panels, plan, detail, archive) for k in sorted(groups)}
     warnings = ["时间留出与事前独立验证有区别。名单、行情修订和交易状态的真实性须另核。",
                 "资料不足按对应条件留现金，无法结算则不报该组累计指标。全程持现不能证明策略有效。",
-                "相邻窗口可能重叠。贡献受筛选、仓位和路径共同影响，不是因果估计。"]
+                "相邻窗口可能重叠。筛选、仓位和路径会共同影响差额，无法直接推断因果。",
+                "共同成交窗口是事后筛选。未结压力假设与共同窗口均不能替代完整净收益。"]
     return dict(version=VERSION, plan=plan, sha256=sha(encoded(plan)), markets=markets, warnings=warnings)
 
 
@@ -242,6 +280,63 @@ def fmt(x):
 
 def label(value):
     return " ".join(str(value).split()).replace("|", "｜").replace("<", "＜").replace(">", "＞").replace("[", "［")
+
+
+def diagnostics_report(split):
+    """终端、工作台导出和公开批次检查共享这些统计表。"""
+    diag, groups = split["diagnostics"], split["groups"]
+    lines = ["#### 未入选原因与端点结果", "",
+             "|组别|过滤后涨|过滤后跌|平|端点未知|资料不足后涨|资料不足后跌|平|端点未知|旧口径涨|旧口径跌|",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for name in "BCDEFGHI":
+        result = groups[name]
+        cells = [str(result[k][sign]) for k in ("filtered", "missing")
+                 for sign in ("up", "down", "flat", "unknown")]
+        cells += [str(result["legacy"][k]) for k in ("up", "down")]
+        lines.append("|"+"|".join([name]+cells)+"|")
+    lines += ["", "按有完整窗口的证券日统计。筛选资料不足单列，旧口径含两类。"
+              "端点仅表示同窗净变动，不能代替可实现收益。", "",
+              "#### 资料覆盖与估值筛选", "",
+              "|组别|订单|成交|未结|净收益 %|同仓基准 %|持现 %|回撤 %|",
+              "|---|---|---|---|---|---|---|---|"]
+    for label_, book in (("H 动态仓位", groups["H"]), ("仅要求两项资料齐全", diag["coverage"]),
+                         ("I 再加门槛", groups["I"])):
+        cells = [label_, str(book["orders"]), str(book["trades"]), str(book["unknown"])]
+        cells += [fmt(book[k]) for k in ("net_pct", "matched_pct", "cash_pct", "drawdown_pct")]
+        lines.append("|"+"|".join(cells)+"|")
+    fields = diag["fields"]
+    lines += ["", f"H 订单中，仅缺质量 {fields.get('quality', 0)}，仅缺估值 {fields.get('fair_value', 0)}，"
+              f"两项均缺 {fields.get('quality+fair_value', 0)}，资料已齐但未通过 {fields.get('filtered', 0)}，"
+              f"通过 {fields.get('pass', 0)}。各组重新等分额度，笔数差与收益差分开解释。", ""]
+    pair = diag["paired"]
+    lines += ["#### 低 J 与 B1 的共同窗口", "",
+              f"按顺序排除至少一组无订单 {pair['excluded_no_pair']} 日、订单未结 {pair['excluded_unknown']} 日、"
+              f"入场受阻 {pair['excluded_blocked']} 日及基准未结 {pair['excluded_unmatched']} 日。"
+              f"剩余 {pair['eligible']} 日。此处使用了事后成交信息，不能用作可执行策略。", ""]
+    if pair["eligible"]:
+        lines += ["|组别|成交|累计净收益 %|同仓基准 %|持现 %|回撤 %|",
+                  "|---|---|---|---|---|---|"]
+        for g in "CD":
+            cells = [g, str(pair[g]["trades"])]
+            cells += [fmt(pair[g][k]) for k in ("net_pct", "matched_pct", "cash_pct", "drawdown_pct")]
+            lines.append("|"+"|".join(cells)+"|")
+        means = [bucket["mean_pp"] for bucket in pair["offsets"]]
+        lines += ["", f"同日起点的 D 减 C，均值 {fmt(pair['mean_pp'])} 个百分点。"
+                  f"领先 {pair['wins']} 日，落后 {pair['losses']} 日，持平 {pair['ties']} 日。"
+                  f"按持有期错开起点，{len(means)} 组各自均值从 {fmt(min(means))} 到 {fmt(max(means))} 个百分点。"
+                  "各组之间仍会重叠，范围不能解读为置信区间。", ""]
+    if diag["failures"]:
+        lines += ["#### 未结路径与压力假设", ""]
+        for row in diag["failures"]:
+            lines.append(f"- {row['group']} 组　{row['reason']}　{row['count']} 笔")
+        if diag["stress"]:
+            lines += ["", "下表假设该组每笔未结订单在原定到期日都取得列示的净变动。仅重算期末净值，不补写实际成交。",
+                      "", "|全组累计净收益 %|未结 −100%|未结 −50%|未结 +50%|未结 +100%|",
+                      "|---|---|---|---|---|"]
+            for name, items in diag["stress"].items():
+                lines.append("|"+name+"|"+"|".join(fmt(items[str(k)]) for k in (-100, -50, 50, 100))+"|")
+        lines.append("")
+    return lines
 
 
 def render(result):
@@ -275,14 +370,13 @@ def render(result):
                 labels.append("|"+"|".join(cells)+"|")
             labels += ["", "同仓基准按相同的进出日期、仓位比例和费用换持基准。"
                        "超额相对 A 组计算。破折号表示不可算或不适用。", "",
-                       "|增量|净收益差（百分点）|回撤差（百分点）|持现差（百分点）|交易笔数差|错过上涨|避开下跌|端点未知|",
-                       "|---|---|---|---|---|---|---|---|"]
+                       "|增量|净收益差（百分点）|回撤差（百分点）|持现差（百分点）|交易笔数差|",
+                       "|---|---|---|---|---|"]
             for pair, delta in split["contributions"].items():
-                obs = split["groups"][pair[0]]
                 cells = [pair]+[fmt(delta[k]) for k in ("net_pct", "drawdown_pct", "cash_pct")]
-                cells += [str(delta["trades"]), str(obs["missed"]), str(obs["avoided"]), str(obs["unobserved"])]
+                cells.append(str(delta["trades"]))
                 labels.append("|"+"|".join(cells)+"|")
-            labels += ["", "后三列按增量左侧组未入选的证券日统计，重叠样本不能相加为收益。", ""]
+            labels += [""]+diagnostics_report(split)
             for name, key in (("B1 亏损样例", "failures"), ("淘汰后走势", "rejections"), ("待查缺口", "missing")):
                 if split[key]:
                     samples = []
@@ -292,7 +386,8 @@ def render(result):
                     labels.append(f"- {name}　"+"，".join(samples))
             labels.append("")
     return "\n".join(labels+["## 复核边界", ""]+["- "+line for line in result["warnings"]]+[
-        "", "口径与输入 SHA-256　"+result["sha256"], ""])
+        "", "规则与名单 SHA-256　"+p["protocol_sha256"], "",
+        "口径与输入 SHA-256　"+result["sha256"], ""])
 
 
 def main():
@@ -311,6 +406,9 @@ def main():
     parser.add_argument("--format", choices=("md", "json"), default="md")
     parser.add_argument("--archive", type=Path, help="将逐日档案流式追加到新建 JSONL，不覆盖已有文件")
     parser.add_argument("--expect", help="复算时核对输入、代码与计划的合并指纹")
+    exclusive = parser.add_mutually_exclusive_group()
+    exclusive.add_argument("--freeze", action="store_true", help="仅读名单与参数，打印不含行情的计划指纹")
+    exclusive.add_argument("--protocol", help="运行前核对 --freeze 固定的规则与名单指纹")
     opts = parser.parse_args()
     try:
         args = {k: getattr(opts, k) for k in ("prices", "pool", "start", "test_start", "end", "source", "basis")}
@@ -318,14 +416,25 @@ def main():
             check(not any(args.values()), "演示不得与个人参数混合")
             args = demo()
         else:
-            check(all(args.values()), "请给出两份 CSV、三个日期、来源和价格口径")
-            for k in ("prices", "pool"):
-                args[k] = args[k].read_text(encoding="utf-8-sig")
+            check(all(v for k, v in args.items() if k != "prices"), "请给出名单 CSV、三个日期、来源和价格口径")
+            args["pool"] = opts.pool.read_text(encoding="utf-8-sig")
+            if not opts.freeze:
+                check(opts.prices, "请给出行情 CSV")
+                args["prices"] = opts.prices.read_text(encoding="utf-8-sig")
+        args.update(horizon=opts.horizon, fee_bps=opts.fee_bps, slippage_bps=opts.slippage_bps,
+                    sell_tax_bps=opts.sell_tax_bps, require_flags=opts.require_flags)
+        if opts.freeze:
+            check(not (opts.prices or opts.demo or opts.archive or opts.expect or opts.detail),
+                  "固定计划时仅需真实名单和参数，不接收行情、演示、归档或完整实验指纹")
+            del args["prices"]
+            data.pool_records(args["pool"], args["end"])
+            plan = protocol(**args)
+            check_frozen(args["pool"], opts.test_start)
+            print(sha(encoded(plan)))
+            return
         with (opts.archive.open("xb") if opts.archive else nullcontext()) as stream:
             sink = (lambda row: stream.write(encoded(row)+b"\n")) if stream else None
-            result = run(**args, horizon=opts.horizon, detail=opts.detail, fee_bps=opts.fee_bps,
-                         slippage_bps=opts.slippage_bps, sell_tax_bps=opts.sell_tax_bps,
-                         require_flags=opts.require_flags, archive=sink)
+            result = run(**args, detail=opts.detail, archive=sink, expected_protocol=opts.protocol)
             check(opts.expect is None or result["sha256"] == opts.expect, "输入、规则或计划已变更，请另存为新实验")
             if stream:
                 sink(dict(complete=True, sha256=result["sha256"], plan=result["plan"]))

@@ -1,4 +1,4 @@
-"""重算 V2.13 的美国股票池实验，只输出汇总指标与输入指纹。"""
+"""重算原美国批次，核对 V2.13 基线和 V2.14 细分统计，只输出汇总与指纹。"""
 import argparse
 from pathlib import Path
 import sys
@@ -54,15 +54,36 @@ def report(result):
     return "\n".join(lines+table(rows))
 
 
+def evidence(result):
+    lines = ["## V2.14 同批次复算", "", "实验指纹 "+result["sha256"], "",
+             "规则与名单指纹 "+result["plan"]["protocol_sha256"], ""]
+    for part, title in (("test", "时间留出"), ("train", "校准")):
+        split = result["markets"]["US"][part]
+        lines += [f"### {title}　{split['first']} 至 {split['last']}", ""]
+        lines += cohort.diagnostics_report(split)
+    return "\n".join(lines).rstrip()
+
+
+def verify(result, baseline, current):
+    # 老文档签发时的源码、版本与实验指纹保持原样，另核本版指纹、同一输入和全部基线表格。
+    prior = "6942f88449ec278c8c002acb2d7c5b920514795146b2f03451870d2418f11952"
+    if (report(result).replace(result["sha256"], prior) not in baseline
+            or any(result["plan"][key] not in baseline for key in ("pool_sha256", "prices_sha256"))):
+        raise ValueError("输入或九组基线指标与 V2.13 归档不同")
+    if evidence(result) not in current:
+        raise ValueError("当前版本实验指纹或细分统计与 V2.14 归档不符")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, help="由 historical_panel.py 生成两份 CSV 的目录")
     parser.add_argument("--check", action="store_true", help="逐项核对当前版本文档中的整段汇总和输入指纹")
     args = parser.parse_args()
     try:
-        summary = report(run(args.folder))
-        if args.check and summary not in (ROOT/"docs/us-cohort.md").read_text("utf8"):
-            parser.error("汇总表或输入指纹与归档不同，请检查数据、代码和版本")
-        print(summary)
+        result = run(args.folder)
+        if args.check:
+            verify(result, (ROOT/"docs/us-cohort.md").read_text("utf8"),
+                   (ROOT/"docs/cohort-214.md").read_text("utf8"))
+        print(report(result)+"\n\n"+evidence(result))
     except (KeyError, ValueError, OSError) as exc:
         parser.error(str(exc))

@@ -8,6 +8,8 @@ import cohort
 import dossier
 import paper
 import paper_automation
+import paper_lots
+import hk_reference
 import research_inputs
 import thesis
 from . import pools
@@ -57,6 +59,11 @@ def _experiment(obj):
 
 
 def handle(action, obj, root):
+    if action in ("lab.hkex", "lab.lots"):
+        check(obj.get("demo") is False, "模拟模式不能联网或导入交易单位")
+        if action == "lab.hkex":
+            return hk_reference.current(obj.get("confirmed"))
+        return paper_lots.save(root/"local"/"paper", obj.get("csv"), obj.get("confirmed"))
     if action == "lab.study":
         return _request(root,obj)
     if action == "lab.sources":
@@ -79,7 +86,9 @@ def handle(action, obj, root):
         term = obj.get("term","")
         check(isinstance(term,str) and len(term)<=80,"请缩短检索词")
         result = thesis.research(term,obj.get("day") or None,obj.get("strict",False),24)
-        result["markdown"] = thesis.render(result)
+        import note_pool
+        result["pool"] = note_pool.research(term, obj.get("day") or None, obj.get("strict",False))
+        result["markdown"] = thesis.render(result)+"\n"+note_pool.render(result["pool"])
         return result
     if action == "lab.automatic":
         check(not obj["demo"],"模拟研究不能修改个人授权")
@@ -87,5 +96,6 @@ def handle(action, obj, root):
     if action == "lab.paper":
         result = paper.demo() if obj["demo"] else paper.summary(root/"local"/"paper",obj.get("at"))
         return dict(result,markdown=paper.markdown(result),
+                    operations=[] if obj["demo"] else paper_automation.coverage(root,obj.get("at")),
                     automatic=None if obj["demo"] else paper_automation.status(root))
     raise ValueError("未知研究操作")

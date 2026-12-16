@@ -8,6 +8,8 @@ from pathlib import Path
 from casebook import VERSION
 from paper_engine import allocate, config, simulate
 import paper_store as store
+import paper_lots
+import paper_plans as plans_api
 from paper_store import check
 from portfolio import unique
 import quotes
@@ -115,11 +117,61 @@ def optimize(decisions, capital=100000, risk_pct=2, cap_pct=20, cost_bps=10, hor
     return dict(allocate(rows, cfg), config=cfg, rows=rows)
 
 
+def _unit(row, table, explicit):
+    if row["market"] != "HK":
+        row["lot_source"] = "手填" if explicit else "市场默认"
+        return
+    item = paper_lots.resolve(table, row["symbol"], row["date"])
+    if item:
+        check(not row["lot"] or item["lot"] == row["lot"], "港股手填交易单位与已核资料冲突")
+        row.update(lot=item["lot"], lot_source=item["source"], lot_evidence=item)
+    else:
+        row["lot_source"] = "手填，未经来源表核对" if row["lot"] else "无当期已核资料"
+
+
+def preview(folder, result):
+    """供一键研究在登记之前展示。单只标准试算与实际同日分配可能不同。"""
+    if not result["price"]:
+        return "缺当日收盘价，暂停预算试算。"
+    pos, g = result["position"], result["gates"]
+    raw = dict(symbol=result["symbol"], date=result["day"], close=result["price"],
+               stop=pos["stop"], signal=g["signal"], environment=g["environment"],
+               passed=g["passed"], reason="、".join(g["reasons"]))
+    lot = result["assumptions"].get("lot")
+    if lot is not None:
+        n = float(lot)
+        check(n.is_integer(), "交易单位必须为整数")
+        raw["lot"] = int(n)
+    row = _decision(raw)
+    chain = [] if result["demo"] else store.read(store.ledger(folder))
+    cfg = chain[0]["payload"]["config"] if chain else config(100000, 2, 20, 10, 5)
+    table = ({}, "") if row["market"]!="HK" or result["demo"] else paper_lots.load(folder)
+    _unit(row, table, "lot" in raw)
+    try:
+        row.update(horizon=cfg["horizon"], days=_dates(row["market"], _day(row["date"]), cfg["horizon"]))
+    except ValueError:
+        return "判断日无法核准交易会话，暂停预算试算。"
+    personal = plans_api.allowance(row, result, cfg)
+    allocate([row], cfg)
+    def show(x):
+        return "待核" if x is None else f"{x:g}"
+    return (f"一键研究 V{VERSION} · 每手 {show(row['lot'])} 股。"
+            f"个人净值 {show(personal['nav'])}，风险 {show(personal['risk_pct'])}%，单股上限 "
+            f"{show(pos.get('cap_pct',personal['cap_pct']))}%，总股数上界 {show(personal['cap'])}，"
+            f"可模拟新增 {personal['planned']} 股（{personal['block'] or '单笔预算内'}）。"
+            f"独立标准资金 {cfg['capital']:g}，风险 {cfg['risk_pct']:g}%，单股上限 {cfg['cap_pct']:g}%，"
+            f"单只试算 {row['planned']} 股（{row['block'] or '未计其他候选与已有仓位'}）。"
+            "实际模拟数量以账本为准，个人计划仅复核新增部分。")
+
+
 def _state(events):
     plans, prices = {}, defaultdict(dict)
     for e in events:
         for p in e["payload"]["decisions"]:
-            plans[(p["symbol"], p["date"])] = p
+            if "channel" not in p:
+                p = dict(p, channel=plans_api.LEGACY, rule_version=e["payload"]["version"],
+                         lot_source="旧版记录")
+            plans[(p["symbol"], p["date"], p["channel"])] = p
         for symbol, group in e["payload"]["bars"].items():
             for bar in group:
                 prices[symbol][bar["date"]] = bar
@@ -129,8 +181,12 @@ def _state(events):
 def _quotes(bars, plans, prices, stamp):
     check(isinstance(bars, dict), "日线输入请按证券代码分组")
     dates = defaultdict(dict)
-    bases = {}
+    bases, closes = {}, {}
     for p in plans.values():
+        if p["close"] is not None:
+            key = p["symbol"], p["date"]
+            check(abs(closes.setdefault(key, p["close"])-p["close"]) <= max(1e-9, p["close"]*1e-8),
+                  "不同入口的同日收盘价不一致")
         for symbol in (p["symbol"], p["benchmark"]):
             if symbol:
                 dates[symbol].update(zip(p["days"], p["closes"]))
@@ -159,9 +215,9 @@ def _quotes(bars, plans, prices, stamp):
                 check(full not in raw or short not in raw or raw[full] == raw[short], "日线价格字段冲突")
             bar = dict(date=d, o=_price(raw.get("o", raw.get("open"))),
                        c=_price(raw.get("c", raw.get("close"))), flag=flag)
-            signal_day = plans.get((symbol, d))
-            if signal_day and signal_day["close"] is not None:
-                check(abs(signal_day["close"]-bar["c"]) <= max(1e-9, bar["c"]*1e-8), "同日行情与已登记收盘价冲突")
+            signal_close = closes.get((symbol, d))
+            if signal_close is not None:
+                check(abs(signal_close-bar["c"]) <= max(1e-9, bar["c"]*1e-8), "同日行情与已登记收盘价冲突")
             old = prices[symbol].get(d)
             check(not old or old == bar, f"{symbol} {d} 与封存行情不同，请核对复权和来源并另建账本")
             if not old:
@@ -175,9 +231,14 @@ def _result(events, at, demo=False):
     groups = defaultdict(list)
     cfg = events[0]["payload"]["config"] if events else None
     for p in plans.values():
-        groups[(p["market"], p["mode"])].append(p)
+        if demo and p["symbol"] == "SIM.US":
+            # 仅用于已标记的内存演练，模拟 1,000 单位个人净值与标准账本的差异。
+            sample = dict(position=dict(nav=1000, risk_pct=1, cap=8, shares=0),
+                          assumptions=dict(cap_pct=10, used_risk=0, overlap=0))
+            p = dict(p, allowance=plans_api.allowance(p, sample, cfg))
+        groups[(p["market"], p["mode"], p["channel"], p["rule_version"])].append(p)
     books, rows = [], []
-    for (market, mode), group in sorted(groups.items()):
+    for (market, mode, channel, version), group in sorted(groups.items()):
         symbols = {s for p in group for s in (p["symbol"], p["benchmark"]) if s}
         until = max([p["date"] for p in group] + [max(prices[s]) for s in symbols if prices[s]])
         if mode == FORWARD:
@@ -186,35 +247,58 @@ def _result(events, at, demo=False):
                        if quotes.instant(close) <= at}
             until = max(elapsed | {until})
         book, entries = simulate(group, prices, cfg, until)
+        for row in entries:
+            row["personal"] = plans_api.track(row, prices, cfg, until)
+        book.update(channel=channel, rule_version=version, **plans_api.activity(entries, until))
         books.append(book)
         rows.extend(entries)
     frozen = {e["payload"]["decisions"][0]["source"] for e in events if "research" in e["payload"]}
     for row in rows:
         row["has_research"] = row["source"] in frozen
     result = dict(version=VERSION, demo=demo, count=len(rows), config=cfg, books=books, rows=rows,
-                  batches=len(events), head=events[-1]["sha256"] if events else "",
+                  comparisons=plans_api.compare(rows), batches=len(events), head=events[-1]["sha256"] if events else "",
                   recorded=events[-1]["recorded"] if events else "",
                   calendars=sorted({e["payload"]["calendar"] for e in events}))
     return dict(result, sha256=quotes.digest(result))
 
 
-def _prepare(chain, decisions, bars, cfg, replay, stamp, research=None):
+def _prepare(chain, decisions, bars, cfg, replay, stamp, research=None, automatic=False, lots=None):
     check(isinstance(decisions, (list, tuple)), "判断需要列表")
     check(type(replay) is bool, "请明确是否只作补录")
     check(not chain or chain[0]["payload"]["config"] == cfg, "账本参数已冻结，请使用原参数或另建实验")
     plans, prices = _state(chain)
+    check(type(automatic) is bool and not (research is not None and automatic), "请选择唯一登记入口")
+    channel = plans_api.MANUAL if research is not None else plans_api.AUTO if automatic else plans_api.INPUT
+    if research is not None:
+        check(len(decisions)==1 and isinstance(decisions[0], dict) and isinstance(research, dict) and research.get("schema")=="dossier-1"
+              and research.get("demo") is False and research.get("day")==decisions[0].get("date")
+              and research.get("symbol")==decisions[0].get("symbol")
+              and quotes.digest(research)==decisions[0].get("source"), "研究截面与登记不一致")
     additions = []
     for data in decisions:
         row = _decision(data)
-        key = row["symbol"], row["date"]
+        key = row["symbol"], row["date"], channel
+        _unit(row, lots or ({}, ""), "lot" in data)
         old = plans.get(key)
         if old:
-            check(all(old[k] == v for k, v in row.items()), "同日同股判断已封存，不能改写或改变前瞻资格")
+            check(all(old.get(k) == v for k, v in row.items() if k != "lot_evidence"),
+                  "同日同股判断已封存，不能改写或改变前瞻资格")
             continue
         prior = prices.get(row["symbol"], {}).get(row["date"])
         if prior and row["close"] is not None:
             check(abs(prior["c"]-row["close"]) <= max(1e-9, prior["c"]*1e-8), "收盘价与已封存行情不符")
         item = _freeze(row, stamp, cfg["horizon"], replay)
+        item.update(channel=channel, rule_version=VERSION)
+        if research is not None:
+            check(research.get("version")==VERSION and research.get("price")==row["close"]
+                  and isinstance(research.get("gates"), dict) and isinstance(research.get("position"), dict)
+                  and isinstance(research.get("assumptions"), dict)
+                  and research["gates"].get("signal") == row["signal"]
+                  and research["gates"].get("environment") == row["environment"]
+                  and research["basis"] == row["basis"] and research["benchmark"] == row["benchmark"]
+                  and research["gates"]["passed"] == row["passed"]
+                  and research["position"]["stop"] == row["stop"], "个人预算与研究判断不一致")
+            item["allowance"] = plans_api.allowance(item, research, cfg)
         plans[key] = item
         additions.append(item)
     added_bars = _quotes(bars, plans, prices, stamp)
@@ -223,16 +307,12 @@ def _prepare(chain, decisions, bars, cfg, replay, stamp, research=None):
     payload = dict(version=VERSION, calendar=calendar.identity()["sha256"], config=cfg,
                    decisions=additions, bars=added_bars)
     if research is not None and additions:
-        check(len(additions) == 1 and isinstance(research, dict) and research.get("schema")=="dossier-1"
-              and research.get("demo") is False and research.get("day")==additions[0]["date"]
-              and research.get("symbol")==additions[0]["symbol"]
-              and quotes.digest(research)==additions[0]["source"], "研究截面与登记不一致")
         payload["research"] = research
     return store.extend(chain, payload, stamp)
 
 
 def update(root, decisions=(), bars=None, *, capital=100000, risk_pct=2, cap_pct=20, cost_bps=10,
-           horizon=5, replay=False, research=None):
+           horizon=5, replay=False, research=None, automatic=False):
     """在锁内读取本机时钟，同一批次中的材料整批验证通过后才追加。"""
     path = store.ledger(root)
     cfg = config(capital, risk_pct, cap_pct, cost_bps, horizon)
@@ -240,7 +320,11 @@ def update(root, decisions=(), bars=None, *, capital=100000, risk_pct=2, cap_pct
         chain = store.read(path)
         stamp = store.now()
         check(not chain or quotes.instant(chain[-1]["recorded"]) <= stamp, "账本时间早于最新登记，请校时")
-        new = _prepare(chain, decisions, bars if bars is not None else {}, cfg, replay, stamp, research)
+        needs_hk = isinstance(decisions, (list, tuple)) and any(
+            isinstance(x, dict) and str(x.get("symbol")).strip().upper().endswith(".HK") for x in decisions)
+        lots = paper_lots.load(root) if needs_hk else None
+        new = _prepare(chain, decisions, bars if bars is not None else {}, cfg, replay, stamp,
+                       research, automatic, lots)
         result = _result(new, stamp)
         if new is not chain:
             store.commit(path, new)
@@ -306,24 +390,41 @@ def markdown(result):
         cfg = result["config"]
         lines.append("每本初始资金 {capital}，总防线风险预算 {risk_pct}%，单股上限 {cap_pct}%，"
                      "单边费用及滑点 {cost_bps} 基点，最长计划持有 {horizon} 个交易日。".format(**cfg))
-        _table(lines, "市场|类别|币种|截至|现金|底仓市值|动态仓市值|权益|净收益 %|最大回撤 %|已退出|基准覆盖 %|配对超额百分点",
-               "market mode currency as_of cash base trade equity net_pct drawdown_pct completed coverage_pct matched_excess_pct".split(),
+        _table(lines, "市场|类别|入口|版本|币种|截至|现金|底仓市值|动态仓市值|权益|净收益 %|最大回撤 %|已退出|基准覆盖 %|配对超额百分点",
+               "market mode channel rule_version currency as_of cash base trade equity net_pct drawdown_pct completed coverage_pct matched_excess_pct".split(),
+               result["books"])
+        _table(lines, "市场|类别|入口|版本|首日|末日|登记日数|期间无登记交易日|到期|到期待核|日历不足",
+               "market mode channel rule_version first last registered_days missing_days due unresolved unverified_calendar".split(),
+               result["books"])
+        _table(lines, "市场|类别|入口|版本|研究通过|计划|到期已退出|前瞻已结|其中假定成交|前瞻盈利|前瞻可配对|其中跑赢",
+               "market mode channel rule_version passed orders due_settled forward_samples forward_assumed forward_gains forward_paired forward_outperformed".split(),
                result["books"])
         for book in result["books"]:
             if book["gap"]:
                 lines.extend(["", book["market"]+" 已暂停。"+ "、".join(book["gap"])+"。现金与持仓为最后完整时点。"])
-        _table(lines, "证券|判断日|类别|环境|信号|记录理由|防线|计划数量|状态|净收益 %|基准 %|超额百分点|观察窗|观察涨跌 %|复核",
-               "symbol date mode environment signal reason stop planned status net_pct benchmark_pct excess_pct observation observed_pct review".split(),
+        _table(lines, "证券|判断日|类别|入口|版本|环境|信号|记录理由|防线|每手|单位依据|计划数量|状态|净收益 %|基准 %|超额百分点|观察窗|观察涨跌 %|复核",
+               "symbol date mode channel rule_version environment signal reason stop lot lot_source planned status net_pct benchmark_pct excess_pct observation observed_pct review".split(),
                result["rows"])
+        personal = [dict(r["personal"], symbol=r["symbol"], date=r["date"], standard=r["planned"])
+                    for r in result["rows"] if r["personal"]]
+        if personal:
+            lines.extend(["", "## 个人计划与标准模拟", "",
+                          "个人计划只复核单笔可新增额度，不可相加推算组合收益。总股数上界包含原持股。"])
+            _table(lines, "证券|判断日|个人净值|总股数上界|原持股|个人新增|标准计划|个人成交|个人状态|单笔净损益|净值影响 %|阻断原因",
+                   "symbol date nav cap shares planned standard filled status pnl nav_change_pct block".split(), personal)
+        if result["comparisons"]:
+            _table(lines, "证券|判断日|主动筛选通过|自动筛选通过|主动状态|自动状态|标准模拟主动减自动（百分点）",
+                   "symbol date manual_passed auto_passed manual_status auto_status manual_minus_auto_pct".split(),
+                   result["comparisons"])
         for r in result["rows"]:
             if r["events"]:
                 lines.extend(["", f"{r['symbol']} {r['date']} 事件清单　"+_cell("、".join(r["events"]))])
-        fills = [dict(f, symbol=r["symbol"], decision=r["date"], part="底仓" if f["part"] == "base" else "动态仓",
+        fills = [dict(f, symbol=r["symbol"], decision=r["date"], channel=r["channel"], part="底仓" if f["part"] == "base" else "动态仓",
                       state="假定可成交" if f["assumed"] else "给定状态")
                  for r in result["rows"] for f in r["fills"]]
         if fills:
-            _table(lines, "证券|判断日|模拟日|方向|分仓|数量|开盘价|成本|依据|成交限制",
-                   "symbol decision date side part qty price fee reason state".split(), fills)
+            _table(lines, "证券|判断日|入口|模拟日|方向|分仓|数量|开盘价|成本|依据|成交限制",
+                   "symbol decision channel date side part qty price fee reason state".split(), fills)
     lines.extend(["", "观察窗为次日到到期日开盘的毛涨跌。持仓收益扣已发生的成本，未退出部分按收盘估值。"
                   "基准匹配相同投入和退出比例。补录、未到期和缺失不计入前瞻胜负。失败标签只供复核。",
                   "", "账本链头 "+(result["head"] or "空"), "", "报告指纹 "+result["sha256"]])
@@ -337,10 +438,23 @@ def main():
     opt = p.add_mutually_exclusive_group()
     opt.add_argument("--demo", action="store_true", help="内存演示")
     opt.add_argument("--input", type=Path, help="追加本机判断或日线 JSON")
+    opt.add_argument("--activity", action="store_true", help="核对项目收盘任务的日志缺跑日期")
+    opt.add_argument("--hk-lots", type=Path, help="导入已核港股交易单位 CSV，整表替换")
+    p.add_argument("--confirm-lots", action="store_true", help="确认已核对交易单位、日期与来源")
     opt.add_argument("--at", help="按带时区的登记时刻回看")
     p.add_argument("--format", choices=("json", "md"), default="md")
     args = p.parse_args()
     try:
+        if args.activity:
+            import paper_automation
+            folder = args.root.absolute()
+            check(folder.name == "paper" and folder.parent.name == "local", "请选择项目下的 local/paper 目录")
+            print(json.dumps(paper_automation.coverage(folder.parent.parent), ensure_ascii=False, indent=2))
+            return
+        if args.hk_lots:
+            saved = paper_lots.save(args.root, args.hk_lots.read_text("utf-8-sig"), args.confirm_lots)
+            print("已导入港股交易单位", saved["count"], "条，资料指纹", saved["sha256"])
+            return
         if args.demo:
             result = demo()
         elif args.input:
