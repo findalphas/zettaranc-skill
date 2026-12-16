@@ -19,6 +19,7 @@
 | [财务与估值](assets/workbench/valuation.png) | [操作指南](valuation.md) | [估值模板](../zettaranc-research/data/valuation-demo.json) |
 | [自动化中心](assets/workbench/automation.png) | [任务指南](automation.md) | [备份与恢复](local-backup.md) |
 | [数据质量](assets/workbench/quality.png) | [按时点查证](quality.md) | [市场来源](market-sources.md) |
+| [一次信号失效](assets/workbench/replay.png) | [6 月 10 日的原判断](../examples/reports/demo/2026-06-10.md) | [6 月 11 日的复核](../examples/reports/demo/2026-06-11.md) |
 | [今日首页](assets/workbench/home.png) | [知识中心](assets/workbench/knowledge.png) | [设置与任务](assets/workbench/settings.png) |
 | [市场研究](assets/workbench/markets.png) | [历史验证](assets/workbench/study.png) | [窄屏首页](assets/workbench/mobile.png) |
 | [股票池](assets/workbench/pools.png) | [报告中心](assets/workbench/reports.png) | [交互图谱](assets/atlas-preview.png) |
@@ -97,6 +98,8 @@
 ![股票池示例清单及两条解析结果](assets/workbench/pools.png)
 
 ## 个股研究
+
+[V2.12.1 首页案例](assets/workbench/replay.png)截取自 6 月 11 日的模拟研究。下方为早期版本的完整页面。
 
 选择 SIM.US 和“25 日”，把图中的标记与下方的证据、反证和阶段假设对照阅读。切换到 6 月 10 日和 11 日，可回看一次信号失效。
 

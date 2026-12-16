@@ -97,7 +97,10 @@ class StartTests(unittest.TestCase):
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        self.assertEqual(index.count('href="pages/'), 36)
+        self.assertEqual(index.count('href="pages/'), 39)
+        for doc in ("investment-method", "v2-review", "command-line"):
+            title = (ROOT/"docs"/(doc+".md")).read_text("utf8").splitlines()[0].lstrip("# ")
+            self.assertIn(f"<strong>{title}</strong>", index)
         self.assertIn("组合风险与归因", index)
         self.assertIn("宏观与市场状态", index)
         self.assertIn("市场结构与资金行为", index)
@@ -183,6 +186,17 @@ class StartTests(unittest.TestCase):
                 head = image.read(24)
             self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(struct.unpack(">II", head[16:]), size)
+
+    def test_readme_paths(self):
+        # 首页的两个时间截面、方法评议和命令行指南在 GitHub 上都能直接到达。
+        home = (ROOT/"README.md").read_text("utf8")
+        links = set(re.findall(r"\]\(([^)]+)\)", home))
+        for path in ("examples/reports/demo/2026-06-10.md", "examples/reports/demo/2026-06-11.md",
+                     "docs/assets/workbench/replay.png", "docs/getting-started.md",
+                     "docs/investment-method.md", "docs/v2-review.md", "docs/command-line.md"):
+            self.assertIn(path, links)
+        review = (ROOT/"docs/v2-review.md").read_text("utf8")
+        self.assertEqual(len(re.findall(r"^## [一二三四五六七八]、", review, re.M)), 8)
 
     def test_public_links(self):
         paths = {ROOT / line.split("  ", 1)[1]

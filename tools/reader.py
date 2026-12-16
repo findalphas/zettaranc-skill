@@ -214,11 +214,15 @@ def build(root, local, version):
                       ("核心逻辑","配置仓与动态仓","zettaranc-research/references/core.md"),
                       ("观点演变","13 个主题与 54 条判断","zettaranc-research/references/evolution.md"),
                       ("来源目录","查原始资料与时间","zettaranc-research/references/archive.md")])
+    content += "<h2>方法与局限</h2>"
+    content += cards([("如何评价 Z 哥的投资体系","从铜的三次讨论看选股、风险与退出","docs/investment-method.md"),
+                      ("V2.x 最值得反思的八个问题","核对模拟判断和历史检验的证据边界","docs/v2-review.md")])
     content += "<h2>检查新资料</h2><p>双击根目录的 CheckKnowledge.cmd 可联网检查一次。采纳前请核对原文和日期。</p>"
     content += cards([("更新知识","从检查来源到审核与撤回","docs/knowledge-updates.md"),
                       ("规则分歧示例","对比 B2 的两种成交量要求","docs/knowledge-example.md")])
     content += "<h2>查回当时的依据</h2>"
     content += cards([("研究工作台","导入自选、查反证和复核日报","docs/workbench.md"),
+                      ("命令行示例","复现模拟报告、案例检索与离线验证","docs/command-line.md"),
                       ("复核与重放","查采纳时间、规则与日报快照","docs/reliability.md"),
                       ("交易日历","查看已核定的年份与半日市","docs/trading-calendar.md"),
                       ("数据质量","按日期复原证券、财务和基金成分","docs/quality.md"),
