@@ -27,19 +27,19 @@ def extended(q):
     return isinstance(q,str) and q.upper().strip().endswith((".T",".TW",".TWO",".KQ"))
 
 
-def _window(rows, region, notes, label):
+def _window(rows, region, notes, label, calendar=None):
     """从报价日向前逐会话检查，跨越停牌或休市冲突时重新预热指标。"""
     if not rows:
         return []
     cursor = date.fromisoformat(rows[-1]["date"])
     for n, row in enumerate(reversed(rows)):
         current = date.fromisoformat(row["date"])
-        while cursor > current and clock.session(region,cursor,{}) == ():
+        while cursor > current and clock.session(region,cursor,calendar or {}) == ():
             cursor -= quotes.DAY
-        if clock.session(region,cursor,{}) is None:
+        if clock.session(region,cursor,calendar or {}) is None:
             notes.append(label+" 缺交易所年表，年表外仅按所给日期回看")
             return rows
-        if cursor != current or not clock.session(region,current,{}):
+        if cursor != current or not clock.session(region,current,calendar or {}):
             notes.append(f"{label} {cursor} 日历断档或休市冲突，仅用此后连续行情")
             return rows[-n:] if n else []
         cursor -= quotes.DAY
@@ -47,7 +47,7 @@ def _window(rows, region, notes, label):
 
 
 def world(root, a):
-    """台、日、KOSDAQ 的全球批次及本机 CSV 沿用当地日线，不冒充四地交易日历。"""
+    """拓展市场与冻结观察计划只读回看。计划补表只适用于本次研究，不改变交易权限。"""
     import global215 as company
     from global_feeds215 import identify, calendar_day
     from global_model215 import bars, engine_rows
@@ -64,12 +64,17 @@ def world(root, a):
     check(mode in ("global215","csv"),"请选择全球已存批次或本地 CSV")
     params = dict(a,q=who["symbol"])
     notes = ["按当地已有交易记录回看。此页不登记模拟交易。"]
+    calendar={}
     if mode == "global215":
-        b,_ = company.choose(root,params)
-        own = bars(b,"quotes",calendar_day(day) if day else company.reports.day_of(b))
+        if a.get("prospect_id"):
+            b,calendar=company.planned_study(root,params)
+            notes=["按综合研究计划 "+a["prospect_id"][:12]+" 的交易日回看。本报告仅用于前瞻，不登记交易。"]
+        else:
+            b,_=company.choose(root,params)
+        own = bars(b,"quotes",calendar_day(day) if day else company.reports.day_of(b),calendar)
         check(own and (not day or own[-1]["date"] == day),"所选交易日没有可用收盘价")
         day = own[-1]["date"]
-        series = [engine_rows(own),engine_rows(bars(b,"market",day))]
+        series = [engine_rows(own),engine_rows(bars(b,"market",day,calendar))]
         bench = b["benchmark"]
         asset = "etf" if b["data"]["quotes"]["asset"]=="ETF" else "stock"
         basis = "split"
@@ -87,10 +92,10 @@ def world(root, a):
         check(asset in ("stock","etf") and basis in ("raw","split","total"),"请核实证券和价格类型")
         source = "本地 CSV"
     end = date.fromisoformat(day)
-    session = clock.session(region,end,{})
+    session = clock.session(region,end,calendar)
     check((session is None and end < today) or (session and session[1] <= now),
           "所选日休市或尚未到当地日线可用时刻")
-    tz = timezone(timedelta(hours=who["offset"]))
+    tz = quotes.zone(region,end) if region=="US" else timezone(timedelta(hours=who["offset"]))
     cutoff = min(datetime.combine(end,datetime.max.time(),tz),now)
     sector = a.get("sector","")
     series.append(research_inputs.read_csv(a.get("sector_csv",""),end))
@@ -111,7 +116,7 @@ def world(root, a):
             if code:
                 notes.append(code+" 缺资料日收盘，不沿用前收")
         else:
-            series[i] = _window(series[i], region, notes, code)
+            series[i] = _window(series[i], region, notes, code,calendar)
         minimum = 91 if i==0 else 61
         if len(series[i]) < minimum:
             notes.append(f"{('标的','基准','行业')[i]}可用 {len(series[i])}/{minimum} 根，相关判断待核")
@@ -149,14 +154,18 @@ def company_value(bundle, s, price):
     earnings=ann.get("income")
     ocf=ann.get("ocf")
     cash=ocf/earnings*100 if ocf is not None and earnings and earnings>0 else None
-    quality=("待核" if cash is None or g.get("historical") else "现金转化偏低" if cash<80 else "现金覆盖")
+    from policy2161 import quality_label
+    if g.get("historical"):
+        cash=None
+    quality=quality_label(cash)
     reason=" ".join(blocked) or "口径、倍数与汇率见同批公司报告。估算不保证实现。"
     currency=mod.get("currency") or ann.get("currency","币种待核")
     summary=(("事后整理，仅作对照。" if g.get("historical") else "")+
              f"{ann.get('period','年报待核')}，经营现金流/净利润 {fmt(cash,'%')}，"
              f"{mod.get('target') or '期间待核'} 基准每股盈利 {fmt(center.get('eps'))} {currency}，"
              f"估值 {fmt(center.get('value'))} {s['currency']}。")
-    return dict(scenarios=rows,quality=quality,eps=ann.get("eps"),value=center.get("value"),
+    return dict(scenarios=rows,quality=quality,cash_pct=cash,positive_income=bool(earnings and earnings>0 and (mod.get("profit") or 0)>0),share_sensitivity=mod.get("share_sensitivity"),
+                eps=ann.get("eps"),value=center.get("value"),
                 implied=mod.get("implied_eps"),blocked=blocked,summary=summary,counter=reason,
                 currency=currency,quote_currency=s["currency"],source=g["fingerprint"])
 
@@ -196,6 +205,8 @@ def permission(root,r):
     lot=r["assumptions"].get("lot")
     info=dict(can_record=False,executable=False,personal=0,standard=0,lot=None,block="",standard_block="")
     if r["read_only"]:
+        if r["assumptions"].get("prospect_id"):
+            return dict(info,block="按前瞻计划年表复核，只保存综合研究快照，不能登记模拟交易。")
         route=("该后缀暂无交易模拟，请只读复核。" if r["symbol"].endswith(".TWO") else
                "请在连续模拟账户另行核对预算并登记计划。")
         return dict(info,block="该市场仅可收盘回看。"+route)

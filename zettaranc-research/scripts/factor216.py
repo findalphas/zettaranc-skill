@@ -5,6 +5,8 @@ from functools import lru_cache
 from statistics import mean, median, pstdev
 
 import cohort_data as panels
+import factor_calendar216 as timeline
+import factor_control216 as control
 from engine import indicators, signals, environment
 from universe215_sources import require, stamp
 from factor_book216 import HORIZON, N, Account, LABELS, compare, legs, pair_book
@@ -101,6 +103,8 @@ def csv_data(prices, pool, end):
             return None,sector,"缺质量、龙头、公允价或依据"
         return r["quality"] and r["leader"] and close <= r["fair_value"],sector,"名单 "+r["since"]
     at.visible_exits = visible
+    at.teaching = (bench=="MKT.US" and sorted(members)==["AAA.US","BBB.US","CCC.US","DDD.US"]
+                   and all(rows[0]["source"]=="模拟名单" for rows in members.values()))
     return region, bench, list(members), quotes, exits, at
 
 
@@ -134,7 +138,7 @@ def selections(members, quotes, bench, region, calendar, lookup, exits, begin, e
             universe[d][sym] = dict(rec, selected=selected, sector=sector, why=why)
     sector_data = {}
     strata = {}
-    plan = {}
+    plan, controls_by_day = {}, {}
     for d in days:
         ref = market.get(d)
         env = environment(ref,None,"cn" if region in ("CN","SH") else "other")[0]
@@ -200,8 +204,9 @@ def selections(members, quotes, bench, region, calendar, lookup, exits, begin, e
             arm = 2*int(bool(v["selected"])) + int(bool(v["b1"]))
             strata[d].setdefault(key, [[],[],[],[]])[arm].append(sym)
         plan[d] = orders,controls
+        controls_by_day[d] = control.peers(group,orders)
     require(sum(reasons.values())==len(days)*len(members), "候选对账失败")
-    return dict(plan=plan, strata=strata, reasons=dict(reasons), days=days, symbols=len(members),
+    return dict(plan=plan, controls=controls_by_day, strata=strata, reasons=dict(reasons), days=days, symbols=len(members),
                 candidates=len(days)*len(members), selection=stamp(plan))
 
 def evaluate(scan, quotes, benchmark, exits, cost=10, tax=0, strict=False, detail=None):
@@ -210,6 +215,7 @@ def evaluate(scan, quotes, benchmark, exits, cost=10, tax=0, strict=False, detai
     days = scan["days"]
     require(len(days)>N, "区间不足一个完整观察窗")
     books = {k:Account(days) for k in LABELS}
+    diagnostic = control.Diagnostic(scan)
     matched, match_n, missing, skipped = [], 0, 0, 0
     four, cells, incomplete = [], 0, 0
     breakdown=defaultdict(list)
@@ -255,6 +261,7 @@ def evaluate(scan, quotes, benchmark, exits, cost=10, tax=0, strict=False, detai
                     detail(dict(kind="order",group=key,day=day,symbol=s,weight=weight,stop=line,
                                 outcome=reason,exit=span[leg[1]] if leg else None,
                                 net=(leg[0][-1]-1)*100 if leg else None,reference=(ref[-1]-1)*100 if ref else None))
+        diagnostic.add(i,day,subset,price,reference(HORIZON),detail)
         if i+N>=len(days):
             continue
         daily=[]
@@ -290,26 +297,27 @@ def evaluate(scan, quotes, benchmark, exits, cost=10, tax=0, strict=False, detai
         observed=[x for x in vals if x is not None]
         breakdown_table[k]=dict(count=len(vals),priced=len(observed),mean=mean(observed) if observed else None,
                                 worst=min(observed,default=None))
-    return dict(groups=stats, strata=breakdown_table, matched_interaction=dict(pair_book(four),cells=cells,
+    return dict(groups=stats, diagnostic=diagnostic.finish(books,stats),
+                strata=breakdown_table, matched_interaction=dict(pair_book(four),cells=cells,
                 incomplete=incomplete), differences=compare(books,stats), pairs=dict(pair_book(matched),
                 priced=match_n, missing=missing, no_match=skipped),cost=cost,tax=tax,strict=strict)
 
 
 def experiment(region, benchmark, members, prices, exits, lookup, first, last,
-               cost=10, tax=0, strict=False, detail=None, calendar=None, pressure=True):
+               cost=10, tax=0, strict=False, detail=None, calendar=None, pressure=True, year_csv=""):
     panels.day(first)
     panels.day(last)
     require(first<last and benchmark in prices and prices[benchmark], "缺参照或日期顺序错误")
-    calendar = sorted(set(calendar) if calendar else {d for rows in prices.values() for d in rows})
-    require(calendar[0]<first and calendar[-1]>=last,"需区间前预热与完整末日。结束日请选择实际观察日")
+    calendar, clock = timeline.timeline(region,benchmark,prices,first,last,lookup,calendar,year_csv)
     scan = selections(members,prices,benchmark,region,calendar,lookup,exits,first,last,detail)
     result = evaluate(scan,prices,benchmark,exits,cost,tax,strict,detail)
     if pressure and cost<=480:
         shock = evaluate(scan,prices,benchmark,exits,cost+20,tax,strict)
         result["pressure"] = {k:{f:p[f] for f in ("net","event","excess")} for k,p in shock["groups"].items()}
-    result.update({k:v for k,v in scan.items() if k not in ("plan","days","strata")})
-    result.update(first=scan["days"][0], last=scan["days"][-1], sessions=len(scan["days"]),
+    result.update({k:v for k,v in scan.items() if k not in ("plan","days","strata","controls")})
+    result.update(calendar=clock,first=scan["days"][0], last=scan["days"][-1], sessions=len(scan["days"]),
                   market=region, benchmark=benchmark)
+    control.validate(result)
     return result
 
 

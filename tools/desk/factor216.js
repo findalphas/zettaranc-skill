@@ -13,6 +13,36 @@
     h("a",{href:u,download:key+".json"}).click();
     setTimeout(()=>URL.revokeObjectURL(u),2000);
   };
+  function coverage(c){
+    const count=n=>fmt(n,0), g=c.groups;
+    return stack(
+      div("note caution","四地 "+c.parts+" 段中，A 至 D 四本账户同时有完整净值的只有 "+c.complete+
+        " 段。严格四格匹配有 "+c.matched+" 组，分布在 "+c.matched_days+" 个市场日。请把整段净值与已计价窗口分开看。"),
+      fold("有多少样本能比较？", text(count(c.candidates)+" 个候选证券日中，"+count(c.comparable)+
+        " 个能判定筛选通过或未过。同股多日、窗口重叠，不能按独立交易计数。"),
+        table(["规则","计价 / 到期","待核","有净值的时段"],Object.keys(g).map(k=>{
+          const v=g[k];return [k,count(v.priced)+" / "+count(v.orders),v.pending,v.complete+" / "+c.parts];
+        }))));
+  }
+  function diagnosis(p,count){
+    const {reasons:r,risk:x,opportunities:o}=p.diagnostic,g=p.groups,c=p.calendar;
+    const v=x.comparison;
+    return stack(
+      div("note","D 组的到期起点中，"+r.no_comparable+" 日没有可比对象，"+r.no_selection+" 日全未过筛，"+
+        r.waiting+" 日有入选但在等 B1，"+r.submitted+" 日已发出订单。其中 "+g.D.pending+" 笔尚不能计价。"),
+      table(["增量 · 点","共同起点","含无可比日","可比起点","仅有可比机会时"],Object.keys(o).map(k=>
+        [count(k),p.differences[k].days,point(p.differences[k].mean),o[k].days,point(o[k].mean)])),
+      text("共同起点只要求各组该日结果可算。有可比机会时还须 A 当天发出订单，保留通过筛选后等待的日期。"),
+      fold("等初始权重和风险距离 · H 组对同业",
+        text("同日、同行业、同波动档，按波动差最小匹配当日没有 B1 的可比股票。对照使用相同比例的防线和初始篮子权重。跳空、退出与复投让实际风险和持现产生差异。"),
+        div("note",x.policy.orders+" 对已到期，H 另有 "+x.unmatched+" 笔无匹配。两边均可计价的起点 "+v.days+
+          " 日，按日同仓超额差 "+point(v.mean)+" 个百分点。未匹配部分保留现金。"),
+        table(["配对部分","计价 / 到期","净收益","同仓超额 · 点","平均持现","最大回撤","最差单笔路径"],
+          [["H",x.policy],["同业",x.control]].map(([name,s])=>[name,s.priced+" / "+s.orders,pct(s.net),
+            point(s.excess),pct(s.cash),pct(s.drawdown),pct(s.worst)])),
+        text("样本不足或持现比例很高时，小回撤不能单独证明方法有效。没有交易的一侧不报告收益。")),
+      text(c.source+" · 含预热 "+c.sessions+" 日，跳过迟到记录 "+c.late+" 条、表外记录 "+c.off_calendar+" 条。"));
+  }
   function view(p,lbl){
     const {groups:g,differences:d,pairs:m,matched_interaction:w}=p;
     const keys=Object.keys(lbl), interaction=d.interaction;
@@ -38,6 +68,7 @@
       div("result216",cells),div("note",valid("interaction")&&interaction.days?
         "按有完整结果的共同起点计算，选股后加入 B1 的增量，减去未选股时加入 B1 的增量，平均为 "+
         point(interaction.mean)+" 个百分点。含无信号持现日。":"有分组缺少到期成交，暂不比较交互作用。"),
+      diagnosis(p,count),
       diff(["B-A","C-A","D-B","D-C","interaction"]),
       text("同日先算每个等权篮子相对同仓参照的超额，再做差。每连续 21 个起点一块，尾块可较短。重叠窗口并不独立。"),
       fold("严格配对与分层 · 匹配不到也保留数量",
@@ -63,7 +94,7 @@
         text("事前篮子指纹 "+p.selection),text(p.strict?"严格检查双边开盘状态。":"日线无状态时仅作可交易假设。公司行动、价差和结算规则仍可能改变结果。")));
   }
   function experiment(ctx,lbl){
-    const csv=()=>input("",{type:"file",accept:".csv"}),prices=csv(),pool=csv(),out=stack();
+    const csv=()=>input("",{type:"file",accept:".csv"}),prices=csv(),pool=csv(),calendar=csv(),out=stack();
     const date=()=>input("",{type:"date"}),start=date(),end=date(),source=input("",{placeholder:"数据商和可见时间依据"}),
       basis=select([["split","拆股调整"],["total","总回报"],["raw","原始价"],["qfq","前复权"]]),
       cost=input("10",{type:"number",min:0,max:500}),tax=input("0",{type:"number",min:0,max:500}),
@@ -76,6 +107,10 @@
           if(!f.files[0]||f.files[0].size>6000000)throw Error("请选择两份各不超过 6 MB 的 CSV。");
           body[k]=await f.files[0].text();
         }
+        if(calendar.files[0]){
+          if(calendar.files[0].size>2000000)throw Error("年表文件过大。请只补缺少的年份。");
+          body.calendar=await calendar.files[0].text();
+        }
         Object.assign(body,{start:start.value,end:end.value,basis:basis.value,source:source.value});
       }
       const {result,document}=await api("factor216.run",body);
@@ -87,10 +122,11 @@
         text("教学区间 2024-05-06 至 2025-07-11，原始价。")),
       ctx.demo?text("演练复用虚构股票池。改动成本或要求交易状态，再观察结果。个人模式可导入两份 CSV。"):
         stack(text("使用九组历史实验的日线和名单格式。单一市场、统一价格口径，市场日历须连续。保留起点前至少 90 日。"),
-          fold("查看 CSV 表头",text("日线　symbol,date,open,high,low,close,volume,status"),
+          fold("查看 CSV 表头",text("日线　symbol,date,open,high,low,close,volume,status,known_on"),
+            text("缺少交易日历时可补全年 CSV。表头 date,open,available,source。每日一行，交易日填带时区的开盘与数据可用时刻，休市两项留空。每行填公开 HTTPS 来源，不能覆盖已有年份。"),
             text("名单　id,symbol,benchmark,sector,since,known_on,decision,quality,leader,fair_value,source"),
             text("quality 和 leader 取 1 或 0，fair_value 与收盘价同口径。known_on 为首次可见日。行业栏为同市场行业参照代码。")),
-          div("lab-grid",field("日线文件",prices),field("历史名单",pool),field("来源",source),field("价格口径",basis),field("从",start),field("至",end))),
+          div("lab-grid",field("日线文件",prices),field("历史名单",pool),field("交易年表 · 仅补缺",calendar),field("来源",source),field("价格口径",basis),field("从",start),field("至",end))),
       div("lab-grid",field("单边成本 · 基点",cost),field("卖出税 · 基点",tax),field("开盘状态须齐备",strict)),
       row(btn(ctx.demo?"重算教学样本":"运行四组实验",run,"primary")),out));
   }
@@ -107,6 +143,7 @@
     }));
     return div("lab stack",panel("选股之后，再等 B1 有帮助吗？",stack(
       text("A 只要求资料可比，B 增加选股，C 只等 B1，D 两项都要求。每个市场采用当地可核实的条件，不能把各地数字合成一条收益曲线。"),
+      coverage(a.coverage),
       row(field("市场样本",market),field("观察区间",period),tag("历史重建 · 非实盘","warn"),
         btn("导出四地结果",()=>save("factor216",archive))),out)),
       experiment(ctx,l),

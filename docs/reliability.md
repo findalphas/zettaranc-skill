@@ -54,10 +54,12 @@ python -B -X utf8 zettaranc-research/scripts/atlas.py export --include-local --a
 
 ## 核对日报和后续报告
 
+V2.16.1 保留对 V2.16.0 日、周、月报的读取。跨版复算旧日报时，原件通过仍可能列出复盘程序和规则目录的变化。命令退出码 0 表示通过且无差异，1 表示已完成核对但当前环境不同，2 表示未能完成核对。请同时看 `verified`、`replayed` 与 `changes`。不能将指纹差异直接当作信号变化，也不要覆盖原签发文件。
+
 双击 Start.cmd 后，可用以下演示复核整个流程。处理自己的日报时将路径换成含 `report.json` 的那一级目录，保留同一归档内各日期的相对位置。
 
 ~~~powershell
-$demo = 'local/starter/demo-2.16.0'
+$demo = 'local/starter/demo-2.16.1'
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-09" --trace W362
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-11" --replay
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/week-2026-06-12"

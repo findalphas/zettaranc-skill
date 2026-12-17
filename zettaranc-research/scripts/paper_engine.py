@@ -6,6 +6,14 @@ from paper_store import check
 from quotes import MARKETS
 
 
+PAPER_SHOCK = 20
+
+
+def pressure_stop(mark, stop, shock):
+    """两种账本共用，压力跌价和原防线取低，交易成本在各自账户计入。"""
+    return min(stop, mark * (1-shock/100))
+
+
 def config(capital, risk_pct, cap_pct, cost_bps, horizon):
     for x, high, name in [(capital, 1e15, "资金"), (risk_pct, 100, "风险百分比"),
                           (cap_pct, 100, "集中度百分比"), (cost_bps, 500, "单边成本基点")]:
@@ -39,7 +47,7 @@ def _gate(r):
     return ""
 
 
-def allocate(items, cfg, cash=None, held=()):
+def allocate(items, cfg, cash=None, held=(), *, stress=True):
     """同日同市场。持仓先占用预算，候选等分余下风险及资金，同组受行业上限约束。"""
     if cash is None:
         cash = cfg["capital"]
@@ -47,13 +55,17 @@ def allocate(items, cfg, cash=None, held=()):
     sectors = defaultdict(float)
     fee = cfg["cost_bps"] / 10000
     equity = cash
-    occupied = 0.
+    occupied = blocked = 0.
     for h in held:
         positions.add(h["symbol"])
         amount = h["left"] * h["mark"]
         sectors[h["sector"]] += amount
         equity += amount
-        occupied += h["left"] * max(0., h["mark"] - h["stop"] * (1-fee))
+        stop = h["stop"]
+        if stress and (h["mark"] <= stop or h.get("locked")):
+            stop = pressure_stop(h["mark"],stop,PAPER_SHOCK)
+            blocked += amount
+        occupied += h["left"] * max(0., h["mark"] - stop * (1-fee))
     risk = max(0., equity * cfg["risk_pct"] / 100 - occupied)
     free = max(0., cash - equity * .1)
     names = defaultdict(int)
@@ -77,8 +89,8 @@ def allocate(items, cfg, cash=None, held=()):
         r.update(planned=shares, budget=budget, allocation=amount,
                  planned_risk=shares*risk_unit, planned_cash=shares*ask)
         if not shares:
-            r["block"] = "现金、行业、单股或风险余量不足一手"
-    return dict(equity=equity, cash=cash, available_risk=risk, current_risk=occupied,
+            r["block"] = "受阻持仓已占用风险预算" if blocked and not budget else "现金、行业、单股或风险余量不足一手"
+    return dict(equity=equity, cash=cash, available_risk=risk, current_risk=occupied, blocked=blocked,
                 planned_risk=sum(r["planned_risk"] for r in items),
                 planned_cash=sum(r["planned_cash"] for r in items))
 
@@ -102,7 +114,7 @@ def _order(r, day, side, part, qty, price, fee, reason, flag):
     return qty * price - cost
 
 
-def _buy(r, day, bar, fee):
+def _buy(r, day, bar, fee, available=None):
     p, lot = bar["o"], r["lot"]
     if bar["flag"] in ("halt", "limit_up"):
         r.update(status="未成交", block="停牌或涨停，取消次日开盘计划")
@@ -111,8 +123,16 @@ def _buy(r, day, bar, fee):
         r.update(status="未成交", block="开盘已到防线，取消计划")
         return 0.
     ask = p * (1+fee)
-    qty = min(r["planned"], _shares(r["allocation"], ask, lot),
-              _shares(r["budget"], ask - r["stop"]*(1-fee), lot))
+    budget, amount, stop = r["budget"], r["allocation"], r["stop"]
+    if available is not None:
+        if bar["flag"] == "limit_down":
+            stop = pressure_stop(p,stop,PAPER_SHOCK)
+        if "personal_limit" not in r:
+            budget = min(budget,available["available_risk"])
+            amount = min(amount,available["cash_room"])
+        r.update(open_budget=value(budget), risk_price=value(stop))
+    qty = min(r["planned"], _shares(amount, ask, lot),
+              _shares(budget, ask - stop*(1-fee), lot))
     if not qty:
         r.update(status="未成交", block="开盘超预算，取消计划")
         return 0.
@@ -132,6 +152,8 @@ def _sell(r, day, bar, fee):
         r["delays"].append(day)
         return 0.
     why = "收盘触线" if r["trigger"] else ("到期" if full else "半程收回动态仓")
+    if not full and r.get("stress_model"):
+        r["status"] = "持有中"
     return sum(_order(r, day, "卖", part, r[part], bar["o"], fee, why, bar["flag"])
                for part in (("base", "trade") if full else ("trade",)) if r[part])
 
@@ -155,7 +177,7 @@ def _returns(r, quotes, fee, end):
             return
         weighted += f["qty"] * b["o"] * (1-fee)
     if r["left"]:
-        if end not in ref or ref[end]["flag"] == "halt":
+        if end not in ref or ref[end].get("close_flag",ref[end]["flag"]) == "halt":
             return
         weighted += r["left"] * ref[end]["c"]
     bench = (weighted / (r["filled"] * start["o"] * (1+fee)) - 1)*100
@@ -187,6 +209,13 @@ def simulate(plans, quotes, cfg, until):
     check(plans, "需要模拟判断")
     market, mode = plans[0]["market"], plans[0]["mode"]
     rows = [_initial(p) for p in sorted(plans, key=lambda p: (p["date"], p["symbol"]))]
+    # 旧版由登记时的规则版本决定，即使后来补入行情，也不追改当时的分配模型。
+    versions = {p.get("rule_version","2.16.1") for p in plans}
+    check(len(versions)==1, "不同版本须分账模拟")
+    stress = tuple(map(int, next(iter(versions)).split("."))) >= (2,16,1)
+    if stress:
+        for r in rows:
+            r.update(stress_model=True,filled=0)
     sessions = set()
     curve = []
     close = defaultdict(list)
@@ -207,16 +236,38 @@ def simulate(plans, quotes, cfg, until):
             break
         for r in held:
             cash += _sell(r, d, quotes[r["symbol"]][d], fee)
+        if stress:
+            # 已完成卖出之后按开盘重估。只读开盘可知状态，不使用收盘价或盘后标记。
+            active = [r for r in held if r["left"]]
+            for r in active:
+                bar = quotes[r["symbol"]][d]
+                if bar["flag"] != "halt":
+                    r["mark"] = bar["o"]
+                r["locked"] = bar["flag"] in ("halt","limit_down") or d in r["delays"]
         for r in waiting:
-            cash += _buy(r, d, quotes[r["symbol"]][d], fee)
+            bar = quotes[r["symbol"]][d]
+            available = None
+            if stress:
+                available = allocate([],cfg,cash,active)
+                nav = available["equity"]
+                sector = sum(x["left"]*x["mark"] for x in active if x["sector"]==r["sector"])
+                available["cash_room"] = max(0.,min(cash-nav*.1,nav*.4-sector,nav*cfg["cap_pct"]/100))
+            cash += _buy(r, d, bar, fee, available)
+            if stress and r["left"]:
+                r.update(mark=bar["o"], locked=bar["flag"]=="limit_down")
+                active.append(r)
         check(cash >= -1e-6 and isfinite(cash), "模拟账本现金失衡")
         held = [r for r in held + waiting if r["left"]]
         for r in held:
             bar = quotes[r["symbol"]][d]
-            r["mark"] = bar["c"]
-            if bar["flag"] != "halt" and r["mark"] <= r["stop"] and not r["trigger"]:
+            status = bar.get("close_flag",bar["flag"]) if stress else bar["flag"]
+            if stress:
+                r["locked"] = status in ("halt","limit_down") or d in r["delays"]
+            if not stress or bar["flag"] != "halt":
+                r["mark"] = bar["c"]
+            if status != "halt" and r["mark"] <= r["stop"] and not r["trigger"]:
                 r.update(trigger=d, status="触线待退出")
-        metrics = allocate(close[d], cfg, cash, held)
+        metrics = allocate(close[d], cfg, cash, held, stress=stress)
         equity = metrics["equity"]
         # 个人单笔复核单独开账，沿用冻结额度。禁止把另一套本金再次按标准组合切分。
         for r in close[d]:
@@ -225,6 +276,12 @@ def simulate(plans, quotes, cfg, until):
                 for key in ("planned", "budget", "allocation", "block"):
                     r[key] = r["personal_limit"][key]
         curve.append(dict(date=d, equity=value(equity), net_pct=value(100*(equity/cfg["capital"]-1))))
+        if stress:
+            # 个人轨迹只复核这一笔新增，不能把标准组合的总预算写回个人额度。
+            budget = (rows[0]["personal_limit"]["budget"] if "personal_limit" in rows[0]
+                      else equity*cfg["risk_pct"]/100)
+            curve[-1].update(blocked=value(metrics["blocked"]), risk=value(metrics["current_risk"]),
+                             risk_left=value(budget - metrics["current_risk"]))
         high = max(high, equity)
         drawdown = min(drawdown, (equity/high-1)*100)
         waiting = []
@@ -282,4 +339,7 @@ def simulate(plans, quotes, cfg, until):
                 matched_excess_pct=value(paired/cfg["capital"]*100) if not gap and covered and abs(covered-invested)<1e-6 else None,
                 base=value(sum(r["base"]*r["mark"] for r in held)),
                 trade=value(sum(r["trade"]*r["mark"] for r in held)))
+    if stress:
+        book.update(blocked_shock=PAPER_SHOCK, blocked=curve[-1]["blocked"],
+                    risk=curve[-1]["risk"], risk_left=curve[-1]["risk_left"])
     return book, rows

@@ -14,16 +14,35 @@ import sim215_clock as clock
 import trading_calendar
 
 HORIZONS=(5,10,20,60,120)
-RULES=("B1","B2","B3","J13")
+BASIC_RULES=("B1","B2","B3","J13")
+RULES=BASIC_RULES+("POLICY",)
+# 正式 v2.16.0 的日历和方法指纹，旧版只追加原窗口计价，不升级旧判断。
+LEGACY_METHOD="c0e5cd74faeaa3f55ecd580965990c040f369b98327af7864289eaf657d93489"
+LEGACY_PRICING="10fb66352d4266650d4db525afc80f05cea8c9238a6f30db27696c21592dd321"
 LOCK=threading.RLock()
 
 
 def method():
-    names=("engine","global_model215","global_report215","global_feeds215",
+    names=("engine","global215","global_model215","global_report215","global_feeds215",
            "prospect216","prospect_ledger216","prospect_review216","monitor_stats","monitor_windows",
-           "sim215_clock","trading_calendar")
+           "sim215_clock","trading_calendar","policy2161","policy_history2161","records216")
     sources={k:sha256(Path(__file__).with_name(k+".py").read_bytes()).hexdigest() for k in names}
     return store.digest(dict(code=sources,calendar=trading_calendar.identity()["sha256"]))
+
+
+def current(plan):
+    if plan["method"]!=method():
+        return False
+    if plan["rule"]=="POLICY":
+        import policy2161
+        return plan["guard"] is True and plan.get("policy")==policy2161.identity()
+    return plan["rule"] in BASIC_RULES
+
+
+def legacy(plan):
+    return (plan.get("version")=="2.16.0" and plan.get("method")==LEGACY_METHOD
+            and plan.get("rule") in BASIC_RULES and plan.get("horizons")==list(HORIZONS)
+            and sha256(Path(__file__).with_name("monitor_windows.py").read_bytes()).hexdigest()==LEGACY_PRICING)
 
 
 def sessions(plan,custom):
@@ -69,6 +88,10 @@ def create(spec,instant):
     plan=dict(created=instant.isoformat(),market=market,symbols=codes,benchmark=store.BENCH[market],
               rule=rule,guard=guard,days=count,cost_bps=cost,start=str(start),horizons=list(HORIZONS),
               split=count//2,method=method(),version=VERSION,decay=.03,min_count=10,min_coverage=.8)
+    if rule=="POLICY":
+        import policy2161
+        need(guard,"同条件研究必须保留市场过滤")
+        plan["policy"]=policy2161.identity()
     calendar=extra_year(market,spec.get("calendar",""))
     schedule=sessions(plan,calendar)
     need(schedule,"起点之后缺已知交易日。请补入完整年度日历。")
@@ -169,7 +192,7 @@ def catalog(root):
             cfg=b["plan"]
             items.append(dict(id=b["id"],market=cfg["market"],rule=cfg["rule"],start=b["schedule"][0]["day"],
                               created=cfg["created"],count=len(cfg["symbols"]),records=len(b["dates"]),
-                              stopped=bool(b["stopped"]),compatible=cfg["method"]==method()))
+                              stopped=bool(b["stopped"]),compatible=current(cfg),legacy=legacy(cfg)))
         except (ValueError,OSError,KeyError,IndexError,TypeError):
             items.append(dict(error="有一份计划的内容或文件名异常，请检查备份"))
     return sorted(items,key=lambda x:x.get("created",""),reverse=True)

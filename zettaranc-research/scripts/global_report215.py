@@ -112,7 +112,7 @@ def disclosure_versions(facts):
     return revisions
 
 
-def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=False):
+def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=False,calendar=None):
     s=batch["identity"]
     when=day_of(batch)
     today=local_day(store.now().timestamp(),s)
@@ -130,9 +130,9 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
     historical=day<when
     if historical:
         notes.append("本次采集晚于资料日。下列事后整理数仅供回看，停用跨期估值，预期按各自采集日期截断。")
-    bars=model.bars(batch,"quotes",day)
-    market=model.bars(batch,"market",day)
-    state=model.technical(bars,market,s["region"])
+    bars=model.bars(batch,"quotes",day,calendar)
+    market=model.bars(batch,"market",day,calendar)
+    state=model.technical(bars,market,s["region"],calendar)
     if security==batch["benchmark"]:
         state["relative"]=None
         notes.append("标的本身就是市场对照，关闭相对收益计算。")
@@ -148,7 +148,8 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
             expected=end-timedelta(days=i)
             if expected.isoformat()<=last:
                 break
-            if sim215_clock.session(s["region"],expected,{}) and model.completed(batch,"quotes",expected.isoformat()):
+            if (sim215_clock.session(s["region"],expected,calendar or {})
+                and model.completed(batch,"quotes",expected.isoformat(),calendar)):
                 notes.append(f"最新收盘尚未补齐，形态和相对强弱仅截至 {last}。")
                 break
     annual,quarterly=model.financial(batch,day,notes)
@@ -182,18 +183,19 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
     revisions=disclosure_versions(facts)
     if revisions:
         notes.append("SEC 同期同指标存在多个金额版本。保留各申报原值，先查更正或口径变化。")
-    calendar=annual[-1] if annual else {}
+    calendar_id=store.digest(calendar) if calendar else None
+    base_annual=annual[-1] if annual else {}
     rate,fxday=None,None
-    if calendar.get("currency")==s["currency"]:
+    if base_annual.get("currency")==s["currency"]:
         rate=1.0
-    elif calendar:
-        fx=[x for x in data.get("fx",[]) if last and x["day"]<last and x["pair"]==calendar["currency"]+s["currency"]]
+    elif base_annual:
+        fx=[x for x in data.get("fx",[]) if last and x["day"]<last and x["pair"]==base_annual["currency"]+s["currency"]]
         if fx and (date.fromisoformat(last)-date.fromisoformat(fx[-1]["day"])).days<=7:
             rate,fxday=fx[-1]["value"],fx[-1]["day"]
             notes.append("报表和交易币种不同，按报价日前最近可用汇率折算，需另查汇率变化。")
         else:
             notes.append("报表和交易币种不同，缺少七日内汇率，暂停跨币种比较。")
-    split=any(v.get("day","")>calendar.get("period","") and v["kind"]=="splits" for v in actions)
+    split=any(v.get("day","")>base_annual.get("period","") and v["kind"]=="splits" for v in actions)
     if split:
         notes.append("年报后出现拆并股，年度股数基准待核，不比较每股估值。")
         rate=None
@@ -207,20 +209,20 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
     if any(x["conflict"] for x in share_checks):
         notes.append("公告与行情源的同口径股数不一致，保留两份证据，不按倍数修正，暂停每股估值。")
     if annual:
-        vs=next((x for x in supplements if x["period"]==calendar["period"] and x["currency"]==calendar["currency"]),None)
-        if vs and not calendar.get("partial"):
+        vs=next((x for x in supplements if x["period"]==base_annual["period"] and x["currency"]==base_annual["currency"]),None)
+        if vs and not base_annual.get("partial"):
             for key in ("sales","income"):
-                v1=calendar.get(key)
+                v1=base_annual.get(key)
                 v2=vs.get(key)
                 if v1 is not None and v2 is not None:
-                    checks.append(dict(metric=key,base=v1,external=v2,period=calendar["period"],
+                    checks.append(dict(metric=key,base=v1,external=v2,period=base_annual["period"],
                                        change=mismatch(v2,v1),source="当地披露"))
         for key in ("sales","income","eps"):
-            if calendar.get(key) is None or calendar["currency"]!="USD":
+            if base_annual.get(key) is None or base_annual["currency"]!="USD":
                 continue
             rows=[x for x in facts if x["interval"]=="FY" and
                   x["tag"] in (("sales","alt_sales") if key=="sales" else (key,)) and
-                  abs((date.fromisoformat(x["period"])-date.fromisoformat(calendar["period"])).days)<=10]
+                  abs((date.fromisoformat(x["period"])-date.fromisoformat(base_annual["period"])).days)<=10]
             if not rows:
                 continue
             filed=rows[0]["filed"]
@@ -229,10 +231,10 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
                 if record["filed"]!=filed or record["value"] in variants:
                     continue
                 variants.add(record["value"])
-                checks.append(dict(metric=key,base=calendar[key],external=record["value"],period=record["period"],
-                                   change=mismatch(record["value"],calendar[key]),source="SEC 申报 "+filed,
+                checks.append(dict(metric=key,base=base_annual[key],external=record["value"],period=record["period"],
+                                   change=mismatch(record["value"],base_annual[key]),source="SEC 申报 "+filed,
                                    accession=record.get("accession"),tag=record["tag"]))
-                if record["period"]!=calendar["period"]:
+                if record["period"]!=base_annual["period"]:
                     notes.append("SEC 财年截止日与行情服务的月末口径不同，已保留两个日期。")
             if len(variants)>1:
                 notes.append("SEC 最新同日申报有互相冲突的金额，暂停估值。")
@@ -246,7 +248,7 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
         for x in forecasts:
             x.pop("model_delta",None)
             x.pop("forward_pe",None)
-    if not demo and calendar and not historical:
+    if not demo and base_annual and not historical:
         notes.append("财务期间按数据源当次呈现，重列可能改变历史值。预期口径可能与法定每股收益不同。")
     if demo:
         notes.insert(0,"本页使用虚构数字演练，不代表任何上市公司。")
@@ -268,6 +270,8 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
                 actions=actions,annual=annual,quarterly=quarterly,supplements=supplements,estimates=forecasts,
                 model=price_model,checks=checks,facts=facts,alerts=alerts,industry=industry,evidence=evidence,
                 risks=list(dict.fromkeys(notes+state["risks"])),comparison=store.digest(older) if older else None)
+    if calendar_id:
+        answer["session_calendar"]=calendar_id
     answer["fingerprint"]=store.digest(answer)
     answer["markdown"]=render(answer)
     return answer

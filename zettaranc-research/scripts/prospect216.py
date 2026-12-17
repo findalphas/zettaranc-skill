@@ -16,19 +16,69 @@ from prospect_ledger216 import LOCK
 UTC=timezone.utc
 
 
-def choose_batch(root,code,day,instant,late=False):
-    fallback=None
-    for b in store.history(root,identify(code)):
-        if store.decode_time(b["collected"])>instant:
+def has_pair(batch,day,calendar):
+    """两侧必须出自同批，并且各自的采集时刻均已达到计划日历指定的收盘可用时刻。"""
+    for key in ("quotes","market"):
+        bars=batch["data"].get(key,{}).get("bars",[])
+        if not any(x["date"]==day for x in bars):
+            return False
+        if not model.completed(batch,key,day,calendar):
+            return False
+    return True
+
+
+def choose_batch(root,code,day,instant,late=False,calendar=None):
+    """先取当天最近的完整双边批次。仅补录可用其后最早覆盖目标日的一份。"""
+    fallback=partial=None
+    identity=identify(code)
+    for b in store.history(root,identity):
+        collected=store.decode_time(b["collected"])
+        if collected>instant:
             continue
         stamp=global_report215.day_of(b)
-        if stamp<day and not late:
+        if stamp<day:
             break
-        if stamp<=day:
-            return b
-        if late:
+        if stamp>day and not late:
+            continue
+        if b["benchmark"]!=store.BENCH[identity["region"]]:
+            continue
+        if any(store.decode_time(src["received"])>collected for src in b["sources"].values()):
+            continue
+        if has_pair(b,day,calendar):
+            if stamp==day:
+                return b
             fallback=b
-    return fallback
+        elif stamp==day and partial is None:
+            # 手动登记时保留缺项原因，不能用不完整的批次挤掉可复原的完整行情。
+            partial=b
+    return fallback or partial
+
+
+def plan_batch(root,plan,code,day,instant,late,calendar):
+    """综合观察跟随第一份有效快照的原批次，不能被后来重采或新假设替换。"""
+    if plan["rule"]=="POLICY" and not late:
+        import policy2161
+        key=policy2161.first_batch(root,plan,code,day,instant,calendar or {})
+        if key is not None:
+            need(isinstance(key,str) and key,"综合研究快照缺少批次编号")
+            b=store.find(root,identify(code),day,True,key)
+            need(store.digest(b)==key and b["benchmark"]==plan["benchmark"]
+                 and global_report215.day_of(b)==day and store.decode_time(b["collected"])<=instant
+                 and all(store.decode_time(x["received"])<=store.decode_time(b["collected"])
+                         for x in b["sources"].values()) and has_pair(b,day,calendar),
+                 "首份综合判断的双边收盘批次不可用")
+            return b
+    return choose_batch(root,code,day,instant,late,calendar)
+
+
+def ready(root,plan,code,day,instant,calendar):
+    b=plan_batch(root,plan,code,day,instant,False,calendar)
+    if not b or not has_pair(b,day,calendar):
+        return False
+    if plan["rule"]=="POLICY":
+        import policy2161
+        return policy2161.ready(root,plan,code,day,instant,b,calendar)
+    return True
 
 
 def judge(state,plan,day):
@@ -98,9 +148,9 @@ def attach_sector(root,code,day,instant,evidence):
         evidence["risks"].append("产业专题缺失或可见性校验未通过，未纳入该组证据。")
 
 
-def freeze_candidate(root,plan,code,day,instant,late):
+def freeze_candidate(root,plan,code,day,instant,late,calendar=None):
     try:
-        b=choose_batch(root,code,day,instant,late)
+        b=plan_batch(root,plan,code,day,instant,late,calendar)
         if not b:
             return dict(symbol=code,triggered=None,decision="缺项",reason="无对应日期的已采集批次",evidence={})
         need(b["benchmark"]==plan["benchmark"],"对照基金与计划不符")
@@ -114,12 +164,13 @@ def freeze_candidate(root,plan,code,day,instant,late):
                    for k in ("forecast","estimates")):
                 older=prior
                 break
-        r=global_report215.report(root,b,day,strict=not replay,older=older)
+        r=global_report215.report(root,b,day,strict=not replay,older=older,calendar=calendar)
         sources={k:dict(sha256=x["sha256"],received=x["received"]) for k,x in r["source"].items()
                  if global_report215.day_of(b,k)<=day}
         available=r["annual"] or r["quarterly"]
         industry=r.get("industry") or {}
         evidence=dict(batch=r["batch"],collected=r["collected"],report=r["fingerprint"],replay=replay,
+                      calendar=r.get("session_calendar"),late=late,
                       sources=sources,previous=r["comparison"],
                       financial=store.digest([r["annual"],r["quarterly"],r["supplements"],r["facts"]])
                                 if available and not replay else None,
@@ -131,6 +182,9 @@ def freeze_candidate(root,plan,code,day,instant,late):
                       sector=industry.get("status") if not replay else None,
                       issues=sorted(r["issues"]),risks=r["risks"][:6] if not replay else ["补录只复原历史量价"])
         attach_sector(root,code,day,instant,evidence)
+        if plan["rule"]=="POLICY":
+            import policy2161
+            return policy2161.candidate(root,plan,code,day,instant,b,r,calendar or {},evidence)
         return candidate(plan,code,day,r["signal"],evidence)
     except (ValueError,OSError,KeyError,TypeError,IndexError,ArithmeticError) as exc:
         reason=str(exc)[:160] if type(exc) is ValueError else type(exc).__name__
@@ -141,7 +195,7 @@ def capture(root,key,day,auto=False,expect=None):
     log=ledger.load(root,key)
     book=ledger.unpack(log)
     plan=book["plan"]
-    need(plan["method"]==ledger.method() and not book["stopped"],"计划已停止或规则变更，请另建名单")
+    need(ledger.current(plan) and not book["stopped"],"计划已停止或规则变更，请另建名单")
     need(not expect or book["head"]==expect,"计划已变化，请重新查看")
     instant=store.now()
     days=review.reached(book,instant)
@@ -154,7 +208,13 @@ def capture(root,key,day,auto=False,expect=None):
     need(status!="calendar","缺下一交易日年表，补表后再登记")
     if auto and status!="waiting":
         return False
-    rows=[freeze_candidate(root,plan,code,day,instant,status=="missed") for code in plan["symbols"]]
+    calendar=book["calendar"]
+    if auto and not all(ready(root,plan,code,day,instant,calendar) for code in plan["symbols"]):
+        return False
+    rows=[freeze_candidate(root,plan,code,day,instant,status=="missed",calendar) for code in plan["symbols"]]
+    # 登记前再核实完整判读。缺失可能来自预热、对照缺口、快照或资料校验失败。
+    if auto and any(row["triggered"] is None for row in rows):
+        return False
     stamp=store.now()
     need(stamp>=instant,"采集期间本机时钟回退")
     timely=review.open_state(book,pos,stamp)=="waiting"
@@ -165,7 +225,7 @@ def capture(root,key,day,auto=False,expect=None):
     return True
 
 
-def prices(root,plan,code,instant):
+def prices(root,plan,code,instant,calendar=None):
     for b in store.history(root,identify(code)):
         if store.decode_time(b["collected"])>instant or b["benchmark"]!=plan["benchmark"]:
             continue
@@ -175,7 +235,7 @@ def prices(root,plan,code,instant):
             continue
         last=global_report215.day_of(b)
         bars={(symbol,x["date"]):x for symbol,k in ((code,"quotes"),(plan["benchmark"],"market"))
-              for x in model.bars(b,k,last)}
+              for x in model.bars(b,k,last,calendar)}
         return bars,store.digest(b),b["collected"]
     return None
 
@@ -184,9 +244,19 @@ def follow(root,key,auto=False):
     log=ledger.load(root,key)
     book=ledger.unpack(log)
     p=book["plan"]
-    need(p["method"]==ledger.method(),"该实验使用旧规则，历史结果仍可查，请另建新实验")
+    legacy=ledger.legacy(p)
+    need(ledger.current(p) or (not auto and legacy),"实验方法不匹配，仅保留历史，请另建新实验")
     now=store.now()
-    outcomes=review.settle(book,now,lambda code:prices(root,p,code,now))
+    def market_data(code):
+        if p["rule"]=="POLICY":
+            import policy_history2161
+            source=dict(symbol=code,market=p["market"],benchmark=p["benchmark"],basis="split")
+            return policy_history2161._batches(root,source,now,book["calendar"])
+        return prices(root,p,code,now,book["calendar"])
+    outcomes=review.settle(book,now,market_data)
+    if legacy:
+        for item in outcomes.values():
+            item.update(original_method=p["method"],settled_by=ledger.VERSION)
     if outcomes and (not auto or authorized(root,key)):
         ledger.append(root,log,"settle",outcomes,store.now())
     return len(outcomes)
@@ -215,7 +285,7 @@ def configure(root,key,enabled):
     b=ledger.unpack(ledger.load(root,key))
     config=dict(enabled=False)
     if enabled:
-        need(not b["stopped"] and b["plan"]["method"]==ledger.method(),"规则版本已变化或计划已停止")
+        need(not b["stopped"] and ledger.current(b["plan"]),"规则版本已变化或计划已停止")
         config=dict(enabled=True,id=key,method=ledger.method(),approved=store.now().isoformat(),version=ledger.VERSION)
         config["scope"]=store.digest(config)
     store.atomic(auth_path(root,key),config)
@@ -230,7 +300,7 @@ def tick(root):
             if not authorized(root,key):
                 continue
             book=ledger.unpack(ledger.load(root,key))
-            if book["stopped"] or book["plan"]["method"]!=ledger.method():
+            if book["stopped"] or not ledger.current(book["plan"]):
                 continue
             now=store.now()
             available=review.reached(book,now)
@@ -238,11 +308,7 @@ def tick(root):
                 continue
             day=available[-1]["day"]
             if day not in book["dates"] and review.open_state(book,len(available)-1,now)=="waiting":
-                def fresh(code):
-                    b=choose_batch(root,code,day,now)
-                    return b and model.bars(b,"quotes",day) and model.bars(b,"quotes",day)[-1]["date"]==day
-                if all(fresh(c) for c in book["plan"]["symbols"]):
-                    capture(root,key,day,auto=True)
+                capture(root,key,day,auto=True)
             # 没到新的交易日时无需逐笔重算，缺价更新可手动补核。
             done=store.safe(root,"private","prospect216","marks",key+".json")
             arrived=[d["day"] for d in book["schedule"] if store.decode_time(d["ready"])<=now]
@@ -309,7 +375,7 @@ def dispatch(root,action,obj):
         log=ledger.load(root,key)
         result=review.report(ledger.unpack(log),store.now(),obj.get("day"),obj.get("month"),False,export)
         try:
-            result["scheduled"]=authorized(root,key)
+            result["scheduled"]=result["compatible"] and authorized(root,key)
         except (ValueError,OSError,KeyError,TypeError):
             result.update(scheduled=False,warning="授权异常，请重新核对计划")
         if export:
@@ -332,6 +398,7 @@ def dispatch(root,action,obj):
     elif action=="prospect216.configure":
         configure(root,key,obj.get("enabled"))
     elif action=="prospect216.extend":
+        need(ledger.current(book["plan"]) or ledger.legacy(book["plan"]),"方法不匹配，不能追加年表")
         ledger.append(root,log,"append_calendar",ledger.extend(book,obj.get("calendar","")),now)
     elif action=="prospect216.stop":
         need(not book["stopped"],"该计划已停止")

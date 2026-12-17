@@ -112,19 +112,29 @@ def settle(book,instant,get_prices):
         if not data:
             continue
         benchmark=book["plan"]["benchmark"]
-        bars,digest,received=data
         start=dates.index(w["entry_day"])
         path=dates[start:start+w["horizon"]]
-        outcome=dict(symbol=code,benchmark_symbol=benchmark)
-        status,_=monitor_windows._measure(outcome,[(d,None) for d in path],bars,
-                                          book["plan"]["cost_bps"]/10000)
-        if status!="ok":
-            continue
-        detail=[bars[k,d] for d in path for k in (code,benchmark)]
-        outcome.update(batch=digest,received=received,closed=instant.isoformat(),
-                       path_sha256=store.digest(detail),benchmark_open=bars[benchmark,path[0]]["open"],
-                       benchmark_close=bars[benchmark,path[-1]]["close"])
-        results[w["key"]]=outcome
+        policy=book["plan"]["rule"]=="POLICY"
+        if policy:
+            import policy_history2161
+            original=next(row for row in book["dates"][w["date"]]["rows"] if row["symbol"]==code)
+            anchors=original["evidence"]["anchors"]
+            end=store.decode_time(book["schedule"][start+w["horizon"]-1]["ready"])
+        for bars,digest,received in (data if policy else [data]):
+            if policy and (store.decode_time(received)<end or set(anchors)!={code,benchmark}
+                           or not policy_history2161.anchored(bars,w["date"],anchors)):
+                continue
+            outcome=dict(symbol=code,benchmark_symbol=benchmark)
+            status,_=monitor_windows._measure(outcome,[(d,None) for d in path],bars,
+                                              book["plan"]["cost_bps"]/10000)
+            if status!="ok":
+                continue
+            detail=[bars[k,d] for d in path for k in (code,benchmark)]
+            outcome.update(batch=digest,received=received,closed=instant.isoformat(),
+                           path_sha256=store.digest(detail),benchmark_open=bars[benchmark,path[0]]["open"],
+                           benchmark_close=bars[benchmark,path[-1]]["close"])
+            results[w["key"]]=outcome
+            break
     return results
 
 
@@ -189,19 +199,24 @@ def report(book,instant,day=None,month=None,demo=False,export=False):
             current.append(dict(x,comment=book["comments"].get(key),
                                 windows=[v for v in filtered if v["date"]==day and v["symbol"]==x["symbol"]]))
     stats=monitor_stats.summarize(dict(p,rules={p["rule"]:dict(signal=p["rule"],version=p["version"])}),rows)
-    compatible=ledger.method()==p["method"]
+    compatible=ledger.current(p)
+    legacy=ledger.legacy(p)
     for x in stats:
         if demo or not compatible:
             x.update(state="insufficient",reason="演练不预警" if demo else "规则版本变化，仅保留旧结果")
     manual=[v for k,v in book["comments"].items() if k[:7]==month]
     schedule=book["schedule"]
-    result=dict(demo=demo,plan=p,id=book["id"],head=book["head"],stopped=book["stopped"],compatible=compatible,
+    result=dict(demo=demo,plan=p,legacy=legacy,id=book["id"],head=book["head"],stopped=book["stopped"],compatible=compatible,
                 first=schedule[0]["day"],last=schedule[min(p["days"],len(schedule))-1]["day"],
                 calendar_end=schedule[-1]["day"],need_calendar=len(schedule)<p["days"]+max(HORIZONS),
                 months=months,month=month,day=day,days=epochs,current=current,stats=stats,
                 recorded=book["dates"].get(day,{}).get("recorded"),comment_types=list(CAUSES),
                 monthly=monthly(seen,filtered,manual),available=len(epochs),as_of=instant.isoformat(),
                 unsettled=sum(x["raw"]=="missing" for x in rows),settled=len(book["outcomes"]))
+    if day and day not in book["dates"] and not book["stopped"] and compatible:
+        pos=all_days.index(day)
+        if open_state(book,pos,instant)=="waiting":
+            result["deadline"]=schedule[pos+1]["open"]
     if export:
         result.update(observations=[x for _,x in observations(book,instant)],windows=rows,schedule=schedule)
     result["fingerprint"]=store.digest(result)

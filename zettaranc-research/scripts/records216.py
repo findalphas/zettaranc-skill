@@ -2,6 +2,10 @@
 from collections import OrderedDict
 import json
 import re
+import threading
+import policy2161
+
+_SAVE=threading.RLock()
 
 from global_store215 import safe, atomic, enc, digest, need
 
@@ -76,6 +80,8 @@ def values(r):
          "公司报告":g.get("fingerprint"),"公司原件":d.get("origin"),"下一步":d.get("next_check"),
          "基金组合":r.get("fund"),"事件":d.get("events"),"采集记录":r.get("captures"),
          "来源变动":r.get("sources"),"模拟登记":r.get("receipt")}
+    if r.get("policy"):
+        out.update({"综合规则":r["policy"]["method"],"综合结论":r["policy"]["decision"],"条件核对":r["policy"]["reason"]})
     for title,data in (("公司参数",d.get("parameters")),("输入",r.get("assumptions")),
                        ("执行",r.get("gates")),("持仓",r.get("position"))):
         if isinstance(data,dict):
@@ -105,6 +111,9 @@ def dispatch(root,action,p):
     if action=="records216.export":
         return dict(document=enc(cached(root,p)).decode())
     need(not p["demo"],"演练不读写个人快照。")
+    if action=="records216.history":
+        import policy_history2161
+        return policy_history2161.replay(root,p)
     if action=="records216.list":
         return catalog(root)
     if action=="records216.open":
@@ -118,9 +127,11 @@ def dispatch(root,action,p):
         r=cached(root,p)
         file=path(root,digest(r))
         need(len(enc(r))<=16000000,"报告过大，请直接导出。")
-        if not file.exists():
-            atomic(file,r)
-        return summary(read(root,file.stem))
+        with _SAVE:
+            if not file.exists():
+                atomic(file,r)
+                policy2161.seal(root,file.stem,r)
+            return summary(read(root,file.stem))
     raise ValueError("未知快照操作")
 
 
@@ -131,12 +142,15 @@ def main():
     parser=argparse.ArgumentParser(description="只读本机研究快照。不给编号时列出摘要。")
     switch=parser.add_mutually_exclusive_group()
     switch.add_argument("--open",metavar="ID")
+    switch.add_argument("--history",metavar="ID",help="复判同一证券、基准和价格口径的综合研究快照")
     switch.add_argument("--diff",nargs=2,metavar=("OLD","NEW"))
     parser.add_argument("--json",action="store_true")
     options=parser.parse_args()
     root=Path(__file__).resolve().parents[2]
     try:
-        if options.open:
+        if options.history:
+            r=dispatch(root,"records216.history",dict(demo=False,id=options.history))
+        elif options.open:
             r=read(root,options.open)
             if not options.json:
                 print(r["markdown"])

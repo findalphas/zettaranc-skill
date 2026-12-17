@@ -100,6 +100,30 @@ def research(root,obj):
                           older=older,demo=obj["demo"])
 
 
+def planned_study(root,args):
+    """只从已冻结的本机计划读取日历。前端不能替换会话表、市场、标的或资料日。"""
+    import prospect216 as observer
+    import prospect_ledger216 as ledger
+    book=ledger.unpack(ledger.load(root,args["prospect_id"]))
+    p=book["plan"]
+    need(args.get("demo") is False and args.get("mode")=="global215"
+         and args.get("mandate")=="integrated" and not args.get("record"),
+         "计划观察仅接受全球资料的综合研究快照，不登记交易")
+    need(p["rule"]=="POLICY" and ledger.current(p) and not book["stopped"],"请选择当前版本有效的综合观察计划")
+    code=identify(args.get("q"))["symbol"]
+    need(code in p["symbols"],"证券不在冻结名单")
+    day=calendar_day(args.get("day"))
+    now=store.now()
+    dates=observer.review.reached(book,now)
+    index=next((i for i,d in enumerate(dates) if d["day"]==day),None)
+    need(index is not None and day not in book["dates"] and observer.review.open_state(book,index,now)=="waiting",
+         "须在该计划的收盘可用至下次开盘前保存未登记日的研究快照")
+    b=observer.choose_batch(root,code,day,now,calendar=book["calendar"])
+    need(b and observer.has_pair(b,day,book["calendar"]),"请先在全球数据页采集当天完整的标的与基准收盘")
+    need(not args.get("batch") or args["batch"]==store.digest(b),"请使用该日最新完整的同批资料重新研究")
+    return b,book["calendar"]
+
+
 def for_study(root,values):
     """将明确选中的公开批次交给原一键研究，避免读取其他股票的缓存。"""
     import research_inputs
@@ -138,6 +162,10 @@ def attachment(root,values):
     ref=values.get("origin_review")
     request=dict(demo=False,q=values["q"],batch=values["global_batch_id"],day=day)
     original=None
+    calendar=None
+    if values.get("prospect_id"):
+        b,calendar=planned_study(root,values)
+        need(store.digest(b)==request["batch"],"观察期间批次已更新，请重新研究")
     if ref is not None:
         need(isinstance(ref,dict) and ref.get("batch")==request["batch"] and ref.get("symbol")==request["q"]
              and type(ref.get("strict")) is bool and isinstance(ref.get("parameters"),dict),
@@ -147,13 +175,22 @@ def attachment(root,values):
             need(values.get("confirm_review") is True,"请先确认一键研究按收盘日回看，并单独保存原报告")
         request["parameters"]=ref["parameters"]
         original=research(root,dict(request,day=origin_day,strict=ref["strict"]))
-        need(original["fingerprint"]==ref.get("fingerprint") and original["signal"].get("last")==day,
+        need(original["fingerprint"]==ref.get("fingerprint") and (
+             original["signal"].get("last")==day or (calendar and origin_day==day)),
              "公司报告的参数、日期、数据或版本已变化，请重新生成并核对")
     elif "parameters" in values:
         request["parameters"]=values["parameters"]
     else:
         request["strict"]=values.get("strict",False)
-    report=original if original and original["day"]==day else research(root,request)
+    if calendar:
+        # 日历补缺后可用收盘可能变化。保留原件，沿用同一批次和估值假设，另签计划日历版。
+        if original:
+            request["strict"]=original["strict"]
+        b,older=choose(root,request)
+        report=reports.report(root,b,day,request.get("strict",False),request.get("parameters"),
+                              older=older,calendar=calendar)
+    else:
+        report=original if original and original["day"]==day else research(root,request)
     result=dict(batch=report["batch"],fingerprint=report["fingerprint"],collected=report["collected"],
                 summary=report["markdown"],issues=report["issues"],report=report)
     if original:

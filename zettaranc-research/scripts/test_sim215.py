@@ -654,6 +654,54 @@ class Ledger(unittest.TestCase):
         self.assertEqual(result["curve"][-1]["benchmark"],0)
         self.assertEqual(len(result["batches"][-1]["references"][0]["actions"]),1)
 
+    def _session_cache(self, when="08:00"):
+        import global_store215 as gs
+        self.now.return_value=datetime(2027,1,4,9,tzinfo=timezone.utc)
+        mocked=patch.object(gs,"now",return_value=self.now.return_value)
+        mocked.start()
+        self.addCleanup(mocked.stop)
+        day="2027-01-04"
+        s="600000.SH"
+        source="https://example.org/trades"
+        start=date(2027,1,1)
+        calendar="date,open,available,source\n"
+        for n in range(365):
+            dt=start+timedelta(days=n)
+            hours=f"{dt}T01:30:00+00:00,{dt}T07:30:00+00:00" if dt.weekday()<5 else ","
+            calendar+=f"{dt},{hours},{source}\n"
+        stamp=day+"T"+when+":00+00:00"
+        data={k:dict(bars=[dict(date=day,open=100,close=101,high=103,low=95,volume=200)],actions=[])
+              for k in ("quotes","market")}
+        sources={k:dict(url=source,received=stamp,sha256=gs.digest(v)) for k,v in data.items()}
+        gs.save(self.root,dict(schema=1,identity=gs.identify(s),span="1y",full=False,
+                benchmark="510300.SH",data=data,issues={},sources=sources,collected=stamp))
+        cfg=dict(CFG,market="CN",basis="split",benchmark="510300.SH")
+        return cfg,calendar,{"from":day,"through":day,"symbols":[s]}
+
+    def test_cache_uses_existing_custom_calendar(self):
+        cfg,calendar,obj=self._session_cache()
+        head=self.save(config=cfg,calendar=calendar)["head"]
+        result=self.save(head=head,**obj)
+        self.assertEqual(result["day"],obj["through"])
+        self.assertEqual(len(result["batches"][-1]["references"]),2)
+        self.assertEqual(result["curve"],self.call("show")["curve"])
+
+    def test_cache_uses_calendar_submitted_alongside_input(self):
+        cfg,calendar,obj=self._session_cache()
+        head=self.save(config=cfg)["head"]
+        with self.assertRaisesRegex(ValueError,"首尾交易日"):
+            self.save(head=head,**obj)
+        result=self.save(head=head,calendar=calendar,**obj)
+        self.assertEqual(result["day"],obj["through"])
+        self.assertEqual(result["curve"],self.call("show")["curve"])
+
+    def test_cache_custom_calendar_still_checks_availability(self):
+        cfg,calendar,obj=self._session_cache(when="07:29")
+        head=self.save(config=cfg,calendar=calendar)["head"]
+        with self.assertRaisesRegex(ValueError,"首尾交易日"):
+            self.save(head=head,**obj)
+        self.assertEqual(self.call("show")["head"],head)
+
     def test_global_cache_remote_access_is_not_implicit(self):
         import global_store215 as gs
         self.now.return_value=NOW

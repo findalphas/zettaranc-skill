@@ -43,6 +43,10 @@
     if(!m.scenarios.length)return text(r.asset==="ETF"?"ETF 优先查持仓与重叠风险。":"信息不足、跨期回看或出现冲突。请查看缺项与反证。");
     return stack(text("模型以 "+m.period+" 为基期，金额用百万 "+m.currency+"，每股价格用 "+r.identity.currency+
          "。股数采用"+m.share_basis+"。"+(m.fx_day?"汇率日 "+m.fx_day+"，折算 "+fmt(m.fx,5)+"。":"")),
+      m.share_sensitivity?div("note caution",stack("股本需要核对 · 以下估值只作敏感性比较，暂停用于新增",
+        text("年报稀释加权 "+fmt(m.share_sensitivity.weighted,0)+" 股，年末比它变化 "+pct(m.share_sensitivity.difference)+"。保持利润、估值倍数和汇率相同。"),
+        table(["股数口径","股数","预测每股盈利","情景估值"],[["模型预测",fmt(m.share_sensitivity.projected,0),fmt(m.share_sensitivity.projected_eps),fmt(m.share_sensitivity.projected_value)],
+          ["按年末数量",fmt(m.share_sensitivity.closing,0),fmt(m.share_sensitivity.closing_eps),fmt(m.share_sensitivity.closing_value)]]))):null,
       b?.months?text("截至 "+b.through+" 已披露 "+b.months+" 个月，收入 "+money(b.reported)+"、净利 "+money(b.earned)+
         "。剩余期间参照"+b.basis+" "+money(b.reference)+"，仅对未披露部分施加假设。"):null,
       b?.fixed_months?.length?text("另有 "+b.fixed_months.length+" 个月收入已披露，合计 "+money(b.fixed_sales)+"。对应利润仍为估计。"):null,

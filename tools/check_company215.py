@@ -349,6 +349,21 @@ class Audit:
         self.eq("估值", "currency", m["currency"], a["currency"])
         self.eq("估值", "period", m["period"], a["period"])
         count = share * (100 + p["dilution"]) / 100
+        # 老报告保持原协议。新版分母复核不使用主计算器返回的变化率。
+        if r.get("version")=="2.16.1" or "share_sensitivity" in m:
+            end=a.get("shares")
+            large=bool(end and end>0 and abs((end-share)*100/share)>5+1e-8)
+            x=m.get("share_sensitivity")
+            self.test("业务","分母差异敏感性",bool(x)==large)
+            if large and x:
+                self.test("业务","缺分母警示",any("稀释加权股数相差" in v for v in m["warnings"]))
+                base_case=m["scenarios"][1]
+                closing_eps=base_case["income"]/end
+                closing_value=closing_eps*p["pe"]*m["fx"] if closing_eps>0 and m.get("fx") else None
+                for k,v in dict(weighted=share,projected=count,closing=end,difference=(end-share)*100/share,
+                                projected_eps=base_case["eps"],projected_value=base_case["quote_value"],
+                                closing_eps=closing_eps,closing_value=closing_value).items():
+                    self.eq("业务","股数情景 "+k,x.get(k),v)
         profit_basis = a.get("common") if self.modern and a.get("common") is not None else a.get("income")
         base = p["margin"] if p["margin"] is not None else _ratio(profit_basis, a["sales"])
         self.eq("估值", "margin", m["margin"], base)

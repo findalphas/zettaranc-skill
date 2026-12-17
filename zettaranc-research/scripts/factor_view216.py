@@ -13,7 +13,11 @@ from factor_book216 import LABELS, PAIRS, N
 FILES=("zettaranc-research/scripts/factor216.py","zettaranc-research/scripts/factor_book216.py",
        "zettaranc-research/scripts/factor_sources216.py","zettaranc-research/scripts/engine.py",
        "zettaranc-research/scripts/cohort_data.py","tools/factor_batch216.py","tools/us_units216.py",
-       "zettaranc-research/data/events216.json.gz")
+       "zettaranc-research/data/events216.json.gz","zettaranc-research/scripts/factor_calendar216.py",
+       "zettaranc-research/scripts/factor_control216.py","zettaranc-research/scripts/factor_view216.py",
+       "zettaranc-research/scripts/sim215_clock.py","zettaranc-research/scripts/trading_calendar.py",
+       "zettaranc-research/data/trading-calendar.json")
+ORIGINAL="92cad43abaf5252d4b5d8b88137e2537df787964466a4c012d5854b3d2419940"
 
 
 def digests(root):
@@ -101,23 +105,69 @@ def validate(doc):
     return doc
 
 
-def published(root,check=False):
+def _archived(root,check=False):
     data=root/"zettaranc-research"/"data"
     payload=json.loads((data/"factor216.json").read_bytes())
     require(payload["sha256"]==stamp({k:v for k,v in payload.items() if k!="sha256"})
-            and payload["files"]==digests(root),"实验数据或算法已变化，请先复核。")
+            and payload["sha256"]==ORIGINAL,"原实验资料已变化，请先复核。")
     if check:
         require(review(root)==payload["review"],"互斥对照与原事件不一致")
     return validate(payload)
 
 
+def supplement(root, folder):
+    """仅从完整重算结果提取新增字段。旧实验任何字段有变动都不允许套用补充说明。"""
+    old=_archived(root,True)
+    extra={}
+    for key,report in old["experiments"].items():
+        rerun=json.loads((folder/(key+".json")).read_bytes())
+        rows=[]
+        for part in rerun["parts"]:
+            model.control.validate(part)
+            rows.append({k:part.pop(k) for k in ("diagnostic","calendar")})
+        require(rerun==report,"重算与原实验不一致 · "+key)
+        extra[key]=rows
+    values=dict(schema="calibration-2161",original=ORIGINAL,files=digests(root),extra=extra)
+    return dict(values,sha256=stamp(values))
+
+
+def _load(root,check=False):
+    old=_archived(root,check)
+    side=json.loads((root/"zettaranc-research"/"data"/"factor2161.json").read_bytes())
+    require(side["sha256"]==stamp({k:v for k,v in side.items() if k!="sha256"}) and
+            side["original"]==ORIGINAL and side["schema"]=="calibration-2161" and
+            side["files"]==digests(root) and set(side["extra"])==set(old["experiments"]),
+            "实验数据或算法已变化，请先复核。")
+    return old,side
+
+
+def published(root,check=False):
+    """v2.16.0 历史结果原件，保留旧算法摘要。"""
+    return _load(root,check)[0]
+
+
+def current(root,check=False):
+    old,side=_load(root,check)
+    for key,rows in side["extra"].items():
+        require(len(rows)==2,"补充实验区段缺失")
+        for p,add in zip(old["experiments"][key]["parts"],rows):
+            require(set(add)=={"diagnostic","calendar"},"禁止改写原实验")
+            p.update(add)
+    old.update(schema="factor-2161", original=ORIGINAL, supplement=side["sha256"],
+               files=side["files"], coverage=model.control.summary(old["experiments"]))
+    old["sha256"]=stamp({k:v for k,v in old.items() if k!="sha256"})
+    return old
+
+
 def custom(p):
     if p["demo"]:
         inputs=model.panels.demo()
+        inputs["calendar"]=""
     else:
         inputs={k:p.get(k) for k in ("pool","prices","source","start","end","basis")}
         require(all(isinstance(v,str) and v.strip() for v in inputs.values()) and
                 inputs["basis"] in ("split","qfq","raw","total"),"需两份 CSV、来源、口径和日期。")
+        inputs["calendar"]=p.get("calendar","")
         require(len(inputs["prices"].splitlines())<=50001 and len(inputs["pool"].splitlines())<=10001,
                 "大批次请使用离线脚本。")
     first=inputs["start"]
@@ -132,7 +182,7 @@ def custom(p):
             "证券数与观察天数的乘积过大，请按市场分批运行。")
     require({s for s in data[2]} & set(data[3]),"没有一只名单证券匹配日线。")
     result=model.experiment(*data,first,last,cost=float(p.get("cost",10)),tax=float(p.get("tax",0)),
-                            strict=p.get("strict",False))
+                            strict=p.get("strict",False),year_csv=inputs["calendar"])
     meta=dict(source=inputs["source"],basis=inputs["basis"],input_hash=stamp(inputs),demo=p["demo"])
     result.update(meta)
     result["sha256"]=stamp(result)
@@ -146,7 +196,20 @@ def handle(root,action,p):
         return dict(result=payload,document=json.dumps(payload,ensure_ascii=False,indent=2,allow_nan=False))
     if action=="factor216.info":
         from tools import exchange216
-        return dict(archive=json.dumps(published(root),ensure_ascii=False,allow_nan=False,indent=2),
+        return dict(archive=json.dumps(current(root),ensure_ascii=False,allow_nan=False,indent=2),
                     exchange=json.dumps(exchange216.published(),ensure_ascii=False,allow_nan=False,indent=2),
                     labels=LABELS)
     raise ValueError("未知实验")
+
+
+if __name__=="__main__":
+    import argparse
+    from pathlib import Path
+    parser=argparse.ArgumentParser(description="复核四地重跑文件并另存校准数据")
+    parser.add_argument("folder",type=Path,help="需有 US、CN、SH、TW 四个 JSON 文件，按大写代码命名")
+    parser.add_argument("output",type=Path,help="新的文件路径")
+    args=parser.parse_args()
+    report=supplement(Path(__file__).resolve().parents[2],args.folder)
+    with args.output.open("x",encoding="utf8",newline="\n") as out:
+        json.dump(report,out,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False)
+        out.write("\n")

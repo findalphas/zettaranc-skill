@@ -20,7 +20,7 @@ def public(region, folder, quotes_dir, fetch=False, ca=None, detail=None):
     panel, proof = {}, {}
     for sym in [plan["benchmark"]]+names:
         panel[sym],proof[sym] = archive.candles(quotes_dir,region,sym,fetch,ca,True)
-    calendar = sorted({d for series in panel.values() for d in series["dates"]})
+    calendar = core.timeline.archive(region,panel[plan["benchmark"]]["dates"])
     items, filings = facts.load(folder,region,names,panel[plan["benchmark"]]["dates"],fetch,ca)
     policy = core.financials(items, region)
     payload = {s:x["prices"] for s,x in panel.items()}
@@ -39,10 +39,11 @@ def us(folder, detail=None):
     prices=(folder/"bars.csv").read_text("utf-8-sig")
     pool=(folder/"pool.csv").read_text("utf-8-sig")
     fixed=core.csv_data(prices,pool,"2017-11-10")
+    calendar = core.timeline.archive("US",fixed[3][fixed[1]])
     sources={"prices":stamp(prices),"pool":stamp(pool)}
     result=dict(sources=sources,parts=[])
     for a,b in (("2014-01-02","2015-12-31"),("2016-01-04","2017-11-10")):
-        entry=core.experiment(*fixed,a,b,detail=detail)
+        entry=core.experiment(*fixed,a,b,detail=detail,calendar=calendar)
         result["parts"].append(entry)
     return result
 

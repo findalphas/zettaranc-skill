@@ -34,7 +34,7 @@ class EvidenceTest(unittest.TestCase):
         baseline = self.daily()
         path = self.folder/"report.md"
         markdown = path.read_bytes()
-        for version in ("2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1"):
+        for version in ("2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1", "2.16.0"):
             with self.subTest(version=version):
                 path.write_bytes(markdown)
                 self.rewrite(self.folder, dict(baseline,version=version))
@@ -42,6 +42,21 @@ class EvidenceTest(unittest.TestCase):
                 path.write_bytes(b"changed")
                 with self.assertRaises(ValueError):
                     ev.archived(self.folder)
+
+    def test_2160_week_month_and_tamper(self):
+        baseline=self.daily()
+        for freq in ("week","month"):
+            path=self.root/(freq+"-"+self.day)
+            path.mkdir()
+            doc=path/"report.md"
+            doc.write_bytes((self.folder/"report.md").read_bytes())
+            self.rewrite(path,dict(baseline,version="2.16.0",frequency=freq))
+            self.assertEqual(ev.archived(path,period=True)["version"],"2.16.0")
+            with self.assertRaises(ValueError):
+                ev.archived(path)
+            doc.write_bytes(b"edited")
+            with self.assertRaises(ValueError):
+                ev.archived(path,period=True)
 
     def rewrite(self, folder, item):
         raw = serialize(item)

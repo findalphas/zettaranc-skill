@@ -8,6 +8,7 @@ import paper
 import quotes
 import research_inputs
 import research216
+import policy2161
 from research_lens import environment, industry, valuation, holding, fmt
 import study_evidence
 
@@ -15,7 +16,7 @@ import study_evidence
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = ("q benchmark sector day at product asset mode basis cost shares nav risk_pct cap_pct "
           "used_risk overlap stop global_return eps forecast pe cash margin asp volume inventory lot "
-          "base_sales base_cost period_expense tax_rate share_count price_change bits_change unit_cost_change share_change pe_change advantage contrary evidence_source").split()
+          "base_sales base_cost period_expense tax_rate share_count price_change bits_change unit_cost_change share_change pe_change advantage contrary evidence_source evidence_day mandate leader prospect_id").split()
 
 
 def _text(a, key):
@@ -49,7 +50,7 @@ def _gates(s, a, last, local, cycle, finance, position):
         reasons.append("日历待核")
     if s["asset"] == "etf":
         long = "按成分与重叠敞口复核"
-    elif cycle["stage"] in ("收缩","量缩累库","收缩去库") or finance["quality"] == "现金转化偏低":
+    elif cycle["stage"] in policy2161.NEGATIVE or finance["quality"] == "现金转化偏低":
         long = "存在经营反证"
     elif (not finance["value"] or not stock or cycle["stage"] == "证据不足"
           or finance["quality"]=="待核" or not _text(a,"advantage") or not _text(a,"evidence_source")):
@@ -60,6 +61,8 @@ def _gates(s, a, last, local, cycle, finance, position):
         long = "待核对长期假设"
     if finance.get("blocked"):
         reasons.append("公司估值口径待核")
+    if finance.get("share_sensitivity"):
+        reasons.append("稀释加权股数与期末差异待核，暂停模拟新增")
     if long == "存在经营反证":
         reasons.append(long)
     return dict(shape=name, environment=local["status"], relative=relative, allocation=long,
@@ -135,6 +138,7 @@ def render(r):
              f"研究指纹 {r['fingerprint']}", "",
              f"形态 {g['shape']} / 环境 {g['environment']} / 个人预算 {g['budget']} / 长期配置 {g['allocation']}"]
     lines.extend(research216.appendix(r))
+    lines.extend(policy2161.appendix(r))
     for n,b in enumerate(r["sections"],1):
         lines.extend(["",f"## {n}　{b['title']}","",b["fact"],"","复核　"+b["counter"],"","依据　"+b["source"]])
         lines.extend("- "+x for x in b.get("facts",[]))
@@ -170,7 +174,9 @@ def run(root, a):
     check(isinstance(a,dict) and type(a.get("record",False)) is bool, "登记开关有误")
     check(not a.get("record") or not a.get("demo"), "模拟演示不会写入个人账本")
     active_global=a.get("mode")=="global215"
-    read_only=not a.get("demo") and research216.extended(a.get("q"))
+    check(not a.get("prospect_id") or (active_global and not a.get("demo") and a.get("mandate")=="integrated"),
+          "补充年表计划只用于全球批次的综合研究")
+    read_only=not a.get("demo") and (research216.extended(a.get("q")) or bool(active_global and a.get("prospect_id")))
     if active_global:
         import global215
         check(not a.get("strict") and not a.get("at"),"全球批次按收盘日回看，严格时点请在全球数据页选择对应版本")
@@ -209,6 +215,7 @@ def run(root, a):
                   comparison=(s["comparison"] or {}).get("fingerprint"))
     study_evidence.attach(s,a,result)
     result["themes"]=research216.thematic(root,s,a,bundle)
+    policy2161.apply(result,last,stock,idx)
     result["permission"]=research216.permission(root,result)
     trial = result["permission"]["block"] if read_only else paper.preview(root/"local"/"paper",result)
     identity = {k:result[k] for k in ("day","symbol","price","basis","assumptions","gates","position","version")}
@@ -219,6 +226,7 @@ def run(root, a):
             identity["global_origin"]=result["global_review"]["origin_fingerprint"]
     identity["themes"]=quotes.digest(result["themes"])
     identity["permission"]=result["permission"]
+    identity["policy"]=result["policy"]
     identity["prices"] = quotes.digest(s["series"])
     identity["snapshot"] = quotes.digest([s["evidence"],s["fund"],result["mentions"],result["product_record"]])
     identity["disclosed"] = [v["sha256"] for v in result["disclosures"]["items"]]

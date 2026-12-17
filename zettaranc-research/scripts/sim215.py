@@ -181,6 +181,14 @@ def prepare(root,book,obj):
     return rows
 
 
+def _calendar_additions(book,text):
+    additions=clock.custom(book.m,text)
+    for year in additions:
+        check(year not in book.calendars and (not book.day or year>book.day[:4]),
+              "会话表不可覆盖已使用或已封存的年份")
+    return additions
+
+
 def from_cache(root,book,obj):
     """只读本地批次。证券日历和观察时点判定与全球数据页一致。"""
     import global_store215 as catalog
@@ -196,6 +204,8 @@ def from_cache(root,book,obj):
     records=[]
     refs=[]
     bench=book.cfg["benchmark"]
+    # 预览时也要看到与行情同时提交的补表。只有正式处理事件时才写入账本。
+    calendar={**book.calendars,**_calendar_additions(book,obj.get("calendar",""))}
     for s in symbols:
         identity=catalog.identify(s)
         doc=catalog.find(root,identity,end)
@@ -205,7 +215,7 @@ def from_cache(root,book,obj):
         for key,code in sources:
             feed=doc["data"].get(key)
             check(feed,"批次缺日线 "+code)
-            rows=model.bars(doc,key,end)
+            rows=model.bars(doc,key,end,calendar)
             lo=[r for r in rows if start<=r["date"]]
             check(lo and lo[0]["date"]==start and lo[-1]["date"]==end,
                   "选择范围的首尾交易日必须有已收盘日线 "+code)
@@ -233,30 +243,31 @@ def event(rows,source,calendar="",config=None,imported=None):
 
 def process(book,payload,stamp):
     schema=payload["schema"]
-    check(schema in (sim.LEGACY_SCHEMA,sim.SCHEMA),"账户协议不匹配")
+    check(schema in sim.SCHEMAS,"账户协议不匹配")
     if book is None:
         book=sim.Account(payload["config"])
     else:
         check(payload["config"] is None and payload["imported"] is None,"不得重置参数或重写历史")
-        check(book.legacy or schema==sim.SCHEMA,"升级后的账户不能切回旧规则")
+        check(sim.SCHEMAS.index(schema)>=sim.SCHEMAS.index(book.schema),"升级后的账户不能切回旧规则")
+    book.schema=schema
     book.legacy=schema==sim.LEGACY_SCHEMA
     if payload.get("calendar"):
-        additions=clock.custom(book.m,payload["calendar"])
-        for y in additions:
-            check(y not in book.calendars and (not book.day or y>book.day[:4]),"会话表不可覆盖已使用或已封存的年份")
-        book.calendars.update(additions)
+        book.calendars.update(_calendar_additions(book,payload["calendar"]))
     if payload.get("parts"):
         check(payload["imported"] and not book.cfg["forward"],"外部导入仅供补录")
-        upgraded=False
+        previous=0
         for part in payload["parts"]:
             method=part.get("schema",schema)
-            check(method in (sim.SCHEMA,sim.LEGACY_SCHEMA),"恢复批次协议不匹配")
+            check(method in sim.SCHEMAS,"恢复批次协议不匹配")
+            level=sim.SCHEMAS.index(method)
+            check(previous<=level<=sim.SCHEMAS.index(schema),"备份中途回退协议")
+            previous=level
+            book.schema=method
             book.legacy=method==sim.LEGACY_SCHEMA
-            check(not (upgraded and book.legacy),"备份中途回退协议")
-            upgraded|=not book.legacy
             book.batch(part["rows"],stamp,"备份重演")
             if part.get("references"):
                 book.sealed[-1]["references"]=part["references"]
+        book.schema=schema
         book.legacy=schema==sim.LEGACY_SCHEMA
     if payload["rows"]:
         check(isinstance(payload["rows"],list),"输入无效")
@@ -321,7 +332,7 @@ def describe(uid,book,chain,now,demo=False):
     report=book.report(now)
     result=sim.public(dict(report,id=uid,version=VERSION,demo=demo,head=chain[-1]["sha256"],
                            imported=chain[0]["payload"].get("imported"),recorded=chain[-1]["recorded"],
-                           schema=sim.LEGACY_SCHEMA if book.legacy else sim.SCHEMA))
+                           schema=book.schema))
     result["markdown"]=markdown(result)
     return result
 
@@ -477,6 +488,8 @@ def capture_rows(book,plans,decisions_batch,bars):
                 continue
             entry=dict(kind="bar",date=day,symbol=s,open=t.get("o",t.get("open")),
                        close=t.get("c",t.get("close")),flag=t.get("flag") or "")
+            if t.get("close_flag"):
+                entry["close_flag"]=t["close_flag"]
             if t.get("v",t.get("volume")) is not None:
                 entry["volume"]=t.get("v",t.get("volume"))
             group.append(entry)

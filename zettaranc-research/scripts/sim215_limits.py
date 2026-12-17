@@ -3,6 +3,7 @@ from collections import defaultdict
 from decimal import Decimal as D
 
 from paper_store import check
+from paper_engine import pressure_stop
 
 ZERO = D(0)
 
@@ -10,7 +11,8 @@ ZERO = D(0)
 def locked(book, lot):
     """尚未离开的持仓即使已跌破防线也有风险。"""
     s = lot["symbol"]
-    flag = book.bars.get(s, {}).get("flag")
+    bar = book.bars.get(s, {})
+    flag = bar.get("flag") if book.opening else bar.get("close_flag",bar.get("flag"))
     if flag == "halt":
         return "停牌"
     if flag == "limit_down":
@@ -44,7 +46,12 @@ def capacity(book, order, price, opening):
              "行业上限":equity*cfg["sector_cap"]/100 - sector}
     budget = equity*cfg["risk"]/100 - risk
     buy = book.execution(price, False)
-    floor = book.execution(order["stop"], True)
+    # 旧批次仍按原上限重演。成交前仅允许读取开盘时可核的状态。
+    revised = book.schema == "continuous-3"
+    status = book.bars.get(symbol,{}).get("flag") if opening else None
+    stressed = revised and status == "limit_down"
+    stop = pressure_stop(price,order["stop"],cfg["blocked_shock"]) if stressed else order["stop"]
+    floor = book.execution(stop, True)
     volume = liquidity(book, symbol, opening)
     link = order.get("link") or {}
     personal = link.get("limits")
@@ -58,6 +65,8 @@ def capacity(book, order, price, opening):
             return "开盘不高于防线"
         if frozen:
             return "受阻持仓未退出，严格模式暂停新增"
+        if stressed and cfg["strict"]:
+            return "开盘已知跌停，严格模式暂停新增"
         if missing:
             return "旧计划缺个人预算，请另行核实"
         if volume is not None and qty > volume:
@@ -68,7 +77,7 @@ def capacity(book, order, price, opening):
             # 原计划和连续账户的费用设置可能不同，两种口径均须满足。
             fee = D(str(personal.get("cost_bps",0))) / 10000
             ask = qty*price*(1+fee)
-            original = ask - qty*order["stop"]*(1-fee)
+            original = ask - qty*stop*(1-fee)
             if max(cost,ask) > D(str(personal["allocation"])):
                 return "个人剩余配置金额"
             if max(loss,original) > D(str(personal["budget"])):
@@ -93,6 +102,13 @@ def capacity(book, order, price, opening):
         price=price, shares=result, risk_left=budget, cash_left=rooms["可用现金"],
         stock_left=rooms["单股上限"], sector_left=rooms["行业上限"], volume_limit=volume,
         personal=personal, reason=reason)
+    if opening and revised:
+        gross = result*buy
+        exit_gross = result*floor
+        estimated = (gross + book.fee(gross,False) - exit_gross +
+                     book.fee(exit_gross,True)) if result else ZERO
+        order["open_check"].update(open_flag=status or "未知", stressed=stressed,
+                                   risk_price=stop, estimated_loss=estimated)
     return result
 
 
@@ -229,6 +245,8 @@ def audit_lines(r,show):
     for x in r["orders"]:
         for key,title in (("close_check","收盘"),("open_check","开盘")):
             detail=x.get(key)
+            if detail and detail.get("stressed"):
+                lines.append(f"- {x['symbol']} 计划 {x['id']} 开盘已知跌停，压力与防线取较低价 {show(detail['risk_price'])}，预计新增风险含买卖成本 {show(detail['estimated_loss'])}。")
             if detail and detail["reason"]:
                 lines.append(f"- {x['symbol']} 计划 {x['id']} {title}上限 {detail['shares']} 股，受{detail['reason']}限制。")
     if controls["benchmark_block"]:

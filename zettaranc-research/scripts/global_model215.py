@@ -26,22 +26,24 @@ def fmt(x):
     return "待核" if x is None else f"{x:,.2f}"
 
 
-def completed(batch,key,day):
+def completed(batch,key,day,calendar=None):
     s=batch["identity"]
     stamp=store.decode_time(batch["sources"][key]["received"])
     final=local_day(stamp.timestamp(),s)
     # session 返回项目年表定义的日线可用时刻，已经包含收盘后的等待时间。
     if day<final:
+        if calendar and day[:4] in calendar:
+            return bool(sim215_clock.session(s['region'],date.fromisoformat(day),calendar))
         return True
     if day>final:
         return False
-    times=sim215_clock.session(s["region"],date.fromisoformat(day),{})
+    times=sim215_clock.session(s["region"],date.fromisoformat(day),calendar or {})
     return bool(times and stamp>=times[-1])
 
 
-def bars(batch,key,day):
+def bars(batch,key,day,calendar=None):
     raw=batch["data"].get(key,{}).get("bars",[])
-    return [x for x in raw if x["date"]<=day and completed(batch,key,x["date"])]
+    return [x for x in raw if x["date"]<=day and completed(batch,key,x["date"],calendar)]
 
 
 def engine_rows(items):
@@ -50,7 +52,7 @@ def engine_rows(items):
         for x in items]
 
 
-def technical(rows,base,region):
+def technical(rows,base,region,calendar=None):
     """对照缺口前后分别预热，保留整段价格回撤的统计范围。"""
     result=dict(signal="资料不足",stage="待辨",relative=None,environment="待核",events=[],checks=[],risks=[])
     if not rows:
@@ -72,7 +74,7 @@ def technical(rows,base,region):
     last=date.fromisoformat(end)
     for i in range((last-first).days+1):
         actual=first+timedelta(days=i)
-        market=sim215_clock.session(region,actual,{})
+        market=sim215_clock.session(region,actual,calendar or {})
         d=actual.isoformat()
         if market is None:
             unverified=True
@@ -317,6 +319,8 @@ def valuation_basis(annual,quarters,day):
         blocks.append("同月存在多份单季记录，等待核实报告期。")
     shares=a.get("diluted") or a.get("shares")
     base_shares=a.get("shares") or shares
+    if base_shares and shares and shares>0 and abs(growth(base_shares,shares))>5+1e-8:
+        warnings.append("年末普通股与稀释加权股数相差超过 5%。核实增发、拆并及加权期间。两种分母仅供敏感性对照，暂停据此新增。")
     trajectory=[]
     for q in later:
         current=q.get("shares")
@@ -401,6 +405,21 @@ def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=(),*,d
             remaining=remaining,remaining_growth=rate,remaining_margin=margin,
             pe=pe,local_value=target,quote_value=price_est,change=growth(price_est,price)))
     baseline=out["scenarios"][1]
+    # 期末数是替代假设，不是预测稀释加权数。只改变分母，保持利润和倍数相同。
+    anchor=basis["share_anchor"]
+    if anchor and anchor>0 and abs(growth(anchor,share))>5+1e-8:
+        closing_eps=baseline["income"]/anchor
+        out["share_sensitivity"]=dict(weighted=share,closing=anchor,projected=n,
+            difference=growth(anchor,share),projected_eps=baseline["eps"],
+            projected_value=baseline["quote_value"],closing_eps=closing_eps,
+            closing_value=closing_eps*options["pe"]*fx if closing_eps>0 and fx else None)
+        x=out["share_sensitivity"]
+        msg=(f"股本敏感性 · 稀释加权 {share:,.0f} 股，假设预测 {n:,.0f} 股，"
+             f"年末 {anchor:,.0f} 股。基准与按年末股数估算的每股盈利分别为 {baseline['eps']:.4f} 和 {closing_eps:.4f}。")
+        if x["closing_value"] is not None:
+            msg+=f" 折合估值 {x['projected_value']:.2f} 与 {x['closing_value']:.2f}。"
+        out["warnings"].append(msg)
+        risks.append(msg)
     out["implied_margin"]=ratio(out["implied_eps"]*n if out["implied_eps"] is not None else None,baseline["sales"])
     for row in estimates:
         if row.get("currency")==a["currency"] and (row.get("eps") or 0)>0 and price_local is not None:

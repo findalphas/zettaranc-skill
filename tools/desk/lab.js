@@ -94,7 +94,7 @@
   async function study(ctx){
     const demo=ctx.demo, out=stack(), controls={}, loaded=demo?[]:(await api("lab.sources")).pools;
     const source=select([["csv","本地 CSV"],...(loaded.length?[["pool","已有股票池"]]:[]),
-      ["global215","全球数据已存批次"],["quality","质量中心已存批次"],["live","联网日线"],["kr_public","韩股公开日线"]],ctx.params.batch?"global215":loaded.length?"pool":"csv");
+      ["global215","全球数据已存批次"],["quality","质量中心已存批次"],["live","联网日线"],["kr_public","韩股公开日线"]],ctx.params.batch||ctx.params.prospect_id?"global215":loaded.length?"pool":"csv");
     const saved=select(loaded.map((x,i)=>[i,x.name+" · "+x.symbol]),0);
     const q=input(ctx.params.q||"",{placeholder:"如 000660.KS 或 SK 海力士"}), day=date(demo?"2026-06-12":ctx.params.day||"");
     const stock=file(),index=file(),industry=file(),strict=tick(),record=tick(),publicCheck=tick();
@@ -114,15 +114,25 @@
     const independent=fields([["global_return","全球参照 20 日变化 %"],["pe","情景估值倍数"]]);
     const words=grid([["advantage","竞争优势"],["contrary","反面证据"],["evidence_source","依据与日期"]].map(
       ([k,l])=>field(l,controls[k]=input("",{maxLength:300}))));
+    const mandate=select([["dynamic","动态观察"],["integrated","综合研究"]],"dynamic");
+    const leader=select([["","未核实"],["yes","有领先依据"],["no","未领先"]],"");
+    const plans=demo?[]:(await api("prospect216.state")).items.filter(x=>x.rule==="POLICY"&&x.compatible&&!x.stopped);
+    const planned=select([["","独立研究"],...plans.map(x=>[x.id,x.market+" · "+x.start+" · "+x.count+" 只 · "+x.id.slice(0,12)])],ctx.params.prospect_id||"");
+    if(!demo&&ctx.params.prospect_id&&!planned.value)throw Error("未找到可用的综合研究计划，请回到连续前瞻观察选择。");
+    planned.onchange=()=>{refresh()};
+    const evidenceDay=date("");
     const at=input("",{type:"datetime-local"});
     function pick(){const v=loaded[+saved.value];if(v){q.value=v.symbol;day.value=v.day}}
     saved.onchange=pick;
     function refresh(){
       const mode=demo?"demo":source.value,pool=mode==="pool",batch=mode==="quality"||demo;
       if(pool)pick();
+      const observing=mode==="global215"&&!!planned.value;
+      mandate.disabled=record.disabled=observing;
+      if(observing){mandate.value="integrated";record.checked=false;}
       box.replaceChildren(grid(demo?field("教学证券",input("900091.SH",{readOnly:true})):field("来源",source),
         demo?null:pool?field("已导入的股票池",saved):field("证券代码或名称",q),
-        field("资料日 · 当地",day,demo?"内置模拟批次":"空白取文件末日或最近可用日"),
+        field("资料日 · 当地",day,demo?"内置模拟批次":observing?"请填写处于登记窗口内的计划交易日":"空白取文件末日或最近可用日"),
         field("研究产品",product)),
         ...(demo||pool||mode==="global215"?[]:[grid(field("市场基准",bench),field("行业参照",sector),batch?null:field("类型",asset))]));
       if(mode==="csv")box.append(grid(field("标的 CSV",stock),field("基准 CSV",index),field("行业 CSV",industry),field("价格口径",basis)),
@@ -130,7 +140,8 @@
         fold("第一次导入 · 下载虚构日线",stack(text("分别下载文件并选入上面的三栏。代码按文件名填，日期留空，口径选原始价。勿与真实行情混用。"),
           row(["AAA.US","MKT.US","IND.US"].map((s,i)=>h("a",{href:"/examples/validation216/"+s+".csv",download:s+".csv"},["标的","基准","行业"][i]+" "+s))))));
       if(mode==="global215"){
-        box.append(text("使用全球数据页的"+(ctx.params.batch?"指定":"最新")+"批次，标的和基准自动读取。未填行业参照时保留缺项。"),field("行业参照 CSV（可选）",industry),field("行业 ETF 代码",sector));
+        if(plans.length)box.append(field("前瞻计划（可选）",planned,"选择后仅按该计划年表复核，证券和日期须在登记窗口内。全条件齐备的第一份快照一经保存，后续版本不能替换。"));
+        box.append(text("使用全球数据页的"+(ctx.params.batch?"指定":"最新")+"批次，标的和基准自动读取。未填行业参照时保留缺项。"),field(observing?"行业参照 CSV（用于时机对照）":"行业参照 CSV（可选）",industry),field("行业 ETF 代码",sector));
         if(ctx.params.review){
           const ref=JSON.parse(sessionStorage.getItem("company-"+ctx.params.review)||"null");
           if(!ref||ref.fingerprint!==ctx.params.review)box.append(text("本标签页中没有原报告参数。请从公司研究页重新带入。"));
@@ -145,24 +156,33 @@
       if(batch)box.append(row(field("严格采集",strict),text("按当时可见且已采集的版本研究。")));
       const fixed=mode==="global215";
       for(const k of ["eps","forecast","cash","margin","pe"]){controls[k].disabled=fixed}
-      params.replaceChildren(fold("行业、盈利和估值假设",stack(fixed?text("公司估值使用同批模型。要调整净利率或倍数，请先在公司研究中修改。"):null,batch?text("经营数据来自资料批次。可补充情景和竞争依据。"):ops,
+      params.replaceChildren(field("模拟用途",mandate,"动态观察沿用量价与风险门槛。综合研究另要求行业、龙头、现金流和估值通过，前瞻同条件观察须保存该用途快照。"),
+        fold("行业、盈利和估值假设",stack(grid(field("是否行业龙头",leader),field("依据日期",evidenceDay)),fixed?text("公司估值使用同批模型。要调整净利率或倍数，请先在公司研究中修改。"):null,batch?text("经营数据来自资料批次。可补充情景和竞争依据。"):ops,
           independent,words)),fold("量价、成本与估值联动",stack(text("仅用于公司年度假设。收入、成本、费用与股数采用同一数量级，倍数填在上栏。变化为零也须填写 0。未填写时不计算。"),stress)),fold("持仓成本与风险预算",stack(text("同币种同口径，无持仓或其他占用时请输入 0。"),portfolio)),
           fold("调整资料截止时刻",field("北京时间",at)));
       out.replaceChildren();
     }
+    if(!demo&&ctx.params.review&&ctx.params.batch){
+      const ref=JSON.parse(sessionStorage.getItem("company-"+ctx.params.review)||"null");
+      planned.onchange=()=>{
+        if(ref&&ref.batch===ctx.params.batch)day.value=planned.value?ref.day:ctx.params.day;
+        refresh();
+      };
+    }
     source.onchange=refresh;refresh();
     async function calculate(){
       const mode=demo?"demo":source.value;
-      const body={day:day.value,product:product.value,mode,...collect(controls)};
+      const body={day:day.value,product:product.value,mode,mandate:mandate.value,leader:leader.value,evidence_day:evidenceDay.value,...collect(controls)};
       if(at.value)body.at=at.value+"+08:00";
       if(!demo)Object.assign(body,{q:q.value,benchmark:bench.value,sector:sector.value,asset:asset.value});
       if(mode==="csv")Object.assign(body,{stock_csv:await read(stock),market_csv:await read(index),sector_csv:await read(industry),basis:basis.value});
       if(mode==="global215"){
         for(const k of ["eps","forecast","cash","margin","pe"])delete body[k];
+        if(planned.value)body.prospect_id=planned.value;
         if(ctx.params.batch)body.batch=ctx.params.batch;
         if(ctx.params.review){
           const ref=JSON.parse(sessionStorage.getItem("company-"+ctx.params.review)||"null");
-          if(!ref||ref.fingerprint!==ctx.params.review||ref.batch!==body.batch||ctx.params.day!==body.day)
+          if(!ref||ref.fingerprint!==ctx.params.review||ref.batch!==body.batch||(body.prospect_id?ref.day:ctx.params.day)!==body.day)
             throw Error("公司报告参数或收盘日已变化。请从公司研究页重新带入。");
           if(ref.strict||ref.day!==body.day){
             if(!await confirm("确认按收盘日回看","一键研究按 "+body.day+" 收盘回看，不能作为严格时点判断。公司附件保留原报告 "+ref.day+" 的参数与指纹。若日期不同，将另外计算收盘日版本，晚到资料不计入当日判断。","保留原件并回看"))return;
@@ -309,6 +329,9 @@
           div("lab-facts",card("标准模拟权益",fmt(x.equity),"初始资金 "+fmt(x.capital)),
           card("模拟净收益",pct(x.net_pct),"费用 "+fmt(x.fees)),card("回撤",pct(x.drawdown_pct),"现金 "+fmt(x.cash)),
           card("已退出",x.completed+" / "+x.count,"同窗超额 "+fmt(x.matched_excess_pct)+" 个百分点")),
+          x.blocked_shock!=null?text("截至 ",x.as_of,"，受阻或触线市值 ",fmt(x.blocked),"。按防线与 ",x.blocked_shock,
+            "% 压力取较大损失，风险占用 ",fmt(x.risk),"，剩余 ",fmt(x.risk_left),x.risk_left<0?"，暂停新增。":"。"):
+            text("旧版模拟沿用原始规则，受阻仓可能低估风险，不作为新增额度。"),
           text(x.first," 至 ",x.last," 登记 ",x.registered_days," 天，期间无登记交易日 ",x.missing_days??"待核",
             " 天。观察到期 ",x.due," 条，其中待补 ",x.unresolved," 条。年表不足 ",x.unverified_calendar," 条。"),
           text("前瞻已到期且退出 ",x.forward_samples," 条，其中假定成交 ",x.forward_assumed," 条，盈利 ",x.forward_gains," 条，可配对 ",x.forward_paired," 条，其中跑赢 ",x.forward_outperformed," 条。"),

@@ -11,15 +11,17 @@ import sim215_clock as clock
 import sim215_limits as limits
 
 LEGACY_SCHEMA = "continuous-1"
-SCHEMA = "continuous-2"
+PRIOR_SCHEMA = "continuous-2"
+SCHEMA = "continuous-3"
+SCHEMAS = (LEGACY_SCHEMA, PRIOR_SCHEMA, SCHEMA)
 TYPES = {"bar","buy","sell","seed","cash","split","dividend","settle","cancel","watch","stop","tick"}
 COMMON = {"kind","date","symbol","note"}
-EXTRA = {"bar":{"open","close","high","low","volume","flag"},
+EXTRA = {"bar":{"open","close","high","low","volume","flag","close_flag"},
          "buy":{"qty","stop","lot","sector","days","link","unit"},
          "seed":{"qty","stop","lot","sector","cost","days","unit"},
          "sell":{"qty"}, "cash":{"amount"}, "dividend":{"amount","pay"},
          "settle":{"amount"}, "split":{"ratio","lot"}, "watch":{"link"}, "stop":{"stop"}}
-HEADER = "date,kind,symbol,open,high,low,close,volume,flag,qty,stop,lot,sector,days,cost,amount,pay,ratio,note"
+HEADER = "date,kind,symbol,open,high,low,close,volume,flag,qty,stop,lot,sector,days,cost,amount,pay,ratio,note,close_flag"
 ZERO = D(0)
 
 
@@ -87,7 +89,14 @@ def parse_bar(r):
     if {"open","close"}<=p.keys():
         check(p.get("high",10**12)>=max(p["open"],p["close"]) and
               p.get("low",0)<=min(p["open"],p["close"]), "开收盘价超出当日区间")
-    return dict(o=p.get("open"),c=p.get("close"),flag=flag)
+    bar=dict(o=p.get("open"),c=p.get("close"),flag=flag)
+    if "close_flag" in r:
+        status=r["close_flag"]
+        check(status in ("open","limit_up","limit_down","halt"),"收盘交易状态无效")
+        check(flag!="halt" or status=="halt","全天停牌不能同时标为收盘交易")
+        if status!=flag:
+            bar["close_flag"]=status
+    return bar
 
 
 def qty(x):
@@ -157,7 +166,9 @@ class Account:
         self.benchmark_checked=None
         self.previous_volume={}
         self.volume={}
+        self.schema=SCHEMA
         self.legacy=False
+        self.opening=False
         self.legacy_batches=0
         self.missed=[]
         self.observe=[]
@@ -189,7 +200,7 @@ class Account:
         value=x["mark"]*x["qty"]
         stop=x["stop"]
         if not self.legacy and limits.locked(self,x):
-            stop=min(stop,x["mark"]*(1-self.cfg["blocked_shock"]/100))
+            stop=limits.pressure_stop(x["mark"],stop,self.cfg["blocked_shock"])
         worst=self.execution(stop,True)*x["qty"]
         return max(ZERO,value-worst+self.fee(worst,True))
 
@@ -397,7 +408,7 @@ class Account:
         if r.get("link"):
             original=num(r["link"]["close"],"原判断收盘价",D("0.00000001"))
             check(close and abs(close-original)<=original*D("0.0000001"),"收盘价与原判断不一致")
-        check(close and self.bars[s]["flag"]!="halt", s+" 需要同日有效收盘价")
+        check(close and self.bars[s].get("close_flag",self.bars[s]["flag"])!="halt", s+" 需要同日有效收盘价")
         check(s!=self.cfg["benchmark"], "基准与持仓标的必须分开")
         if s in self.pending and not seed and "link" in r:
             self.action(dict(r,kind="watch",note="已有待执行计划，关联判断仅留痕"))
@@ -513,7 +524,7 @@ class Account:
         benchmark=None
         if cfg["benchmark"]:
             bar=self.bars.get(cfg["benchmark"],{})
-            price=bar.get("c") if self.legacy or bar.get("flag")!="halt" else None
+            price=bar.get("c") if self.legacy or bar.get("close_flag",bar.get("flag"))!="halt" else None
             if len(self.curve)==0 and price:
                 self.benchmark_base=price
             if price and self.benchmark_base:
@@ -556,6 +567,7 @@ class Account:
         for r in items:
             if r["kind"]=="bar":
                 s=r["symbol"]
+                check(self.schema==SCHEMA or "close_flag" not in r, "旧协议不包含收盘状态")
                 bar=parse_bar(r)
                 check(s not in self.bars or self.bars[s]==bar,s+" "+d+" 已封存，不能修改日线")
                 if not self.legacy and "volume" in r:
@@ -564,7 +576,9 @@ class Account:
                     self.volume[s]=v
                 self.bars[s]=bar
         if self.new_day:
+            self.opening=True
             self.process_open(items)
+            self.opening=False
             if not self.legacy:
                 limits.review_missed(self)
             for x in self.lots:
@@ -612,10 +626,10 @@ class Account:
             days[str(clock.paper._day(r.get("date")))].append(r)
         for d in sorted(days):
             self.apply(d,days[d])
-        if self.legacy:
+        if self.schema!=SCHEMA:
             self.legacy_batches+=1
         self.sealed.append(dict(recorded=stamp.isoformat(),source=source,rows=len(raw),first=min(days),
-                                last=max(days),schema=LEGACY_SCHEMA if self.legacy else SCHEMA))
+                                last=max(days),schema=self.schema))
 
     def report(self,now):
         end=self.curve[-1] if self.curve else None

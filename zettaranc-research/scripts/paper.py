@@ -215,6 +215,12 @@ def _quotes(bars, plans, prices, stamp):
                 check(full not in raw or short not in raw or raw[full] == raw[short], "日线价格字段冲突")
             bar = dict(date=d, o=_price(raw.get("o", raw.get("open"))),
                        c=_price(raw.get("c", raw.get("close"))), flag=flag)
+            status = raw.get("close_flag")
+            if status is not None:
+                check(status in ("open","halt","limit_up","limit_down"), "收盘交易状态无效")
+                check(flag != "halt" or status=="halt","全天停牌不能同时标为收盘交易")
+                if status!=flag:
+                    bar["close_flag"] = status
             signal_close = closes.get((symbol, d))
             if signal_close is not None:
                 check(abs(signal_close-bar["c"]) <= max(1e-9, bar["c"]*1e-8), "同日行情与已登记收盘价冲突")
@@ -399,6 +405,9 @@ def markdown(result):
         _table(lines, "市场|类别|入口|版本|研究通过|计划|到期已退出|前瞻已结|其中假定成交|前瞻盈利|前瞻可配对|其中跑赢",
                "market mode channel rule_version passed orders due_settled forward_samples forward_assumed forward_gains forward_paired forward_outperformed".split(),
                result["books"])
+        lines.extend(["", "受阻或触线按原防线与压力价取低，计入卖出成本。旧版缺少的压力数据留空。"])
+        _table(lines, "市场|类别|入口|版本|截至|压力跌幅 %|受阻市值|风险占用|剩余风险",
+               "market mode channel rule_version as_of blocked_shock blocked risk risk_left".split(), result["books"])
         for book in result["books"]:
             if book["gap"]:
                 lines.extend(["", book["market"]+" 已暂停。"+ "、".join(book["gap"])+"。现金与持仓为最后完整时点。"])

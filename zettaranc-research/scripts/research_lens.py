@@ -3,6 +3,7 @@
 from datetime import date
 from casebook import check
 import engine
+from policy2161 import quality_label
 from research_inputs import number
 
 
@@ -129,7 +130,7 @@ def valuation(s, a, close):
                f"每股收益 {fmt(eps)}，预测 {fmt(forecast)}，历史 PE {fmt(multiple)}。"
                f" 假设 {fmt(pe)} 倍，对应当前价格需要每股收益 {fmt(implied)}。")
     return dict(summary=summary, counter="亏损停用历史 PE。情景依赖预测和倍数，周期利润、增发或减值可改变结果。",
-                quality=("待核" if cash is None else "现金覆盖" if cash>=100 else "现金转化偏低"),
+                quality=quality_label(cash),cash_pct=cash,positive_income=bool(eps and eps>0),
                 value=scenarios[1]["value"] if scenarios else None, scenarios=scenarios, eps=eps, implied=implied)
 
 

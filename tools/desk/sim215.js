@@ -87,9 +87,9 @@
         history(concentrations,["类别","对象","市值","占净值","上限","状态"],
           x=>[x.group,x.name,fmt(x.amount),pct(x.weight),pct(x.cap),x.over?"超限":"范围内"]),
         text("成交量参与上限 "+(r.config.participation?pct(r.config.participation):"未启用")+"。开盘只读前日量，个人额度与账户余量同时约束，显示的金额均为当时可用上限。"),
-        history(rules,["编号","证券","时点","价格","股数","个人风险","个人金额","账户风险","可用现金","单股余量","行业余量","量限股数","约束原因"],
+        history(rules,["编号","证券","时点","价格","股数","个人风险","个人金额","账户风险","可用现金","单股余量","行业余量","量限股数","风险计价","新增风险含费","约束原因"],
           x=>[x.order,x.symbol,x.stage,fmt(x.price,4),x.shares,fmt(x.personal?.budget),fmt(x.personal?.allocation),
-            fmt(x.risk_left),fmt(x.cash_left),fmt(x.stock_left),fmt(x.sector_left),x.volume_limit??"—",x.reason||"计划以内"]))),
+            fmt(x.risk_left),fmt(x.cash_left),fmt(x.stock_left),fmt(x.sector_left),x.volume_limit??"—",fmt(x.risk_price),fmt(x.estimated_loss),x.reason||(x.stressed?"按跌停压力复核":"计划以内")]))),
       fold("持仓压力测试",stack(text("假定所有在持证券同时从标记价下跌。受阻部分已包含在全部损失中。现金与应收金额保持不变，不假设立即成交。"),
         table(["假定跌幅","受阻部分损失","全部在持损失","压力后净值"],
           c.stress.map(x=>[pct(x.drop),fmt(x.blocked_loss),fmt(x.loss),fmt(x.nav)])))),
@@ -217,7 +217,7 @@
       grid(field("新账户编号",id,"英文字母开头，数字、字母或短横线"),field("所属市场",market),field("价格口径",basis)),
       coverage,
       grid(...fields.slice(0,5),fields[10]),
-      grid(field("仅前瞻登记",forward,"上个收盘后至下次开盘前登记。不能事后补单。"),field("缺交易状态阻断成交",strict,"有受阻或触线持仓时也会暂停新增。")),
+      grid(field("仅前瞻登记",forward,"上个收盘后至下次开盘前登记。不能事后补单。"),field("缺交易状态阻断成交",strict,"已有受阻或触线持仓时暂停新增。开盘已知跌停的标的也不新增。")),
       grid(...fields.slice(11)),
       text("受阻跌幅设 1 至 100。启用参与上限后，成交量按股填写，次日按前日量限制交易。前日量不明或不足一手时暂停。"),
       fold("持有期、成本与额外会话表",stack(grid(...fields.slice(5,10),field("自备完整交易年表",calendar)),
@@ -234,23 +234,23 @@
     const day=date(r.next||r.day||""),sym=input("",{placeholder:"代码含市场后缀"});
     const note=input("",{placeholder:"如公司披露、公示或个人观察"});
     const source=input("本机录入"), target=stack(), form=stack();
-    const keys={bar:["open","close","volume","flag"],buy:["qty","stop","lot","sector","days"],
+    const keys={bar:["open","close","volume","flag","close_flag"],buy:["qty","stop","lot","sector","days"],
       sell:["qty"],seed:["qty","cost","stop","lot","sector","days"],cash:["amount"],
       dividend:["amount","pay"],split:["ratio","lot"],settle:["amount"],stop:["stop"]};
     const labels={qty:"股数",stop:"防线",lot:"每手股数",sector:"行业",days:"持有交易日",open:"开盘价",
-      close:"收盘价",volume:"成交量（股）",cost:"原含费成本",flag:"交易状态",pay:"到账日",ratio:"拆后股数比（如 2）"};
+      close:"收盘价",volume:"成交量（股）",cost:"原含费成本",flag:"开盘已知状态",close_flag:"收盘状态变化",pay:"到账日",ratio:"拆后股数比（如 2）"};
     const amounts={cash:"入金正数，出金负数",dividend:"每股税后分红",settle:"每股净清算额"};
     const hints={buy:"股数空白时按账户上限试算。有多笔计划时开盘按登记顺序复核共享资金。",
       seed:"会额外计入起始净值。需首日收盘价及低于收盘的防线。",
       dividend:"按除息前持仓计，到账日缺省为除息日。基准派息以除息日每股净额计入对照，不增加账户现金。",cash:"按当日收盘后处理，不影响当天开盘撮合。",
       tick:"当天既无持仓也无委托时使用。",split:"仅原始价适用。行动与同日行情一起提交，填基准代码可登记基准拆股。已核实的大幅原价变动可填 1 并注明依据。",
-      bar:"缺状态会按开户时指定的规则处理。停牌可留空开收盘。",sell:"股数空白为全卖，默认先进先出。"};
+      bar:"开盘尚未核实的状态请留空。盘后才知道的涨跌停只填收盘状态，不能倒推开盘。全天停牌可留空开收盘。",sell:"股数空白为全卖，默认先进先出。"};
     let inputs={};
     function refresh(){
       const k=kind.value;
       inputs={};
       const items=(keys[k]||[]).map(key=>{
-        const el=inputs[key]=key==="flag"?select([["","未核实"],["open","可交易"],["halt","停牌"],["limit_up","涨停"],["limit_down","跌停"]]):
+        const el=inputs[key]=(key==="flag"||key==="close_flag")?select([["",key==="flag"?"未核实":"沿用开盘状态"],["open","可交易"],["halt","停牌"],["limit_up","涨停"],["limit_down","跌停"]]):
           key==="pay"?date():input("",{inputMode:key==="sector"?"text":"decimal"});
         return field(key==="amount"?amounts[k]:labels[key],el);
       });
@@ -310,7 +310,7 @@
         grid(field("日线起始日",from),field("日线截止日",through)),
         r.config.basis==="split"?field("读取本机全球资料中的证券",cached,"填入已采集的同市场代码，逗号分隔。须指定起止交易日，若账户基准与批次相同会一并载入。"):
           text("从全球资料直接载入只适用于拆股调整账户。其他口径请使用同口径 CSV。"),
-        text("表头 date,open,high,low,close,volume，可加 flag 列。可与上方批次一起提交。"),area,btn("再加一只",addFile))),
+        text("表头 date,open,high,low,close,volume，可加开盘已知状态 flag 及收盘变化 close_flag。可与上方批次一起提交。"),area,btn("再加一只",addFile))),
       fold("关联一键研究或收盘任务",stack(text("请同时提供原判断日线。同时复核原计划股数、金额与风险上限。未通过的判断只留痕。"),load,target),!!study),
       grid(field("整批事件 CSV",csv,"含 date、kind 和对应参数"),field("批次来源",source)),
       fold("补充未来年度会话表",grid(field("交易年表 CSV",calendar))),

@@ -8,7 +8,7 @@
 
 ## 三种使用方式
 
-- **在电脑上做研究**　[下载 V2.16.0](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.16.0.zip)，解压整个文件夹。Windows 用户双击 `Open.cmd`，选择「模拟研究 → 研究一只股票」。不需要 Codex 或真实持仓。若电脑缺少 Python，可按提示下载便携版。已装 Python 3.9 以上版本可直接离线体验。[首次打开](docs/portable.md)
+- **在电脑上做研究**　[下载 V2.16.1](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.16.1.zip)，解压整个文件夹。Windows 用户双击 `Open.cmd`，选择「模拟研究 → 研究一只股票」。不需要 Codex 或真实持仓。若电脑缺少 Python，可按提示下载便携版。已装 Python 3.9 以上版本可直接离线体验。[首次打开](docs/portable.md)
 - **直接在 GitHub 阅读**　无需安装。读[投资决策体系](zettaranc-research/references/thesis.md)，了解 Z 哥怎样选行业、找龙头、定买卖时机。遇到陌生术语可查[名词大全](zettaranc-research/references/glossary.md)。
 - **用中文向 Codex 提问**　按[安装指南](docs/getting-started.md)启用[技能](zettaranc-research/SKILL.md)后，在新对话输入 `$zettaranc-research` 和问题。[提问示例](docs/daily-use.md)
 
@@ -26,6 +26,7 @@
 |存储降价后，出货增长能补回来吗？|对照[现货、合约价与厂商出货](docs/memory-215.md)，调整终端搭载量和有效供给，分别看 DRAM、HBM 与基金。|
 |大客户提前出钱，供应商的股东就能受益吗？|在[六大产业专题](docs/sectors-216.md)里区分预付、股权投资、认股权证和采购承诺，再查交付、毛利与稀释。|
 |持有行业 ETF，又买了成分股，风险有多集中？|用[组合分析](docs/allocation.md)把直接持股和通过基金持有的部分加起来。|
+|当时为什么入选，后来跑赢基准了吗？|用[综合研究与历史复判](docs/decision-2161.md)分别核对选股、时机和个人预算，保留入选、拒绝和缺项。|
 |相似的买点后来怎样了？|查[历史案例与反例](zettaranc-research/references/casebook.md)，再用[九组实验](docs/cohorts.md)比较买点、环境、退出和仓位变化。|
 
 **换成自己的股票**　展开「公司与产业」，进入「全球数据与公司研究 → 个人研究」，填写 `MU.US`、`000660.KS` 或 `2330.TW` 等代码，点击「获取公开资料」。沪深、美、港、台、日、韩股票均可从这里开始。点「带入一键研究」沿用原估值假设。选择「保存研究快照」后可以断网重开，也能[比较两次判断](docs/records-216.md)。已有日线文件也可[直接导入](docs/one-click.md)。
@@ -59,9 +60,11 @@
 
 ## 使用与维护
 
+V2.16.1 是 V2 的最终稳定版。后续维护覆盖错误修复、资料和交易日历更新。历史检验和前瞻观察继续保留失败与缺失结果。
+
 - **日常复盘**　[工作台预览](docs/previews.md) · [行情来源](docs/market-sources.md) · [存储行业实证](docs/memory-evidence.md) · [生成日报、周报和月报](docs/report-recipes.md) · [模拟周报](examples/reports/demo/week.md) · [收盘自动化](docs/automation.md)
 - **查阅资料**　[交互知识图谱](docs/atlas.md) · [高清大图](docs/assets/Z哥核心投资逻辑知识图谱.png) · [知识更新](docs/knowledge-updates.md) · [原始资料库](docs/source-archive.md)
-- **维护项目**　[本机备份](docs/local-backup.md) · [命令行示例](docs/command-line.md) · [本版验收与局限](docs/acceptance-216.md) · [版本记录与规划](ROADMAP.md)
+- **维护项目**　[本机备份](docs/local-backup.md) · [命令行示例](docs/command-line.md) · [V2 最终验收与局限](docs/acceptance-2161.md) · [版本记录与规划](ROADMAP.md)
 
 联网查询和定时任务默认关闭。个人数据与报告保存在本机，分享前请检查持仓、成本和其他私人信息。
 
