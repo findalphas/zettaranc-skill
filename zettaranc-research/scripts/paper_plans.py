@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from math import floor, isfinite
 
-from paper_engine import simulate, value, _gate, _shares
+from paper_engine import exact, simulate, value, _gate, _shares
 import quotes
 import trading_calendar as calendar
 
@@ -33,16 +33,17 @@ def allowance(r, research, cfg):
     if not spec["nav"] or any(v is None for k,v in spec.items() if k != "cost"):
         spec["block"] = "个人预算资料不全"
         return spec
-    units, nav = spec["shares"], spec["nav"]
-    c, stop, lot = r["close"], r["stop"], r["lot"]
-    fee = cfg["cost_bps"] / 10000
-    raw_risk = nav*spec["risk_pct"]/100 - spec["used_risk"] - units*(c-stop*(1-fee))
-    budget = max(0., raw_risk)
-    allocation = max(0., nav*spec["cap_pct"]/100 - spec["overlap"] - units*c)
+    # 先按原始十进制价格扣减旧仓和费用，再按整手向下取整。已封存的额度不在此处重算。
+    units, nav = exact(spec["shares"]), exact(spec["nav"])
+    c, stop, lot = exact(r["close"]), exact(r["stop"]), r["lot"]
+    fee = exact(cfg["cost_bps"]) / 10000
+    raw_risk = nav*exact(spec["risk_pct"])/100 - exact(spec["used_risk"]) - units*(c-stop*(1-fee))
+    budget = max(0, raw_risk)
+    allocation = max(0, nav*exact(spec["cap_pct"])/100 - exact(spec["overlap"]) - units*c)
     ask = c*(1+fee)
     qty = min(_shares(allocation, ask, lot), _shares(budget, ask-stop*(1-fee), lot),
-              max(0, floor((spec["cap"]-units)/lot))*lot)
-    spec.update(planned=qty, budget=budget, allocation=allocation)
+              max(0, floor((exact(spec["cap"])-units)/lot))*lot)
+    spec.update(planned=qty, budget=float(budget), allocation=float(allocation))
     if not qty:
         spec["block"] = "个人可新增额度不足一手"
     return spec

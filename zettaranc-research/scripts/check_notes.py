@@ -46,7 +46,8 @@ targets={}
 for f in root.rglob('*.md'):
     targets[f.resolve()]=f.read_text(encoding='utf8')
 if (root.parent/'verify.py').is_file() and (root.parent/'VERSION').is_file():
-    for f in root.parent.glob('*.md'):
+    # 完整项目还需检查指南中的交叉锚点，不能只检查文件是否存在。
+    for f in [*root.parent.glob('*.md'), *(root.parent/'docs').rglob('*.md')]:
         targets[f.resolve()]=f.read_text(encoding='utf8')
 count=0
 for f,t in targets.items():

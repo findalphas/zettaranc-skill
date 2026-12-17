@@ -81,6 +81,81 @@ class Calibration(unittest.TestCase):
         self.now=datetime.fromisoformat(DAY+"T22:10:00+00:00")
         return p["id"]
 
+
+    def test_touch_is_counted_as_pattern_only(self):
+        import company_report
+        import prospect_review
+        day = "2026-11-11"
+        rows = []
+        for low in (10.63, 10.64):
+            b = batch(day=day)
+            quotes = b["data"]["quotes"]
+            quotes["bars"][-1].update(open=10.65, high=10.71, low=low, close=10.64, volume=50)
+            b["sources"]["quotes"]["sha256"] = store.digest(quotes)
+            signal = company_report.report(self.root, b, day)["signal"]
+            row = prospect.candidate(dict(rule="B1", guard=True), CODE, day, signal, {})
+            self.assertTrue(row["triggered"])
+            self.assertIs(row["line_touch"], low == 10.64)
+            self.assertAlmostEqual(row["line_distance"], 10.64-low)
+            r = self.manual(day=day, evidence_day="2026-11-10", stock_csv=company_report.market_csv(quotes["bars"]))
+            self.assertEqual(r["policy"]["decision"], "入选" if low < 10.64 else "拒绝")
+            if low == 10.64:
+                self.assertIn("不允许新增", row["reason"])
+                self.assertFalse(r["permission"]["personal"])
+            rows.append(dict(row, timing="on_time"))
+        rows.append(dict(rows[-1], timing="late"))
+        self.assertEqual(prospect_review.monthly(rows, [], [])["touches"], 1)
+
+    def test_partial_profit_cannot_fall_back_to_prior_year(self):
+        for fields in (dict(common=-200e6),dict(income=-200e6),dict(common=0,income=0)):
+            with self.subTest(fields=fields):
+                b=batch()
+                b["data"]["quarterly"]=[dict(period="2026-03-31",currency="USD",shares=4e7,**fields)]
+                b["sources"]["quarterly"]=dict(name="教学",url="",received=b["collected"],
+                                                sha256=store.digest(b["data"]["quarterly"]))
+                r=self.company(b)
+                model=r["global_review"]["report"]["model"]
+                self.assertFalse(model["scenarios"])
+                self.assertIn("收入",model["blocked"][0])
+                self.assertIsNone(r["valuation"]["value"])
+                self.assertFalse(r["gates"]["passed"])
+                self.assertEqual(r["permission"]["personal"],0)
+
+    def test_loss_with_visible_cumulative_revenue(self):
+        for published,available in (("2026-04-20",True),("2026-11-14",False)):
+            b=batch()
+            b["data"]["quarterly"]=[dict(period="2026-03-31",currency="USD",shares=4e7,common=-200e6)]
+            b["data"]["income"]=[dict(period="2026Q1",kind="本年累计",currency="USD",sales=100e6,published=published)]
+            for key in ("quarterly","income"):
+                b["sources"][key]=dict(name="教学",url="",received=b["collected"],sha256=store.digest(b["data"][key]))
+            r=self.company(b)
+            m=r["global_review"]["report"]["model"]
+            if available:
+                self.assertEqual(m["bridge"]["months"],3)
+                self.assertEqual(m["bridge"]["earned"],-200e6)
+                self.assertEqual(m["bridge"]["reported"],100e6)
+            else:
+                self.assertFalse(m.get("bridge"))
+                self.assertFalse(m["scenarios"])
+            self.assertIsNone(r["valuation"]["value"])
+            self.assertEqual(r["permission"]["personal"],0)
+
+    def test_supply_directions_and_revenue_conflict(self):
+        for asp,inventory,reason in ((0,0,"均价持平"),(-5,0,"库存持平"),(0,-1,"均价持平"),(-100,-1,"均价降至零")):
+            with self.subTest(asp=asp,inventory=inventory):
+                r=self.manual(asp=asp,volume=15,inventory=inventory)
+                self.assertIn(reason,r["cycle"]["counter"])
+                self.assertNotEqual(r["cycle"]["stage"],"降价去库")
+                self.assertNotEqual(r["policy"]["decision"],"入选")
+                self.assertEqual(r["permission"]["personal"],0)
+        r=self.manual(asp=-50,volume=15,inventory=-1)
+        self.assertAlmostEqual(r["cycle"]["revenue_change"],-42.5)
+        self.assertIn("未抵消",r["cycle"]["counter"])
+        r=self.manual(asp=-10,volume=15,inventory=-1)
+        self.assertEqual(r["cycle"]["stage"],"降价去库")
+        self.assertNotIn("未抵消",r["cycle"]["counter"])
+        self.assertEqual(r["policy"]["decision"],"入选")
+
     def test_cash_matrix_both_paths(self):
         for x in (79,80,90,99,100,101,None):
             with self.subTest(cash=x):
@@ -122,6 +197,20 @@ class Calibration(unittest.TestCase):
             r=self.manual(eps=value)
             self.assertIsNone(r["policy"]["selection"])
             self.assertEqual(r["permission"]["personal"],0)
+
+    def test_explain_conflicting_sales_and_earnings(self):
+        case = dict(asp=-20, volume=5, inventory=-5, forecast=2.4)
+        r = self.manual(**case)
+        self.assertEqual(r["cycle"]["stage"], "降价去库")
+        self.assertIsNone(r["policy"]["selection"])
+        self.assertEqual(r["permission"]["personal"], 0)
+        self.assertIn("量价与盈利", r["policy"]["reason"])
+        explanation = "教学假设，行业收入下行，公司产品组合改善，参见虚构季度报告"
+        r = self.manual(**case, earnings_basis=explanation)
+        self.assertTrue(r["policy"]["selection"])
+        self.assertIn(explanation, r["markdown"])
+        self.assertFalse(self.manual(**case, earnings_basis=explanation, leader="no")["policy"]["selection"])
+        self.assertTrue(self.manual(asp=-20, volume=25, inventory=-1)["policy"]["selection"])
 
     def test_each_assumption_rechecks(self):
         for kw in (dict(leader="no"),dict(asp=-4,volume=-2),dict(contrary="份额流失"),dict(pe=4)):

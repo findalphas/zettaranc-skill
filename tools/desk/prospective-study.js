@@ -96,10 +96,11 @@
         !demo&&r.deadline&&p.policy?row(p.symbols.map(q=>btn("研究 "+q,()=>go("lab",{q,day:r.day,prospect_id:id}),"quiet"))):null,
         !demo&&!entered&&r.compatible&&!r.stopped&&selectedDay.timing!=="calendar"?btn(selectedDay.timing==="waiting"?"登记当日完整名单":"补录这一天",
           ()=>action("capture",selectedDay.timing==="waiting"?"封存 "+r.day+" 全部候选。缺少完整量价、基准或所需快照也会立即封为缺项，以后无法覆盖。资料可能稍后到齐时，请取消并等待。":"已错过登记时刻，按补录保存。不会纳入前瞻表现。",{day:r.day}),"primary"):null,
-        table(["代码","判断","原因","市场","收盘","防线"],r.current.map(x=>[x.symbol,x.decision,x.reason,x.environment||"—",fmt(x.close),fmt(x.line)])),
+        table(["代码","判断","原因","市场","收盘","防线","收盘减触发防线"],r.current.map(x=>[x.symbol,x.decision,x.reason,x.environment||"—",fmt(x.close),fmt(x.line),fmt(x.line_distance)])),
         r.current.map(drill))):panel("等第一天收盘",text("首个可观察交易日 "+r.first+"。请在当天行情可用后、下次开盘前完成登记。"));
       const monthReport=panel("月度复核 · "+(r.month||"待观察"),stack(
         text("按信号月统计。"+describe(m.coverage)+"。观察数量以证券与交易日配对计数。"),
+        ["B1","B2","B3"].includes(p.rule)&&r.compatible?text("按时登记的形态中，收盘触及或跌破防线 "+m.touches+" 次。保留形态观察，不允许据此新增。"):null,
         table(["持有交易日","入选可比数","平均净变化","净超额","跑赢次数","拒绝可比数","拒绝组净超额"],
           m.windows.map(x=>[x.days,x.selected.observed,percent(x.selected.net),percent(x.selected.excess),x.selected.wins,
                            x.rejected.observed,percent(x.rejected.excess)])),

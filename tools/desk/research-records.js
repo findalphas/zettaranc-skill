@@ -5,7 +5,7 @@
   const label=r=>[r.symbol,r.day,r.mode,r.version,r.id.slice(0,9)].join(" · ");
   const detail=(name,...body)=>h("details",{class:"lab-fold"},h("summary",null,name),stack(body));
   const words={margin:"净利率",pe:"市盈率",growth:"收入增速",dilution:"股数变化",stress:"收入压力",
-    margin_stress:"净利率压力",discount:"折现率",terminal:"永续增长率",advantage:"竞争优势",contrary:"反面证据",
+    margin_stress:"净利率压力",discount:"折现率",terminal:"永续增长率",advantage:"竞争优势",earnings_basis:"量价与盈利背离的解释及出处",contrary:"反面证据",
     passed:"通过",line:"防线",reasons:"限制原因",allocation:"长期配置",signal:"信号",shape:"形态",
     environment:"市场环境",budget:"预算",stop:"个人防线",shares:"持股数",cost:"均价",product:"研究产品",
     leader:"行业龙头",evidence_day:"依据日期",mandate:"模拟用途",prospect_id:"前瞻计划",nav:"净值",cap_pct:"集中度上限",risk_pct:"风险预算",price:"价格",overlap:"间接市值",used_risk:"其他已占风险"};
@@ -47,6 +47,17 @@
       row(btn("研究一只股票",()=>go("lab"),"primary"),btn("原模拟账本",()=>go("lab",{tab:"paper"})),
         btn("独立试用",()=>go("blind216")))));
     if(ctx.demo)return stack(intro,div("note","演练不会读取个人文件。切换至个人模式后可在本机保存和比较报告。"));
+    const review=stack();
+    const inspect=async()=>{
+      const data=await api("records216.review");
+      const summary=Object.entries(data.counts).map(([k,v])=>k+" "+v).join(" · ");
+      review.replaceChildren(text(summary||"未找到可统计的研究资料。"),
+        text("待核提示 "+data.items.length+" 条，读取异常 "+data.errors+" 处。"+data.note));
+      if(data.items.length)review.append(table(["类别","代码","日期","编号前缀","核对事项"],
+        data.items.map(x=>[x.area,x.symbol||"—",x.day||"—",x.ref||"—",x.reason])));
+    };
+    intro.append(detail("升级后复查旧记录",text("只读检查本机快照、公司批次、前瞻计划和模拟账本。不会联网或改动原件。"),
+      btn("只读排查旧记录",inspect),review));
     const {items,damaged}=await api("records216.list"),out=stack();
     const warning=damaged.length?div("note caution",damaged.length+" 份快照未通过校验。请从备份恢复。"+damaged.join("、")):null;
     if(!items.length)return stack(intro,warning,div("note","还没有可用的个人快照。"));

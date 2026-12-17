@@ -184,7 +184,8 @@ def monthly(observations,rows,comments):
         slices.append(dict(days=h,selected=performance([x for x in group if x["triggered"] is True]),
                            rejected=performance([x for x in group if x["triggered"] is False]),
                            excluded=dict(Counter(x["reason"] for x in group if x["status"]!="ok"))))
-    return dict(reasons=dict(reasons),windows=slices,causes=dict(Counter(x["cause"] for x in comments)),
+    touches = sum(x["timing"]=="on_time" and bool(x.get("line_touch")) for x in observations)
+    return dict(touches=touches,reasons=dict(reasons),windows=slices,causes=dict(Counter(x["cause"] for x in comments)),
                 coverage=dict(Counter(x["decision"] if x["timing"]=="on_time" else LABEL[x["timing"]] for x in observations)))
 
 

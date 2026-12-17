@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const {register, api, h, btn, field, select, input, panel, empty, tag, toast, confirm} = window.Desk;
+  const {register, api, h, btn, field, select, input, panel, empty, tag, toast, confirm, replayTime, replayInput} = window.Desk;
   const box = (cls, ...content) => h("div", {className:cls}, ...content);
   const row = (...content) => box("row", ...content);
   const stack = (...content) => box("stack", ...content);
@@ -10,10 +10,8 @@
   const area = (placeholder, maxLength) => h("textarea",{rows:4, placeholder, maxLength});
   const anchor = (label, href) => h("a",{href, target:"_blank", rel:"noopener noreferrer"},label);
   const day = text => text ? text.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : "日期待核";
-  const when = iso => iso ? new Date(iso).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false}) : "时间待核";
+  const when = iso => replayTime(iso) || "时间待核";
   const fields = obj => Object.fromEntries(Object.entries(obj).map(([name,el])=>[name,el.value.trim()]));
-  const openAt = () => input("",{type:"datetime-local",step:1});
-  const cutoff = el => el.value ? el.value + "+08:00" : "";
   const modes = {inbox:"手工录入",live:"公开来源",demo:"离线演练"};
   const actions = {correct:"更正",disable:"撤回",restore:"恢复"};
   function source(url, label="来源") {
@@ -77,15 +75,16 @@
       const key=input(filters.q,{placeholder:"术语、代码、日期或段号",maxLength:120});
       const type=select([["","全部类型"],...Object.entries(result.kinds)],filters.kind);
       const end=input(filters.end,{type:"date"});
-      const at=openAt();
-      at.value=filters.at.replace(/\+08:00$/,"");
+      const at=replayInput("本机采纳截点 · 北京时间",filters.at,false);
       const strict=input("",{type:"checkbox"});
       strict.checked=filters.strict;
       const run=btn("检索",()=>{
         if (!key.value.trim()) return toast("请填写关键词");
-        if (strict.checked && !end.value && !at.value) return toast("严格查证请先选择日期或时刻");
-        if (at.value && end.value>at.value.substring(0,10)) return toast("截止日不能晚于采纳截点");
-        Object.assign(filters,{q:key.value.trim(),kind:type.value,end:end.value,strict:strict.checked,at:cutoff(at)});
+        const cutoff=at.read();
+        if (cutoff===null) return;
+        if (strict.checked && !end.value && !cutoff) return toast("严格查证请先选择日期或时刻");
+        if (cutoff && end.value>cutoff.substring(0,10)) return toast("截止日不能晚于采纳截点");
+        Object.assign(filters,{q:key.value.trim(),kind:type.value,end:end.value,strict:strict.checked,at:cutoff});
         return show("search");
       },"primary");
       key.addEventListener("keydown",e=>{if (e.key==="Enter" && !e.isComposing) run.click();});
@@ -95,7 +94,7 @@
       },"small");
       const timed=!!result.end;
       const dateOptions=disclosure(timed?"资料截至 "+day(result.end)+" · 调整范围":"限定资料日期与证据范围",
-        stack(row(field("资料截止日",end),ctx.demo?null:field("本机采纳截点 · 北京时间",at),
+        stack(row(field("资料截止日",end),ctx.demo?null:at.fields,
           h("label",{className:"row"},strict,"只看核实日期"),timed?reset:null),
           sub("按日期查询会隐藏全期术语和概念卡。",ctx.demo?"":"填写采纳截点可还原当时生效的增量。","调整后点击检索。")));
       dateOptions.open=timed;
@@ -162,20 +161,20 @@
         if (await confirm("检查公开来源","本次联网检查 zknowledge.site、GitHub、Bing 和 Google 新闻的内置订阅及检索词。本机保存更新记录和待核线索，不上传个人笔记或持仓。","确认联网"))
           await collect("live",{confirmed:true});
       }
-      const at=openAt();
-      at.value=(params.at||"").replace(/\+08:00$/,"");
+      const at=replayInput("截至 · 北京时间",params.at);
       const tools=ctx.demo ? btn("运行离线演练",()=>collect("demo"),"primary") :
         historical ? btn("返回当前待核",()=>show("queue")) :
         row(btn("录入线索",()=>fill(inbox(collect,cancel)),"primary"),btn("联网检查",live));
       const recent=result.latest.map(m=>stack(
-        row(tag(modes[m.area]),sub(when(m.observed)),sub("发现 "+m.found+" 条 · 规则差异 "+m.counts.differences+" 条")),
+        row(tag(modes[m.area]),sub(when(m.observed)),sub("发现 "+m.found+" 条 · 规则差异 "+m.counts.differences+" 条"),
+          !ctx.demo&&m.observed?btn("按此时刻回看",()=>show("queue",{at:m.observed}),"small"):null),
         m.errors.length?disclosure("未完成 "+m.errors.length+" 项",stack(...m.errors.map(e=>sub(e)))):null));
       const head=panel("待核 "+result.total+" 条",stack(
         sub(ctx.demo?"演练只使用虚构资料，演练结果不能采纳。":
-          historical?"仅展示截点时尚待审核的线索，历史视图只读。":"请回看来源后再审核。评级反映资料可追溯程度，线索不会自动改变规则。"),
+          historical?"截至 "+when(result.at)+"（北京）。仅展示当时待审线索，历史视图只读。":"请回看来源后再审核。评级反映资料可追溯程度，线索不会自动改变规则。"),
         ...recent,
-        ctx.demo?null:disclosure("重放待核清单",row(field("截至 · 北京时间",at),
-          btn("重放",()=>at.value?show("queue",{at:cutoff(at)}):toast("请选择时刻"))))),tools);
+        ctx.demo?null:disclosure("重放待核清单",row(at.fields,
+          btn("重放",()=>{const cutoff=at.read();if(cutoff)return show("queue",{at:cutoff});})))),tools);
       const cards=result.items.map(r=>{
         const rows=stack(row(tag("评级 "+r.grade,r.grade==="C"?"warn":"info"),sub(r.reason)),
           row(sub(modes[r.area]+" · "+day(r.published)+" · "+r.status),sub(r.id),!ctx.demo?source(r.url,"原始地址"):null),
@@ -238,15 +237,16 @@
     }
 
     function historyPage(result,params) {
-      const at=openAt();
-      at.value=(params.at||"").replace(/\+08:00$/,"");
+      const at=replayInput("采纳截点 · 北京时间",params.at);
+      const replay=stamp=>stamp?btn("按此时刻回看",()=>show("history",{at:stamp}),"small"):null;
       const history=!!result.at;
       const head=panel("采纳版本",stack(
-        row(field("采纳截点 · 北京时间",at),btn("重放",()=>at.value?show("history",{at:cutoff(at)}):toast("请选择时刻"),"primary"),
+        row(at.fields,btn("重放",()=>{const cutoff=at.read();if(cutoff)return show("history",{at:cutoff});},"primary"),
           history?btn("返回当前版本",()=>show("history")):null),
+        sub("按采纳或操作时刻回看可保留小数秒。手填时留空小数秒表示整秒。"),
         history?note(result.note):sub("撤回和恢复按整批执行。更正前先采纳替代稿，原件和变更历史保留在本机。")));
       const batches=result.batches.map(b=>{
-        const rows=stack(sub("采纳 "+when(b.imported_at)+" · "+b.batch),
+        const rows=stack(row(sub("采纳 "+when(b.imported_at)+" · "+b.batch),replay(b.imported_at)),
           b.replacement?sub("替代批次 "+b.replacement):null);
         for (const id of b.versions) {
           const link=btn("查阅",()=>{
@@ -260,7 +260,7 @@
           tag(b.active?"生效":b.excluded?"依赖不足":"已停用",b.active?"good":"warn"));
       });
       const log=result.events.slice().reverse().map(e=>box("list-row",stack(
-        row(tag(actions[e.action]),when(e.utc),sub(e.batch)),e.reason,e.replacement?sub("替代 "+e.replacement):null)));
+        row(tag(actions[e.action]),when(e.utc),sub(e.batch),replay(e.utc)),e.reason,e.replacement?sub("替代 "+e.replacement):null)));
       return stack(head,...batches,batches.length?null:empty("没有匹配的批次","在待核资料中采纳原创摘要后，即可按采纳时刻查询。"),
         log.length?panel("操作记录",stack(...log)):null);
     }

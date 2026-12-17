@@ -3,6 +3,8 @@ import argparse
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 import json
+import re
+from decimal import Decimal
 from pathlib import Path
 
 from casebook import VERSION
@@ -178,6 +180,24 @@ def _state(events):
     return plans, prices
 
 
+def bar_volume(raw):
+    """两个入口共用成交量口径。未提供与明确零量不同，别名同时出现须一致。"""
+    result = None
+    for name in ("v", "volume"):
+        if name not in raw:
+            continue
+        value = raw[name]
+        text = str(value).strip()
+        check(type(value) in (int, float, str) and len(text) <= 50 and
+              re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]{1,2})?", text),
+              "成交量须为有限非负数")
+        volume = Decimal(text)
+        check(0 <= volume <= 10**18, "成交量超出范围")
+        check(result is None or result == volume, "成交量字段 v 与 volume 冲突")
+        result = volume
+    return result
+
+
 def _quotes(bars, plans, prices, stamp):
     check(isinstance(bars, dict), "日线输入请按证券代码分组")
     dates = defaultdict(dict)
@@ -208,9 +228,12 @@ def _quotes(bars, plans, prices, stamp):
                 check(raw["basis"] == bases[symbol], "行情复权口径与模拟判断不一致")
             flag = raw.get("flag") or ""
             check(flag in ("", "open", "halt", "limit_down", "limit_up"), "交易状态无效")
-            if raw.get("v", raw.get("volume")) == 0:
+            volume = bar_volume(raw)
+            if volume == 0:
                 check(flag in ("", "halt"), "零成交与交易状态冲突")
                 flag = "halt"
+            elif volume is not None:
+                check(flag != "halt", "停牌与成交量冲突")
             for full, short in (("open", "o"), ("close", "c")):
                 check(full not in raw or short not in raw or raw[full] == raw[short], "日线价格字段冲突")
             bar = dict(date=d, o=_price(raw.get("o", raw.get("open"))),

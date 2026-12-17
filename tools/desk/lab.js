@@ -112,7 +112,7 @@
       ["tax_rate","税率 %"],["share_count","总股本"],["price_change","均价变化 %"],["bits_change","出货变化 %"],
       ["unit_cost_change","单位成本变化 %"],["share_change","股数变化 %"],["pe_change","估值倍数变化 %"]]);
     const independent=fields([["global_return","全球参照 20 日变化 %"],["pe","情景估值倍数"]]);
-    const words=grid([["advantage","竞争优势"],["contrary","反面证据"],["evidence_source","依据与日期"]].map(
+    const words=grid([["advantage","竞争优势"],["contrary","反面证据"],["evidence_source","依据与日期"],["earnings_basis","量价与盈利背离的解释及出处"]].map(
       ([k,l])=>field(l,controls[k]=input("",{maxLength:300}))));
     const mandate=select([["dynamic","动态观察"],["integrated","综合研究"]],"dynamic");
     const leader=select([["","未核实"],["yes","有领先依据"],["no","未领先"]],"");
@@ -136,7 +136,7 @@
         field("研究产品",product)),
         ...(demo||pool||mode==="global215"?[]:[grid(field("市场基准",bench),field("行业参照",sector),batch?null:field("类型",asset))]));
       if(mode==="csv")box.append(grid(field("标的 CSV",stock),field("基准 CSV",index),field("行业 CSV",industry),field("价格口径",basis)),
-        text("日线表头 date,open,high,low,close,volume。只给标的也能研究形态，缺失项单列。"),
+        text("日线表头 date,open,high,low,close,volume。只给标的也能研究形态。上传基准或行业 CSV 时，请同时填写对应的证券代码。"),
         fold("第一次导入 · 下载虚构日线",stack(text("分别下载文件并选入上面的三栏。代码按文件名填，日期留空，口径选原始价。勿与真实行情混用。"),
           row(["AAA.US","MKT.US","IND.US"].map((s,i)=>h("a",{href:"/examples/research/"+s+".csv",download:s+".csv"},["标的","基准","行业"][i]+" "+s))))));
       if(mode==="global215"){

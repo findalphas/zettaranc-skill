@@ -57,7 +57,7 @@
 - 只用工作台且沿用原目录时，保留原有 `local` 和 `private`，确认[原有计划](automation.md)的状态后双击 `Open.cmd`。初始化不会覆盖原有观察名单。已安装的便携版会先核对文件，详见[便携说明](portable.md)。
 - 要安装技能、运行独立备份或设置 Windows 定时任务时，请使用系统安装的 Python 3.14 或更高版本。旧版 Python 可继续供其他软件使用。若配置过外部定时任务，请检查任务中保存的解释器完整路径。
 - 终端运行 `python -V` 可查看默认版本。多个版本共存时，可用 `py -0p` 列出已装路径，确认 3.14 已安装后，把示例开头的 `python` 换成 `py -3.14` 或对应的完整路径。无需更改系统默认值。
-- 从旧版升级后，当前演示在 `local/starter/demo-2.16.2/`。旧版演示保留在各自的目录。核对历史报告和冻结记录请看[兼容范围](history/README.md)。
+- 从旧版升级后，当前演示在 `local/starter/demo-2.16.3/`。旧版演示保留在各自的目录。核对历史报告和冻结记录请看[兼容范围](history/README.md)。
 
 想在终端中运行演示或批量复盘，可读[命令行示例](command-line.md)。
 
@@ -85,7 +85,7 @@
 |`local/starter/workflow.json`|离线模拟配置，演示时与真实行情分开|
 |`local/starter/schedule.json`|时间表样例，只有手动执行或注册计划才运行|
 |`local/starter/knowledge.json`|知识来源、搜索词及检查间隔。初始化时不联网|
-|`local/starter/demo-2.16.2/`|五份日报、周报、截至演示日的月报以及配套 JSON|
+|`local/starter/demo-2.16.3/`|五份日报、周报、截至演示日的月报以及配套 JSON|
 |`local/starter/pages/`|程序生成的阅读页，每次初始化重新生成，请勿在里面保存私人资料|
 
 日常用法见[中文提问指南](daily-use.md)。想自己指定输入、生成历史案例和各类报告时，查看[分步操作及排错](report-recipes.md)。

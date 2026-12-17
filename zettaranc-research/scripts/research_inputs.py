@@ -41,13 +41,20 @@ def resolve(text):
     return quotes.identity(ALIASES.get(name, name))
 
 
-def read_csv(raw, day):
+def read_csv(raw, day, expected=None):
     check(isinstance(raw, str) and len(raw) <= 6000000, "单份日线过大")
     if not raw.strip():
         return []
     header = next(csv.reader(StringIO(raw.lstrip("\ufeff"))))
     check(set("date open high low close volume".split()) <= set(header) and len(header) == len(set(header)),
           "请提供 date,open,high,low,close,volume 且列名唯一")
+    if expected:
+        names = [k for k in header if k.strip().lower() in ("symbol","ticker","证券代码")]
+        if names:
+            allowed = {expected, expected.rsplit(".",1)[0]}
+            for row in csv.DictReader(StringIO(raw.lstrip("\ufeff"))):
+                check(all((row.get(k) or "").strip().upper() in allowed for k in names),
+                      "文件内证券代码与所填代码不符或缺失，请核对 "+expected)
     with TemporaryDirectory() as temp:
         p = Path(temp)/"bars.csv"
         p.write_bytes(raw.encode("utf8"))
@@ -166,6 +173,9 @@ def prepare(root, a):
     check(mode in SOURCES and (mode == "demo") == demo, "数据来源与模式不符")
     sym, market, _ = resolve("900091.SH" if demo else a.get("q",""))
     zone, currency, default = quotes.MARKETS[market]
+    if mode == "csv" and a.get("market_csv"):
+        check(isinstance(a.get("benchmark"), str) and a["benchmark"].strip(),
+              "已提供基准 CSV，请填写文件对应的市场基准代码，或移除基准文件")
     bench = "900099.SH" if demo else a.get("benchmark") or default or ""
     if bench == sym and not a.get("benchmark"):
         bench = ""
@@ -234,7 +244,7 @@ def prepare(root, a):
                 except (ValueError,KeyError,IndexError,OSError,TypeError) as exc:
                     notes.append(code+" 采集失败，未用模拟行情代替。可改导入本地 CSV。"+type(exc).__name__)
                     raw = ""
-            rows = read_csv(raw,day)
+            rows = read_csv(raw,day,code if mode=="csv" else None)
             series.append(contiguous(rows,day,market,notes,code))
         rev = quotes.digest([refs,series,captures])
     stock, index, industry = series

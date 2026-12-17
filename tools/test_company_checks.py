@@ -95,6 +95,41 @@ class CompanyAudit(unittest.TestCase):
         self.assertEqual(obj.bridge(a, bridge), (660, 65, 550, 115))
         self.assertFalse(obj.errors, obj.errors)
 
+    def test_partial_profit_old_report_is_readable_with_warning(self):
+        self.r.update(version="2.16.2", valuation_policy=2,
+                      quarterly=[dict(period="2026-03-31",currency="USD",common=-200e6,income=-200e6)])
+        missing = audit._pretty(None)
+        self.r["markdown"] += (f"\n- 单季 2026-03-31 USD · 收入 {missing}，净利润 {audit._pretty(-200e6)}，"
+                               f"经营现金 {missing}，库存 {missing}。\n")
+        old = self.r["fingerprint"]
+        self.r["fingerprint"] = audit._hash(self.r)
+        self.r["markdown"] = self.r["markdown"].replace(old, self.r["fingerprint"])
+        result = audit.check(self.r)
+        self.assertTrue(result["ok"], result)
+        self.assertTrue(any("未计入" in msg for msg in result["limits"]))
+        # 同一数据不能通过新版复核，即使重算了指纹。
+        self.r.update(version="2.16.3", valuation_policy=3)
+        self.changed("桥接")
+
+    def test_new_report_cannot_request_old_calculation(self):
+        self.r.update(version="2.16.3", valuation_policy=2)
+        self.changed("业务")
+
+    def test_partial_ytd_and_profit_after_gap(self):
+        a = dict(period="2025-12-31", currency="USD", sales=1200, common=100)
+        q = [dict(period="2026-03-31", currency="USD", common=-55),
+             dict(period="2026-06-30", currency="USD", sales=340, common=35)]
+        ytd = dict(period="2026Q1", currency="USD", kind="本年累计", sales=320, income=-55)
+        bridge = dict(months=6, reported=660, earned=-20, through="2026-06-30", reference=660)
+        r = dict(quarterly=q, supplements=[ytd], valuation_policy=3)
+        obj = audit.Audit(r)
+        self.assertEqual(obj.bridge(a, bridge), (660, -20, 660, 0))
+        self.assertFalse(obj.errors)
+        ytd["income"] = 55
+        obj = audit.Audit(r)
+        obj.bridge(a, bridge)
+        self.assertTrue(any("累计与单季数不符" in msg for msg in obj.errors))
+
     def test_split(self):
         self.r["actions"].append(dict(day="2026-07-15", kind="splits"))
         self.changed("估值")

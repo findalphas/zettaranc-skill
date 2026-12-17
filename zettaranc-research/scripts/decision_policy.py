@@ -7,7 +7,7 @@ import company_store as store
 from company_store import need
 
 CASH_FLOOR=100
-VERSION="综合研究 2.16.1"
+VERSION="综合研究 2.16.3"
 NEGATIVE=("收缩","量缩累库","收缩去库")
 
 
@@ -59,6 +59,13 @@ def evaluate(r):
         # 分化与累库不入选，缺失不当作未通过。
         add("选股","supply","行业供需",None if stage=="证据不足" else stage in ("扩张","降价去库"),
             stage+" · 要求扩张或降价去库。手录量价为假设")
+        # 行业收入与公司 EPS 可以背离。仅在预测方向相反时让研究者补充解释。
+        basis=field("earnings_basis")
+        forecast=next((x.get("eps") for x in v.get("scenarios", ()) if x["name"]=="基准"), None)
+        if (stage=="降价去库" and (c.get("revenue_change") or 0) < -1e-8
+                and v.get("eps") is not None and forecast is not None and forecast>=v["eps"]):
+            add("选股","earnings_basis","量价与盈利",True if basis else None,
+                "量价推算收入下降，预测每股盈利未下降。"+("研究者解释："+basis if basis else "请补充产品结构、成本或股数等解释及出处"))
         proof=bool(field("advantage") and field("evidence_source") and stamp)
         add("选股","leader","龙头依据",lead=="yes" if proof and lead else None,
             "须明确是否领先并保存竞争优势、来源与依据日期，属于研究者判断")
@@ -195,15 +202,17 @@ def _original(root,plan,code,day,instant,calendar):
         if not session[1]<=collected<=instant or str(clock.localday(plan["market"],collected))!=day:
             continue
         plan_key=r["assumptions"].get("prospect_id")
+        stamp=receipt(root,file.stem,r)
+        if not stamp or not collected<=stamp<=instant or store.decode_time(plan["created"])>=stamp:
+            continue
         if plan_key:
             import prospect_ledger as ledger
-            if ledger.load(root,plan_key)[0]["data"]["plan"]!=plan:
+            if not ledger.calendar_matches(ledger.load(root,plan_key), plan, day, stamp,
+                                           g["report"].get("session_calendar"), calendar):
                 continue
-        if day[:4] in calendar and (not plan_key or g["report"].get("session_calendar")!=store.digest(calendar)):
+        elif day[:4] in calendar:
             continue
-        stamp=receipt(root,file.stem,r)
-        if stamp and collected<=stamp<=instant and store.decode_time(plan["created"])<stamp:
-            matches.append((stamp,file.stem,r,checked(r)))
+        matches.append((stamp,file.stem,r,checked(r)))
     return first_saved(matches) if matches else None
 
 
@@ -237,6 +246,7 @@ def candidate(root,plan,code,day,instant,b,report,calendar,evidence):
              report["batch"]==r["global_review"]["batch"],"收盘或批次与综合报告不符")
         evidence=dict(evidence,policy=rule["method"],snapshot=key,study=r["fingerprint"],anchors=r["rule_facts"]["anchors"],
                       study_financial=r["decision"]["financial"],saved=stamp.isoformat(),
+                      study_calendar=r["global_review"]["report"].get("session_calendar"),
                       selection=rule["selection"],timing=rule["timing"])
         return dict(symbol=code,triggered=rule["triggered"],decision=rule["decision"],reason=rule["reason"],
                     environment=r["gates"]["environment"],stage=signal.get("stage"),signal=r["gates"]["signal"],

@@ -118,6 +118,34 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 paper.update(self.home, [decision()], **kwargs)
 
+    def test_zero_volume_aliases_halt_and_replay(self):
+        paper.update(self.home, [decision()])
+        self.later()
+        first = None
+        for fields in [dict(v=0), dict(volume="0"), dict(v="0.0", volume=0), dict(volume=" 0e0 ")]:
+            with self.subTest(fields=fields):
+                quote = dict(date=DATES[0], o=100, c=104, **fields)
+                report = paper.update(self.home, bars={"SIM.US": [quote]})
+                row, = report["rows"]
+                self.assertEqual((row["status"], row["filled"]), ("未成交", 0))
+                self.assertEqual(report["books"][0]["equity"], 100000)
+                first = first or self.file.read_bytes()
+                self.assertEqual(self.file.read_bytes(), first)
+
+    def test_invalid_volume_cannot_mutate_ledger(self):
+        paper.update(self.home, [decision()])
+        before = self.file.read_bytes()
+        self.later()
+        bad = [dict(volume=v) for v in [-1, "NaN", None, float("inf"), True, False, "", "abc", 10**19]]
+        bad += [dict(v=1, volume=0), dict(v="0", volume=1),
+                dict(volume="0", flag="open"), dict(v=10, flag="halt")]
+        for fields in bad:
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                paper.update(self.home, bars={"SIM.US": [dict(date=DATES[0], o=100, c=100, **fields)]})
+            self.assertEqual(self.file.read_bytes(), before)
+        ok = dict(date=DATES[0], o=100, c=100, v=123, volume="123.0", flag="open")
+        self.assertGreater(paper.update(self.home, bars={"SIM.US": [ok]})["rows"][0]["filled"], 0)
+
     def test_idempotent_bars(self):
         paper.update(self.home, [decision()])
         self.later()

@@ -224,7 +224,11 @@ def bridge(a,quarters,filings,risks,*,common=False):
         return int(day[:4])*12+int(day[5:7])
     start=index(a["period"])
     same={index(q["period"])-start:q for q in quarters if q.get("currency")==a["currency"]}
-    stop=max((k for k,v in same.items() if k>0 and v.get("sales") is not None),default=0)
+    # 任一损益字段（含零和亏损）即表明该季已有披露。只有股数的记录另在股本核对中处理。
+    periods=[k for k,v in same.items() if k>0 and any(v.get(key) is not None for key in ("sales","common","income"))]
+    if any(k%3 for k in periods):
+        risks.append("季度与财年不能按月对齐，暂停估值。")
+        return None
     cumulative={}
     monthly={}
     for record in filings:
@@ -246,30 +250,36 @@ def bridge(a,quarters,filings,risks,*,common=False):
                     risks.append("同一期间存在多份金额不同的累计披露，待核版本后再估值。")
                     return None
                 cumulative[delta]=record
-    stop=max([stop]+list(cumulative))
+    stop=max([0]+periods+list(cumulative))
     if stop>=12:
         risks.append("公司数据跨越下一财年，等待对应年报后再估值。")
         return None
-    if stop%3:
+    if any(k%3 for k in cumulative):
         risks.append("季度与财年不能按月对齐，暂停估值。")
         return None
-    present=[same.get(i,{}) for i in range(3,stop+1,3)]
     result={}
-    for field in ("sales","income"):
-        actual=cumulative.get(stop,{}).get(field)
+    used_cumulative=False
+    for field,label in (("sales","收入"),("income","利润")):
         key="common" if common and field=="income" else field
-        if all(q.get(key) is not None for q in present):
-            total=sum(q[key] for q in present)
-            if actual is not None and abs(total-actual)>.01*abs(total):
-                risks.append("单季"+("收入" if field=="sales" else "利润")+"合计与当地本年累计披露相差超过 1%，暂停外推。")
-                return None
-            result[field]=total
-        elif actual is not None:
-            result[field]=actual
-            risks.append("单季序列不完整，使用当地累计披露，无法逐季核对。")
-        else:
-            risks.append("本财年缺连续单季及对应累计披露，暂停全年外推。")
+        total=0
+        for month in range(3,stop+1,3):
+            value=same.get(month,{}).get(key)
+            actual=cumulative.get(month,{}).get(field)
+            # 累计值只补到该期末，之后的单季单独累加。缺口不能用 0 代替。
+            if total is not None and value is not None:
+                total+=value
+                if actual is not None and abs(total-actual)>.01*abs(total):
+                    risks.append("单季"+label+"合计与当地本年累计披露相差超过 1%，暂停外推。")
+                    return None
+            else:
+                total=actual
+                used_cumulative |= actual is not None
+        if total is None:
+            risks.append("本财年已披露部分损益，缺连续单季"+label+"及对应累计披露，暂停全年外推。")
             return None
+        result[field]=total
+    if used_cumulative:
+        risks.append("单季序列不完整，使用当地累计披露，无法逐季核对。")
     reported,earned=result["sales"],result["income"]
     if stop and reported<=0:
         risks.append("已报收入非正，暂停外推。")
@@ -378,6 +388,7 @@ def valuation(annual,options,price,fx,estimates,risks,quarters=(),filings=(),*,d
         risks.append("使用期末股数近似，缺少稀释加权股数。")
     segment=bridge(a,quarters,filings,risks,common=a.get("common") is not None)
     if segment is None:
+        basis["blocked"].append(risks[-1])
         return dict(assumptions=options,scenarios=[],**basis)
     out["bridge"]=segment
     last_eps=[x.get("target","") for x in estimates if x.get("actual") is not None]

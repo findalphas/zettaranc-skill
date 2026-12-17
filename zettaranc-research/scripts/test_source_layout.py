@@ -25,6 +25,13 @@ def reviewed_changes():
     return json.loads(data)["previous"]
 
 
+def corrections():
+    data = (study.HERE/"fixtures"/"maintenance-replay.json").read_bytes()
+    if sha(data) != "420a1a7c5b070954204a03640820a1ad59c3d3a42d9f6a435c844e4982a2dbe5":
+        raise AssertionError("维护版重放依据已改变")
+    return json.loads(data)["previous"]
+
+
 def release_changes():
     data = (study.HERE/"fixtures"/"release-replay.json").read_bytes()
     if sha(data) != "dab0463e9516029b0bde94cab0f2d39913ac8dea006f28c67698d7943b4427a1":
@@ -41,6 +48,9 @@ class LayoutTests(unittest.TestCase):
         for key, row in files.items():
             with self.subTest(path=key):
                 actual = sha256((ROOT / key).read_bytes()).hexdigest()
+                if key.startswith(layout.PREFIX) and Path(key).name in corrections():
+                    self.assertIsNone(layout.archive_paths({key: actual}))
+                    actual = corrections()[Path(key).name]
                 if key.startswith(layout.PREFIX) and Path(key).name in release_changes():
                     self.assertIsNone(layout.archive_paths({key: actual}))
                     actual = release_changes()[Path(key).name]
@@ -78,10 +88,24 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(prospect_ledger.PRIOR_METHOD,
                          "95703077474c79f29afbebeb6b1b88facf3f8331c0966c5e9a10ed6d81d8a685")
 
-        self.assertEqual(decision_policy.identity(),
+        self.assertEqual(prospect_ledger.ARCHIVED_POLICY,
                          "a23c2cf2d629233dc6305778f68d1933b1498cbb6f9848dfbf14ce8fa1f782fd")
-        self.assertEqual(prospect_ledger.method(),
+        self.assertEqual(prospect_ledger.ARCHIVED_METHOD,
                          "3c9296c9355810fb355e815b27f4c160f5f7dd35fd462e42905b79d894d83b82")
+
+        self.assertEqual(decision_policy.identity(), "17c95e402beb84011ebcd1945418d789c0bff5a29720c5880a6ad3eb45b0c21a")
+        self.assertEqual(prospect_ledger.method(), "1fa48f2daefeeb984fecd81339e18049ea6e12c5d4e66324df378e4e1fc00a35")
+
+    def test_archived_plan_requires_full_identity(self):
+        plan = dict(version="2.16.2", method=prospect_ledger.ARCHIVED_METHOD,
+                    horizons=list(prospect_ledger.HORIZONS), rule="POLICY", guard=True,
+                    policy=prospect_ledger.ARCHIVED_POLICY)
+        self.assertFalse(prospect_ledger.current(plan))
+        self.assertTrue(prospect_ledger.legacy(plan))
+        self.assertTrue(prospect_ledger.legacy(dict(plan, version="2.16.1")))
+        for changes in (dict(version="2.16.3"), dict(method=""), dict(guard=False),
+                        dict(policy=prospect_ledger.PRIOR_POLICY), dict(horizons=[5])):
+            self.assertFalse(prospect_ledger.legacy(dict(plan, **changes)))
 
     def test_prior_plans_price_only(self):
         plan = dict(version="2.16.1", method=prospect_ledger.PRIOR_METHOD,
@@ -99,7 +123,7 @@ class LayoutTests(unittest.TestCase):
         # 研究锁兼容性处理已改变，原日报如实提示复盘程序有变化。
         self.assertIsNone(layout.archive_scripts(current["context"]))
         # 还原整理前证据时，先确认发布前维护副本的完整上下文，保留原始断言。
-        changes = release_changes()
+        changes = corrections() | release_changes()
         previous = {k: changes.get(k, v) for k, v in current["context"].items()}
         current["registry"] = dict(version="2.16.1",
                                    sha256="b3463cf0abc0f083c7f224f0eb8b8dc205d511fe3954485018e80f1a37d09da3")
@@ -110,12 +134,34 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(sha(encoded(dict(current, context=prior))),
                          "1ac0bcf32936290f13352cf2e7b283355f3bb28b688f2330503cb54b7bbe30f9")
 
+    def test_last_public_lock_exact_replay(self):
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            manifest = study.demo_inputs(base)
+            current, _ = study.prepare(manifest)
+            prior = study.before_corrections(current["code"])
+            self.assertIsNotNone(prior)
+            self.assertEqual(sha(encoded(prior)), "9da0574a2a1def19639f8c635ce999917eafc6499ed65e326b2a6d69a9d2bd94")
+            self.assertIsNone(study.before_corrections(current["code"] | {"engine.py":"0"*64}))
+            self.assertIsNone(study.before_corrections(current["code"] | {"extra.py":"0"*64}))
+            lock = dict(current, version="2.16.2", code=prior)
+            path = base / "prior.json"
+            sealed = encoded(lock) + b"\n"
+            path.write_bytes(sealed)
+            study.run(manifest, study.DEFAULT, path, base/"out")
+            self.assertEqual((base/"out"/"lock.json").read_bytes(), sealed)
+            for bad in (dict(lock, version=current["version"]), dict(lock, manifest="0"*64),
+                        dict(lock, code=current["code"]), dict(lock, version="2.16.1")):
+                path.write_bytes(encoded(bad) + b"\n")
+                with self.assertRaisesRegex(ValueError, "冻结记录不匹配"):
+                    study.run(manifest, study.DEFAULT, path, base/"untrusted")
+
     def test_previous_release_lock_preserves_version_and_rejects_mixed_inputs(self):
         with TemporaryDirectory() as tmp:
             base = Path(tmp)
             manifest = study.demo_inputs(base)
             current, _ = study.prepare(manifest)
-            code = current["code"]
+            code = study.before_corrections(current["code"])
             old = study.before_release(code)
             self.assertEqual(old, code | release_changes())
             self.assertIsNone(study.before_release(code | {"casebook.py": "0"*64}))
@@ -140,7 +186,7 @@ class LayoutTests(unittest.TestCase):
             base = Path(tmp)
             manifest = study.demo_inputs(base)
             current, _ = study.prepare(manifest, study.DEFAULT)
-            code = study.before_release(current["code"])
+            code = study.before_release(study.before_corrections(current["code"]))
             current["version"] = "2.16.1"
             prior = study.before_runtime_upgrade(code)
             self.assertEqual(sha(encoded(prior)), "7de4b43040e19847fbd3c6d6976cc56d73674fb9561c3dc3bb3fea2f61e7caab")
@@ -162,7 +208,7 @@ class LayoutTests(unittest.TestCase):
             current, _ = study.prepare(manifest, study.DEFAULT)
             self.assertIn("source_layout.py", current["code"])
             current["version"] = "2.16.1"
-            pre_runtime = study.before_runtime_upgrade(study.before_release(current["code"]))
+            pre_runtime = study.before_runtime_upgrade(study.before_release(study.before_corrections(current["code"])))
             self.assertIsNotNone(pre_runtime)
             before = study.previous_study_code(pre_runtime)
             self.assertIsNotNone(before)

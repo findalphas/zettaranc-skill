@@ -108,7 +108,16 @@ def judge(state,plan,day):
 
 def candidate(plan,code,day,state,evidence):
     flag,reason=judge(state,plan,day)
-    return dict(symbol=code,triggered=flag,decision={True:"入选",False:"拒绝",None:"缺项"}[flag],
+    # 量价计划只登记形态。防线必须取本次事件，不能沿用此前尚存的旧线。
+    event = next((e for e in state.get("events", ()) if e["day"] == day
+                  and e["label"].startswith(plan["rule"] + " ")), None)
+    line = event.get("line") if event else None
+    close = state.get("close")
+    distance = None if line is None or close is None else close - line
+    touch = distance is not None and distance <= 0
+    if touch:
+        reason += "。形态触发但收盘未高于防线，不允许新增"
+    return dict(symbol=code,line_distance=distance,line_touch=touch,triggered=flag,decision={True:"入选",False:"拒绝",None:"缺项"}[flag],
                 reason=reason,environment=state.get("environment"),stage=state.get("stage"),
                 signal=state.get("signal"),line=state.get("line"),close=state.get("close"),
                 conditions=state.get("conditions",{}).get(plan["rule"],{}),evidence=evidence)

@@ -69,6 +69,28 @@
     return node;
   }
   const field=(label,ctl,hint)=>h("label",{class:"field"},plain(label,"caption"),ctl,hint?plain(hint,"sub"):null);
+  // Date 只能保存毫秒。只转换整秒的时区，微秒沿用账本原文。
+  const beijing=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai",year:"numeric",
+    month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+  function replayTime(iso){
+    if(!iso)return "";
+    const fraction=iso.match(/\.\d+(?=Z|[+-])/)?.[0]||"";
+    return beijing.format(new Date(iso.replace(fraction,"")))+fraction;
+  }
+  function replayInput(label,iso,required=true){
+    const [date,digits=""]=replayTime(iso).split(".");
+    const clock=input(date.replace(" ","T"),{type:"datetime-local",step:1,required});
+    const fraction=input(digits,{type:"text",inputMode:"numeric",pattern:"[0-9]{1,6}",size:9,
+      placeholder:"可留空",title:"小数点后的 1 至 6 位数字，如 003 表示 0.003 秒"});
+    function read(){
+      clock.required=required||!!fraction.value;
+      if(!clock.reportValidity()||!fraction.reportValidity())return null;
+      if(!clock.value)return "";
+      const stamp=clock.value.length===16?clock.value+":00":clock.value;
+      return stamp+(fraction.value?"."+fraction.value:"")+"+08:00";
+    }
+    return {fields:[field(label,clock),field("小数秒（最多 6 位）",fraction)],read};
+  }
   const table=(headers,data)=>div("tablewrap",h("table",null,h("thead",null,h("tr",null,headers.map(x=>h("th",{scope:"col"},x)))),
     h("tbody",null,data.map(cols=>h("tr",null,cols.map(cell=>h("td",null,cell)))))));
   const panel=(title,body,actions)=>h("section",{class:"panel"},title?div("panel-head",h("h2",null,title),actions?row(actions):null):null,div("panel-body",body));
@@ -185,7 +207,7 @@
       if(seq===generation){main.inert=false;main.removeAttribute("aria-busy");$("progress").hidden=true}
     }
   }
-  window.Desk={register,api,h,btn,field,select,input,table,panel,empty,tag,toast,confirm,go,fmt,pct,icon,choose,signed,row,div,stack,plain,switchMode};
+  window.Desk={register,api,h,btn,field,select,input,table,panel,empty,tag,toast,confirm,go,fmt,pct,icon,choose,signed,row,div,stack,plain,switchMode,replayTime,replayInput};
   document.addEventListener("DOMContentLoaded",()=>{
     const labels=Object.fromEntries(pages.map(([key,label])=>[key,label]));
     const navigation=(key,label)=>{

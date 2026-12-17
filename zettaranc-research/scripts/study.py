@@ -165,6 +165,17 @@ def freeze(manifest, path, target):
         f.write(encoded(lock) + b"\n")
 
 
+def before_corrections(code):
+    """只还原已审核的 2.16.2 全量清单。战法实验的行情、信号、计价、统计均未改变。"""
+    change = json.loads((HERE / "fixtures" / "maintenance-replay.json").read_bytes())
+    if sha(encoded(code)) != change["current"]:
+        return None
+    prior = {k:v for k,v in code.items() if k not in change["added"]} | change["previous"]
+    if sha(encoded(prior)) == "9da0574a2a1def19639f8c635ce999917eafc6499ed65e326b2a6d69a9d2bd94":
+        return prior
+    return None
+
+
 def before_release(code):
     """只认证本次发布前的完整脚本集合。映射不适用于其他研究或签发新锁。"""
     reviewed = json.loads((HERE / "fixtures" / "release-replay.json").read_bytes())
@@ -204,12 +215,14 @@ def run(manifest, path, target, out):
     sealed = target.read_bytes()
     if sealed != encoded(lock) + b"\n":
         # 旧锁的版本、计划、输入和全量代码必须同时吻合。逐层核验，不能跳过中间步骤。
-        maintenance = before_release(lock["code"])
+        release = before_corrections(lock["code"])
+        maintenance = before_release(release) if release else None
         runtime = before_runtime_upgrade(maintenance) if maintenance else None
         renamed = previous_study_code(runtime) if runtime else None
         original = archive_scripts(renamed) if renamed else None
-        candidates = (dict(lock, version="2.16.1", code=code)
-                      for code in (maintenance, runtime, renamed, original) if code is not None)
+        candidates = [dict(lock, version="2.16.2", code=release)] if release else []
+        candidates.extend(dict(lock, version="2.16.1", code=code)
+                          for code in (maintenance, runtime, renamed, original) if code is not None)
         match = next((item for item in candidates if sealed == encoded(item) + b"\n"), None)
         check(match is not None, "冻结记录不匹配，检查计划、输入或代码变更")
         lock = match

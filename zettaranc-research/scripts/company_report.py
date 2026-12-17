@@ -263,7 +263,7 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
         method,hits=study_evidence.knowledge(dict(symbol=security,day=day,strict=strict,market=s["region"],
                                                  asset="etf" if asset=="ETF" else "stock"),state.get("signal"))
         evidence=dict(method=method,mentions=hits)
-    answer=dict(version=VERSION,valuation_policy=2,disclosure_versions=revisions,share_checks=share_checks,demo=demo,symbol=security,day=day,identity=s,asset=asset,name=raw.get("name"),
+    answer=dict(version=VERSION,valuation_policy=3,disclosure_versions=revisions,share_checks=share_checks,demo=demo,symbol=security,day=day,identity=s,asset=asset,name=raw.get("name"),
                 benchmark=batch["benchmark"],batch=store.digest(batch),collected=batch["collected"],strict=strict,
                 historical=historical,source=batch["sources"],issues=batch["issues"],signal=state,
                 rows=len(bars),market_rows=len(market),from_day=bars[0]["date"] if bars else None,

@@ -1,5 +1,6 @@
 """工作台知识中心离线验收。只操作临时目录，禁止请求网址。"""
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -186,6 +187,22 @@ class LibraryTests(unittest.TestCase):
         self.assertFalse(self.call("query",q=saved["version"],at=stop["utc"])["items"])
         self.event(batch,"restore")
         self.assertTrue(self.call("versions")["batches"][0]["active"])
+
+    def test_exact_discovery_adoption_and_withdrawal(self):
+        def replay(iso, micros=0):
+            t=datetime.fromisoformat(iso)+timedelta(microseconds=micros)
+            return t.astimezone(timezone(timedelta(hours=8))).isoformat(timespec="microseconds")
+        saved=self.accept()
+        observed=self.call("queue")["latest"][0]["observed"]
+        at=self.call("versions")["batches"][0]["imported_at"]
+        stop=self.event(saved["batch"],"disable")["utc"]
+        self.assertEqual(self.call("queue",at=replay(observed,-1))["total"],0)
+        self.assertEqual(self.call("queue",at=replay(observed))["total"],1)
+        self.assertFalse(self.call("versions",at=replay(at,-1))["batches"])
+        self.assertTrue(self.call("versions",at=replay(at))["batches"][0]["active"])
+        self.assertEqual(self.call("query",q=saved["version"],at=replay(at))["selected"]["batch"],saved["batch"])
+        self.assertTrue(self.call("versions",at=replay(stop,-1))["batches"][0]["active"])
+        self.assertFalse(self.call("versions",at=replay(stop))["batches"][0]["active"])
 
     def test_correction_and_prior_batch(self):
         a=self.accept("a")["batch"]

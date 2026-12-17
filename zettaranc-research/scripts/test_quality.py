@@ -1,5 +1,6 @@
 """在隔离目录验收质量中心的文件、工作台与命令行。"""
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
 import sys
@@ -82,6 +83,25 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(len(q.load(self.root, rev)[1]["records"]), len(self.data["records"])+1)
         with self.assertRaises(ValueError):
             q.view(self.root, {"revision":"../archive"})
+
+    def test_same_second_imports_keep_the_exact_selected_version(self):
+        stamp = datetime(2026, 11, 13, 16, 0, 0, 123456, timezone.utc)
+        with patch.object(q, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = stamp
+            first = self.submit(self.data)
+            self.data["records"].pop()
+            clock.now.return_value = stamp.replace(microsecond=123457)
+            second = self.submit(self.data)
+        versions = self.api("view", dict(demo=False))["revisions"]
+        self.assertEqual([v["revision"] for v in versions], [second, first])
+        for cutoff, expected in (("2026-11-14T00:00:00+08:00", ""),
+                                 ("2026-11-14T00:00:00.123456+08:00", first),
+                                 (versions[1]["imported"], first), (versions[0]["imported"], second)):
+            with self.subTest(at=cutoff):
+                view = self.api("view", dict(demo=False, vintage=cutoff))
+                self.assertEqual(view["revision"], expected)
+                if expected == first:
+                    self.assertEqual(view["revisions"], versions[1:])
 
     def test_failed_import_retains_previous_version(self):
         rev = self.submit(self.data)

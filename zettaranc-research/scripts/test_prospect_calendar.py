@@ -37,6 +37,15 @@ def batch(utc,code="SIM.US",dates=None,missing=None):
     return b
 
 
+def following_year():
+    rows = ["date,open,available,source"]
+    for i in range(366):
+        day = date(2028, 1, 1) + timedelta(days=i)
+        hours = f"{day}T01:30:00+00:00,{day}T07:30:00+00:00" if day.weekday() < 5 else ","
+        rows.append(f"{day},{hours},https://example.org/synthetic-calendar")
+    return "\n".join(rows)
+
+
 class ProspectFixes(unittest.TestCase):
     setUp=old.Prospect.setUp
     call=old.Prospect.call
@@ -291,6 +300,88 @@ class ProspectFixes(unittest.TestCase):
         with patch.object(ledger,"method",return_value="unknown"):
             self.assertRaises(ValueError,self.edit,key,"follow")
             self.assertFalse(self.call("report",id=key)["legacy"])
+
+
+    def _linked_example(self):
+        import csv
+        import company_report
+        import dossier
+        import research_records
+        from test_decision_policy import batch as teaching_batch, csv_text
+
+        code, day = "600000.SH", "2027-01-04"
+        self.at = datetime.fromisoformat("2026-12-17T10:00+00:00")
+        key = self.plan(symbols=code, start=day, rule="POLICY", calendar=annual(), days=220)
+        original = ledger.unpack(self.log(key))
+        self.at = datetime.fromisoformat("2027-01-04T08:00+00:00")
+        # 仅借用教学行情形状与测试代码。自备年表和财务数字均为合成数据。
+        dates = [date(2026, 1, 1) + timedelta(days=i) for i in range(369)]
+        dates = [str(d) for d in dates if clock.session("CN", d, original["calendar"])]
+        b = batch(self.at, code, dates)
+        sample = teaching_batch()
+        dates = dates[-len(sample["data"]["quotes"]["bars"]):]
+        for name in ("quotes", "market"):
+            src = sample["data"][name]["bars"]
+            b["data"][name]["bars"] = [dict(v, date=d) for d, v in zip(dates, src)]
+            b["sources"][name]["sha256"] = store.digest(b["data"][name])
+        sector = [dict(v, date=d) for d, v in zip(dates, csv.DictReader(csv_text("IND").splitlines()))]
+        b["data"]["annual"][-1]["ocf"] = 101200000
+        for i, record in enumerate(b["data"]["annual"]):
+            record.update(period=f"{2023+i}-12-31", currency="CNY")
+        b["sources"]["annual"]["sha256"] = store.digest(b["data"]["annual"])
+        b["data"]["earnings"] = [dict(period="2026-12-31", eps=2.30, unit_shares=40e6, unit_sales=1080e6)]
+        b["sources"]["earnings"] = dict(name="教学每股数据", url="", received=b["collected"],
+                                        sha256=store.digest(b["data"]["earnings"]))
+        ref = store.save(self.root, b)
+        common = dict(mode="global215", day=day, q=code, batch=ref, prospect_id=key, demo=False,
+                      mandate="integrated", sector="512480.SH", sector_csv=company_report.market_csv(sector),
+                      advantage="虚构", evidence_day=day, evidence_source="教学样例", asp=10, volume=10, inventory=-5)
+
+        def save(leader):
+            report = dossier.run(self.root, dict(common, leader=leader))
+            research_records.remember(self.root, report)
+            return research_records.dispatch(self.root, "records216.save", dict(
+                fingerprint=report["fingerprint"], demo=False, confirmed=True))["id"]
+
+        return key, code, day, original, save
+
+    def _check_append(self, leader, verdict):
+        key, code, day, original, save = self._linked_example()
+        first = save(leader)
+        self.edit(key, "extend", calendar=following_year())
+        book = ledger.unpack(self.log(key))
+        self.assertEqual(book["schedule"][:len(original["schedule"])], original["schedule"])
+        args = self.root, book["plan"], code, day, self.at
+        self.assertTrue(api.ready(*args, book["calendar"]))
+        self.assertFalse(api.ready(*args, {"2027": book["calendar"]["2027"]}))
+        self.at += timedelta(minutes=5)
+        save("no" if leader == "yes" else "yes")
+        self.edit(key, "capture", day=day)
+        row = self.current_for_day(key, day)
+        self.assertEqual(row["decision"], verdict)
+        self.assertEqual(row["evidence"]["snapshot"], first)
+        self.assertEqual(row["evidence"]["study_calendar"], store.digest(original["calendar"]))
+        self.assertEqual(row["evidence"]["calendar"], store.digest(book["calendar"]))
+
+    def current_for_day(self, key, day):
+        return self.call("report", id=key, day=day)["current"][0]
+
+    def test_new_year_preserves_first_selection(self):
+        self._check_append("yes", "入选")
+
+    def test_new_year_preserves_first_rejection(self):
+        self._check_append("no", "拒绝")
+
+    def test_calendar_requires_original_history(self):
+        key, code, day, original, save = self._linked_example()
+        save("yes")
+        self.edit(key, "extend", calendar=following_year())
+        log = self.log(key)
+        # 同一个末态，日历不能冒充在签发前已存在。
+        log[0]["data"]["calendar"].update(log[1]["data"]["calendar"])
+        log[0]["data"]["schedule"] = log[1]["data"]["schedule"]
+        with patch.object(ledger, "load", return_value=log[:1]):
+            self.assertFalse(api.ready(self.root, original["plan"], code, day, self.at, log[0]["data"]["calendar"]))
 
     def test_custom_plan_snapshot_flows_to_auto_observation(self):
         import dossier

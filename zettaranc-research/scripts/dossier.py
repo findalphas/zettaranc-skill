@@ -16,7 +16,7 @@ import study_evidence
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = ("q benchmark sector day at product asset mode basis cost shares nav risk_pct cap_pct "
           "used_risk overlap stop global_return eps forecast pe cash margin asp volume inventory lot "
-          "base_sales base_cost period_expense tax_rate share_count price_change bits_change unit_cost_change share_change pe_change advantage contrary evidence_source evidence_day mandate leader prospect_id").split()
+          "base_sales base_cost period_expense tax_rate share_count price_change bits_change unit_cost_change share_change pe_change advantage contrary earnings_basis evidence_source evidence_day mandate leader prospect_id").split()
 
 
 def _text(a, key):

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const {register,api,h,btn,field,select,input,table,panel,tag,toast,confirm,icon,
-         row,div,stack,plain,switchMode} = window.Desk;
+         row,div,stack,plain,switchMode,replayTime,replayInput} = window.Desk;
   const kinds = {identity:"证券身份",bar:"行情",action:"公司行动",financial:"财务指标",
     statement:"财报整表",estimate:"年度预测",supply:"供需月报",commitment:"合约与融资",
     event:"事件披露",expectation:"市场预期",universe:"市场样本池",tape:"资金与筹码",
@@ -397,18 +397,22 @@
         dirty),ctx.demo ? tag("模拟样例 · 非真实行情","info") : row(tag("本机版本"),digest(data.revision)));
       const pointInTime={day:data.day,at:data.at,strict};
       const show=()=>overview(data,strict,uid=>reload({...pointInTime,q:uid,revision:data.revision,vintage:params.vintage}));
-      const vintage=input(params.vintage ? time(params.vintage).replace(" ","T") : "",
-        {type:"datetime-local",step:1,required:true,"aria-label":"本机入库截止"});
-      const historyTools=div("row dq-vintage",field("本机入库截止 · 北京时间",vintage),
-        btn("查入库版本",()=>vintage.reportValidity()&&reload({...pointInTime,vintage:local(vintage.value)})),
+      const vintage=replayInput("本机入库截止 · 北京时间",params.vintage);
+      const historyTools=div("row dq-vintage",vintage.fields,
+        btn("查入库版本",()=>{
+          const cutoff=vintage.read();
+          if(cutoff)return reload({...pointInTime,vintage:cutoff});
+        }),
         btn("返回最新版",()=>reload(pointInTime)));
       const transfer=panel(ctx.demo ? "模拟数据模板" : "导入与版本",
         ctx.demo ? row(sub("模拟数据仅供练习，切换至个人研究可导入自己的数据。"),
           btn("切换到个人研究",()=>switchMode(false),"small")) :
           stack(!params.vintage ? upload(reload) : sub("限定入库时间后只回看历史版本。返回最新版后可继续导入。"),
-            historyTools,versions.length ? listing(["导入时刻 · 北京","版本指纹","记录数","操作"],versions,
-            v=>[time(v.imported),digest(v.revision),v.count,v.revision===data.revision ? tag("查看中","good") :
-              btn("回看",()=>reload({...pointInTime,revision:v.revision,vintage:params.vintage}),"small")]) :
+            historyTools,sub("按导入时刻回看会排除之后的版本。小数秒留空表示整秒。"),
+            versions.length ? listing(["导入时刻 · 北京","版本指纹","记录数","操作"],versions,
+            v=>[replayTime(v.imported),digest(v.revision),v.count,row(v.revision===data.revision ? tag("查看中","good") :
+              btn("查看此版",()=>reload({...pointInTime,revision:v.revision,vintage:params.vintage}),"small"),
+              btn("按此时刻回看",()=>reload({...pointInTime,revision:v.revision,vintage:v.imported}),"small"))]) :
             warnings(data.issues)),
         [h("a",{href:"/zettaranc-research/data/quality-demo.json",download:"quality-demo.json"},
           icon("down",15)," 下载模拟 JSON 模板"),

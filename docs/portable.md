@@ -4,7 +4,7 @@
 
 **已有项目文件夹？** 直接用当前目录中的启动脚本。若准备换电脑或从备份恢复，请先看[升级指南](upgrading.md)，恢复完成前不要启动或初始化。
 
-[V2.16.2 发布包](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.16.2.zip)使用 Python 3.14 或更高版本。若使用历史发布包，请对照包内启动脚本和环境说明。
+[V2.16.3 发布包](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.16.3.zip)使用 Python 3.14 或更高版本。若使用历史发布包，请对照包内启动脚本和环境说明。
 
 1. 首次使用请取得[完整项目](https://github.com/findalphas/zettaranc-skill)。若下载 ZIP，在文件资源管理器右键选「全部解压」，放到自己可以写入的普通文件夹。不要在压缩包内启动。
 2. 进入能看到 `README.md`、`Open.cmd`、`VERSION` 和 `tools` 的同一层。双击 **Open.cmd**。只在有权使用、来源可信且系统允许运行脚本的电脑上操作。
@@ -42,7 +42,7 @@
 |32 位|[python-3.14.11-embed-win32.zip](https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-win32.zip)|`f1543601436a99754e06c366269424551fe78fd204a17d08b159ff6e64ac0128`|
 
 - 遇到 SHA-256 不符或运行目录有额外文件，先停止。只隔离提示中的压缩包或对应解释器目录，重新取得官网原件。不要删除整个 `private` 或 `local`，它们还存有授权和研究记录。
-- 如果系统不允许 PowerShell 脚本，按组织要求安装支持的 Python 并加入 PATH 后重试。不要绕过执行策略。如果当前系统无法运行 Python 3.14，请在支持它的电脑上使用 V2.16.2。
+- 如果系统不允许 PowerShell 脚本，按组织要求安装支持的 Python 并加入 PATH 后重试。不要绕过执行策略。如果当前系统无法运行 Python 3.14，请在支持它的电脑上使用 V2.16.3。
 - 如果网页没有自动打开，按命令窗口给出的本机地址访问。若窗口已经关闭，请重新启动。移动或升级前先按[本机备份指南](local-backup.md)保留自己的数据。
 - 便携版只含标准库。离线研究和读取随版历史结果无需安装依赖。重新解析日本名册 PDF 等维护任务另见[历史验证](historical-universe.md)。
 

@@ -61,7 +61,9 @@ def _pretty(x):
 class Audit:
     def __init__(self, report):
         self.r = report
-        self.modern = report.get("valuation_policy") == 2 if isinstance(report, dict) else False
+        policy = report.get("valuation_policy") if isinstance(report, dict) else None
+        self.modern = type(policy) is int and policy in (2, 3)
+        self.partial = type(policy) is int and policy == 3
         self.errors = []
         self.limits = ["未连接数据商，无法确认原件真伪、披露完整性、外汇牌价与前批次预期。",
                        "指纹仅检验内容一致性，不构成数字签名。未重判形态、研究观点及原文。"]
@@ -81,7 +83,9 @@ class Audit:
     def timeline(self):
         r = self.r
         self.eq("指纹", "fingerprint", r["fingerprint"], _hash(r))
-        version = tuple(int(k) for k in r["version"].split(".")[:2])
+        version = tuple(int(k) for k in r["version"].split(".")[:3])
+        if version >= (2, 16, 3):
+            self.test("业务", "新版报告不能退回旧版季度披露口径", self.partial)
         if version >= (2, 16) or "valuation_policy" in r:
             self.test("业务", "缺少适用的估值规则版本", self.modern)
         if not self.modern:
@@ -168,8 +172,20 @@ class Audit:
                     self.test("桥接", "月收入异常", x["sales"] >= 0 and monthly.setdefault(k, x["sales"]) == x["sales"])
             if x["kind"] == "本年累计" and a["period"][5:7] == "12":
                 k = (int(period[:4])*12 + int(period[-1])*3 if "Q" in period else _month(period)) - year
-                ytd.setdefault(k, x)
+                prior = ytd.setdefault(k, x)
+                if self.partial and k > 0:
+                    self.test("桥接", "同一期间累计披露金额冲突", all(
+                        prior.get(name) == x.get(name) for name in ("sales", "income")))
         stop = max([0] + [m for m in q if q[m].get("sales") is not None] + list(ytd))
+        profits = [m for m, row in q.items() if m > 0 and
+                   (row.get("common") is not None or row.get("income") is not None)]
+        if self.partial:
+            stop = max([stop] + profits)
+            for m in set(profits) | {m for m in q if q[m].get("sales") is not None} | set(ytd):
+                if m > 0:
+                    self.test("桥接", "已披露期间与季末不对齐", m % 3 == 0)
+        elif any(m > stop for m in profits):
+            self.limits.append("旧版按收入确定季度截止期，未计入后续缺收入的已披露利润或亏损。保留原值，须重算后再判断。")
         if stop not in (0, 3, 6, 9):
             raise ValueError("季度与年报无法对齐")
         self.eq("桥接", "months", segment["months"], stop)
@@ -180,6 +196,26 @@ class Audit:
         def amount(key):
             item = "common" if self.modern and a.get("common") is not None and key == "income" else key
             values = [x.get(item) for x in actual]
+            if self.partial:
+                # 独立反推各个截止期。最后一个缺项之后的单季不能与同期间累计重复相加。
+                known = {0: 0}
+                for end in range(3, stop+1, 3):
+                    published = ytd.get(end, {}).get(key)
+                    terms = values[:end//3]
+                    missing = max((i for i, v in enumerate(terms, 1) if v is None), default=0)
+                    anchor = next((k for k in range(missing*3, end+1, 3) if k in known), None)
+                    if anchor is not None:
+                        total = math.fsum([known[anchor]] + terms[anchor//3:])
+                        if published is not None:
+                            self.test("桥接", "本年累计与单季数不符 " + key, abs(published-total) <= abs(total)*.01)
+                        known[end] = total
+                    elif published is not None:
+                        self.limits.append("缺季度明细，使用累计数复算 " + key)
+                        known[end] = published
+                if stop not in known:
+                    self.test("桥接", "已披露损益无法补齐 " + key, False)
+                    raise ValueError("已披露期间缺少完整单季或累计 " + key)
+                return known[stop]
             if None in values:
                 self.limits.append("缺季度明细，使用累计数复算 " + key)
                 return complete[key]

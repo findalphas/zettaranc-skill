@@ -78,6 +78,33 @@ class DossierTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dossier.run(self.root,dict(CASE,stock_csv="",record=True))
 
+    def test_csv_benchmark_requires_its_own_code_before_registration(self):
+        files = ROOT/"examples"/"research"
+        request = dict(CASE, q="AAA.US", day="2026-11-13", basis="raw",
+                       stock_csv=(files/"AAA.US.csv").read_text("utf8"),
+                       market_csv=(files/"MKT.US.csv").read_text("utf8"))
+        for missing in ({}, {"benchmark":""}, {"benchmark":"   "}, {"benchmark":None}):
+            with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, "基准"):
+                lab.handle("lab.study", dict(request, **missing, record=True, confirmed=True), self.root)
+        self.assertFalse((self.root/"local"/"paper").exists())
+        report = lab.handle("lab.study", dict(request, benchmark="MKT.US"), self.root)
+        self.assertEqual(report["benchmark"], "MKT.US")
+        self.assertEqual(report["checks"]["MKT.US"]["count"], 219)
+        self.assertNotIn("SPY.US", report["checks"])
+        tagged = "\n".join(line + (",symbol" if i == 0 else ",MKT.US")
+                           for i,line in enumerate(request["market_csv"].splitlines()))
+        for claimed in ("SPY.US", "MKT.US"):
+            with self.subTest(claimed=claimed):
+                candidate = dict(request, benchmark=claimed, market_csv=tagged)
+                if claimed == "MKT.US":
+                    self.assertTrue(data.prepare(self.root,candidate)["series"][1])
+                else:
+                    with self.assertRaisesRegex(ValueError, "文件内"):
+                        data.prepare(self.root,candidate)
+        single = data.prepare(self.root, dict(request, market_csv=""))
+        self.assertFalse(single["series"][1])
+        self.assertTrue(any("基准可用 0" in note for note in single["notes"]))
+
     def test_ambiguous_product_and_etf(self):
         with self.assertRaises(ValueError):
             dossier.run(self.root,dict(CASE,q="DRAM"))

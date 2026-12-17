@@ -1,5 +1,6 @@
 """模拟资金分配。只用当日收盘前已有计划与当日开盘执行，盘中穿线不假定成交。"""
 from collections import defaultdict
+from fractions import Fraction
 from math import floor, isfinite
 
 from paper_store import check
@@ -23,7 +24,18 @@ def config(capital, risk_pct, cap_pct, cost_bps, horizon):
     return dict(capital=capital, risk_pct=risk_pct, cap_pct=cap_pct, cost_bps=cost_bps, horizon=horizon)
 
 
+def exact(x):
+    """按报价的十进制表示计算，均分后也不提前取整。"""
+    return x if isinstance(x, Fraction) else Fraction(str(x))
+
+
+def _legacy(x):
+    return x
+
+
 def value(x):
+    if isinstance(x, Fraction):
+        x = float(x)
     return None if x is None else round(x, 6)
 
 
@@ -31,10 +43,14 @@ def _shares(limit, price, lot):
     return max(0, floor(limit / price / lot)) * lot
 
 
+def has_signal(signal):
+    return isinstance(signal, str) and signal.strip() not in ("", "无", "未知", "无买点")
+
+
 def _gate(r):
     if not r["passed"]:
         return r["reason"] or "未通过研究条件"
-    if not r["signal"] or r["signal"] in ("无", "未知", "无买点"):
+    if not has_signal(r["signal"]):
         return "缺可核信号"
     if not r["close"] or not r["stop"] or r["stop"] >= r["close"]:
         return "收盘价或有效防线不足"
@@ -48,26 +64,36 @@ def _gate(r):
 
 
 def allocate(items, cfg, cash=None, held=(), *, stress=True):
-    """同日同市场。持仓先占用预算，候选等分余下风险及资金，同组受行业上限约束。"""
-    if cash is None:
-        cash = cfg["capital"]
+    """独立预算试算。对外仍返回 JSON 数字，账本内部保留未舍入的额度。"""
+    result = _allocate(items, cfg, cfg["capital"] if cash is None else cash, held, stress, exact)
+    for record in [result, *items]:
+        for key, amount in record.items():
+            if isinstance(amount, Fraction):
+                record[key] = float(amount)
+    return result
+
+
+def _allocate(items, cfg, cash, held, stress, number):
+    """持仓先占用预算，候选等分余下风险及资金，同组受行业上限约束。"""
+    cash = number(cash)
     positions = set()
-    sectors = defaultdict(float)
-    fee = cfg["cost_bps"] / 10000
+    sectors = defaultdict(int)
+    fee = number(cfg["cost_bps"]) / 10000
     equity = cash
-    occupied = blocked = 0.
+    occupied = blocked = number(0.)
     for h in held:
         positions.add(h["symbol"])
-        amount = h["left"] * h["mark"]
+        mark = number(h["mark"])
+        amount = h["left"] * mark
         sectors[h["sector"]] += amount
         equity += amount
-        stop = h["stop"]
-        if stress and (h["mark"] <= stop or h.get("locked")):
-            stop = pressure_stop(h["mark"],stop,PAPER_SHOCK)
+        stop = number(h["stop"])
+        if stress and (mark <= stop or h.get("locked")):
+            stop = pressure_stop(mark, stop, number(PAPER_SHOCK))
             blocked += amount
-        occupied += h["left"] * max(0., h["mark"] - stop * (1-fee))
-    risk = max(0., equity * cfg["risk_pct"] / 100 - occupied)
-    free = max(0., cash - equity * .1)
+        occupied += h["left"] * max(0, mark - stop * (1-fee))
+    risk = max(number(0.), equity * number(cfg["risk_pct"]) / 100 - occupied)
+    free = max(number(0.), cash - equity * number(.1))
     names = defaultdict(int)
     ready = []
     for r in items:
@@ -80,11 +106,11 @@ def allocate(items, cfg, cash=None, held=(), *, stress=True):
             names[r["sector"]] += 1
     for r in ready:
         sector = r["sector"]
-        industry = max(0., equity * .4 - sectors[sector]) / names[sector]
+        industry = max(number(0.), equity * number(.4) - sectors[sector]) / names[sector]
         budget = risk / len(ready)
-        amount = min(free / len(ready), industry, equity * cfg["cap_pct"] / 100)
-        ask = r["close"] * (1+fee)
-        risk_unit = ask - r["stop"] * (1-fee)
+        amount = min(free / len(ready), industry, equity * number(cfg["cap_pct"]) / 100)
+        ask = number(r["close"]) * (1+fee)
+        risk_unit = ask - number(r["stop"]) * (1-fee)
         shares = min(_shares(budget, risk_unit, r["lot"]), _shares(amount, ask, r["lot"]))
         r.update(planned=shares, budget=budget, allocation=amount,
                  planned_risk=shares*risk_unit, planned_cash=shares*ask)
@@ -96,7 +122,8 @@ def allocate(items, cfg, cash=None, held=(), *, stress=True):
 
 
 def _order(r, day, side, part, qty, price, fee, reason, flag):
-    cost = qty * price * fee
+    gross = qty * (exact(price) if isinstance(fee, Fraction) else price)
+    cost = gross * fee
     r["fills"].append(dict(date=day, side=side, part=part, qty=qty, price=price,
                            fee=value(cost), reason=reason, assumed=not flag))
     r["fees"] += cost
@@ -105,16 +132,16 @@ def _order(r, day, side, part, qty, price, fee, reason, flag):
         r["spent"] += qty * price + cost
         r[part] += qty
         r["entry"] = day
-        return -qty * price - cost
+        return -gross - cost
     r["left"] -= qty
     r["proceeds"] += qty * price - cost
     r[part] -= qty
     if not r["left"]:
         r.update(status="已退出", exit=day)
-    return qty * price - cost
+    return gross - cost
 
 
-def _buy(r, day, bar, fee, available=None):
+def _buy(r, day, bar, fee, available=None, number=exact):
     p, lot = bar["o"], r["lot"]
     if bar["flag"] in ("halt", "limit_up"):
         r.update(status="未成交", block="停牌或涨停，取消次日开盘计划")
@@ -122,11 +149,12 @@ def _buy(r, day, bar, fee, available=None):
     if p <= r["stop"]:
         r.update(status="未成交", block="开盘已到防线，取消计划")
         return 0.
-    ask = p * (1+fee)
-    budget, amount, stop = r["budget"], r["allocation"], r["stop"]
+    fee = number(fee)
+    ask = number(p) * (1+fee)
+    budget, amount, stop = number(r["budget"]), number(r["allocation"]), number(r["stop"])
     if available is not None:
         if bar["flag"] == "limit_down":
-            stop = pressure_stop(p,stop,PAPER_SHOCK)
+            stop = pressure_stop(number(p), stop, number(PAPER_SHOCK))
         if "personal_limit" not in r:
             budget = min(budget,available["available_risk"])
             amount = min(amount,available["cash_room"])
@@ -210,9 +238,13 @@ def simulate(plans, quotes, cfg, until):
     market, mode = plans[0]["market"], plans[0]["mode"]
     rows = [_initial(p) for p in sorted(plans, key=lambda p: (p["date"], p["symbol"]))]
     # 旧版由登记时的规则版本决定，即使后来补入行情，也不追改当时的分配模型。
-    versions = {p.get("rule_version","2.16.1") for p in plans}
+    # 归档通过 _state 带回原规则版本。未入档的独立试算采用新版精度。
+    versions = {p.get("rule_version","2.16.3") for p in plans}
     check(len(versions)==1, "不同版本须分账模拟")
-    stress = tuple(map(int, next(iter(versions)).split("."))) >= (2,16,1)
+    version = tuple(map(int, next(iter(versions)).split(".")))
+    stress = version >= (2,16,1)
+    # 早期账本以浮点取整，重放时按原判断版本保留当时的整手边界。
+    number = exact if version >= (2,16,3) else _legacy
     if stress:
         for r in rows:
             r.update(stress_model=True,filled=0)
@@ -222,7 +254,7 @@ def simulate(plans, quotes, cfg, until):
     for r in rows:
         close[r["date"]].append(r)
         sessions.update(d for d in r["days"] if d <= until)
-    cash, fee = cfg["capital"], cfg["cost_bps"] / 10000
+    cash, fee = number(cfg["capital"]), number(cfg["cost_bps"]) / 10000
     waiting, held, gap, as_of = [], [], [], ""
     equity, high, drawdown = cash, cash, 0.
     for d in sorted(sessions | set(close)):
@@ -235,7 +267,7 @@ def simulate(plans, quotes, cfg, until):
         if gap:
             break
         for r in held:
-            cash += _sell(r, d, quotes[r["symbol"]][d], fee)
+            cash += number(_sell(r, d, quotes[r["symbol"]][d], fee))
         if stress:
             # 已完成卖出之后按开盘重估。只读开盘可知状态，不使用收盘价或盘后标记。
             active = [r for r in held if r["left"]]
@@ -248,11 +280,12 @@ def simulate(plans, quotes, cfg, until):
             bar = quotes[r["symbol"]][d]
             available = None
             if stress:
-                available = allocate([],cfg,cash,active)
+                available = _allocate([], cfg, cash, active, stress, number)
                 nav = available["equity"]
-                sector = sum(x["left"]*x["mark"] for x in active if x["sector"]==r["sector"])
-                available["cash_room"] = max(0.,min(cash-nav*.1,nav*.4-sector,nav*cfg["cap_pct"]/100))
-            cash += _buy(r, d, bar, fee, available)
+                sector = sum(x["left"]*number(x["mark"]) for x in active if x["sector"]==r["sector"])
+                available["cash_room"] = max(0, min(cash-nav*number(.1), nav*number(.4)-sector,
+                                                     nav*number(cfg["cap_pct"])/100))
+            cash += number(_buy(r, d, bar, fee, available, number))
             if stress and r["left"]:
                 r.update(mark=bar["o"], locked=bar["flag"]=="limit_down")
                 active.append(r)
@@ -267,7 +300,7 @@ def simulate(plans, quotes, cfg, until):
                 r["mark"] = bar["c"]
             if status != "halt" and r["mark"] <= r["stop"] and not r["trigger"]:
                 r.update(trigger=d, status="触线待退出")
-        metrics = allocate(close[d], cfg, cash, held, stress=stress)
+        metrics = _allocate(close[d], cfg, cash, held, stress, number)
         equity = metrics["equity"]
         # 个人单笔复核单独开账，沿用冻结额度。禁止把另一套本金再次按标准组合切分。
         for r in close[d]:
@@ -325,7 +358,7 @@ def simulate(plans, quotes, cfg, until):
         else:
             r["review"] = "对照基准待补" if r["excess_pct"] is None else "观察结束"
         for k, v in r.items():
-            if isinstance(v, float) and k not in ("close", "stop"):
+            if isinstance(v, (float, Fraction)) and k not in ("close", "stop"):
                 r[k] = value(v)
     invested = sum(r["spent"] for r in rows)
     if not gap:

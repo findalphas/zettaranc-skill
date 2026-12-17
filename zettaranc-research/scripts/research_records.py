@@ -111,6 +111,9 @@ def dispatch(root,action,p):
     if action=="records216.export":
         return dict(document=enc(cached(root,p)).decode())
     need(not p["demo"],"演练不读写个人快照。")
+    if action=="records216.review":
+        import upgrade_review
+        return upgrade_review.review(root)
     if action=="records216.history":
         import decision_history
         return decision_history.replay(root,p)

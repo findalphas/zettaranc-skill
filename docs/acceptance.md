@@ -1,8 +1,25 @@
-# V2.16.2 维护版验收
+# V2.16.3 研究判断与模拟复核验收
 
 2026 年 12 月 17 日 · [使用入口](../README.md) · [综合研究分步练习](decision.md) · [复核练习](practice.md) · [发布原件](history/README.md) · [维护范围](../ROADMAP.md)
 
-本版验证目录整理、Python 3.14 升级和使用指南更新。重点核对旧资料能否按原条件复查，新旧版本能否共存，以及用户按指南启动和恢复时会写入哪些文件。下文保留 V2.16.1 的八项研究校准与历史样本结果。程序验收不检验策略未来收益。
+本版沿用 Python 3.14 环境，新增 43 项自动测试。所有金额、案例及跨年日历演练都采用教学或合成输入。此前的研究校准和历史样本按原版条件保留，程序验收不检验策略未来收益。
+
+## 本次发现的问题怎样验证
+
+|场景|应观察到的结果|回归入口|
+|---|---|---|
+|季报已有亏损而未给营收|保留利润、核对累计。无法补齐时暂停估值，综合研究不能新增。独立检查拒绝新版规则降级。|[公司](../zettaranc-research/scripts/test_company_research.py) · [复算](../tools/test_company_checks.py)|
+|原判断为无、未知或无买点|两本账均不得据此模拟新增，连续账户只留观察。|[关联](../zettaranc-research/scripts/test_simulation_risk.py)|
+|成交量为数字 0 或字符串 0|都按停牌。别名、状态冲突和非法数值拒绝整批。|[行情](../zettaranc-research/scripts/test_paper.py)|
+|市场基准文件未填代码或文件内身份冲突|先拒绝，再核对只给标的仍能研究。|[输入](../zettaranc-research/scripts/test_dossier.py)|
+|保存后仅追加未来年表|原有完整入选和拒绝都优先于后存快照。无法核实年表来源或旧排期时拒绝。|[前瞻](../zettaranc-research/scripts/test_prospect_calendar.py)|
+|均价或库存持平、均价归零、出货未抵消降价|不得误判降价去库。有效降价去库仍须解释收入下行而盈利未降的假设。|[综合研究](../zettaranc-research/scripts/test_decision_policy.py)|
+|一手风险恰好等于预算|收盘计划与次日成交都按精确金额取整，分别检查刚好够、稍少、稍多。|[账户风险](../zettaranc-research/scripts/test_simulation_risk.py)|
+|同一秒中的不同入库和采纳记录|按时刻回看保留原始精度，整秒不得包含晚到的微秒批次。|[质量](../zettaranc-research/scripts/test_quality.py) · 知识更新 `tools/test_desk_library.py`|
+|B1 触线|量价继续记录形态，综合入场拒绝。按时触线与补录分开统计。|[触线](../zettaranc-research/scripts/test_decision_policy.py)|
+|旧报告、旧计划和旧账排查|只输出待核线索，损坏记录明确提示。原目录与文件内容不变。|[报告](../zettaranc-research/scripts/test_upgrade_review.py) · [账本](../zettaranc-research/scripts/test_upgrade_accounts.py)|
+
+本次只读排查见[操作步骤](research-records.md#upgrade-check)。旧账无法证明当时成交量的，要回查已留存的行情。历史缺项不会自动补成当时可见数据。
 
 ## 一、原来的八个问题逐项核对
 
@@ -55,8 +72,8 @@
 
 ## 四、怎样复核本次发布
 
-1. 使用 Python 3.14 或更高版本，在干净的项目根目录运行 `python -B -X utf8 verify.py`。V2.16.2 共 **94 组、1,688 项**，覆盖源码迁移、工作台资源、阅读页、历史报告、冻结实验、时间精度、交易日与前瞻结算。默认验收不要求个人缓存。
-2. 在独立副本运行 `python -B -X utf8 start.py --no-install` 和 `python -B -X utf8 start.py --no-install --check`。另在保留 V2.16.1 演示资料的副本里升级，核对两个版本各五份日报、一份周报和一份月报。新旧输出分别存放，旧原件的摘要应保持不变。程序环境和规则目录指纹的变化见[复核说明](reliability.md)。
+1. 使用 Python 3.14 或更高版本，在干净的项目根目录运行 `python -B -X utf8 verify.py`。V2.16.3 共 **96 组、1,731 项**，覆盖源码迁移、工作台资源、阅读页、历史报告、冻结实验、时间精度、交易日与前瞻结算。默认验收不要求个人缓存。
+2. 在独立副本运行 `python -B -X utf8 start.py --no-install` 和 `python -B -X utf8 start.py --no-install --check`。另在保留 V2.16.2 演示资料的副本里升级，核对两个版本各五份日报、一份周报和一份月报。新旧输出分别存放，旧原件的摘要应保持不变。程序环境和规则目录指纹的变化见[复核说明](reliability.md)。
 3. 在本机浏览器演练教学导航、窄屏、CSV 导入、快照保存与重启、导出及历史复判。另用既有公开资料批次检查 DRAM.US、000660.KS、MU.US 等。浏览器演练与真人试用分开计数。
 4. 如有同一批历史输入，可按[四地复算说明](selection-timing.md)运行批处理。原始行情、用户账户、个人研究记录及备份不随公开项目分发。使用其他批次应先核对输入差异。
 
@@ -64,7 +81,7 @@
 
 |检查项|验收条件|
 |---|---|
-|V2.16.1 公开版及后续维护副本的战法实验|分别使用原锁与教学输入重放。`lock.json`、`events.jsonl`、`statistics.json`、`report.md` 与各自原件逐字节相同。混用新版本号和旧源码、加入未知文件、改动输入都应拒绝。|
+|V2.16.2、V2.16.1 公开版及维护副本的战法实验|分别使用[原锁与教学输入](../zettaranc-research/scripts/test_source_layout.py)重放。`lock.json`、`events.jsonl`、`statistics.json`、`report.md` 与各自原件逐字节相同。混用新版本号和旧源码、加入未知文件、改动输入都应拒绝。|
 |[旧版日、周、月报](../zettaranc-research/scripts/test_report_evidence.py)|核对原签发版本，篡改正文后拒绝。|
 |[公司估值复核](../tools/test_company_checks.py)|期末股数与稀释加权股数差异达到提示条件时，缺少敏感性分析必须报错。|
 |[前瞻计划授权](../zettaranc-research/scripts/test_prospective_study.py)|方法指纹一致可接续，旧版本自动授权失效。停用并重新确认后才恢复自动登记。|

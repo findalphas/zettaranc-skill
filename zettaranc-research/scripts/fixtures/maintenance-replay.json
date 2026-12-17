@@ -1,0 +1,29 @@
+{
+  "added": [
+    "upgrade_accounts.py",
+    "upgrade_review.py"
+  ],
+  "current": "ce365bb2e342926c288ca94c6fc1674ed99ac20286d0ea8a331eaf4e693ffa28",
+  "previous": {
+    "analyze.py": "1147bb57e92979d8890841c54356995ba15739c54dc374888d9d76feed227547",
+    "casebook.py": "912a9ddc431d711e20415dbac1cbf9a7a6bcf5496944a45d75f4d49ab5840ddb",
+    "check_notes.py": "af37d1a4b16c1b61b9f46c4e0ee46ca6d10c1f6c0b3185386dbb053ec34e9055",
+    "company_model.py": "42225635fe91c54c032b560682f9f11f3cce7400f5e2d89e6f8895330d19fb58",
+    "company_report.py": "b024564c02b1557f917b46d680a0c04d47ee7e0bf681470fe343b82c24faaf0a",
+    "decision_history.py": "009fcef2688bd5014f38773810bed83990a11d7313a1408b4c1f9cd1b15526dc",
+    "decision_policy.py": "a68f56e81fa87e304dc88045fe2e0e8091ed13f20eb716342128079f83bec172",
+    "dossier.py": "64da901aa0e1bebd00559b691094945ffc41d4484c10269653c54d5b7d2e8c61",
+    "paper.py": "764c612099f103a5b70891233382128bf3870fead177be0170e6dac62749198b",
+    "paper_engine.py": "bda90755514938830122d585a8bbff55bc08e67a631a6d228a2a96a0ff4fba61",
+    "paper_plans.py": "b7ba469f677ad9d4db7112b79f0d2742b6b6ec7ede2bd3190e4b77f7d8a98287",
+    "prospect_ledger.py": "2b8231b2810ec82213d5e43ac563bb395b67849e7415e94c1e5971b701db73b7",
+    "prospect_review.py": "78484358c9580834873abc3b4a05f419cb50a32e7e4892d461b17b118ebef44a",
+    "prospective_study.py": "e26567003ace0d97019dc6ceda277dd0d259597158263a0f64f639e0036f2779",
+    "report_evidence.py": "503d370e05aeee9e68d87281e8b7faffaf6dca721f3b8b4db48e69ea0e7f564e",
+    "research_inputs.py": "ae9f23b918a0f852b7d643b907b5c28c4a91b79441ad2a557adc9d0c1ef36ae4",
+    "research_lens.py": "2fb47f61bb941ed5335b10dfea821c48724829bbaffb505102a1c670294396a0",
+    "research_records.py": "23a6c6ab2a4f2dcaf13faa494ffdf4bd993175d4305b934be46e144eb935f3ce",
+    "simulation_account.py": "769461009c1056919d960e0be2d43a8a3f49fe09a33e9d2b2470b9e56c1edbda",
+    "study.py": "7a7fc8b0024a7cae347146e4096259e1e03fbb675e4e4c5a380989582a3ade7f"
+  }
+}

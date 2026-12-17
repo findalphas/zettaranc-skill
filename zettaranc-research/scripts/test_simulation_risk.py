@@ -42,6 +42,86 @@ def blocked():
                       quote(12,8.1,"halt")],Y:[quote(12,10)]})
 
 
+class OrderBoundaries(unittest.TestCase):
+    def test_placeholder_signals_remain_observations_when_linked(self):
+        for signal in ("", "无", "未知", "无买点", "B3"):
+            with self.subTest(signal=signal):
+                original = dict(decision(8, X, 9), signal=signal)
+                result = ledger([original], {X:[quote(9,10)]})
+                row = result["rows"][0]
+                account = engine.Account(dict(CFG, **OPTS))
+                linked = desk.linked(row, account)
+                self.assertEqual(linked["kind"], "buy" if signal=="B3" else "watch")
+                report = run([bar(8,10,X),linked,bar(9,10,X)], **OPTS)
+                self.assertEqual(sum(f["qty"] for f in report["fills"]), row["filled"])
+                self.assertEqual(row["filled"], 200 if signal=="B3" else 0)
+
+    @patch.object(paper, "VERSION", "2.16.3")
+    def test_exact_risk_lot_boundary_matches_continuous(self):
+        for stop, wanted in [(9.699999999,0), (9.7,100), (9.700000001,100)]:
+            with self.subTest(stop=stop):
+                row = decision(8,X,stop)
+                report = ledger([row], {X:[quote(9,10)]}, risk_pct=.3)
+                order, = report["rows"]
+                self.assertEqual((order["planned"],order["filled"]),(wanted,wanted))
+                cont = run([bar(8,10,X),plan(100,X,stop=stop),bar(9,10,X)],
+                           **dict(OPTS,risk=.3))
+                self.assertEqual(sum(f["qty"] for f in cont["fills"]),wanted)
+                trial = paper.optimize([row], capital=10000, risk_pct=.3, cost_bps=0)
+                self.assertEqual(trial["rows"][0]["planned"],wanted)
+                json.dumps(trial, allow_nan=False)
+
+    @patch.object(paper, "VERSION", "2.16.3")
+    def test_open_rechecks_fees_and_personal_budget_without_rounding_up(self):
+        # 次开 10 元，防线 9.7，单边 10 bp。100 股刚好用完 31.97。
+        cfg = paper.config(10000, .3197, 20, 10, 5)
+        personal = dict(position=dict(nav=10000,shares=0,risk_pct=.3197,cap=100),
+                        assumptions=dict(used_risk=0,cap_pct=20,overlap=0))
+        for price, wanted in [(10,100), (10.000000001,0)]:
+            with self.subTest(price=price):
+                raw = dict(decision(8,X,9.7),close=9.9)
+                report = ledger([raw], {X:[quote(9,price)]}, risk_pct=.3197, cost_bps=10)
+                row, = report["rows"]
+                self.assertEqual((row["planned"],row["filled"]),(100,wanted))
+                row["allowance"] = paper.plans_api.allowance(row,personal,cfg)
+                self.assertEqual(row["allowance"]["planned"],100)
+                order = paper.plans_api.track(row,{X:{"2026-06-09":quote(9,price)}},cfg,"2026-06-09")
+                self.assertEqual(order["filled"],wanted)
+                linked = desk.linked(row,engine.Account(dict(CFG, **OPTS)),10)
+                cont = run([bar(8,9.9,X),linked,bar(9,price,X)], **dict(OPTS, risk=.3197, fee=10))
+                self.assertEqual(sum(f["qty"] for f in cont["fills"]),wanted)
+
+    @patch.object(paper, "VERSION", "2.16.3")
+    def test_shared_and_personal_risk_exact_after_existing_exposure(self):
+        # 先有 100 股，防线风险 30；总预算 60，另一笔仍可买一手。
+        cfg = paper.config(10000,.6,20,0,5)
+        raw = [decision(8,X,9.7),decision(9,Y,9.7)]
+        # 首笔受 10% 单股上限约束，只能买 100 股。
+        report = ledger(raw,{X:[quote(9,10),quote(10,10)],Y:[quote(10,10)]},
+                        risk_pct=.6,cap_pct=10)
+        self.assertEqual([row["filled"] for row in report["rows"]],[100,100])
+        self.assertEqual(report["books"][0]["risk_left"],0)
+        personal = dict(position=dict(nav=10000,risk_pct=.6,shares=100,cap=200),
+                        assumptions=dict(used_risk=0,cap_pct=20,overlap=0))
+        spec = paper.plans_api.allowance(report["rows"][0],personal,cfg)
+        self.assertEqual((spec["planned"],spec["budget"],spec["allocation"]),(100,30,1000))
+
+    def test_paper_before_precision_upgrade_preserves_receipt_and_trajectory(self):
+        with TemporaryDirectory() as tmp, patch.object(paper_store,"now",return_value=NOW):
+            folder = Path(tmp).resolve()/"local"/"paper"
+            cfg = dict(capital=10000,risk_pct=.3,cap_pct=20,cost_bps=0,horizon=5,replay=True)
+            with patch.object(paper,"VERSION","2.16.2"):
+                prior = paper.update(folder,[decision(8,X,9.7)],{X:[quote(9,10)]},**cfg)
+            path = paper_store.ledger(folder)
+            before = path.read_bytes()
+            with patch.object(paper,"VERSION","2.16.3"):
+                replay = paper.summary(folder)
+                self.assertEqual(replay["rows"],prior["rows"])
+                self.assertEqual(replay["books"],prior["books"])
+                self.assertEqual(replay["rows"][0]["planned"],0)
+                self.assertEqual(path.read_bytes(),before)
+
+
 class Standard(unittest.TestCase):
     def test_two_books_same_locked_capital(self):
         standard=blocked()

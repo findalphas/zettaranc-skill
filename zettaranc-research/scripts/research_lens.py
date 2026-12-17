@@ -12,13 +12,13 @@ def fmt(x, suffix=""):
 
 
 def _cycle(price, volume, stock):
-    if None in (price, volume, stock):
+    if None in (price, volume, stock) or price <= -100:
         return "证据不足"
     if price > 0 and volume > 0:
         return "扩张" if stock <= 0 else "扩张伴随累库"
     if price < 0 and volume < 0:
         return "收缩" if stock >= 0 else "收缩去库"
-    if price <= 0 < volume and stock <= 0:
+    if price < 0 < volume and stock < 0:
         return "降价去库"
     if price >= 0 > volume and stock > 0:
         return "量缩累库"
@@ -63,8 +63,16 @@ def industry(s, a):
     counter = "需要同规格连续两期均价、出货和库存。量价无法替代成本、竞争和现金流。"
     if history:
         text += f" 最近区间 {history[-1]['start']} 至 {history[-1]['end']}。"
+    if changes[0] is not None and changes[0] <= -100:
+        counter += " 均价降至零或更低，需核对是否停产或口径错误，无法作为有效降价。"
+    if changes[0] == 0:
+        counter += " 均价持平，不能据此判断降价。"
+    if changes[2] == 0:
+        counter += " 库存持平，不能据此判断去库。"
     if changes[0] is not None and -100 < changes[0] < 0:
         text += f" 若均价下跌，保收入需出货增加 {100/(1+changes[0]/100)-100:.2f}%。"
+        if changes[1] is not None and changes[1] > 0 and effect < -1e-8:
+            counter += " 出货增长未抵消均价下降，量价推算收入仍下降，需核对利润率和估值假设。"
     if rows:
         q = rows[-1]
         spread = _growth(q.get("spot"),q.get("contract"))

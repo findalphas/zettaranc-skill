@@ -15,6 +15,7 @@ import paper
 import paper_lots
 import paper_store as store
 from paper_store import check, _inspect
+from paper_engine import has_signal
 from portfolio import unique
 from quotes import digest, instant
 import simulation_calendar as clock
@@ -135,7 +136,7 @@ def linked(p,book,cost_bps=0):
             why=p["allowance"].get("block") or "原个人新增额度不足"
     if not p.get("basis") or not p.get("lot") or not p["stop"] or not p["close"] or p["stop"]>=p["close"]:
         why=why or "原判断缺价格口径、交易单位或有效防线"
-    if not p["signal"] or p["environment"] in ("","未知","防守","待核","缺失"):
+    if not has_signal(p["signal"]) or p["environment"] in ("","未知","防守","待核","缺失"):
         why=why or "原判断缺买点或缺环境支持"
     if not p["passed"] or why:
         r["note"]=(why or "原判断未通过")[:512]
@@ -490,8 +491,9 @@ def capture_rows(book,plans,decisions_batch,bars):
                        close=t.get("c",t.get("close")),flag=t.get("flag") or "")
             if t.get("close_flag"):
                 entry["close_flag"]=t["close_flag"]
-            if t.get("v",t.get("volume")) is not None:
-                entry["volume"]=t.get("v",t.get("volume"))
+            volume = paper.bar_volume(t)
+            if volume is not None:
+                entry["volume"] = str(volume)
             group.append(entry)
     for p in ready:
         if p["mode"]!=paper.FORWARD or (not p.get("deadline") or store.now()>=instant(p["deadline"])):

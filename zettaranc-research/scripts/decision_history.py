@@ -104,7 +104,8 @@ def replay(root,p):
     plan_id=chosen["assumptions"].get("prospect_id")
     if plan_id:
         import prospect_ledger as ledger
-        book=ledger.unpack(ledger.load(root,plan_id))
+        log=ledger.load(root,plan_id)
+        book=ledger.unpack(log)
         calendar=book["calendar"]
     catalog=research_records.catalog(root)
     groups={}
@@ -124,6 +125,9 @@ def replay(root,p):
         try:
             saved=policy.receipt(root,row["id"],r)
             need(saved and saved<=now,"缺可核回执")
+            if book:
+                need(ledger.calendar_matches(log, book["plan"], r["day"], saved,
+                     r["global_review"]["report"].get("session_calendar"), calendar), "原计划年表无法核对")
             trial=policy.checked(r)
         except (KeyError,TypeError,ValueError,OSError):
             excluded["旧方法或保存回执待核"]+=1

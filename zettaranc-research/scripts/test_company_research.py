@@ -211,6 +211,20 @@ class Bridge(unittest.TestCase):
         for key in ("sales","income"):
             self.assertFalse(self.calc(dict(self.local,**{key:-50}))["scenarios"])
 
+    def test_partial_ytd_then_single_quarters(self):
+        del self.q[1]["sales"]
+        self.q[1]["income"]=-10
+        ytd=dict(self.local,period="2026Q1",sales=30,income=-10)
+        self.assertFalse(self.calc()["scenarios"])
+        bridge=self.calc(ytd)["bridge"]
+        self.assertEqual((bridge["months"],bridge["reported"],bridge["earned"]),(9,120,-5))
+        # 最后一期累计一致也不能抹掉较早的利润冲突。
+        self.assertFalse(self.calc(dict(ytd,income=10),dict(self.local,income=-5))["scenarios"])
+
+    def test_balance_only_does_not_extend_income_period(self):
+        self.q=[dict(period="2026-06-30",currency="USD",shares=2)]
+        self.assertEqual(self.calc()["bridge"]["months"],0)
+
     def test_sensitivity(self):
         self.assertEqual(len(self.calc()["cash_sensitivity"]),3)
         self.year["fcf"]=-3

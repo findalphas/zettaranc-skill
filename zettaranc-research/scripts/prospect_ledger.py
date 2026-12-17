@@ -23,6 +23,9 @@ LEGACY_PRICING="10fb66352d4266650d4db525afc80f05cea8c9238a6f30db27696c21592dd321
 # 整理目录前后的两套 2.16.1 文件拥有同一旧方法编号。修正休市日之后不能混用判断。
 PRIOR_METHOD="95703077474c79f29afbebeb6b1b88facf3f8331c0966c5e9a10ed6d81d8a685"
 PRIOR_POLICY="6a5e3bfe1ffb4c5ab95bc0e80dc0b55eb59e85051ea2e3398a3d6049c7a90e29"
+# 已发布 V2.16.2 与同一方法的 V2.16.1 维护副本仅按冻结窗口手动计价。
+ARCHIVED_METHOD="3c9296c9355810fb355e815b27f4c160f5f7dd35fd462e42905b79d894d83b82"
+ARCHIVED_POLICY="a23c2cf2d629233dc6305778f68d1933b1498cbb6f9848dfbf14ce8fa1f782fd"
 LOCK=threading.RLock()
 
 
@@ -47,10 +50,11 @@ def legacy(plan):
     version = plan.get("version"), plan.get("method")
     if version == ("2.16.0", LEGACY_METHOD):
         allowed = plan.get("rule") in BASIC_RULES
-    elif version == ("2.16.1", PRIOR_METHOD):
+    elif version in (("2.16.1", PRIOR_METHOD), ("2.16.1", ARCHIVED_METHOD), ("2.16.2", ARCHIVED_METHOD)):
+        policy = PRIOR_POLICY if version[1] == PRIOR_METHOD else ARCHIVED_POLICY
         allowed = plan.get("rule") in BASIC_RULES or (
             plan.get("rule") == "POLICY" and plan.get("guard") is True
-            and plan.get("policy") == PRIOR_POLICY)
+            and plan.get("policy") == policy)
     else:
         return False
     return (allowed and plan.get("horizons")==list(HORIZONS)
@@ -183,6 +187,35 @@ def unpack(log):
         else:
             raise ValueError("未知前瞻记录类型")
     return book
+
+
+def calendar_matches(log, plan, day, saved, digest, current_calendar):
+    """原件须来自同一计划且签发时已具备该年表。仅允许向后续接完整年份。"""
+    head = log[0]["data"]
+    if head["plan"] != plan or store.decode_time(log[0]["at"]) > saved:
+        return False
+    calendar = dict(head["calendar"])
+    schedule = head["schedule"]
+    def matches():
+        return (store.digest(calendar) if calendar else None) == digest
+
+    found = matches()
+    for entry in log[1:]:
+        if entry["kind"] != "append_calendar":
+            continue
+        data = entry["data"]
+        additions = data["calendar"]
+        if (not additions or calendar.keys() & additions.keys()
+                or len(data["schedule"]) <= len(schedule)
+                or data["schedule"][:len(schedule)] != schedule):
+            return False
+        if found and min(additions) <= day[:4]:
+            return False
+        calendar.update(additions)
+        schedule = data["schedule"]
+        if store.decode_time(entry["at"]) <= saved and matches():
+            found = True
+    return found and calendar == current_calendar
 
 
 def extend(book,text):
