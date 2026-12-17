@@ -1,16 +1,19 @@
-# 第一次使用 Z 哥研究助手
+# 第一次使用 Z 哥研究台
 
 [项目首页](../README.md) · [直接复制中文指令](daily-use.md) · [报告目录](../examples/reports/README.md) · [知识图谱](knowledge-map.md)
 
-**只想打开工作台？** Windows 先完整解压，双击 `Open.cmd`。不安装技能，不需要账户。首次缺少 Python 时请看[便携启动说明](portable.md)。[第一次操作与核对](records-216.md)。
+**Windows 第一次体验**　完整解压后双击 `Open.cmd`，选择「模拟研究 → 研究一只股票」。无需账户或 Codex。若缺少 Python，按[便携启动说明](portable.md)操作。
 
-先选适合你的入口。想用鼠标完成一次复盘，可直接看[工作台操作指南](workbench.md)。
+**已有旧项目或备份**　先看[更新研究台和 Codex 技能](upgrading.md)。换机时在首次启动前恢复 `local/`，包括在运行 `Open.cmd --check` 之前。
+
+想用鼠标做完一次复盘，读[工作台指南](workbench.md)。要在对话里请 Codex 分析，按下文的安装步骤建立技能链接。
 
 |你想做什么|第一步|
 |---|---|
-|用自己的股票做公司研究|在[全球数据与公司研究](global-215.md)选择个人研究并获取证券与当地对照。|
+|用自己的股票做公司研究|先查[六地功能支持表](market-sources.md)，再到[全球数据与公司研究](company-research.md)选择个人研究，获取标的与当地基准。可[保存报告，离线重开](research-records.md)。|
+|让选股理由与后续复盘一致|按[综合研究练习](decision.md)检查当日依据、失效条件与后续结果。需要事前观察时另建[前瞻计划](prospective-study.md)。|
 |先看一只股票的完整报告|双击 Open.cmd，进入「研究一只股票」，分别查看配置、形态、环境、风险和 15 项证据。[按步骤操作](one-click.md)|
-|了解研究方法和项目局限|读[投资体系评议](investment-method.md)和[V2.x 的八个问题](v2-review.md)，对照原段和历史检验。|
+|了解研究方法和项目局限|读[投资体系评议](investment-method.md)和[研究判断的八个问题](research-review.md)，对照原段和历史检验。|
 |先看看效果，不想安装|直接打开[模拟周报](../examples/reports/demo/week.md)和[历史回放](../examples/reports/replay.md)|
 |在 Windows 同时安装 Codex 技能|下载整个项目，在解压后的根目录双击 `Start.cmd`|
 |查术语、分歧或来源|打开使用中心的[交互知识图谱](atlas.md)，按 `/` 搜索|
@@ -25,8 +28,8 @@
 |核对财报或估值|打开[财务与估值](valuation.md)，先试成长股、周期股和修订对照。个人研究先导入完整资料。|
 |自动复盘、检查知识或备份|先在[自动化中心](automation.md)预览。默认关闭，确认启用的计划会随工作台服务再次启动。|
 |检查公开知识库是否有更新|双击 `CheckKnowledge.cmd` 联网检查一次，按[更新与回滚指南](knowledge-updates.md)核对候选|
-|已经用 GitHub Desktop 管理这个仓库|选中公开仓库，点 Repository → Show in Explorer，找到 `Start.cmd`|
-|已安装过，想确认版本|打开 Codex 新对话，按下面的验收指令检查实际入口和版本|
+|已经用 GitHub Desktop 管理这个仓库|选中公开仓库，点 Repository → Show in Explorer，找到 `Open.cmd` 和 `Start.cmd`|
+|已安装过，想更新或确认版本|按[升级指南](upgrading.md)核对项目路径与技能链接，再在 Codex 新对话中检查一份演示日报。|
 
 ## 1　取得完整项目
 
@@ -37,21 +40,28 @@
 - **推荐长期使用 GitHub Desktop。** 在 File → Clone repository → URL 中粘贴仓库网址，选一个长期保留的文件夹。以后点 Fetch origin，有新版本时点 Pull origin。
 - **仅下载 ZIP。** 点绿色 Code 按钮，选 Download ZIP。完整解压到固定文件夹。不要在压缩包预览窗口里启动。
 
-正确的项目根目录里同时有 Start.cmd、start.py、README.md、VERSION 和 zettaranc-research 文件夹。下载前请核对仓库和发布者。仅在你信任的项目上运行启动脚本。
+项目根目录里应同时有 `Open.cmd`、`Start.cmd`、`start.py`、`README.md`、`VERSION` 和 `zettaranc-research` 文件夹。下载前请核对仓库和发布者。仅在你信任的项目上运行启动脚本。
 
-## 2　首次启动
+## 2　打开工作台或同时安装技能
 
-Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/windows/)。已安装时无须重装。首次安装 Python 后重新打开文件资源管理器。日常使用不需要安装第三方 Python 包。
+两个启动入口都能生成本机阅读页和模拟报告。日常使用无需安装第三方 Python 包。
 
-1. 双击 **Start.cmd**，等待控制台完成检查。
-2. 它会在当前用户的 `.agents/skills/` 下建立指向仓库 `zettaranc-research` 的目录链接。没有复制第二份代码。如果同名目录指向别处，保留原目录并提示链接未安装。仍能打开工作台。
-3. 它会在项目的 `local/starter/` 初始化股票池模板、计划模板和五天模拟复盘。默认不联网，不启用计划，不连接券商。
+1. **仅用工作台**，双击 `Open.cmd`。脚本查找 Python 3.14 或更高版本，跳过旧解释器。找不到时可按提示下载便携版，下载需要联网并确认。
+2. **还要用 Codex**，先准备系统已安装的 [Python 3.14 或更高版本](https://www.python.org/downloads/windows/)，再双击 `Start.cmd`。它在当前用户的 `.agents/skills/` 下建立指向仓库 `zettaranc-research` 的目录链接。若同名目录指向别处，原目录会保留并提示链接未安装，工作台仍可打开。
+3. 首次启动在 `local/starter/` 初始化股票池模板、计划模板和五天模拟复盘。默认不联网查询行情、不启用计划、不连接券商。已有安装会继续检查此前明确启用的任务。
 4. 浏览器自动打开 **研究工作台**。在侧栏点 **离线阅读页** 可查使用中心和高清图谱。启动窗口请保持打开。浏览器没有出现时，可将窗口中的完整本机入口复制到自己的浏览器。链接含会话凭据，请勿发送给他人。单独阅读也可以双击 `local/starter/index.html`。
-5. 用完后在侧栏点 **退出**，工作台关闭后再次双击 Start.cmd 可刷新阅读页。已有配置和同版本演示会保留。新版本的演示使用新的目录。
+5. 用完后在侧栏点 **退出**，工作台关闭后再次双击 `Open.cmd` 可刷新阅读页。已有配置和同版本演示会保留。新版本的演示使用新的目录。
+
+### 从旧 Python 环境升级
+
+- 只用工作台且沿用原目录时，保留原有 `local` 和 `private`，确认[原有计划](automation.md)的状态后双击 `Open.cmd`。初始化不会覆盖原有观察名单。已安装的便携版会先核对文件，详见[便携说明](portable.md)。
+- 要安装技能、运行独立备份或设置 Windows 定时任务时，请使用系统安装的 Python 3.14 或更高版本。旧版 Python 可继续供其他软件使用。若配置过外部定时任务，请检查任务中保存的解释器完整路径。
+- 终端运行 `python -V` 可查看默认版本。多个版本共存时，可用 `py -0p` 列出已装路径，确认 3.14 已安装后，把示例开头的 `python` 换成 `py -3.14` 或对应的完整路径。无需更改系统默认值。
+- 从旧版升级后，当前演示在 `local/starter/demo-2.16.2/`。旧版演示保留在各自的目录。核对历史报告和冻结记录请看[兼容范围](history/README.md)。
 
 想在终端中运行演示或批量复盘，可读[命令行示例](command-line.md)。
 
-仅需离线初始化而不想安装全局技能时，可以让 Codex 在根目录运行 `python -B -X utf8 start.py --no-install --workbench --open`。macOS 或 Linux 可用 `python3 -B -X utf8 start.py --workbench --open` 建立用户级符号链接，首次发布主要在 Windows 验证。
+只初始化离线资料，可在项目根目录运行 `python -I -B -X utf8 start.py --no-install`。这条命令不会安装技能或启动工作台服务。macOS 或 Linux 安装技能并启动工作台可用 `python3 -I -B -X utf8 start.py --workbench --open`，只用工作台时追加 `--no-install`。本项目主要在 Windows 上验证。
 
 ## 3　让 Codex 认出技能
 
@@ -75,7 +85,7 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 |`local/starter/workflow.json`|离线模拟配置，演示时与真实行情分开|
 |`local/starter/schedule.json`|时间表样例，只有手动执行或注册计划才运行|
 |`local/starter/knowledge.json`|知识来源、搜索词及检查间隔。初始化时不联网|
-|`local/starter/demo-2.16.1/`|五份日报、周报、截至演示日的月报以及配套 JSON|
+|`local/starter/demo-2.16.2/`|五份日报、周报、截至演示日的月报以及配套 JSON|
 |`local/starter/pages/`|程序生成的阅读页，每次初始化重新生成，请勿在里面保存私人资料|
 
 日常用法见[中文提问指南](daily-use.md)。想自己指定输入、生成历史案例和各类报告时，查看[分步操作及排错](report-recipes.md)。
@@ -83,8 +93,8 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 ## 5　升级、迁移与卸载
 
 - **旧版图册与原始快照。** 项目升级后先在个人研究的本机设置中查看[独立资料库](source-archive.md)。显示待迁移时，退出工作台，双击 **MigrateArchive.cmd**。只读公开正文可跳过此步。
-- **原目录升级。** 可双击 [BackupLocal.cmd](local-backup.md) 备份 local 中需要保留的私人资料，包括 `local/journal/` 的个人决策记录、`local/knowledge/` 的发现和审核记录、`local/updates/` 的增量正文和更正记录。再用 GitHub Desktop 拉取更新，重新双击 Start.cmd 更新图谱和阅读页。目录链接继续指向原项目，修改过的个人配置会保留。V2.16.1 仍可校验和汇总 2.0.0 至 2.16.0 的已发布版日报。已有收盘计划或公开数据更新计划请核对权限，若提示版本变化，重新确认后再启用。详见[报告复核与知识重放](reliability.md)。若要复算旧版专项报告或冻结研究，请一并保留签发时的程序、原始 JSON 和对应的本机数据批次。
-- **换目录。** 先核实技能链接指向的原文件夹。只解除当前用户技能目录内的那一个链接，再到新目录双击 Start.cmd。原仓库和 local 由你单独保管。
+- **原目录升级。** 先暂停计划、退出服务并[备份个人资料](local-backup.md)。更新项目后，运行 `.\Open.cmd --check` 刷新阅读页、图谱和演示。若技能链接仍指向这里，打开 Codex 新对话即可。旧版日报和专项实验的核验条件见[复核与重放](reliability.md)。
+- **换目录或换电脑。** 请按[升级与迁移步骤](upgrading.md)先恢复资料，再核对技能链接、外部路径、计划授权和旧报告。普通文件夹需要单独备份。
 - **卸载。** 可以直接告诉 Codex 下面这句话。若原来是手工复制的普通文件夹，先备份，避免误删。不会自动停止此前由你另行创建的操作系统任务。
 
 > 请核对我用户技能目录下 zettaranc-research 的实际目标。仅当它是指向本项目的目录链接时，移除这个链接。保留仓库、私人数据、历史报告和其他技能。若是普通文件夹，请停止并说明。
@@ -93,10 +103,10 @@ Windows 需要 [Python 3.9 或更高版本](https://www.python.org/downloads/win
 
 |现象|怎么处理|
 |---|---|
-|找不到 Python|安装 Python 后重新打开窗口。也可以直接使用预先整理的公开报告|
+|找不到 Python|仅用工作台可按[便携启动说明](portable.md)操作。使用 `Start.cmd` 时，先安装系统 Python，再重新打开窗口|
 |出现权限提示或同名技能冲突|不要删除旧目录。让 Codex 检查用户技能目录是否已有独立安装、链接是否失效|
-|想确认安装成功|让 Codex 在项目根目录运行 `python -B -X utf8 start.py --check`|
-|阅读页没有刷新|再次双击 Start.cmd，重新打开 local/starter/index.html|
+|想确认安装成功|在已初始化的项目根目录运行 `python -B -X utf8 start.py --check`，核对技能链接和本机资料。只用工作台时，可用 `.\Open.cmd --check` 初始化并检查离线资料|
+|阅读页没有刷新|运行 `.\Open.cmd --check`，重新打开 `local/starter/index.html`|
 |日报提示已存在|打开原报告，或指定一个新的本地归档目录。不要编辑原始 JSON|
 |演示目录不完整|先把该版本的演示移到备份目录，再重新启动|
 |想检查程序完整性|让 Codex 运行 `python -B -X utf8 verify.py`，检查指纹、入口、链接和离线测试|

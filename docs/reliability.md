@@ -4,9 +4,9 @@
 
 ## 第一次使用
 
-双击 **Start.cmd**，点侧栏的离线阅读页，在使用中心打开图谱，搜索 B2。点开概念卡的规则，核对条件、失效和参照段。再打开 W362、W365 看两种量能要求的区别。两篇资料均为整理来源，不能据此认定整套程序参数来自讲者。
+双击 **Open.cmd**，点侧栏的离线阅读页，在使用中心打开图谱，搜索 B2。点开概念卡的规则，核对条件、失效和参照段。再打开 W362、W365 看两种量能要求的区别。两篇资料均为整理来源，不能据此认定整套程序参数来自讲者。
 
-装好技能后，在 Codex 中任选一段发送。未初始化或未采纳过资料时，本地增量可能为空。
+如需在 Codex 中提问，先按[安装指南](getting-started.md)安装技能，再任选一段发送。仅打开工作台不会安装技能。未初始化或未采纳过资料时，本地增量可能为空。
 
 > 请用 $zettaranc-research 离线检查 B2。分开列出整理稿怎么说、现行程序怎么算、实验条件改了什么。逐条给出出处和相反证据，缺证时直说。
 
@@ -54,14 +54,22 @@ python -B -X utf8 zettaranc-research/scripts/atlas.py export --include-local --a
 
 ## 核对日报和后续报告
 
-V2.16.1 保留对 V2.16.0 日、周、月报的读取。跨版复算旧日报时，原件通过仍可能列出复盘程序和规则目录的变化。命令退出码 0 表示通过且无差异，1 表示已完成核对但当前环境不同，2 表示未能完成核对。请同时看 `verified`、`replayed` 与 `changes`。不能将指纹差异直接当作信号变化，也不要覆盖原签发文件。
+V2.16.2 可以读取 V2.16.0 及 V2.16.1 的日、周、月报。即使两份日报都标着 V2.16.1，复盘程序也可能不同。核对旧日报时，在命令末尾加 `--json`，先看三个字段。
 
-双击 Start.cmd 后，可用以下演示复核整个流程。处理自己的日报时将路径换成含 `report.json` 的那一级目录，保留同一归档内各日期的相对位置。
+|字段|怎样判断|
+|---|---|
+|`verified`|为 `true` 表示本次检查范围内的原件通过校验。检查范围见 `scope`。|
+|`replayed`|为 `true` 表示已用封存日线重算信号且结果一致。不加 `--replay` 时为 `false`。|
+|`changes`|列出当前与签发时不同的部分。`context` 指复盘程序，`signal` 指信号程序，`calendar` 指交易日历。|
+
+**怎样理解 `context` 变化？** 本次维护调整了 `study.py` 的旧研究锁校验逻辑。核对调整前的日报时，程序会列出 `context` 差异。只有复盘程序的整组摘要能通过[路径与摘要对照](history/README.md)还原时才会标记 `layout_migrated`，本次差异不属于这种情况。若信号程序、交易日历吻合，封存输入完整且通过校验，仍可用 `--replay` 检查原信号。
+
+双击 `Open.cmd` 初始化演示。使用 Python 3.14 或以上版本，在[项目根目录](command-line.md)执行以下命令。处理自己的日报时，将路径换成含 `report.json` 的那一级目录，保留同一归档内各日期的相对位置。
 
 ~~~powershell
-$demo = 'local/starter/demo-2.16.1'
+$demo = 'local/starter/demo-2.16.2'
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-09" --trace W362
-python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-11" --replay
+python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-11" --replay --json
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/week-2026-06-12"
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/month-2026-06-12" --json
 ~~~
@@ -76,6 +84,6 @@ python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/month-202
 |现在还能重算什么|日报加 `--replay` 重新计算封存日线的信号。加 `--config 文件路径` 比较配置。未封存完整的外部文件，无法据此重建持仓流水、组合归因和整项研究统计|
 |前期结论是否被换过|同目录有前期日报时核对直接引用，单独复制一天时提示仅核对本期。周报和月报验证各自指向的日报及摘要，重算需逐日执行|
 
-命令返回 0 表示所列范围校验通过，1 表示当前环境或指定配置有变化，2 表示复核未完成。信号程序或日历发生变化时，先取回当时版本和对应日历再重算。旧版 2.0.0 至 2.2.0 只按原有归档检查 JSON、日期与版本，无法补出当时未保存的输入。
+命令退出码 `0` 表示检查通过且未发现差异，`1` 表示校验完成但当前环境或指定配置有差异，`2` 表示复核未完成。即使原信号复算一致，只要列出 `context` 变化，退出码仍为 `1`。信号程序或日历发生变化时，请取回签发时的程序和日历再重算。V2.0.0 至 V2.2.0 的旧报告只支持核对原始归档 JSON、日期与版本，无法补出当时未保存的输入。
 
 遇到损坏或缺档，保留原目录，检查[私人备份](local-backup.md)。指纹能发现内容变化，不能证明材料真实、作者身份或外部时间。查询市场休市、提前收市或缺失年份请查看[交易日历](trading-calendar.md)。

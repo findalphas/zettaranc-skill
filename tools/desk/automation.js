@@ -204,7 +204,7 @@
         div("auto-cell",row(tag(demo?"模拟演练":"本机计划",demo?"info":"good"),
           bold("已启用 "+enabled.length+" / "+jobs.length+" 项"),sub("北京 "+stamp(snapshot.now))),
           sub(demo?"演示计划与日志只读。切换到个人研究后，才能保存和启用自己的任务。":
-            "按北京时间排程。退出工作台服务后停止调度，重新启动时继续已启用的计划。")),
+            "按北京时间排程。重启服务后继续已启用的计划。“全部停用”仅限本中心。公司资料更新、前瞻自动登记和模拟账户联动需分别停用。")),
         actions);
       const cards=jobs.map(p=>{
         const {job}=p;

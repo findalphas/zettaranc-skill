@@ -15,6 +15,28 @@ from lookup import data
 from update import apply,plan
 
 
+def run_skill_copy(skill, script, *args):
+    """便携解释器有固定的 ._pth。强制使用临时技能，写入前验证数据位置。"""
+    bootstrap = """
+from pathlib import Path
+import runpy
+import sys
+
+skill = Path.cwd().resolve()
+scripts = skill / "scripts"
+sys.path.insert(0, str(scripts))
+sys.argv.pop(0)
+from note_ledger import ROOT
+from lookup import data
+if data.resolve() != skill/"data" or ROOT.resolve() != skill.parent/"local/updates":
+    raise RuntimeError("测试未切换到隔离的资料目录")
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+    return subprocess.run(
+        [sys.executable, "-I", "-B", "-X", "utf8", "-c", bootstrap, f"scripts/{script}.py", *args],
+        cwd=skill, capture_output=True, encoding="utf8")
+
+
 def sample(**overrides):
     r=dict(date="20260822",published="20260824",kind="web",source="https://example.org/post/1",
            author="测试整理者",title="模拟市场",text="虚构样本甲\n\n观察测试锚点",
@@ -126,8 +148,7 @@ class UpdateTests(unittest.TestCase):
         skill=self.home/"skill"
         shutil.copytree(data.parent,skill,ignore=shutil.ignore_patterns("updates","__pycache__","assets"))
         def run(script,*args,code=0):
-            proc=subprocess.run([sys.executable,"-B","-X","utf8","scripts/"+script+".py",*args],
-                               cwd=skill,capture_output=True,encoding="utf8")
+            proc = run_skill_copy(skill, script, *args)
             self.assertEqual(proc.returncode,code,proc.stderr)
             return proc.stdout
         self.put("example.json",sample())

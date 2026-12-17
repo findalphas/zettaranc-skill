@@ -1,6 +1,6 @@
 # 如何评价 Z 哥的投资体系
 
-[项目首页](../README.md) · [核心逻辑](../zettaranc-research/references/core.md) · [V2.x 最值得反思的八个问题](v2-review.md)
+[项目首页](../README.md) · [核心逻辑](../zettaranc-research/references/core.md) · [研究判断的八个问题](research-review.md)
 
 **最值得学的是如何改变判断。** 一家公司可能仍有长期价值，一次短期交易却已经失败。能在买入前写清自己在等什么、什么情况会认错，才有办法在两种判断发生冲突时作决定。
 

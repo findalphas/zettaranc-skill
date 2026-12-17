@@ -8,6 +8,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+if __name__ == "__main__" and sys.version_info[:2] < (3, 14):
+    raise SystemExit("资料更新需要 Python 3.14 或更高版本。")
+
 from note_ledger import (ROOT,PROFILE,base,digest,enrich,markdown,records,url,text,check_root,
                          adoption,commit_time,read_batches)
 from note_versions import history

@@ -124,7 +124,7 @@ def save(root, dataset, token):
 
 def _moment(value):
     check(isinstance(value, str), "时刻须为含时区的 ISO 字符串")
-    dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    dt = datetime.fromisoformat(value)
     check(dt.tzinfo is not None, "时刻必须带时区")
     return dt
 

@@ -31,14 +31,14 @@
 |[观点演变](../zettaranc-research/references/evolution.md) · [案例](../zettaranc-research/references/cases.md)|核对 13 个主题中 54 条判断的适用条件、反面证据和修正|
 |[工业富联双截面](../zettaranc-research/references/replay.md) · [历史规则](../zettaranc-research/references/research-rules.md) · [当前规则](../zettaranc-research/references/rules.md)|先读 8 月 31 日，再读 9 月 2 日，分开记录当时可见的信息与事后复核|
 |[指标演算](../zettaranc-research/references/metrics.md) · [手工复盘表](../zettaranc-research/references/worksheet.md)|对照程序与手工核算，说明哪些变量仍缺失|
-|[历史行情核查](../zettaranc-research/references/market-audit.md) · [历史验收](history/acceptance-v1.md) · [变更记录](history/changelog-v1.md) · [早期路线](history/roadmap-v1.md)|追溯早期设计与当时的样本限制|
-|[初版横图](assets/map-v1.png) · [新版竖图](knowledge-map.md)|分别从资金用途和交易流程理解研究方法|
+|[行情复核](../zettaranc-research/references/market.md) · [最终验收](acceptance.md) · [历史版本与升级](history/README.md)|核对当前方法、历史输入和原始发布记录|
+|[高清知识图谱](knowledge-map.md) · [交互图谱](atlas.md)|从全局结构定位方法，再回到原文和反面证据|
 
 **材料边界**　60 份微博整理稿共有 5,026 个 L 段。保留原段序号，涉及听众身份、个体经历或引流的部分作了隐去或概括。86 份补充摘要共 232 个 W 段，其中 12 份仅据汇编，另有 1 份日期待核。W 段是项目整理稿。姓名、持仓、收益和交易行为不能仅凭整理稿认定。相同内容的转引不能重复计票。外部署名和链接用于溯源，不代表获得再发布许可。
 
 ## 需要自己核对命令时
 
-从含有 `Start.cmd` 的项目根目录打开 PowerShell。以下命令都能离线运行。
+从含有 `Open.cmd` 的项目根目录打开 PowerShell，按[命令行指南](command-line.md)核对 Python 3.14 或更高版本。以下命令都能离线运行。
 
 ~~~powershell
 $S = "zettaranc-research/scripts"
@@ -59,5 +59,5 @@ python -B -X utf8 "$S/analyze.py" "$D/examples/sh601138.csv" --market "$D/exampl
 
 - `zettaranc-research/data/notes/` 存放日期页，段号和文件指纹由[基础清单](../zettaranc-research/data/manifest.csv)管理。`references/` 保存日历、名词、规则与案例。`scripts/` 保存检索、逐日分析与更新程序。
 - 图册和网页快照请按[独立原始资料库指南](source-archive.md)单独保管。旧版用户迁移并校验之前不要清理 local。
-- `local/` 由程序按需创建，Git 默认忽略。双击 `Start.cmd` 可重建阅读页和演示。自选池、个人配置、导入批次、历史快照、案例库和真实报告需另行备份。清空前先关闭相关任务并确认备份能打开。全局技能链接指向仓库内的技能目录，清空 `local/` 不会卸载技能。
+- `local/` 由程序按需创建，Git 默认忽略。确认已恢复所需资料后，在项目根目录运行 `.\Open.cmd --check` 可刷新阅读页并核对演示。自选池、个人配置、导入批次、历史快照、案例库和真实报告需另行备份。[迁移前](upgrading.md)请先停用相关任务并核验完整备份。全局技能链接指向仓库内的技能目录，清空 `local/` 不会卸载技能。
 - 想增加新资料时先读[增量更新与撤回](../zettaranc-research/references/updates.md)。`update.py` 默认只预览，写入的批次留在 `local/updates/`。`upstream.py` 需联网，仅检查公开来源变化。不要将个人目录直接提交到公开仓库。

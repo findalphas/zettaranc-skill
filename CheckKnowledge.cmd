@@ -1,20 +1,15 @@
 @echo off
-setlocal
-chcp 65001 >nul
+setlocal EnableExtensions DisableDelayedExpansion
+"%SystemRoot%\System32\chcp.com" 65001 >nul
 pushd "%~dp0" || exit /b 1
 echo 将联网检查公开知识库、RSS 和搜索结果，只生成本地候选报告。
-python -I -B -c "import sys;sys.exit(sys.version_info[:2] < (3,9))" >nul 2>&1
-if not errorlevel 1 goto run_python
-py -3 -I -B -c "import sys;sys.exit(sys.version_info[:2] < (3,9))" >nul 2>&1
-if not errorlevel 1 goto run_py
-echo 需要 Python 3.9 或更高版本，请先阅读 docs\getting-started.md。
+set "ZETTA_EXE="
+call tools\find_python.cmd
+if defined ZETTA_EXE goto run_python
+echo 请先阅读 docs\getting-started.md。
 goto fail
-:run_py
-py -3 -E -s -B -X utf8 zettaranc-research\scripts\knowledge.py scan --live --open
-goto check
 :run_python
-python -E -s -B -X utf8 zettaranc-research\scripts\knowledge.py scan --live --open
-:check
+"%ZETTA_EXE%" -E -s -B -X utf8 zettaranc-research\scripts\knowledge.py scan --live --open
 if errorlevel 2 goto fail
 if errorlevel 1 goto partial
 popd

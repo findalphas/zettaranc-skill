@@ -1,8 +1,8 @@
 # 知识更新手册
 
-维护目标是让同一条结论能回到资料、时点、适用条件和相反证据。基础归档和增量批次分开。日常复盘无须联网。以下命令在 `zettaranc-research` 目录运行，使用 Python 3.9 或更高版本。
+维护目标是让同一条结论能回到资料、时点、适用条件和相反证据。基础归档和增量批次分开。日常复盘无须联网。以下命令在 `zettaranc-research` 目录运行，使用 Python 3.14 或更高版本。
 
-## V2.1 发现与复核
+## 发现与复核
 
 日常使用看[知识更新与回滚指南](../../docs/knowledge-updates.md)。先用 `python -B -X utf8 scripts/knowledge.py plan` 离线看计划，按需用 `scan --live` 检查两个上游、订阅与搜索。`scan --live --due` 只在到期时执行。`demo` 仅演示。`queue` 列出当前待核资料，`trace B2 --days 90 --validate-b2` 分列已整理观点、命中段落和未审核线索，并对照两种量能要求。比较多档量能用 `python -B -X utf8 scripts/rule_review.py --end 20261215 --thresholds 10 20`。
 

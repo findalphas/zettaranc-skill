@@ -4,11 +4,30 @@
 
 如果你习惯用鼠标操作，直接读[工作台指南](workbench.md)。下面的命令用于复现实验、批量处理和检查计算细节。
 
-在项目根目录打开终端，准备 Python 3.9 或更高版本。示例使用 Windows 下的 `python`，其他系统可按需替换为 `python3`。示例中的 `local/` 是本机输出目录。重复演练时请换一个新的输出位置，保留已有报告。只有末节的第一条行情命令需要联网。
+在项目根目录打开终端，准备 Python 3.14 或更高版本。示例使用 Windows 下的 `python`，其他系统可按需替换为 `python3.14`。先运行 `python -V` 确认版本。Windows 多版本共存且已安装 3.14 时，可改用 `py -3.14`。示例中的 `local/` 是本机输出目录。重复演练时请换一个新的输出位置，保留已有报告。只有末节的第一条行情命令需要联网。
 
-专题命令见[九组复算](cohort-214.md)、[六地日线与交易所对照](public-markets.md)、[预登记和后续复核](forward-study.md)、[存储与 ETF 披露核对](memory-evidence.md)及[模拟账本](paper.md)。
+专题命令见[九组复算](cohort-checks.md)、[六地日线与交易所对照](public-markets.md)、[预登记和后续复核](forward-study.md)、[存储与 ETF 披露核对](memory-evidence.md)及[模拟账本](paper.md)。
 
-V2.15 的专项命令分别见[六地公司研究](global-215.md)、[存储产业研究](memory-215.md)、[全球历史验证](universe-215.md)和[连续模拟账户](sim-215.md)。Windows 用户也可按[便携启动指南](portable.md)运行工作台。专项命令是否联网以各指南为准。
+公司与组合的专项命令分别见[六地公司研究](company-research.md)、[存储产业研究](memory.md)、[全球历史验证](historical-universe.md)和[连续模拟账户](simulation-account.md)。Windows 用户也可按[便携启动指南](portable.md)运行工作台。专项命令是否联网以各指南为准。
+
+升级或换机时先按[升级指南](upgrading.md)恢复数据、核实解释器和技能链接。若旧快捷方式或手写命令仍带有文件名中的版本号，请按[入口对照](history/README.md)更换路径。已保存的计划和工作台接口沿用原标识。
+
+仅有便携版且已完成资料恢复时，可用 `Open.cmd --check` 校验文件并初始化阅读页。便携解释器的模块搜索路径与当前项目绑定，请勿用它运行另一份项目的脚本。在项目根目录用 PowerShell 调用已验证的解释器。下面以 x64 为例，其他架构请按[便携指南](portable.md)替换目录名。
+
+~~~powershell
+& ".\private\python-3.14.11-embed-amd64\python.exe" -B -X utf8 start.py --no-install --check
+~~~
+
+
+## 先读一份模拟报告
+
+从项目根目录运行以下命令。它使用内置样本，不联网、不写入个人账本。将 `--json` 去掉可在终端直接阅读 Markdown。
+
+~~~powershell
+python -B -X utf8 zettaranc-research/scripts/dossier.py --demo --json
+~~~
+
+默认使用动态观察。要同时核对公司、行业、估值与时机，请先做[综合研究练习](decision.md)。保存后，用 `python -B -X utf8 zettaranc-research/scripts/research_records.py` 查看本机快照摘要，追加 `--open 快照编号` 重开原件，或用 `--history 快照编号` 复核同条件记录。请将“快照编号”换成实际编号。如何判断是否有足够样本，请读[选股与择时实验](selection-timing.md)。
 
 ## 运行离线演示与验收
 
@@ -43,7 +62,7 @@ python -B -X utf8 zettaranc-research/scripts/portfolio.py demo --out local/holdi
 
 打开生成的 portfolio.md，从同一只证券的两种仓别开始核对。模拟底仓 C1 盈利 87 美元，动态仓 T1 亏损 30.80 美元。用 portfolio.json 追溯每笔现金变化、剩余成本和首次触线日期。
 
-个人流水使用 `portfolio.py review`，只在本地处理。可选同日对账单、行情清单和上次的复盘记录。按币种分别核对现金与股数。对账不符先排查差异，缺行情不补估值。只提供单笔成本时，仍可用原有的 `--book core` 或 `--book trade` 复盘。
+个人流水使用 `portfolio.py review`，只在本地处理。可选同日对账单、行情清单和上次的复盘记录。按币种分别核对现金与股数。对账不符先排查差异，缺行情不补估值。只提供单笔成本时，可在 `analyze.py` 或 `market.py` 中用 `--book core` 或 `--book trade` 做情景分析。
 
 ## 检验买点和防线
 
@@ -76,7 +95,7 @@ python -B -X utf8 zettaranc-research/scripts/analyze.py zettaranc-research/data/
 python -B -X utf8 zettaranc-research/scripts/analyze.py zettaranc-research/data/synthetic.csv --as-of 2026-06-12 --replay 5 --source 模拟
 ~~~
 
-[关键 K、筹码和双线手册](../zettaranc-research/references/comparison.md) ｜ [版本记录与路线](../ROADMAP.md)
+[关键 K、筹码和双线手册](../zettaranc-research/references/comparison.md) ｜ [稳定版维护范围](../ROADMAP.md)
 
 用 `--compare` 只看最后一个截面，用 `--profile volume` 将严格量能版作为主口径。两种入口均支持 `--replay N`。数据源没有个股双线或筹码分布时会标记缺项。外部数据通过 `--features` 或日线 CSV 补充。
 

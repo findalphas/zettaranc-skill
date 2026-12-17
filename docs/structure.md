@@ -2,7 +2,7 @@
 
 [工作台](workbench.md) · [整批模拟模板](../zettaranc-research/data/structure-demo.json) · [字段与计算方法](../zettaranc-research/references/structure.md) · [数据质量中心](quality.md)
 
-**昨天的突破今天还成立吗？** 双击 **Start.cmd**，保持 **模拟研究**，在左侧选择 **市场结构与资金行为**。先对照昨天的观察位和今天的收盘，再看同板块有多少股票同步转弱，最后检查反证。下面的公司、行情、资金和筹码区间均为虚构。
+**昨天的突破今天还成立吗？** 双击 `Open.cmd`，保持 **模拟研究**，在左侧选择 **行情与信号 → 市场结构与资金行为**。先对照昨天的观察位和今天的收盘，再看同板块有多少股票同步转弱，最后检查反证。下面的公司、行情、资金和筹码区间均为虚构。
 
 ![假突破与市场广度对照](assets/workbench/structure.png)
 

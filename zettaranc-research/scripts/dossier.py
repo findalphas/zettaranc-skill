@@ -7,8 +7,8 @@ from casebook import VERSION, check
 import paper
 import quotes
 import research_inputs
-import research216
-import policy2161
+import research_report
+import decision_policy
 from research_lens import environment, industry, valuation, holding, fmt
 import study_evidence
 
@@ -50,7 +50,7 @@ def _gates(s, a, last, local, cycle, finance, position):
         reasons.append("日历待核")
     if s["asset"] == "etf":
         long = "按成分与重叠敞口复核"
-    elif cycle["stage"] in policy2161.NEGATIVE or finance["quality"] == "现金转化偏低":
+    elif cycle["stage"] in decision_policy.NEGATIVE or finance["quality"] == "现金转化偏低":
         long = "存在经营反证"
     elif (not finance["value"] or not stock or cycle["stage"] == "证据不足"
           or finance["quality"]=="待核" or not _text(a,"advantage") or not _text(a,"evidence_source")):
@@ -137,8 +137,8 @@ def render(r):
              f"资料批次 {r['revision']}，入库 {r['imported'] or '未核实'}。",
              f"研究指纹 {r['fingerprint']}", "",
              f"形态 {g['shape']} / 环境 {g['environment']} / 个人预算 {g['budget']} / 长期配置 {g['allocation']}"]
-    lines.extend(research216.appendix(r))
-    lines.extend(policy2161.appendix(r))
+    lines.extend(research_report.appendix(r))
+    lines.extend(decision_policy.appendix(r))
     for n,b in enumerate(r["sections"],1):
         lines.extend(["",f"## {n}　{b['title']}","",b["fact"],"","复核　"+b["counter"],"","依据　"+b["source"]])
         lines.extend("- "+x for x in b.get("facts",[]))
@@ -176,25 +176,25 @@ def run(root, a):
     active_global=a.get("mode")=="global215"
     check(not a.get("prospect_id") or (active_global and not a.get("demo") and a.get("mandate")=="integrated"),
           "补充年表计划只用于全球批次的综合研究")
-    read_only=not a.get("demo") and (research216.extended(a.get("q")) or bool(active_global and a.get("prospect_id")))
+    read_only=not a.get("demo") and (research_report.extended(a.get("q")) or bool(active_global and a.get("prospect_id")))
     if active_global:
-        import global215
+        import company_research
         check(not a.get("strict") and not a.get("at"),"全球批次按收盘日回看，严格时点请在全球数据页选择对应版本")
         a=dict(a,demo=a.get("demo",False))
     if read_only:
-        a,s=research216.world(root,a)
+        a,s=research_report.world(root,a)
     else:
         if active_global:
-            a=global215.for_study(root,a)
+            a=company_research.for_study(root,a)
         s=research_inputs.prepare(root,a)
-    bundle=global215.attachment(root,a) if active_global else None
+    bundle=company_research.attachment(root,a) if active_global else None
     if active_global:
         s.update(source="全球公开批次 · "+a["global_batch_id"][:12],mode="global215",imported=bundle["collected"])
     stock, idx, sec = s["series"]
     price = stock[-1]["c"] if stock else None
     local, last, variants, cases = environment(s,a)
     cycle = industry(s,a)
-    val = research216.company_value(bundle,s,price) if bundle and s["asset"]=="stock" else valuation(s,a,price)
+    val = research_report.company_value(bundle,s,price) if bundle and s["asset"]=="stock" else valuation(s,a,price)
     pos = holding(s,a,price,(last.get("active") or {}).get("line"))
     gates = _gates(s,a,last,local,cycle,val,pos)
     if read_only:
@@ -214,9 +214,9 @@ def run(root, a):
                                start=stock[-21]["date"] if len(stock)>=21 else None, price="close",cost="gross"),
                   comparison=(s["comparison"] or {}).get("fingerprint"))
     study_evidence.attach(s,a,result)
-    result["themes"]=research216.thematic(root,s,a,bundle)
-    policy2161.apply(result,last,stock,idx)
-    result["permission"]=research216.permission(root,result)
+    result["themes"]=research_report.thematic(root,s,a,bundle)
+    decision_policy.apply(result,last,stock,idx)
+    result["permission"]=research_report.permission(root,result)
     trial = result["permission"]["block"] if read_only else paper.preview(root/"local"/"paper",result)
     identity = {k:result[k] for k in ("day","symbol","price","basis","assumptions","gates","position","version")}
     if active_global:
@@ -240,7 +240,7 @@ def run(root, a):
     result["registration"] += " " + trial
     result["sections"] = _sections(s,a,result,last)
     study_evidence.annotate(result)
-    research216.evidence(result)
+    research_report.evidence(result)
     result["fingerprint"] = quotes.digest(result)
     if a.get("record"):
         check(result["permission"]["can_record"],result["permission"]["block"])

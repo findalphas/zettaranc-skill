@@ -60,9 +60,9 @@
       sub("保留个人配置、持仓、行情、增量记录和报告。独立原始资料库需另行备份。备份未加密，请另存到受保护的磁盘。"),
       row(btn("创建备份",()=>run(true)),btn("校验最新备份",()=>run(false))),feedback,
       h("details",{},h("summary",{},"如何恢复资料"),stack(
-        sub("先暂停任务并退出工作台，再双击项目根目录的 RestoreLocal.cmd。核对备份和目标路径，输入 Y 后写入。"),
-        sub("local 已存在时恢复到 private/recovered 下的新目录，保留现有资料。local 不存在时恢复到原位。"),
-        sub("如需指定历史备份，参阅 docs/local-backup.md。恢复后双击 Start.cmd。")))));
+        sub("暂停各项任务并退出服务。换机时先运行 RestoreLocal.cmd，再启动工作台。核对目标后输入 Y。"),
+        sub("已有 local 时恢复到 private/recovered 下的新目录，工作台仍读取原来的 local。没有 local 时才恢复到原位。"),
+        sub("恢复完成后再用 Open.cmd。提前运行 Open.cmd --check 也会创建 local。详见 docs/local-backup.md。")))));
   }
 
   function vaultSummary(v) {

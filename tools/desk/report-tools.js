@@ -56,7 +56,7 @@
       const current=()=>file.isConnected&&selected===file.files[0];
       const warn=msg=>note.replaceChildren(div("note caution",msg));
       if(!selected) return warn("请选择此前导出的"+label+" JSON 报告。");
-      if(selected.size>6*1024*1024) return warn(kind==="journal"?"超过 6 MiB。16 MiB 以内的日志可在项目根目录运行 python -B -X utf8 zettaranc-research/scripts/journal.py verify 文件路径。":"超过 6 MiB，请使用 --verify 离线复核。");
+      if(selected.size>6*1024*1024) return warn(kind==="journal"?"超过 6 MiB。16 MiB 以内的日志可在项目根目录用 Python 3.14 或更高版本复核。仅有便携版时请按命令行指南替换解释器路径。运行 python -B -X utf8 zettaranc-research/scripts/journal.py verify 文件路径。":"超过 6 MiB，请使用 --verify 离线复核。");
       note.replaceChildren(sub("正在按原版数据重算…"));
       let report_text;
       try {report_text=new TextDecoder("utf-8",{fatal:true}).decode(await selected.arrayBuffer())}

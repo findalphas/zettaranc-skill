@@ -116,7 +116,7 @@
       if(!r.ok)throw new Error(payload.error||"操作失败。");
       return payload;
     }catch(error){
-      if(error.name==="TypeError")error=new Error("本机服务已断开，请重新双击 Start.cmd。");
+      if(error.name==="TypeError")error=new Error("本机服务已断开，请重新双击 Open.cmd。");
       toast(error.message,"error");error.shown=true;throw error;
     }
   }
@@ -170,6 +170,7 @@
     try{
       const ctx=await api("desk.state",{archive:sessionStorage.getItem("archive"+demo),day:sessionStorage.getItem("day"+demo)});
       if(seq!==generation)return;
+      $("footer").querySelector(".build").textContent="v"+ctx.version;
       Object.assign(ctx,{demo,params,refresh:()=>render(true)});
       tools(ctx);
       const view=await routes.get(page)(ctx);
@@ -210,10 +211,10 @@
     $("skip").onclick=e=>{e.preventDefault();main.focus()};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open")){drawer(false);$("menu").focus()}});
     $("footer").append(h("a",{href:"/reader/index.html",target:"_blank",rel:"noopener"},icon("knowledge",17),"离线阅读页",div("spacer"),icon("link",14)),
-      div("row",plain("本机运行","status"),plain("v2.16.1","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
+      div("row",plain("本机运行","status"),plain("","build"),div("spacer"),btn([icon("power",16),"退出"],async()=>{
         if(await confirm("退出工作台","关闭本地服务并停止本次会话的任务。已保存的文件会保留。","退出")){
           await api("system.stop",{confirmed:true});
-          sessionStorage.clear();document.body.replaceChildren(empty("工作台已关闭","下次双击 Start.cmd 可重新打开。"));
+          sessionStorage.clear();document.body.replaceChildren(empty("工作台已关闭","下次双击 Open.cmd 可重新打开。"));
         }
       },"exit")));
     window.addEventListener("hashchange",()=>render());

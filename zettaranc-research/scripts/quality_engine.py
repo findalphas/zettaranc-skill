@@ -78,8 +78,6 @@ def _day(value):
 
 def _instant(value):
     _check(isinstance(value, str) and STAMP.fullmatch(value), "时刻须为带时区的 ISO 时间")
-    # 兼容 Python 3.9 对小数秒长度与 UTC 后缀的要求。
-    value = re.sub(r"\.([0-9]+)", lambda m: "." + m[1].ljust(6, "0"), value)
     try:
         return quotes.instant(value)
     except (ValueError, OverflowError) as exc:

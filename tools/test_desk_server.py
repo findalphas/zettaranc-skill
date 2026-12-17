@@ -3,6 +3,7 @@ from contextlib import redirect_stdout
 from datetime import datetime
 from http.client import HTTPConnection
 from io import StringIO
+import re
 import json
 from pathlib import Path
 import shutil
@@ -82,8 +83,19 @@ class LoopbackTests(Fixture):
             if url=="/":
                 self.assertNotIn("unsafe-inline",headers.get("Content-Security-Policy"))
 
-    def test_216_routes_and_personal_boundary(self):
-        for name in ("factor216.js","records216.js","prospect216.js","blind216.js","sectors216.js","work216.css"):
+    def test_page_allowlist_matches_assets_and_entry_point(self):
+        desk = BASE / "tools" / "desk"
+        assets = {p.name for p in desk.iterdir() if p.suffix in (".css", ".js")}
+        links = re.findall(r'(?:src|href)="/desk/([^"]+)"', (desk / "index.html").read_text("utf8"))
+        self.assertEqual(set(links), assets)
+        self.assertEqual(len(links), len(assets))
+        self.assertEqual(server.PAGES, assets)
+        self.assertEqual(len(set(server.SERVICES.values())), len(server.SERVICES))
+        for module in server.SERVICES.values():
+            self.assertTrue((BASE / "zettaranc-research" / "scripts" / (module + ".py")).is_file())
+
+    def test_research_routes_and_personal_boundary(self):
+        for name in ("selection-timing.js","research-records.js","prospective-study.js","blind-study.js","sectors.js","research-panels.css"):
             self.assertIn(name,server.PAGES)
             self.assertTrue((BASE/"tools"/"desk"/name).is_file())
         code,_,body=self.request("/api/blind216.info",body={"demo":True})

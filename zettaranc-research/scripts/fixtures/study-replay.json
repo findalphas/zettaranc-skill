@@ -1,0 +1,11 @@
+{
+  "current": "7de4b43040e19847fbd3c6d6976cc56d73674fb9561c3dc3bb3fea2f61e7caab",
+  "previous": {
+    "company_model.py": "e32cf62ad8d425b5e5e264b619626c4f11203f41f4fe254f75647fb75df468a0",
+    "note_ledger.py": "6fa59769ed10b5b46e2aa590e432f9b3ec309a8e83e45a73af40960b255875cd",
+    "prospect_ledger.py": "1b20247daa47d41bd82900b8a638bec6bd235d2624da241b964790b2f2b48ddc",
+    "prospect_review.py": "5b21ab04498597fa81c7fcb5f7b492440544acc84fe8223fe1e5af65c2e5f915",
+    "prospective_study.py": "7b93e949461ae066e4af60a1015dacc76bf9357b3e7459306fc8b0b7d20674a4",
+    "study.py": "7bd2dba6b1325201b608dd29e4bb126dc4fd0e05d200c5b26a497cda0eca9482"
+  }
+}

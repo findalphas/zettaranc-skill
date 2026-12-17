@@ -62,7 +62,7 @@ class ScheduleTests(unittest.TestCase):
         for changed in (dict(time="26:59"), dict(live=True, strict=True), dict(name="../bad"),
                         dict(task="pre"), dict(market="XX"), dict(live=1)):
             file = self.root/"jobs.json"
-            file.write_text(json.dumps({"jobs":[dict(original, **changed)]}))
+            file.write_text(json.dumps({"jobs":[dict(original, **changed)]}), encoding="utf8")
             with self.assertRaises(ValueError):
                 s.load_plan(file)
 
@@ -75,7 +75,7 @@ class ScheduleTests(unittest.TestCase):
         lock.unlink()
         path = self.job["out"]/"2026-06-12"
         path.mkdir()
-        (path/"report.json").write_text('{"partial":true}')
+        (path/"report.json").write_text('{"partial":true}', encoding="utf8")
         self.assertEqual(s.tick([self.job], self.now, True)[0]["status"], "partial")
 
     def test_missing_input_and_timeout(self):

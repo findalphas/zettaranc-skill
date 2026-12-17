@@ -2,8 +2,6 @@
 import json
 from pathlib import Path
 import shutil
-import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -11,7 +9,7 @@ from unittest.mock import patch
 from lookup import data
 from note_ledger import records
 from note_versions import change, status
-from test_updates import sample
+from test_updates import run_skill_copy, sample
 from update import apply, plan
 from views import select
 
@@ -151,8 +149,7 @@ class VersionTests(unittest.TestCase):
         shutil.copytree(data.parent, skill, ignore=shutil.ignore_patterns("__pycache__", "assets"))
 
         def run(script, *args, code=0):
-            proc = subprocess.run([sys.executable, "-B", "-X", "utf8", "scripts/" + script + ".py", *args],
-                                  cwd=skill, capture_output=True, encoding="utf8")
+            proc = run_skill_copy(skill, script, *args)
             self.assertEqual(proc.returncode, code, proc.stderr)
             return proc.stdout
 

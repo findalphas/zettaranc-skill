@@ -138,7 +138,7 @@
       if(mode==="csv")box.append(grid(field("标的 CSV",stock),field("基准 CSV",index),field("行业 CSV",industry),field("价格口径",basis)),
         text("日线表头 date,open,high,low,close,volume。只给标的也能研究形态，缺失项单列。"),
         fold("第一次导入 · 下载虚构日线",stack(text("分别下载文件并选入上面的三栏。代码按文件名填，日期留空，口径选原始价。勿与真实行情混用。"),
-          row(["AAA.US","MKT.US","IND.US"].map((s,i)=>h("a",{href:"/examples/validation216/"+s+".csv",download:s+".csv"},["标的","基准","行业"][i]+" "+s))))));
+          row(["AAA.US","MKT.US","IND.US"].map((s,i)=>h("a",{href:"/examples/research/"+s+".csv",download:s+".csv"},["标的","基准","行业"][i]+" "+s))))));
       if(mode==="global215"){
         if(plans.length)box.append(field("前瞻计划（可选）",planned,"选择后仅按该计划年表复核，证券和日期须在登记窗口内。全条件齐备的第一份快照一经保存，后续版本不能替换。"));
         box.append(text("使用全球数据页的"+(ctx.params.batch?"指定":"最新")+"批次，标的和基准自动读取。未填行业参照时保留缺项。"),field(observing?"行业参照 CSV（用于时机对照）":"行业参照 CSV（可选）",industry),field("行业 ETF 代码",sector));

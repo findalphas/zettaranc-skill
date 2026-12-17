@@ -1,0 +1,10 @@
+[project]
+name = "zettaranc-skill"
+version = "2.16.2"
+description = "Z 哥投资体系研究、行情复核与离线工作台"
+requires-python = ">=3.14"
+dependencies = []
+
+# 直接从完整项目运行。数据与历史证据需要保持项目内的相对位置。
+[tool.uv]
+package = false

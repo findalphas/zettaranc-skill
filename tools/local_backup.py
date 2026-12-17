@@ -180,7 +180,9 @@ def recover(bundle, *, root=ROOT, dest=None, apply=False, confirm=False, verify=
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.version_info[:2] < (3, 14):
+        raise SystemExit("备份与恢复需要 Python 3.14 或更高版本。")
+    parser = argparse.ArgumentParser(description=__doc__, color=False, suggest_on_error=True)
     commands = parser.add_subparsers(dest="action",required=True)
     commands.add_parser("backup").add_argument("--out",type=Path,help="仓库以外的备份父目录")
     restore = commands.add_parser("restore")

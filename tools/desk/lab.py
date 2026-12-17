@@ -33,9 +33,9 @@ def _request(root, obj):
             a[field+"_csv"] = Path(entry[field]).read_text("utf-8-sig") if entry.get(field) else ""
     if a.get("record"):
         check(a.get("confirmed") is True, "请确认登记模拟判断")
-    import records216
+    import research_records
     report = dossier.run(root,a)
-    records216.remember(root,report)
+    research_records.remember(root,report)
     return report
 
 
@@ -83,8 +83,8 @@ def handle(action, obj, root):
         check(not obj["demo"],"模拟研究无法读取个人账本")
         result = paper.research_at(root/"local"/"paper", obj["fingerprint"])
         result = dict(result, markdown=dossier.render(result))
-        import records216
-        records216.remember(root,result)
+        import research_records
+        research_records.remember(root,result)
         return result
     if action == "lab.history":
         return _experiment(obj)

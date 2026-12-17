@@ -1,0 +1,9 @@
+{
+  "current": "9da0574a2a1def19639f8c635ce999917eafc6499ed65e326b2a6d69a9d2bd94",
+  "previous": {
+    "analyze.py": "e87d6331aa48d7e372112d7e65beb2cbd5dbfd140b4969676443b5bd76e57db6",
+    "casebook.py": "647a8027086ede75561e929eb7d2e399f485213b010b39125047196974a36322",
+    "report_evidence.py": "7e192b10623cfcf30d8609d344da5cb8e3b450a0dcde6acea54956152263ad36",
+    "study.py": "8ef8ed32c25f8194b9fea4b5d5e07f09869a18dc442e32cc6aad2a77575cbe3c"
+  }
+}

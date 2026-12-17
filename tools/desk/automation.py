@@ -216,7 +216,7 @@ def handle(action, obj, root, now=None):
     with _edit(root):
         if action == "automation.stop":
             _write(root, "approvals.json", {})
-            return {"message":"已全部停用。正在执行的一次操作将自然结束。"}
+            return {"message":"本中心计划已全部停用。正在执行的操作将自然结束。其他页面的授权保持不变。"}
         grants = _read(root, "approvals.json")
         if action == "automation.pause":
             check(obj.get("id") in plans(root), "没有这个任务")

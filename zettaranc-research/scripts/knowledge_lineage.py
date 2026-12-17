@@ -11,7 +11,7 @@ ZONE=timezone(timedelta(hours=8))
 
 
 def instant_day(at):
-    return datetime.fromisoformat(note_ledger.utc(at).replace("Z","+00:00")).astimezone(ZONE).strftime("%Y%m%d")
+    return datetime.fromisoformat(note_ledger.utc(at)).astimezone(ZONE).strftime("%Y%m%d")
 
 
 def address(link):

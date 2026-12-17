@@ -4,8 +4,8 @@
 
 ## 第一次使用
 
-1. 解压完整项目，双击 **Start.cmd**。它在本机准备阅读页和配置，保留已有个人设置。只想熟悉流程，可以直接读上面的演示报告。
-2. 想看公开来源有什么变化，双击同一目录的 **CheckKnowledge.cmd**。它会联网检查一次并打开本地报告。浏览器未打开时，到 `local/knowledge/live/runs/`，打开编号最大的文件夹里的 `report.html`。
+1. 只想熟悉流程，可以先看上面的演示报告。打开工作台用 **Open.cmd**，在「Z 哥知识库 → 知识中心」选择模拟演练。若要同时安装 Codex 技能，再按[安装指南](getting-started.md)使用 **Start.cmd**。
+2. 需要立即检查公开来源时，先准备系统已安装的 Python 3.14 或更高版本。双击项目根目录的 **CheckKnowledge.cmd**，每次都会尝试联网，不检查是否到期。它会打开本地报告。若浏览器未打开，到 `local/knowledge/live/runs/` 核对最新一份 `report.html` 的检查时间和缺项。
 3. 先看有无来源失败，再看规则差异。展开标题，核对出处、日期、原文及反证。首次运行会列入此前没有检查过的旧文章。**候选数量不能当成新观点数量。**
 4. 在 Codex 中打开本项目，复制下面的请求。接受、驳回或更正前先看预览。未决定时保留候选即可。
 
@@ -35,39 +35,48 @@
 
 > 请用 $zettaranc-research 核对我指定的候选编号，允许打开原始来源。把支持和反对依据、作者身份、日期及可公开范围列出来。在 local 下另存一份单条审核草稿。保留原地址和候选编号，写原创摘要，能建立关联再填观点变化。先预览，不执行写入。
 
-复核后可以让 Codex 按指定审核单和预览指纹执行一次。通过后，摘要会进入 `local/updates/`，可按原词检索。填入有效观点关系后，跨期查询也会显示这条观点。驳回仅留下决定和原因。来源再次修订会生成新候选。请把 `local/knowledge/` 和 `local/updates/` 一起备份。重新双击 Start.cmd 不能找回已删除的历史。
+复核后可以让 Codex 按指定审核单和预览指纹执行一次。通过后，摘要会进入 `local/updates/`，可按原词检索。填入有效观点关系后，跨期查询也会显示这条观点。驳回仅留下决定和原因。来源再次修订会生成新候选。请按[本机备份说明](local-backup.md)一起保管 `local/knowledge/` 和 `local/updates/`。重新初始化无法找回已删除的审核历史。
 
 > 请查看本地增量批次、替代稿和依赖关系，预览停用我指定的批次。说明哪些正文和观点将不再参与检索，如何恢复。不要删除文件。
 
 更正时先导入新批次，确认新稿独立有效，再指定其替代旧批次。恢复旧批次会重新启用旧稿，替代稿仍保留。若只想保留旧稿，另行检查新稿依赖并预览停用。不会改写此前已生成的报告。
 
-## 定时检查是可选项
+## 知识检查的三种运行方式
 
-[自动化中心](automation.md)可在工作台运行期间按计划检查。该入口使用独立的 `local/knowledge/sources.json` 或内置模板，未确认前不会运行。下面的独立脚本可单独使用，请勿重复排程。
+|需要什么|运行时机|来源配置|
+|---|---|---|
+|工作台按计划检查|在[自动化中心](automation.md)预览并启用「知识检查」。服务运行时按每日指定时刻执行，不受 `interval_days` 间隔限制。|`local/knowledge/sources.json`，缺省使用[项目模板](../zettaranc-research/data/knowledge.json)。|
+|临时联网查一次|双击 `CheckKnowledge.cmd`，效果等同于运行 `knowledge.py scan --live --open`。即使刚检查过也会再次尝试联网。|默认读取 `local/starter/knowledge.json`，文件不存在时使用项目模板。|
+|由系统定时器按间隔触发|使用 `knowledge.py scan --live --due`，每次触发先判断是否到期，未到期不联网。|默认与手动检查相同，也可用 `--config` 指定独立配置。|
 
-默认没有后台任务。个人配置为 `local/starter/knowledge.json`，未初始化时使用[项目模板](../zettaranc-research/data/knowledge.json)。可调整 `interval_days`、订阅和搜索词。搜索词会发给相应的检索服务，切勿放入账户、持仓或隐私信息。
+工作台的知识检查默认关闭，独立脚本不会自动注册系统任务。三个入口共用本机联网检查记录，手动扫描或配置变更可能改变下一次到期时间。请避免为同一批来源重复排程。两处个人配置不会自动同步，修改工作台来源后需重新预览并确认。搜索词会发给检索服务，不要填写账户、持仓或其他隐私信息。
 
 > 请用 $zettaranc-research 离线预览知识更新计划。列出将访问的站点、搜索词、检查间隔、最近一次状态和下次到期时间。现在不要注册任务。
 
-希望自动检查时，可在 Windows 任务计划程序中创建一个仅当前用户运行的任务，设为每天固定时间触发。程序选择本机实际的 python.exe，起始位置填项目根目录，参数填下面这一行。若已配置任务，移动项目前先停用并更新路径。
+希望自动检查时，可在 Windows 任务计划程序中创建一个仅当前用户运行的任务，设为每天固定时间触发。程序选择本机已安装的 Python 3.14 或更高版本的 `python.exe` 完整路径，起始位置填项目根目录，参数填下面这一行。已有任务不会自动切换解释器。升级或移动项目前先停用任务，核对程序和起始目录后再恢复。
 
 ~~~text
 -E -s -B -X utf8 zettaranc-research/scripts/knowledge.py scan --live --due
 ~~~
 
-每次触发先按北京时间判断。初次或配置变化时立即检查，成功后默认间隔 7 天。部分失败仍生成报告，1 小时后允许再次尝试，实际执行要等下一次触发。未到期不联网。双击 CheckKnowledge.cmd 会立即检查，不受间隔限制。停用时在任务计划程序中禁用自己创建的任务。
+每次触发先按北京时间判断。初次或配置变化时立即检查，成功后默认间隔 7 天。部分失败仍生成报告，1 小时后允许再次尝试，实际执行要等下一次触发。未到期不联网。双击 CheckKnowledge.cmd 会立即检查，不受间隔限制。停用时在任务计划程序中禁用自己创建的任务。工作台里的「全部停用」只管自动化中心，其他授权见[停用清单](automation.md)。
 
 ## 命令参考
 
-以下命令在项目根目录运行。日常使用可以直接让 Codex 代办。
+在项目根目录使用 Python 3.14 或更高版本。下面第一组命令均可离线运行。`plan` 只检查独立脚本的到期状态，不注册任务。
 
 ~~~powershell
 python -B -X utf8 zettaranc-research/scripts/knowledge.py demo --open
 python -B -X utf8 zettaranc-research/scripts/knowledge.py plan
-python -B -X utf8 zettaranc-research/scripts/knowledge.py scan --live --open
 python -B -X utf8 zettaranc-research/scripts/knowledge.py queue
 python -B -X utf8 zettaranc-research/scripts/knowledge.py trace B2 --days 90 --end 20261215 --validate-b2
 python -B -X utf8 zettaranc-research/scripts/rule_review.py --end 20261215 --thresholds 10 20
+~~~
+
+确认允许本次联网后，才单独运行这一条。只希望到期时检查，可在命令末尾加 `--due`。
+
+~~~powershell
+python -B -X utf8 zettaranc-research/scripts/knowledge.py scan --live --open
 ~~~
 
 - `demo` 在 `local/knowledge/demo/` 隔离演练，不允许审核入库。`scan --input local/items.json` 离线处理自己的 JSON 数组，格式参考[虚构样例](../zettaranc-research/data/knowledge-demo.json)。用 `queue --inbox` 和 `review --inbox` 访问离线候选。线上与离线候选分开存放。

@@ -6,12 +6,17 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT/"zettaranc-research/scripts")]
+from tools.python_runtime import require_supported
+
+if __name__ == "__main__":
+    require_supported()
+
 from casebook import VERSION
 from tools.desk import automation
 
 
 def main(argv=None, root=ROOT):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, color=False, suggest_on_error=True)
     parser.add_argument("--version", action="version", version="zettaranc-research "+VERSION)
     parser.add_argument("action", nargs="?", default="list",
                         choices=["list","preview","enable","pause","stop","tick"])

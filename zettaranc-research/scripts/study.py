@@ -4,6 +4,7 @@ import csv
 from datetime import date, timedelta
 import json
 from pathlib import Path
+from source_layout import archive_scripts
 import sys
 import tempfile
 
@@ -164,9 +165,54 @@ def freeze(manifest, path, target):
         f.write(encoded(lock) + b"\n")
 
 
+def before_release(code):
+    """只认证本次发布前的完整脚本集合。映射不适用于其他研究或签发新锁。"""
+    reviewed = json.loads((HERE / "fixtures" / "release-replay.json").read_bytes())
+    if sha(encoded(code)) != reviewed["current"]:
+        return None
+    prior = code | reviewed["previous"]
+    if sha(encoded(prior)) != "2ef954352ceb5b303fe32b00e382713f7f96c66c5b2e473c891cfd2928c70d83":
+        return None
+    return prior
+
+
+def before_runtime_upgrade(code):
+    """仅用来核验迁移前的战法研究锁。未审核的源码集合不作转换。"""
+    reviewed = json.loads((HERE / "fixtures" / "runtime-replay.json").read_bytes())
+    if sha(encoded(code)) != reviewed["current"]:
+        return None
+    prior = code | reviewed["previous"]
+    if sha(encoded(prior)) != "7de4b43040e19847fbd3c6d6976cc56d73674fb9561c3dc3bb3fea2f61e7caab":
+        return None
+    return prior
+
+
+def previous_study_code(code):
+    """仅用于本项战法实验。全量代码集合和 143 份原件均须精确匹配。"""
+    reviewed = json.loads((HERE / "fixtures" / "study-replay.json").read_bytes())
+    if sha(encoded(code)) != reviewed["current"]:
+        return None
+    previous = dict(code, **reviewed["previous"])
+    if sha(encoded(previous)) != "70f2fd2acad1cc00f1667f403abad21558c05f830fb16198ff7d2005337ac82e":
+        return None
+    return previous
+
+
 def run(manifest, path, target, out):
     lock, datasets = prepare(manifest, path)
-    check(target.read_bytes() == encoded(lock) + b"\n", "冻结记录不匹配，检查计划、输入或代码变更")
+    # 新实验始终保存实际源码名和摘要。旧实验只接受完整旧锁，输出中继续保留原件。
+    sealed = target.read_bytes()
+    if sealed != encoded(lock) + b"\n":
+        # 旧锁的版本、计划、输入和全量代码必须同时吻合。逐层核验，不能跳过中间步骤。
+        maintenance = before_release(lock["code"])
+        runtime = before_runtime_upgrade(maintenance) if maintenance else None
+        renamed = previous_study_code(runtime) if runtime else None
+        original = archive_scripts(renamed) if renamed else None
+        candidates = (dict(lock, version="2.16.1", code=code)
+                      for code in (maintenance, runtime, renamed, original) if code is not None)
+        match = next((item for item in candidates if sealed == encoded(item) + b"\n"), None)
+        check(match is not None, "冻结记录不匹配，检查计划、输入或代码变更")
+        lock = match
     groups, events, coverage = {}, [], []
     for meta, bars, flags in datasets:
         group = meta["group"]
@@ -239,7 +285,9 @@ def demo(out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.version_info[:2] < (3, 14):
+        raise SystemExit("战法研究需要 Python 3.14 或更高版本。")
+    parser = argparse.ArgumentParser(description=__doc__, color=False, suggest_on_error=True)
     parser.add_argument("--version", action="version", version="zettaranc-research " + VERSION)
     commands = parser.add_subparsers(dest="task", required=True)
     for name in ("demo", "freeze", "run"):

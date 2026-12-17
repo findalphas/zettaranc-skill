@@ -36,7 +36,7 @@
 
 ## 可选操作 · 自己在 Windows 上运行
 
-打开含 `Start.cmd` 的项目目录。在文件资源管理器的地址栏输入 `powershell` 并回车。若已用 `Start.cmd` 初始化过，仍可独立运行下面的例子。以下输出使用 `local/recipes/`，与入门演示目录分开。
+打开含 `Open.cmd` 的项目目录。在文件资源管理器的地址栏输入 `powershell` 并回车。按[命令行指南](command-line.md)确认 Python 3.14 或更高版本。示例可独立运行，无需启动工作台或安装 Codex 技能。以下输出使用 `local/recipes/`，与入门演示目录分开。
 
 先运行一次准备命令。换新 PowerShell 窗口时重新运行这一小段。
 
@@ -240,7 +240,7 @@ python -B -X utf8 "$S/schedule_review.py" "$D/schedule.json" --at 2026-06-13T07:
 
 |现象|下一步|
 |---|---|
-|找不到脚本，或提示 `$S` 对应路径无效|确认当前目录有 `Start.cmd`，在同一个窗口重做准备命令|
+|找不到脚本，或提示 `$S` 对应路径无效|确认当前目录有 `Open.cmd` 和 `zettaranc-research`，在同一个窗口重做准备命令|
 |同一天报告已存在|查看原件，想重算就另用输出目录。不要直接修改归档 JSON|
 |没有合格的本地快照|核对证券、行业基准、口径、日期和缓存目录。严格研究缺当时快照时保留缺口|
 |报告只有数据检查，没有买点|先查 `audit.json` 的 `blocked`，或日报 `report.json` 的 `failures`。确认是否仅运行了 `--fetch-only`|

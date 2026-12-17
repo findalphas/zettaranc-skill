@@ -6,7 +6,7 @@
 
 ![Z哥核心投资逻辑知识图谱缩略图](assets/map-preview.png)
 
-[对照初版横图](assets/map-v1.png) · [回到纪要与观点变化](knowledge-library.md)
+[回到纪要与观点变化](knowledge-library.md)
 
 ## 读图顺序
 

@@ -1,4 +1,4 @@
-# V2.0　多市场复盘工作流
+# 多市场复盘工作流
 
 输入一个或多个股票池，生成按日存档的研究记录。[程序入口](../scripts/workflow.py)保留原有单股、案例、研究与持仓工具。下列命令从仓库根目录运行，单独安装时将脚本和模板路径改到技能目录。
 
@@ -49,7 +49,7 @@ targets 支持 id、symbol、benchmark、sector、basis 和 snapshot。basis 默
 
 |字段|内容及边界|
 |---|---|
-|casebook|[V1.4 案例库](casebook.md)文件，使用 base。未指定时从本次通过检查的标的构造临时案例库。另检索同标的非重叠窗口|
+|casebook|[案例库](casebook.md)文件，使用 base。未指定时从本次通过检查的标的构造临时案例库。另检索同标的非重叠窗口|
 |case_limit|每个标的的主近邻上限，1 至 30，默认 3。额外对照按结果筛选，不能计入胜率|
 |study|[冻结研究](study.md)结果目录，含 lock.json、statistics.json、events.jsonl。检验终点须早于复盘日，主统计与逐项重算必须相符|
 |study_available_at|严格模式接入冻结研究时必填，记录历史研究实际可见时刻，不能早于其行情采集或晚于复盘截点。程序不能代替外部审计|

@@ -72,13 +72,16 @@ function Save-ZettaArchive([string]$Link,[string]$Path,[string]$Expected) {
 }
 
 function Get-ZettaRuntime {
+    if ([Environment]::OSVersion.Version.Major -lt 10) {
+        throw '此版本便携 Python 3.14 需要受支持的 Windows 系统。请升级系统或改用支持 Python 3.14 的电脑。'
+    }
     $cpu = $env:PROCESSOR_ARCHITEW6432
     if (-not $cpu) { $cpu = $env:PROCESSOR_ARCHITECTURE }
     $arch = switch ($cpu) {
         'AMD64' { 'amd64' }
         'ARM64' { 'arm64' }
         'x86'   { 'win32' }
-        default { throw '未识别系统架构。请安装适用的 Python 3.9 或更高版本。' }
+        default { throw '未识别系统架构。请安装适用的 Python 3.14 或更高版本。' }
     }
     $base = 'python-3.14.11-embed-'+$arch
     $path = Join-Path $privatePath ($base+'.zip')
@@ -142,13 +145,13 @@ function Get-ZettaRuntime {
 function Find-ZettaInstalled {
     # 只查询已注册运行时，不让 Python 启动器安装新版本。
     $launcher = Get-Command py.exe -CommandType Application -ErrorAction SilentlyContinue
-    if (-not $launcher) { return }
+    if (-not $launcher -or $launcher.Source -match '\\Microsoft\\WindowsApps\\') { return }
     try { $paths = & $launcher.Source -0p 2>$null } catch { return }
     foreach ($line in $paths) {
         if ($line -match '([A-Za-z]:\\.*\\python\.exe)\s*$') {
             $exe = $Matches[1]
-            if ([IO.File]::Exists($exe)) {
-                & $exe -I -B -c "import sys;sys.exit(sys.version_info[:2] < (3,9))" 2>$null
+            if ($exe -notmatch '\\Microsoft\\WindowsApps\\' -and [IO.File]::Exists($exe)) {
+                try { & $exe -I -S -B -c "import sys;sys.exit(sys.version_info[:2] < (3,14))" *> $null } catch { continue }
                 if ($LASTEXITCODE -eq 0) { return $exe }
             }
         }

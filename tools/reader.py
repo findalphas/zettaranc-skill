@@ -1,5 +1,8 @@
 """把指定的公开 Markdown 转为本地阅读页，不扫描持仓与工作目录。"""
+from hashlib import sha256
 from html import escape, unescape
+from os.path import normpath
+from pathlib import Path
 import re
 import sys
 from urllib.parse import quote, unquote
@@ -71,17 +74,20 @@ def shortcuts(nodes):
     return find
 
 
-def render(text, source, urls, jump=None):
+def render(text, source, urls, jump=None, sources=None):
     def link(match):
         label, url = match.groups()
         if url.startswith(("https://","http://")):
             href = url
         else:
             target, _, anchor = url.partition("#")
-            path = (source.parent/target).resolve() if target else source
+            # 只按公开清单查找目标，未知地址不访问文件系统或网络共享。
+            path = Path(normpath(source.parent / unquote(target))) if target else source
             href = urls.get(path)
             if not href:
                 return escape(label)
+            if path.suffix == ".py" and sources is not None:
+                sources.add(path)
             if anchor:
                 href += "#" + quote(anchor)
         if match[0].startswith("!") and href.startswith("../../../docs/assets/") and href.endswith(".png"):
@@ -148,40 +154,83 @@ def render(text, source, urls, jump=None):
     return "\n".join(body)
 
 
+def catalog(root, *, verify=False):
+    """只列公开清单中的说明、脚本和附件。不要收集本机新增文件。"""
+    skill = root/"zettaranc-research"
+    pages, sources, urls = [], [], {}
+    for line in (root/"SHA256SUMS").read_text("utf8").splitlines():
+        expected, name = line.split("  ", 1)
+        path = root/name
+        if root not in path.parents or ".." in path.parts:
+            raise ValueError("阅读页清单路径无效")
+        if path.suffix == ".md" and (name in {"README.md","ROADMAP.md","LICENSE.md","AGENTS.md"}
+                                     or name.startswith(("docs/","examples/","zettaranc-research/"))):
+            pages.append(path)
+        elif path.suffix == ".py" and name.startswith(("tools/","zettaranc-research/scripts/")):
+            sources.append(path)
+        elif (path.suffix in {".png",".csv",".json",".gz"}
+              and name.startswith(("docs/","examples/","zettaranc-research/"))):
+            urls[path] = "../../../" + quote(name)
+        else:
+            continue
+        if path.resolve() != path or not path.is_file():
+            raise ValueError("阅读页清单文件缺失或重定向：" + name)
+        if verify and sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("阅读页源文件与公开清单不符：" + name)
+    # 沿用既有页号顺序。新增的维护指南与源码页排在旧页面之后。
+    groups = [root/"README.md", root/"ROADMAP.md", skill/"SKILL.md",
+              root/"docs", root/"examples", skill/"references", skill/"data/notes",
+              skill/"data/terms.md", root/"LICENSE.md", skill/"data/originals"]
+
+    def order(path):
+        return next((i for i, folder in enumerate(groups)
+                     if folder == path or folder in path.parents), len(groups)), path
+
+    # 后增指南排在现有文档和源码后，避免已保存的离线书签指向另一篇文章。
+    additions = [root/"docs/upgrading.md"]
+    ordered = sorted((p for p in pages if p not in additions), key=order) + sorted(sources)
+    ordered.extend(p for p in additions if p in pages)
+    for i, path in enumerate(ordered):
+        if path == skill/"references/originals.md":
+            urls[path] = "originals.html"
+        elif path.parent in (skill/"data/notes", skill/"data/originals"):
+            urls[path] = path.stem + ".html"
+        else:
+            urls[path] = f"p{i}.html"
+    return urls
+
+
 def build(root, local, version):
-    # 只读取仓库自带的公开说明和报告，避免在导航页收集个人归档。
     dest = local / "pages"
     dest.mkdir(exist_ok=True)
     if dest.resolve() != dest:
         raise ValueError("阅读页不能指向其他目录")
-    files = [root/"README.md",root/"ROADMAP.md",root/"zettaranc-research"/"SKILL.md"]
-    for folder in ("docs","examples/reports","zettaranc-research/references","zettaranc-research/data/notes"):
-        files.extend(sorted((root/folder).rglob("*.md")))
-    files.extend([root/"zettaranc-research"/"data"/"terms.md",root/"LICENSE.md"])
     skill = root/"zettaranc-research"
-    files.extend(sorted((skill/"data/originals").glob("*.md")))
-    urls = {p: "p%d.html" % i for i,p in enumerate(files)}
-    urls[skill/"references/originals.md"] = "originals.html"
-    for path in files:
-        if path.parent in (skill/"data/notes", skill/"data/originals"):
-            urls[path] = path.stem + ".html"
-    for folder, types in (("docs/assets", {".png"}), ("zettaranc-research/data", {".csv", ".json"})):
-        for item in (root/folder).rglob("*"):
-            if item.suffix in types and item.is_file() and item.resolve() == item:
-                urls[item] = "../../../" + quote(item.relative_to(root).as_posix())
+    urls = catalog(root)
     if str(skill/"scripts") not in sys.path:
         sys.path.insert(0,str(skill/"scripts"))
     from atlas_graph import compile_graph
     from atlas_page import render as atlas, write_file
     public = compile_graph()
     jump = shortcuts(public["nodes"])
-    for p in files:
-        text = p.read_text("utf8")
-        html = render(text, p, urls, jump)
+    generated = ["index.html", "atlas.html"]
+
+    def write(p, title, body):
         output = dest / urls[p]
         if output.is_symlink():
             raise ValueError("生成页不能指向符号链接")
-        output.write_text(page(text.splitlines()[0].strip("# "), html, "../index.html", version), "utf8")
+        output.write_text(page(title, body, "../index.html", version), "utf8")
+        generated.append("pages/" + urls[p])
+
+    sources = set()
+    for p in urls:
+        if p.suffix == ".md":
+            text = p.read_text("utf8")
+            write(p, text.splitlines()[0].strip("# "), render(text, p, urls, jump, sources))
+    # 源码只展示有文档引用的公开文件，不导入，也不让浏览器执行。
+    for p in sorted(sources):
+        title = p.relative_to(root).as_posix()
+        write(p, title, f"<h1>{escape(title)}</h1><pre>{escape(p.read_text('utf8'))}</pre>")
 
     def cards(rows):
         return '<div class="grid">' + "".join(
@@ -199,16 +248,21 @@ def build(root, local, version):
     <a href="{graph}"><img src="../../docs/assets/map-preview.png" alt="阅读完整知识图谱"></a>
     <a href="{graph}">打开高清知识图谱，点击图片放大</a>
     <h2>先学会这三件事</h2>"""
-    content += cards([("01　安装与检查","首次使用、升级与排错","docs/getting-started.md"),
+    content += cards([("01　安装与检查","首次使用、安装技能与排错","docs/getting-started.md"),
                       ("02　用中文提问","把示例复制到 Codex","docs/daily-use.md"),
                       ("03　生成新报告","单股、股票池、持仓、周月报","docs/report-recipes.md")])
+    content += "<h2>更新项目和迁移资料</h2>"
+    content += cards([("更新工作台和技能","核对 Python、技能链接和历史报告","docs/upgrading.md"),
+                      ("备份与恢复","换机先恢复资料，再初始化工作台","docs/local-backup.md"),
+                      ("自动化中心","检查计划和各项独立授权","docs/automation.md")])
     content += "<h2>六地研究与上手练习</h2>"
     content += cards([("便携启动","只打开工作台，保留原有技能","docs/portable.md"),
-                      ("五个上手练习","跟着操作，再核对验收结果","docs/acceptance-215.md"),
-                      ("全球数据与公司研究","查公开资料、预期与每股估值","docs/global-215.md"),
-                      ("存储产业研究","比较产品价格、厂商出货与基金敞口","docs/memory-215.md"),
-                      ("连续模拟账户","核对五日现金、费用和风险上限","docs/sim-215.md"),
-                      ("全球历史验证","查看七组历史样本、退市和缺价","docs/universe-215.md")])
+                      ("五个上手练习","用教学数据核对选股、时机和风险","docs/practice.md"),
+                      ("六地功能支持表","按市场查数据来源、单笔登记与连续模拟","docs/market-sources.md"),
+                      ("全球数据与公司研究","查公开资料、预期与每股估值","docs/company-research.md"),
+                      ("存储产业研究","比较产品价格、厂商出货与基金敞口","docs/memory.md"),
+                      ("连续模拟账户","核对五日现金、费用和风险上限","docs/simulation-account.md"),
+                      ("全球历史验证","查看七组历史样本、退市和缺价","docs/historical-universe.md")])
     content += """<h2>第一条指令</h2><blockquote>使用 $zettaranc-research，离线复盘模拟数据。
     对比 6 月 10 日和 11 日的 SIM.US，解释原防线何时失效，给我报告位置。不要联网或下单。</blockquote>
     <h2>查纪要与研究依据</h2>"""
@@ -228,10 +282,18 @@ def build(root, local, version):
                       ("美国历史回放","历史成分、留出期与未知价格","docs/us-cohort.md"),
                       ("沪深、香港与韩国","各市场独立验证与限制","docs/market-checks.md"),
                       ("模拟账本","提前登记，跟踪实际变化","docs/paper.md"),
-                      ("独立验收与判断口径","同样写 20 日，结果为何相反","docs/v2-audit.md")])
+                      ("收益口径与手算示例","同样写 20 日，结果为何相反","docs/return-methods.md")])
+    content += "<h2>从判断到复核</h2>"
+    content += cards([("教学数据","按任务选择 CSV 和盲测样卷","examples/README.md"),
+                      ("综合研究","逐项判断选股、时机和预算","docs/decision.md"),
+                      ("研究快照","保存、重开和对比原件","docs/research-records.md"),
+                      ("选股与择时","核对匹配样本、持现和风险","docs/selection-timing.md"),
+                      ("连续前瞻","登记入选、拒绝和缺项","docs/prospective-study.md"),
+                      ("最终验收","检查结果、验证方法和研究局限","docs/acceptance.md"),
+                      ("旧版研究兼容","保留旧报告与实验方案","docs/history/README.md")])
     content += "<h2>方法与局限</h2>"
     content += cards([("如何评价 Z 哥的投资体系","从铜的三次讨论看选股、风险与退出","docs/investment-method.md"),
-                      ("V2.x 最值得反思的八个问题","核对模拟判断和历史检验的证据边界","docs/v2-review.md")])
+                      ("研究判断的八个问题","核对模拟判断和历史检验的证据边界","docs/research-review.md")])
     content += "<h2>检查新资料</h2><p>双击根目录的 CheckKnowledge.cmd 可联网检查一次。采纳前请核对原文和日期。</p>"
     content += cards([("更新知识","从检查来源到审核与撤回","docs/knowledge-updates.md"),
                       ("规则分歧示例","对比 B2 的两种成交量要求","docs/knowledge-example.md")])
@@ -249,9 +311,7 @@ def build(root, local, version):
                       ("市场结构与资金行为","跟踪板块与资金，逐日核对四种阶段假设","docs/structure.md"),
                       ("事件与预期差","对照公告前预期、首发和后续价格","docs/events.md"),
                       ("产业链与供需","穿透存储基金，检验量价与稀释","docs/supply.md"),
-                      ("财务与估值","核对财报、情景与现金流折现","docs/valuation.md"),
-                      ("自动化中心","核对下次执行、访问信息与日志","docs/automation.md"),
-                      ("备份与恢复","离线保留私人资料并验证副本","docs/local-backup.md")])
+                      ("财务与估值","核对财报、情景与现金流折现","docs/valuation.md")])
     content += "<h2>从报告读懂方法</h2>"
     content += cards([("报告总览","按类型查找完整样例","examples/reports/README.md"),
                       ("五日跟踪","一次判断如何被验证","examples/reports/demo/week.md"),
@@ -264,3 +324,4 @@ def build(root, local, version):
     if output.is_symlink():
         raise ValueError("导航页不能指向符号链接")
     output.write_text(page("Z 哥研究助手", content, "index.html", version), "utf8")
+    return generated

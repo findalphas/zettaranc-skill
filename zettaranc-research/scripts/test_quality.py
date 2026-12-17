@@ -8,9 +8,21 @@ import unittest
 from unittest.mock import patch
 
 import quality as q
+import quality_engine
 
 
 class QualityTests(unittest.TestCase):
+    def test_fractional_seconds_never_cross_a_cutoff(self):
+        for width in range(1, 7):
+            digits = "123456"[:width]
+            stamp = f"2026-10-09T23:59:59.{digits}+08:00"
+            expected = f"2026-10-09T15:59:59.{digits}Z"
+            self.assertEqual(quality_engine._instant(stamp), q._moment(expected))
+            self.assertEqual(quality_engine._instant(expected).microsecond, int(digits.ljust(6, "0")))
+        for bad in (".1234567Z", ".1", "+14:01"):
+            with self.assertRaises(ValueError):
+                quality_engine._instant("2026-10-09T23:59:59" + bad)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

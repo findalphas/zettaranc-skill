@@ -10,6 +10,9 @@ import webbrowser
 sys.dont_write_bytecode = True
 from casebook import VERSION
 from lookup import load, date
+if __name__ == "__main__" and sys.version_info[:2] < (3, 14):
+    raise SystemExit("资料更新需要 Python 3.14 或更高版本。")
+
 from note_ledger import ROOT as UPDATES, records, digest, utc, replay
 from knowledge_lineage import instant_day, explain
 from knowledge_evidence import classify, edges

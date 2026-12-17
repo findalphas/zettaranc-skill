@@ -16,6 +16,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
 
+from tools.python_runtime import require_supported
+
 
 def install(parent, source=SKILL, check=False):
     target = parent / source.name
@@ -77,19 +79,18 @@ def simulation(folder):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    require_supported()
+    p = argparse.ArgumentParser(description=__doc__, color=False, suggest_on_error=True)
     p.add_argument("--version", action="version", version="zettaranc-research " + VERSION)
-    p.add_argument("--check", action="store_true", help="仅检查安装、配置及演示")
+    p.add_argument("--check", action="store_true", help="只读检查安装、配置、演示和全部离线阅读页")
     p.add_argument("--open", action="store_true", help="用默认浏览器打开本地中文导航")
     p.add_argument("--workbench", action="store_true", help="在本机启动交互研究工作台")
     p.add_argument("--no-install", action="store_true", help="仅作本地初始化，不创建用户级链接")
     a = p.parse_args()
     try:
-        if sys.version_info < (3, 9):
-            raise ValueError("需要 Python 3.9 或更高版本")
         if ROOT not in LOCAL.resolve().parents or LOCAL.resolve() != LOCAL:
             raise ValueError("请使用项目本地的 local/starter 目录")
-        print(f"Z 哥研究助手  V{VERSION}", flush=True)
+        print(f"Z 哥研究助手  V{VERSION} · Python {sys.version.split()[0]}", flush=True)
         if not a.no_install:
             try:
                 install(HOME, check=a.check)
@@ -99,19 +100,23 @@ def main():
                     raise
                 print("技能链接未安装，仍可使用本机工作台。",exc,flush=True)
         index = LOCAL/"index.html"
+        if str(SKILL/"scripts") not in sys.path:
+            sys.path.insert(0, str(SKILL/"scripts"))
+        from tools.startup_check import check_settings, check_pages, save_pages
         if a.check:
-            if not all((LOCAL/f).is_file() for f in ("us.json","cn.json","hk.json","index.html","atlas.html","workflow.json","schedule.json","knowledge.json")):
-                raise ValueError("本地配置或阅读页缺失，请重新运行 Start.cmd")
+            check_settings(LOCAL)
+            check_pages(ROOT, LOCAL)
             if not (LOCAL/("demo-"+VERSION)).is_dir():
                 raise ValueError("当前版本尚未初始化")
             simulation(LOCAL)
         else:
             from tools.reader import build
             seeds(LOCAL)
+            check_settings(LOCAL)
             simulation(LOCAL)
-            build(ROOT, LOCAL, VERSION)
+            save_pages(ROOT, LOCAL, build(ROOT, LOCAL, VERSION))
         if a.workbench and not a.check:
-            print("离线演示和阅读页已就绪。服务运行期间将检查已启用的个人计划，停用请到自动化中心。")
+            print("离线演示和阅读页已就绪。服务运行期间会检查已启用的计划。自动化中心、公司资料更新和前瞻自动登记需分别停用。")
         else:
             print("离线演示和阅读页已就绪。未启动联网、后台任务或交易。")
         print(index)

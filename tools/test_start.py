@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "zettaranc-research" / "scripts"))
 import start
-from tools import reader
+from tools import reader, startup_check
 import workflow
 
 
@@ -94,16 +94,56 @@ class StartTests(unittest.TestCase):
         self.assertNotIn("javascript:", out)
         self.assertIn("a &lt; b", out)
 
+    def test_settings_fail_closed_without_overwriting(self):
+        folder = self.tmp/"local/starter"
+        start.seeds(folder)
+        # 隔离演练的目录深度与实际初始化相同。
+        template = ROOT/"zettaranc-research/data/workflow-manifest.json"
+        dest = self.tmp/"zettaranc-research/data"/template.name
+        dest.parent.mkdir(parents=True)
+        dest.write_bytes(template.read_bytes())
+        startup_check.check_settings(folder)
+        for path in folder.glob("*.json"):
+            original = path.read_bytes()
+            for invalid in (b"{", b"[]", b'{"a":1,"a":2}'):
+                with self.subTest(name=path.name, content=invalid):
+                    path.write_bytes(invalid)
+                    with self.assertRaisesRegex(ValueError, path.name):
+                        startup_check.check_settings(folder)
+                    self.assertEqual(path.read_bytes(), invalid)
+            path.write_bytes(original)
+        startup_check.check_settings(folder)
+
+    def test_reader_loss_and_damage(self):
+        names = reader.build(ROOT, self.tmp, start.VERSION)
+        startup_check.save_pages(ROOT, self.tmp, names)
+        startup_check.check_pages(ROOT, self.tmp)
+        for page in ("index.html", "atlas.html", "pages/20260819.html", "pages/p0.html"):
+            path = self.tmp/page
+            original = path.read_bytes()
+            path.write_bytes(b"partial")
+            with self.assertRaises(ValueError):
+                startup_check.check_pages(ROOT, self.tmp)
+            path.write_bytes(original)
+        (self.tmp/"pages").rename(self.tmp/"old-pages")
+        with self.assertRaises(ValueError):
+            startup_check.check_pages(ROOT, self.tmp)
+        self.assertFalse((self.tmp/"pages").exists())
+        startup_check.save_pages(ROOT, self.tmp, reader.build(ROOT, self.tmp, start.VERSION))
+        startup_check.check_pages(ROOT, self.tmp)
+
     def test_navigation(self):
         reader.build(ROOT, self.tmp, start.VERSION)
         index = (self.tmp / "index.html").read_text("utf8")
-        additions = ("便携启动", "五个上手练习", "全球数据与公司研究", "存储产业研究",
+        additions = ("更新工作台和技能", "六地功能支持表",
+                     "便携启动", "五个上手练习", "全球数据与公司研究", "存储产业研究",
                      "连续模拟账户", "全球历史验证", "一键研究", "投资体系与战法", "九组实验", "美国历史回放",
-                     "沪深、香港与韩国", "模拟账本", "独立验收与判断口径")
+                     "沪深、香港与韩国", "模拟账本", "收益口径与手算示例",
+                     "教学数据", "综合研究", "研究快照", "选股与择时", "连续前瞻", "最终验收", "旧版研究兼容")
         self.assertEqual(index.count('href="pages/'), 39 + len(additions))
         for name in additions:
             self.assertIn(f"<strong>{name}</strong>", index)
-        for doc in ("investment-method", "v2-review", "command-line"):
+        for doc in ("investment-method", "research-review", "command-line"):
             title = (ROOT/"docs"/(doc+".md")).read_text("utf8").splitlines()[0].lstrip("# ")
             self.assertIn(f"<strong>{title}</strong>", index)
         self.assertIn("组合风险与归因", index)
@@ -125,6 +165,12 @@ class StartTests(unittest.TestCase):
         self.assertFalse(model["local"])
         jumps = set()
         text = "\n".join(pages.values())
+        # 教学材料在本机阅读页直接可用，兼容测试样本不混入练习资料。
+        for folder in ("research", "backtest", "blind"):
+            samples = list((ROOT / "examples" / folder).iterdir())
+            self.assertTrue(samples)
+            for sample in samples:
+                self.assertIn(f'href="../../../examples/{folder}/{sample.name}"', text)
         self.assertIn('id="L16"', text)
         self.assertIn('.html#L16', text)
         self.assertNotIn('&lt;a id=', text)
@@ -152,7 +198,8 @@ class StartTests(unittest.TestCase):
                 if anchor:
                     self.assertIn(f'id="{anchor}"',pages[self.tmp/name])
         self.assertIn("data/study-plan.json", text)
-        self.assertNotIn("file://", text)
+        # 本文件也会作为源码展示。匹配实际协议，避免把断言自身当成本机地址。
+        self.assertNotRegex(text, r"(?i)file:[/]{2}")
 
     def test_public_reports(self):
         base = ROOT / "examples" / "reports"
@@ -198,9 +245,9 @@ class StartTests(unittest.TestCase):
         links = set(re.findall(r"\]\(([^)]+)\)", home))
         for path in ("examples/reports/demo/2026-06-10.md", "examples/reports/demo/2026-06-11.md",
                      "docs/assets/workbench/replay.png", "docs/getting-started.md",
-                     "docs/investment-method.md", "docs/v2-review.md", "docs/command-line.md"):
+                     "docs/investment-method.md", "docs/research-review.md", "docs/command-line.md"):
             self.assertIn(path, links)
-        review = (ROOT/"docs/v2-review.md").read_text("utf8")
+        review = (ROOT/"docs/research-review.md").read_text("utf8")
         self.assertEqual(len(re.findall(r"^## [一二三四五六七八]、", review, re.M)), 8)
 
     def test_public_links(self):

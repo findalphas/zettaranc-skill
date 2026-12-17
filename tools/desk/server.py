@@ -25,8 +25,21 @@ from .preferences import Preferences
 from casebook import VERSION
 from portfolio import unique
 
+# 工作台协议名仍用于旧链接和已保存的研究请求。只允许导入固定服务。
+SERVICES = {
+    "prospect216": "prospective_study",
+    "blind216": "blind_study",
+    "sectors216": "sector_research",
+    "records216": "research_records",
+    "factor216": "selection_timing",
+    "global215": "company_research",
+    "memory215": "memory_research",
+    "sim215": "simulation_account",
+    "universe215": "historical_universe",
+}
+
 LIMIT=16*1024*1024
-PAGES={"prospect216.js","blind216.js","sectors216.js","factor216.js","records216.js","work216.css","global215.js","global215.css","memory215.js","sim215.js","universe215.js","lab.js","lab.css","app.js","app.css","home.js","chart.js","reports.js","options.js",
+PAGES={"prospective-study.js","blind-study.js","sectors.js","selection-timing.js","research-records.js","research-panels.css","company.js","company.css","memory.js","simulation.js","historical-universe.js","lab.js","lab.css","app.js","app.css","home.js","chart.js","reports.js","options.js",
        "macro.js","macro.css","report-tools.js","allocation.js","allocation.css","monitor.js","monitor.css","journal.js","journal.css","compare.js","compare.css",
        "structure.js","structure.css","events.js","events.css","supply.js","supply.css","valuation.js","valuation.css","automation.js","automation.css","quality.js","quality.css","pools.js","library.js","research.js","library.css","research.css","pools.css"}
 
@@ -76,12 +89,12 @@ class LocalServer(ThreadingHTTPServer):
         with self.mutex:
             service = action.partition(".")[0]
             if action=="universe215.review":
-                from tools import recheck215
-                result=recheck215.published(self.root)
+                from tools import delisting_checks
+                result=delisting_checks.published(self.root)
                 return dict(document=json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
-            if service in ("prospect216", "blind216", "sectors216", "records216", "factor216", "global215", "memory215", "sim215", "universe215"):
+            if service in SERVICES:
                 from importlib import import_module
-                return import_module(service).dispatch(self.root, action, obj)
+                return import_module(SERVICES[service]).dispatch(self.root, action, obj)
             if action.startswith("vault."):
                 return source_archive.handle(action,obj,self.root)
             if action.startswith("automation."):
@@ -102,11 +115,11 @@ class LocalServer(ThreadingHTTPServer):
             with self.mutex:
                 try:
                     automation.tick(self.root, stopped=self.stopped)
-                    import global_tasks215
-                    global_tasks215.tick(self.root, stopped=self.stopped)
+                    import company_tasks
+                    company_tasks.tick(self.root, stopped=self.stopped)
                     if not self.stopped.is_set():
-                        import prospect216
-                        prospect216.tick(self.root)
+                        import prospective_study
+                        prospective_study.tick(self.root)
                     self.task_error=""
                 except Exception as exc:
                     self.task_error="本机计划检查异常，请核实配置或备份。错误类型 "+type(exc).__name__
@@ -135,7 +148,8 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(content,str):
             content=content.encode()
         self.send_response(code)
-        self.send_header("Content-Type",kind+("; charset=utf-8" if not kind.startswith("image/") else ""))
+        text = kind.startswith("text/") or kind == "application/json"
+        self.send_header("Content-Type",kind+("; charset=utf-8" if text else ""))
         self.send_header("Content-Length",str(len(content)))
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff")
@@ -175,9 +189,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404,"此内容未开放。")
         if file.resolve()!=file or root not in file.parents or not file.is_file():
             return self.reply(404,"本地文件缺失，请重新启动工作台。")
-        kind={".js":"text/javascript",".html":"text/html",".css":"text/css",".md":"text/plain"}.get(
-            file.suffix,mimetypes.guess_type(file.name)[0] or "application/octet-stream")
-        if kind not in ("text/javascript","text/html","text/css","image/png","application/json"):
+        kind={".js":"text/javascript",".html":"text/html",".css":"text/css",".md":"text/plain",".gz":"application/gzip"}.get(
+            file.suffix,mimetypes.guess_file_type(file)[0] or "application/octet-stream")
+        if kind not in ("text/javascript","text/html","text/css","image/png","application/json","application/gzip"):
             kind="text/plain"
         self.reply(200,file.read_bytes(),kind,reader)
 

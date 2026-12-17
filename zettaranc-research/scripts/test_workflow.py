@@ -83,9 +83,9 @@ class WorkflowTests(unittest.TestCase):
         self.end = "2026-06-08"
         self.entries = [self.entries[0]]
         first = self.daily()["rows"][0]
-        raw = Path(self.entries[0]["stock"]).read_text().splitlines()
+        raw = Path(self.entries[0]["stock"]).read_text(encoding="utf8").splitlines()
         cut = self.root/"cut.csv"
-        cut.write_text("\n".join([x for x in raw if x[:10] <= self.end or x.startswith("date,")])+"\n")
+        cut.write_text("\n".join([x for x in raw if x[:10] <= self.end or x.startswith("date,")])+"\n", encoding="utf8")
         self.entries[0]["stock"] = cut.name
         self.out = self.root/"replay"
         second = self.daily()["rows"][0]

@@ -154,6 +154,6 @@ def capture(root, folder, report):
     if not status(root)["enabled"]:
         return ""
     result = paper.update(path, additions, bars, automatic=True, **cfg)
-    import sim215
-    addition = sim215.capture(root, decisions, bars)
+    import simulation_account
+    addition = simulation_account.capture(root, decisions, bars)
     return f"，模拟登记新增 {len(additions)} 项，保留原判断 {len(decisions)-len(additions)} 项，账本共 {result['count']} 项" + addition

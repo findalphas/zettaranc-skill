@@ -17,6 +17,7 @@ from scan import inspect_series
 from trading_calendar import identity as calendar_identity
 from evidence_layers import registry
 from lookup import norm
+from source_layout import archive_scripts
 
 BASE = Path(__file__).resolve().parents[1]
 PRIOR = ("2.0.0", "2.0.1", "2.0.2", "2.1.0", "2.2.0")
@@ -116,7 +117,7 @@ def archived(folder, *, period=False):
     day = obj["as_of"]
     freq = obj.get("frequency")
     check(not freq or period and freq in ("week","month"), "归档类型不符")
-    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", "2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1", "2.16.0", VERSION),
+    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", "2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1", "2.16.0", "2.16.1", VERSION),
           "归档日期或版本不符")
     if obj["version"] not in PRIOR:
         lock = obj["evidence_lock"]
@@ -192,6 +193,12 @@ def verify(folder, *, replay=False, config=None, trace=None):
             out["previous"] = "已核对前期日报 "+day
         else:
             out["previous"] = "缺少前期日报 "+day+"，只核对本期"
+    # 仅识别经过逐字节核实的文件迁移。新日报的版本清单仍记录真实源码摘要。
+    if current["context"] != lock["versions"]["context"]:
+        prior_context = archive_scripts(current["context"])
+        if prior_context is not None and prior_context == lock["versions"]["context"]:
+            out["layout_migrated"] = True
+            current["context"] = prior_context
     changed = [k for k in current if current[k] != lock["versions"][k]]
     if config is not None:
         if sha(encoded(read(Path(config)))) != lock["configuration"]:
@@ -225,6 +232,8 @@ def main(argv=None):
         print(json.dumps(result,ensure_ascii=False,indent=2))
     else:
         print(result["day"],"V"+result["version"],"校验通过　"+result["scope"])
+        if result.get("layout_migrated"):
+            print("文件布局已变，原版校验清单与现有程序的对应关系已核实。")
         if "previous" in result:
             print(result["previous"])
         if "trace" in result:

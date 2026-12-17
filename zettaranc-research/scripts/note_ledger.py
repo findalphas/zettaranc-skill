@@ -5,7 +5,7 @@ import json
 import re
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit,urlunsplit
 from functools import lru_cache
@@ -103,14 +103,15 @@ def utc(value):
             r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d{1,6})?)?(?:Z|[+-]\d\d:[0-5]\d)",value):
         raise ValueError("时间须为含时区的 ISO 格式，精度至多六位小数")
     try:
-        moment = datetime.fromisoformat(value.replace("Z","+00:00")).astimezone(timezone.utc)
+        # 先限定微秒精度，避免标准库截断额外位数。
+        moment = datetime.fromisoformat(value).astimezone(UTC)
     except (OverflowError,ValueError) as exc:
         raise ValueError("无效时间或时区") from exc
     return moment.isoformat(timespec="microseconds").replace("+00:00","Z")
 
 
 def _now():
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00","Z")
+    return datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00","Z")
 
 
 def commit_time(rows, events):

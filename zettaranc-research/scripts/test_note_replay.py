@@ -20,6 +20,15 @@ E="2026-12-04T00:00:00.000000Z"
 
 
 class ReplayTests(unittest.TestCase):
+    def test_iso_fraction_lengths_and_offset(self):
+        for size in range(1, 7):
+            digits = "123456"[:size]
+            expected = "2026-12-03T15:59:59." + digits.ljust(6, "0") + "Z"
+            for stamp in (f"2026-12-03T15:59:59.{digits}Z", f"2026-12-03T23:59:59.{digits}+08:00"):
+                self.assertEqual(ledger.utc(stamp), expected)
+        with self.assertRaises(ValueError):
+            ledger.utc("2026-12-03T15:59:59.1234567Z")
+
     def setUp(self):
         temp=TemporaryDirectory()
         self.addCleanup(temp.cleanup)

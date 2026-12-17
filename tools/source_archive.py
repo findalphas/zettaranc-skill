@@ -284,8 +284,10 @@ def _print(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="zettaranc-research " + (ROOT / "VERSION").read_text().strip())
+    from tools.python_runtime import require_supported
+    require_supported()
+    parser = argparse.ArgumentParser(description=__doc__, color=False, suggest_on_error=True)
+    parser.add_argument("--version", action="version", version="zettaranc-research " + (ROOT / "VERSION").read_text("utf8").strip())
     sub = parser.add_subparsers(dest="action", required=True)
     for command in ("status", "verify", "open", "backup", "checkbackup", "migrate", "restore"):
         p = sub.add_parser(command)

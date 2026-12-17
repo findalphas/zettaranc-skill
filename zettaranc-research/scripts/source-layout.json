@@ -1,0 +1,226 @@
+{
+  "adapter": "7bcb093a0d36cbdcabe8e64654691deede0901ef79c3fd27a1db4ad23001e040",
+  "files": {
+    "tools/delisting_checks.py": {
+      "current": "ed7e8638d99a8f4d69ce42ffa81f88b33ae4e23dd17deb8dcb53e2acc272deb2",
+      "previous": "c39e99c76f94c02480233969f298bbcd242bc791846c4fa5802299e031826d28",
+      "previous_path": "tools/recheck215.py"
+    },
+    "tools/exchange_checks.py": {
+      "current": "3f72ef61fcb2858921e60b966ded38045bdcdb3a51b5cca0f8a27fece1070986",
+      "previous": "4cb40703e568eb9b99011c6b6e2d12cf4aceddb05d917ce26deb512d81d80dbf",
+      "previous_path": "tools/exchange216.py"
+    },
+    "tools/selection_batch.py": {
+      "current": "3b9e5210cfdb43538b71a30cdb359e4cc994d149eebf438e5e59b27669ff8cf3",
+      "previous": "93e191c71ccf8234f628fbc69df7de771ca217027fbb20328cd885b88de3c002",
+      "previous_path": "tools/factor_batch216.py"
+    },
+    "tools/us_share_units.py": {
+      "current": "1f42ba06833152ace080504304d38e01cc17966f0b5982bf13e07cd4542abdc6",
+      "previous": "87d777ed6e150f9a1f8768b54c4ec5d51bf6ce3deea75915167b84b69fb3c647",
+      "previous_path": "tools/us_units216.py"
+    },
+    "zettaranc-research/data/selection-events.json.gz": {
+      "current": "24fe1c77031160370e290a82f232cab1d23d8e6758f0eb1eddfd7a61b536be70",
+      "previous": "24fe1c77031160370e290a82f232cab1d23d8e6758f0eb1eddfd7a61b536be70",
+      "previous_path": "zettaranc-research/data/events216.json.gz"
+    },
+    "zettaranc-research/scripts/blind_form.py": {
+      "current": "8021e7bb9f173135cb629c1e09ed8f1b7414482e93df4a674dbf470229b4e621",
+      "previous": "8021e7bb9f173135cb629c1e09ed8f1b7414482e93df4a674dbf470229b4e621",
+      "previous_path": "zettaranc-research/scripts/blind216_form.py"
+    },
+    "zettaranc-research/scripts/blind_study.py": {
+      "current": "2a6b2db7808f8569a9997927034cdda80fc4b7caed757583300cfba3e5ed4b91",
+      "previous": "a3b433974c8a97ea18562f8fd131cf3491c899d310e39d90a79e03cc16687c5b",
+      "previous_path": "zettaranc-research/scripts/blind216.py"
+    },
+    "zettaranc-research/scripts/company_feeds.py": {
+      "current": "d83580fb16de0699a672fa3991f04438124d23817a6adc77c2452676c1815626",
+      "previous": "d83580fb16de0699a672fa3991f04438124d23817a6adc77c2452676c1815626",
+      "previous_path": "zettaranc-research/scripts/global_feeds215.py"
+    },
+    "zettaranc-research/scripts/company_filings.py": {
+      "current": "96c7dcc9bf2eef428d45a1a470745bbd6419f864b5134a5c3c2cd425df4a5df8",
+      "previous": "7b5fb9a7c69c4400e910e4fa8a0f106dfe07bcd2df7d333f3ae4e1286b049a9a",
+      "previous_path": "zettaranc-research/scripts/global_filings215.py"
+    },
+    "zettaranc-research/scripts/company_model.py": {
+      "current": "e32cf62ad8d425b5e5e264b619626c4f11203f41f4fe254f75647fb75df468a0",
+      "previous": "611a17bd7d830405c27bd20549697c5dd44cc5742c149f7f743551dee403db61",
+      "previous_path": "zettaranc-research/scripts/global_model215.py"
+    },
+    "zettaranc-research/scripts/company_report.py": {
+      "current": "b024564c02b1557f917b46d680a0c04d47ee7e0bf681470fe343b82c24faaf0a",
+      "previous": "a0434497be1a62625bfec9745832c48880a6ab80b490e59e370e39040caeaa73",
+      "previous_path": "zettaranc-research/scripts/global_report215.py"
+    },
+    "zettaranc-research/scripts/company_research.py": {
+      "current": "8d8745da6faf725f2580a66ea38d074a9a062fbfd467afd056dcd8920afe03b5",
+      "previous": "d59d641893c4975885c259a635f89e2f01fa8395924e22bb693fe2f39016ef09",
+      "previous_path": "zettaranc-research/scripts/global215.py"
+    },
+    "zettaranc-research/scripts/company_store.py": {
+      "current": "97b6dd33fc058eae7178a6dd6fc2f072f411c698a2b649a7c9afb6dc2a84cb23",
+      "previous": "21df6c99c45f123dc4683f9a36cb3d7e86a370b8c8052329084314642cb746a2",
+      "previous_path": "zettaranc-research/scripts/global_store215.py"
+    },
+    "zettaranc-research/scripts/company_tasks.py": {
+      "current": "9cb582030ea0dce60465d4a2b40b304214a390331fd67c50b868ab992ddbefcb",
+      "previous": "5e8bea5182a23d9a1824550a3e6e2a42110feede988d2d9976541b05885c1baa",
+      "previous_path": "zettaranc-research/scripts/global_tasks215.py"
+    },
+    "zettaranc-research/scripts/decision_history.py": {
+      "current": "009fcef2688bd5014f38773810bed83990a11d7313a1408b4c1f9cd1b15526dc",
+      "previous": "87ea8407de8eff1c11b3eb8c8dc08613fa7709334e8176ad66b51fe6f7b794c2",
+      "previous_path": "zettaranc-research/scripts/policy_history2161.py"
+    },
+    "zettaranc-research/scripts/decision_policy.py": {
+      "current": "a68f56e81fa87e304dc88045fe2e0e8091ed13f20eb716342128079f83bec172",
+      "previous": "f5d69643d8128f17354bc194193404c1fc356b711281df8b9d37d929ed32ccb9",
+      "previous_path": "zettaranc-research/scripts/policy2161.py"
+    },
+    "zettaranc-research/scripts/dossier.py": {
+      "current": "64da901aa0e1bebd00559b691094945ffc41d4484c10269653c54d5b7d2e8c61",
+      "previous": "4d5f1f0e6b49a27e5e1ffefed4e2ad5f24adcf25b23b2fa4036c0cdbd25fde49",
+      "previous_path": "zettaranc-research/scripts/dossier.py"
+    },
+    "zettaranc-research/scripts/historical_universe.py": {
+      "current": "7dcd5105fefeb49e58fc58df15cc2f362ea9e3a35bcaed3b4fd7fcb1b8417963",
+      "previous": "ea47c209a2c7f7d011d1f6f9074618fc02c669b6b160e582570b8482499a2e19",
+      "previous_path": "zettaranc-research/scripts/universe215.py"
+    },
+    "zettaranc-research/scripts/memory_cycles.py": {
+      "current": "7d5dfa1912c39d9436fad56a9c71ad0a0064551d2ef024a349c63075f8f382cf",
+      "previous": "92032050b7b304441a20796b5c956c4b1828121e8542597486e4fb88465cc58f",
+      "previous_path": "zettaranc-research/scripts/memory216.py"
+    },
+    "zettaranc-research/scripts/memory_feeds.py": {
+      "current": "9b2473b9e72435ea152cedb0bff12258ef59bea2fbe8471e499ef3509ba7a961",
+      "previous": "9cfda6c28f38a89755064a17c7d6b18571df006e815896474fdcf35a8d26b94f",
+      "previous_path": "zettaranc-research/scripts/memory215_feed.py"
+    },
+    "zettaranc-research/scripts/memory_research.py": {
+      "current": "8ee359f597611438a53db8faba77ad350592ddc36d006902ee2da71b7f353200",
+      "previous": "328632045f159f7a6ee4692c4a7bbd1eb9a624127218cefa935d7e6d1fd335e0",
+      "previous_path": "zettaranc-research/scripts/memory215.py"
+    },
+    "zettaranc-research/scripts/paper_automation.py": {
+      "current": "41253a0ed0a3cbac9eadaf0cb102f25f9cd2ae48d9eed9c350d93e462b2c8c8d",
+      "previous": "abefa473b53981e13d85add5b02a5a6e1b38e1cb7f78593e15fc78c972eb24b2",
+      "previous_path": "zettaranc-research/scripts/paper_automation.py"
+    },
+    "zettaranc-research/scripts/prospect_ledger.py": {
+      "current": "1b20247daa47d41bd82900b8a638bec6bd235d2624da241b964790b2f2b48ddc",
+      "previous": "e91ce775acafadc00c0abec0d9b4941b7e56455bf3e7c0c5c7f023c0f6b0ae67",
+      "previous_path": "zettaranc-research/scripts/prospect_ledger216.py"
+    },
+    "zettaranc-research/scripts/prospect_review.py": {
+      "current": "5b21ab04498597fa81c7fcb5f7b492440544acc84fe8223fe1e5af65c2e5f915",
+      "previous": "ee197e1401051e2324d2f0d8bfb6d6686f279b6d50bad18520e1bbaa92d08d24",
+      "previous_path": "zettaranc-research/scripts/prospect_review216.py"
+    },
+    "zettaranc-research/scripts/prospective_study.py": {
+      "current": "7b93e949461ae066e4af60a1015dacc76bf9357b3e7459306fc8b0b7d20674a4",
+      "previous": "eabad1ca5c43264c56129172ce2d41e6ca3b04ed6771b40675dfbf0f5b71267f",
+      "previous_path": "zettaranc-research/scripts/prospect216.py"
+    },
+    "zettaranc-research/scripts/report_evidence.py": {
+      "current": "7e192b10623cfcf30d8609d344da5cb8e3b450a0dcde6acea54956152263ad36",
+      "previous": "78221ffac5dc9621d15b2d52289170f9b10635153676df3edb835bd2cabc034e",
+      "previous_path": "zettaranc-research/scripts/report_evidence.py"
+    },
+    "zettaranc-research/scripts/research_lens.py": {
+      "current": "2fb47f61bb941ed5335b10dfea821c48724829bbaffb505102a1c670294396a0",
+      "previous": "20abcd895f5d385f0d6c7837c0d3f221f28657321e1a396daeb7b3de34c55260",
+      "previous_path": "zettaranc-research/scripts/research_lens.py"
+    },
+    "zettaranc-research/scripts/research_records.py": {
+      "current": "23a6c6ab2a4f2dcaf13faa494ffdf4bd993175d4305b934be46e144eb935f3ce",
+      "previous": "233b836af2a21129c237e5f42ecc7b16c46cce5ec91089a2e33d46028eb10715",
+      "previous_path": "zettaranc-research/scripts/records216.py"
+    },
+    "zettaranc-research/scripts/research_report.py": {
+      "current": "0aa282d576db3fa3c4bd5ff123e12dc4d90a80eb815c36cbfba6171ac51bb2ca",
+      "previous": "0b5d0c1df83154f1c455e5cc755b676641490211e8d60c00a6c1b72af8225cea",
+      "previous_path": "zettaranc-research/scripts/research216.py"
+    },
+    "zettaranc-research/scripts/sector_research.py": {
+      "current": "5dd7acd34e3d5e8f38cc03bb3ef9743627b7d2f32f2df6c75b872bb71416222c",
+      "previous": "d9e9ee02c296a015318e6daf2d15c915a7d0a97bb89e5d85a9b30bece82b0b61",
+      "previous_path": "zettaranc-research/scripts/sectors216.py"
+    },
+    "zettaranc-research/scripts/selection_book.py": {
+      "current": "35d526367a97bc8721673b124a1bdd636bbb9db972e839746fee36e640d794fe",
+      "previous": "35d526367a97bc8721673b124a1bdd636bbb9db972e839746fee36e640d794fe",
+      "previous_path": "zettaranc-research/scripts/factor_book216.py"
+    },
+    "zettaranc-research/scripts/selection_calendar.py": {
+      "current": "726d43f1fb89294fe75051392a499b5172cd8227248ae7896342a0780701c4cd",
+      "previous": "72a09f8398b9528b4e3ee5762e06f76673228f28512a54727477ecb8561621c5",
+      "previous_path": "zettaranc-research/scripts/factor_calendar216.py"
+    },
+    "zettaranc-research/scripts/selection_controls.py": {
+      "current": "9a22ef715510111f4dbc3f663ad1851657956937210f84ebc2353b95d09d57cd",
+      "previous": "6e1a14e9984b8c67ea21582432269c66334d3f760bfa5e3adea50475788dacbb",
+      "previous_path": "zettaranc-research/scripts/factor_control216.py"
+    },
+    "zettaranc-research/scripts/selection_report.py": {
+      "current": "0bad7f028970b7dd4ebd563907bcc6190c6de14ff1978122a1d30fac65cd8df8",
+      "previous": "109fabef26c643c98ef9d63252f61a13d614898b29047b1ac46f2be9978d2e87",
+      "previous_path": "zettaranc-research/scripts/factor_view216.py"
+    },
+    "zettaranc-research/scripts/selection_sources.py": {
+      "current": "32fdcce4cfdcc4c92933c4ef4b634bb6ee46e1641c21947258eaa4b262ad0442",
+      "previous": "0acf6bda9a8621a473541707506b3495b6c8157dc4e4005900392006b6d38e16",
+      "previous_path": "zettaranc-research/scripts/factor_sources216.py"
+    },
+    "zettaranc-research/scripts/selection_timing.py": {
+      "current": "fc2b7d447fcbd482f8d7863763a022cddbccea95be573bab15c8f44a272fcb16",
+      "previous": "269811b52c2a90f447973f6140ec10e5a5a1cbc3941ef813359519713c49b0b9",
+      "previous_path": "zettaranc-research/scripts/factor216.py"
+    },
+    "zettaranc-research/scripts/simulation_account.py": {
+      "current": "769461009c1056919d960e0be2d43a8a3f49fe09a33e9d2b2470b9e56c1edbda",
+      "previous": "ee3d4a22edcc4afa10310e788a3416a133595ec7ec6a3b6612b6d01ca785f8c0",
+      "previous_path": "zettaranc-research/scripts/sim215.py"
+    },
+    "zettaranc-research/scripts/simulation_calendar.py": {
+      "current": "9a821d9c40e61680ef2d040f37f863935c2d99bd39151b02a5112619d8701c7c",
+      "previous": "9314fde3cf78fe8a781a7a328331a9b2ee3be5f6c8921e8e5e5b4da6a26cf38c",
+      "previous_path": "zettaranc-research/scripts/sim215_clock.py"
+    },
+    "zettaranc-research/scripts/simulation_engine.py": {
+      "current": "98f1c809bf88c99b93c4e8075b3248b2896624c21c0e1c429e3c165992331403",
+      "previous": "d81ef968730358f1eb88eeb54359f6177552f0e0f76400cc16c6652f272cffce",
+      "previous_path": "zettaranc-research/scripts/sim215_engine.py"
+    },
+    "zettaranc-research/scripts/simulation_limits.py": {
+      "current": "1de612160f894a8bd00202eaa13481fa1cf5545fd880654a013dbf863fc1a4c6",
+      "previous": "1de612160f894a8bd00202eaa13481fa1cf5545fd880654a013dbf863fc1a4c6",
+      "previous_path": "zettaranc-research/scripts/sim215_limits.py"
+    },
+    "zettaranc-research/scripts/study.py": {
+      "current": "7bd2dba6b1325201b608dd29e4bb126dc4fd0e05d200c5b26a497cda0eca9482",
+      "previous": "aaec6560b1956b67bf738bb81dad863471e1e280c44babbbf393a983b7b82b7a",
+      "previous_path": "zettaranc-research/scripts/study.py"
+    },
+    "zettaranc-research/scripts/universe_metrics.py": {
+      "current": "3129171c1971ab00695b85e2f391c22c79ffdbb05e5a6c3ba9b6b1450fa0502d",
+      "previous": "0d3fe4377bdb22713062c522fa81ca7b81080ce83375e64d398f772765ba69ab",
+      "previous_path": "zettaranc-research/scripts/universe215_calc.py"
+    },
+    "zettaranc-research/scripts/universe_recovery.py": {
+      "current": "fd44aafe96daa0548c3dca59696152829c7b040a59bb3b251041e0460d6b9108",
+      "previous": "40d72d26c1443f3ca3e1145bf834618b6ece421fcfca2d7d3e206c914e921e5e",
+      "previous_path": "zettaranc-research/scripts/universe215_recovery.py"
+    },
+    "zettaranc-research/scripts/universe_sources.py": {
+      "current": "78d355e20aca9fa3ffe671ab8f2dbb793cfc08c36d2d2b6db61d8c637ea5ab7b",
+      "previous": "78d355e20aca9fa3ffe671ab8f2dbb793cfc08c36d2d2b6db61d8c637ea5ab7b",
+      "previous_path": "zettaranc-research/scripts/universe215_sources.py"
+    }
+  },
+  "schema": 1
+}

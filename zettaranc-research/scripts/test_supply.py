@@ -225,7 +225,7 @@ class SupplyTest(unittest.TestCase):
     def test_cli_and_no_overwrite(self):
         spec = self.root / "assumptions.json"
         out = self.root / "supply.json"
-        spec.write_text('[{"price":-0.8,"volume":4,"cost":0},{"price":-0.7,"volume":-0.1,"cost":0}]')
+        spec.write_text('[{"price":-0.8,"volume":4,"cost":0},{"price":-0.7,"volume":-0.1,"cost":0}]', encoding="utf8")
         args = ["--demo", "--q", "MU", "--assumptions", str(spec), "--out", str(out)]
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
             s.main(args)

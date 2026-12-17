@@ -83,7 +83,7 @@ if __name__ == "__main__":
         result = run(args.folder)
         if args.check:
             verify(result, (ROOT/"docs/us-cohort.md").read_text("utf8"),
-                   (ROOT/"docs/cohort-214.md").read_text("utf8"))
+                   (ROOT/"docs/cohort-checks.md").read_text("utf8"))
         print(report(result)+"\n\n"+evidence(result))
     except (KeyError, ValueError, OSError) as exc:
         parser.error(str(exc))
