@@ -132,9 +132,16 @@ def dispatch(root,action,p):
         need(len(enc(r))<=16000000,"报告过大，请直接导出。")
         with _SAVE:
             if not file.exists():
+                need(not decision_policy.receipt_path(root,file.stem).exists(),"快照原件缺失，已有回执，请核对备份。")
                 atomic(file,r)
                 decision_policy.seal(root,file.stem,r)
-            return summary(read(root,file.stem))
+            saved=read(root,file.stem)
+            if saved.get("policy"):
+                try:
+                    need(decision_policy.receipt(root,file.stem,saved),"缺少首次保存回执")
+                except decision_policy.PAIR_ERRORS as exc:
+                    raise ValueError(decision_policy.REVIEW_REQUIRED) from exc
+            return summary(saved)
     raise ValueError("未知快照操作")
 
 

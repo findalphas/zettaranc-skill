@@ -41,6 +41,7 @@ class UpgradeTests(unittest.TestCase):
                                               if k not in ("markdown","receipt","recorded","fingerprint")})
         target = records.path(self.root, store.digest(report))
         store.atomic(target, report)
+        teaching.policy.seal(self.root,target.stem,report)
         result = self.review()
         self.assertEqual({i["area"] for i in result["items"]},{"基准身份","供需分类"})
         self.assertNotIn("不可输出",str(result))

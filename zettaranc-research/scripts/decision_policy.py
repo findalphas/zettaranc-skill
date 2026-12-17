@@ -1,5 +1,6 @@
 """V2 收官版。静态研究、技术触发和实际可新增分别检查，结果只取自原始报告。"""
 from datetime import date
+from math import isclose
 from source_layout import method_sources
 from functools import lru_cache
 import json
@@ -7,7 +8,7 @@ import company_store as store
 from company_store import need
 
 CASH_FLOOR=100
-VERSION="综合研究 2.16.3"
+VERSION="综合研究 2.16.4"
 NEGATIVE=("收缩","量缩累库","收缩去库")
 
 
@@ -20,7 +21,7 @@ def quality_label(cash):
 @lru_cache(maxsize=1)
 def identity():
     # 指纹同时覆盖公司估值、行业阶段、量价与本页的判定依据。
-    files=("decision_policy","research_lens","dossier","research_report","engine","company_model",
+    files=("decision_policy","research_lens","dossier","research_report","engine","company_model","paper_engine","quote_identity",
            "company_report","company_research","research_inputs","trading_calendar","simulation_calendar","research_records")
     return store.digest(method_sources(files))
 
@@ -31,6 +32,20 @@ def combine(values):
 
 def verdict(value):
     return {True:"入选",False:"拒绝",None:"缺项"}[value]
+
+
+def earnings_check(valuation, cycle):
+    """行业收入下降时逐项核对公司每股盈利，不用期末股数补造稀释 EPS。"""
+    if cycle.get("stage") != "降价去库" or (cycle.get("revenue_change") or 0) >= -1e-8:
+        return None
+    prior = valuation.get("eps")
+    forecast = next((x.get("eps") for x in valuation.get("scenarios", ()) if x["name"] == "基准"), None)
+    if prior is None or forecast is None:
+        return "量价推算收入下降，缺可比的基期或预测每股盈利，请补充同口径数据"
+    # 只吸收数值运算误差，不能把按页面显示位数四舍五入后的价格拿来比较。
+    if forecast > prior or isclose(forecast, prior, rel_tol=1e-12):
+        return "量价推算收入下降，预测每股盈利未下降"
+    return None
 
 
 def evaluate(r):
@@ -59,13 +74,14 @@ def evaluate(r):
         # 分化与累库不入选，缺失不当作未通过。
         add("选股","supply","行业供需",None if stage=="证据不足" else stage in ("扩张","降价去库"),
             stage+" · 要求扩张或降价去库。手录量价为假设")
-        # 行业收入与公司 EPS 可以背离。仅在预测方向相反时让研究者补充解释。
         basis=field("earnings_basis")
-        forecast=next((x.get("eps") for x in v.get("scenarios", ()) if x["name"]=="基准"), None)
-        if (stage=="降价去库" and (c.get("revenue_change") or 0) < -1e-8
-                and v.get("eps") is not None and forecast is not None and forecast>=v["eps"]):
-            add("选股","earnings_basis","量价与盈利",True if basis else None,
-                "量价推算收入下降，预测每股盈利未下降。"+("研究者解释："+basis if basis else "请补充产品结构、成本或股数等解释及出处"))
+        reason=earnings_check(v,c)
+        if reason:
+            comparable=v.get("eps") is not None and any(
+                x.get("eps") is not None and x["name"]=="基准" for x in v.get("scenarios", ()))
+            if comparable:
+                reason+="。"+("研究者解释："+basis if basis else "请补充产品结构、成本或股数等解释及出处")
+            add("选股","earnings_basis","量价与盈利",True if comparable and basis else None,reason)
         proof=bool(field("advantage") and field("evidence_source") and stamp)
         add("选股","leader","龙头依据",lead=="yes" if proof and lead else None,
             "须明确是否领先并保存竞争优势、来源与依据日期，属于研究者判断")
@@ -135,27 +151,100 @@ def receipt_path(root,key):
     return store.safe(root,"local","records216","receipts",key+".json")
 
 
+def _metadata(key,r):
+    return dict(id=key,report=r["fingerprint"],method=r["policy"]["method"],
+                symbol=r["symbol"],day=r["day"],mode=r["policy"]["mode"],company=bool(r.get("global_review")))
+
+
+def history_group(r):
+    """回执上的分组摘要便于原件损坏时隔离同组。保留旧回执的原有字段。"""
+    return store.digest([r[k] for k in ("market","asset","currency","basis","benchmark","sector")]
+                        +[r["assumptions"].get("prospect_id"),bool(r.get("global_review"))])
+
+
 def seal(root,key,r):
     """只在用户保存新快照时记录本机首次保存时间。旧版记录不能追认为当日保存。"""
     if not r.get("policy"):
         return
     path=receipt_path(root,key)
-    if path.exists():
-        return
-    signed=dict(id=key,report=r["fingerprint"],saved=store.now().isoformat(),method=r["policy"]["method"],
-                symbol=r["symbol"],day=r["day"],mode=r["policy"]["mode"],company=bool(r.get("global_review")))
+    need(not path.exists(),"已有保存回执但缺对应原件，请从备份恢复。")
+    signed=dict(_metadata(key,r),saved=store.now().isoformat(),group=history_group(r),
+                plan=r["assumptions"].get("prospect_id"))
     store.atomic(path,dict(signed,sha256=store.digest(signed)))
 
 
-def receipt(root,key,r):
+def _ticket(root,key):
     path=receipt_path(root,key)
     if not path.is_file():
         return None
+    need(path.stat().st_size<=16384,"保存回执过大")
     x=json.loads(path.read_bytes())
-    fingerprint=x.pop("sha256")
-    need(fingerprint==store.digest(x) and (x["id"],x["report"],x["method"])==
-         (key,r["fingerprint"],r["policy"]["method"]),"保存回执与研究快照不符")
+    need(isinstance(x,dict),"保存回执格式损坏")
+    expected=x.pop("sha256",None)
+    need(expected==store.digest(x) and x.get("id")==key and type(x.get("company")) is bool
+         and all(isinstance(x.get(k),str) for k in ("report","method","saved","symbol","day","mode")),
+         "保存回执损坏")
+    return x
+
+
+def _matched(x,key,r):
+    need(x and all(x.get(k)==v for k,v in _metadata(key,r).items()),"保存回执与研究快照不符")
+    if "group" in x or tuple(map(int,r["version"].split("."))) >= (2,16,4):
+        need(x.get("group")==history_group(r) and x.get("plan")==r["assumptions"].get("prospect_id"),
+             "保存回执与研究分组不符")
     return store.decode_time(x["saved"])
+
+
+def receipt(root,key,r):
+    x=_ticket(root,key)
+    return _matched(x,key,r) if x else None
+
+
+PAIR_ERRORS=(ValueError,TypeError,OSError,KeyError,IndexError,AttributeError,OverflowError,RecursionError)
+REVIEW_REQUIRED="首份判断的原件或保存回执待核，请运行只读排查并核对备份。"
+
+
+def _snapshot_id(key):
+    return len(key)==64 and all(c in "0123456789abcdef" for c in key)
+
+
+def unlocated(key,report,ticket):
+    """只剩档案编号，已无法排除它是任一待选组的首份原件。"""
+    return report is None and ticket is None and _snapshot_id(key)
+
+
+def pairs(root, focus=None):
+    """双向查找。缺回执时从报告识别范围，缺报告时从完整回执识别范围。"""
+    import research_records
+    ids=set()
+    for tail in ((),("receipts",)):
+        folder=store.safe(root,"local","records216",*tail)
+        if folder.exists():
+            ids.update(f.stem for f in folder.iterdir() if f.suffix.lower()==".json")
+    for key in sorted(ids):
+        if not _snapshot_id(key):
+            if not focus:
+                yield key,None,None,None
+            continue
+        try:
+            ticket=_ticket(root,key)
+        except PAIR_ERRORS:
+            ticket=None
+        # 只有校验通过的回执可用于提前排除无关的日期或证券。
+        if focus and ticket and (ticket["symbol"],ticket["day"])!=focus:
+            continue
+        try:
+            r=research_records.read(root,key)
+        except PAIR_ERRORS:
+            yield key,None,ticket,None
+            continue
+        if focus and (r["symbol"],r["day"])!=focus:
+            continue
+        try:
+            stamp=_matched(ticket,key,r) if r.get("policy") else None
+        except PAIR_ERRORS:
+            stamp=None
+        yield key,r,ticket,stamp
 
 
 def checked(r):
@@ -167,52 +256,56 @@ def checked(r):
 
 def first_saved(items):
     # 未齐时不自动封存。一旦资料齐备，入选和拒绝有完全相同的优先级。
-    return min(items,key=lambda x:(x[3]["triggered"] is None,x[0],x[1]))
+    def priority(x):
+        return x[3]["triggered"] is None,x[0]
+    result=min(items,key=priority)
+    need(sum(priority(x)==priority(result) for x in items)==1,
+         "首份判断存在同一时刻的多份回执，无法确定先后，请核对原件。")
+    return result
 
 
 def _original(root,plan,code,day,instant,calendar):
-    import research_records
     import simulation_calendar as clock
     need(plan.get("policy")==identity(),"该观察计划的综合规则已变更")
     calendar=calendar or {}
     session=clock.session(plan["market"],date.fromisoformat(day),calendar)
     need(session,"交易日待核")
     matches=[]
-    # 先按回执确定当日首份完整综合研究，再找相应批次。后到行情不能改选。
-    for file in store.safe(root,"local","records216","receipts").glob("*.json"):
-        # 回执只包含定位信息。无关的快照损坏不应影响全名单登记。
-        if len(file.stem)!=64 or not all(c in "0123456789abcdef" for c in file.stem):
+    # 首份资格不明的同组原件不能被略过。无关证券、旧方法与动态观察各自隔离。
+    import prospect_ledger as ledger
+    for key,r,ticket,stamp in pairs(root,(code,day)):
+        if r is None:
+            need(not unlocated(key,r,ticket),REVIEW_REQUIRED)
+            if (ticket and ticket["company"] and ticket["mode"]=="integrated"
+                    and ticket["method"]==identity()):
+                target=ticket.get("plan")
+                if target and ledger.load(root,target)[0]["data"]["plan"]!=plan:
+                    continue
+                if target or day[:4] not in calendar:
+                    raise ValueError(REVIEW_REQUIRED)
             continue
-        try:
-            ticket=json.loads(receipt_path(root,file.stem).read_bytes())
-        except (OSError,ValueError):
+        if r["benchmark"]!=plan["benchmark"] or r.get("policy",{}).get("mode")!="integrated" or r["policy"]["method"]!=identity():
             continue
-        if not isinstance(ticket,dict) or (ticket.get("symbol"),ticket.get("day"),ticket.get("mode"),ticket.get("company"))!=(
-                code,day,"integrated",True):
-            continue
-        r=research_records.read(root,file.stem)
-        if (r["symbol"],r["day"],r["benchmark"])!=(code,day,plan["benchmark"]):
-            continue
-        if r.get("policy",{}).get("mode")!="integrated" or r["policy"]["method"]!=identity():
-            continue
-        g=r.get("global_review",{})
+        g=r.get("global_review") or {}
         if not g.get("batch") or g.get("report",{}).get("historical"):
             continue
         collected=store.decode_time(g["collected"])
         if not session[1]<=collected<=instant or str(clock.localday(plan["market"],collected))!=day:
             continue
         plan_key=r["assumptions"].get("prospect_id")
-        stamp=receipt(root,file.stem,r)
-        if not stamp or not collected<=stamp<=instant or store.decode_time(plan["created"])>=stamp:
-            continue
         if plan_key:
-            import prospect_ledger as ledger
-            if not ledger.calendar_matches(ledger.load(root,plan_key), plan, day, stamp,
-                                           g["report"].get("session_calendar"), calendar):
+            log=ledger.load(root,plan_key)
+            if log[0]["data"]["plan"]!=plan:
                 continue
         elif day[:4] in calendar:
             continue
-        matches.append((stamp,file.stem,r,checked(r)))
+        need(stamp and collected<=stamp,REVIEW_REQUIRED)
+        if stamp>instant or store.decode_time(plan["created"])>=stamp:
+            continue
+        if plan_key:
+            need(ledger.calendar_matches(log,plan,day,stamp,g["report"].get("session_calendar"),calendar),
+                 "首份判断的年表或回执待核，请核对备份。")
+        matches.append((stamp,key,r,checked(r)))
     return first_saved(matches) if matches else None
 
 

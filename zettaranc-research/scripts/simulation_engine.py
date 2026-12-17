@@ -1,10 +1,14 @@
 """纯内存连续账户，按本地收盘事件推进。仅开盘执行昨日已冻结的计划。"""
 from collections import defaultdict
+import csv
+from io import StringIO
 from datetime import date
 from decimal import Decimal as D, localcontext
 import re
 
 from paper_store import check
+from quote_identity import check_columns, check_symbol
+from paper_engine import close_trigger
 import quotes
 import simulation_calendar as clock
 
@@ -12,8 +16,9 @@ import simulation_limits as limits
 
 LEGACY_SCHEMA = "continuous-1"
 PRIOR_SCHEMA = "continuous-2"
-SCHEMA = "continuous-3"
-SCHEMAS = (LEGACY_SCHEMA, PRIOR_SCHEMA, SCHEMA)
+CLOSE_SCHEMA = "continuous-3"
+SCHEMA = "continuous-4"
+SCHEMAS = (LEGACY_SCHEMA, PRIOR_SCHEMA, CLOSE_SCHEMA, SCHEMA)
 TYPES = {"bar","buy","sell","seed","cash","split","dividend","settle","cancel","watch","stop","tick"}
 COMMON = {"kind","date","symbol","note"}
 EXTRA = {"bar":{"open","close","high","low","volume","flag","close_flag"},
@@ -63,11 +68,21 @@ def settings(raw):
     return cfg
 
 
-def table(raw, code=""):
+def table(raw, code="", *, start=None,end=None):
     result = []
-    for r in clock.rows(raw):
+    aliases = None
+    for line,r in enumerate(clock.rows(raw),2):
         if code:
-            check(r.get("symbol",code)==code and r.get("kind","bar")=="bar","单标的 CSV 不允许夹带其他操作")
+            day = clock.paper._day(r.get("date"))
+            if (start and day<start) or (end and day>end):
+                continue
+            if aliases is None:
+                # 日历读入器会省略空单元格，按原始列名恢复显式声明却未填的身份。
+                header = next(csv.reader(StringIO(raw.lstrip("\ufeff")),strict=True))
+                aliases = check_columns(header)
+            if aliases:
+                check_symbol({key:r.pop(key,None) for key in aliases},code,line)
+            check(r.get("kind","bar")=="bar","单标的 CSV 不允许夹带其他操作")
             r.update(kind="bar",symbol=code)
         result.append(r)
     check(result,"CSV 没有记录")
@@ -171,6 +186,7 @@ class Account:
         self.opening=False
         self.legacy_batches=0
         self.missed=[]
+        self.unpriced=defaultdict(list)
         self.observe=[]
         self.deferred=set()
         self.day=None
@@ -179,6 +195,14 @@ class Account:
         self.links=set()
         self.sealed=[]
         self.new_day=False
+
+    @property
+    def closing_status(self):
+        return self.schema in (CLOSE_SCHEMA, SCHEMA)
+
+    @property
+    def verified_close(self):
+        return self.schema == SCHEMA
 
     def note(self,s,msg):
         self.notes.append(dict(date=self.day,symbol=s,message=msg))
@@ -480,8 +504,14 @@ class Account:
                 n=qty(r.get("qty",count))
                 check(n<=count and (n==count or n%held[0]["lot"]==0),"卖出不得超持仓，零股须一次清仓")
                 self.order(s,"sell",n,r.get("note","手动减仓"))
+        def reached(x):
+            if not self.verified_close:
+                return x["mark"]<=x["stop"]
+            bar=self.bars[x["symbol"]]
+            return close_trigger(x["mark"],x["stop"],bar.get("close_flag",bar["flag"]))
+
         for s in sorted({x["symbol"] for x in self.lots}):
-            triggered=[x for x in self.held(s) if x["mark"]<=x["stop"] or x["days"] and x["age"]>=x["days"]]
+            triggered=[x for x in self.held(s) if reached(x) or x["days"] and x["age"]>=x["days"]]
             if not triggered:
                 continue
             if s in self.pending and "ids" in self.pending[s]:
@@ -497,7 +527,7 @@ class Account:
                 if previous["side"]=="sell" and previous["qty"]==sum(x["qty"] for x in self.held(s)):
                     triggered=self.held(s)
                 previous["state"]="自动退出优先"
-            reason="收盘触线" if any(x["mark"]<=x["stop"] for x in triggered) else "观察期已满"
+            reason="收盘触线" if any(reached(x) for x in triggered) else "观察期已满"
             self.order(s,"sell",sum(x["qty"] for x in triggered),reason,ids=[x["id"] for x in triggered])
 
     def snapshot(self,items):
@@ -558,6 +588,7 @@ class Account:
             check(expected and str(expected)==d,"不能跨过交易日。下一日应为 "+(str(expected) if expected else "待补表"))
         if self.new_day:
             self.bars={}
+            self.unpriced.clear()
             self.previous_volume=self.volume
             self.volume={}
             self.deferred.clear()
@@ -567,7 +598,7 @@ class Account:
         for r in items:
             if r["kind"]=="bar":
                 s=r["symbol"]
-                check(self.schema==SCHEMA or "close_flag" not in r, "旧协议不包含收盘状态")
+                check(self.closing_status or "close_flag" not in r, "旧协议不包含收盘状态")
                 bar=parse_bar(r)
                 check(s not in self.bars or self.bars[s]==bar,s+" "+d+" 已封存，不能修改日线")
                 if not self.legacy and "volume" in r:
@@ -575,6 +606,8 @@ class Account:
                     check(s not in self.bars or self.volume.get(s)==v,"成交量已封存，不能修改")
                     self.volume[s]=v
                 self.bars[s]=bar
+                if self.verified_close:
+                    limits.complete_missed(self,s,bar)
         if self.new_day:
             self.opening=True
             self.process_open(items)

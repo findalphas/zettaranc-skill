@@ -16,6 +16,7 @@ from urllib.error import HTTPError
 
 sys.dont_write_bytecode = True
 import trading_calendar
+from quote_identity import check_columns, check_symbol
 from quotes import (AUTOMATIC_LIVE, DAY, UTC, MARKETS, MarketUnavailable, available,
                     compare, cutoff, download, identity, instant, prices, read, save,
                     tencent, weekly, zone)
@@ -112,10 +113,11 @@ def get_bundle(args, roles, end, at):
     return payload, save(folder, payload)
 
 
-def add_features(path, rows, at, region):
+def add_features(path, rows, at, region, symbol=None):
     raw = path.read_bytes()
     data = {}
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    check_columns(reader.fieldnames)
     columns = [k for k in ("turnover","white","yellow","needle","chip_low","chip_high","holders")
                if k in (reader.fieldnames or [])]
     if not columns or not {"date","observed_at"} <= set(reader.fieldnames):
@@ -128,6 +130,7 @@ def add_features(path, rows, at, region):
         if seen > min(at,day_end) or str(day) > rows[-1][0]:
             excluded += 1
             continue
+        check_symbol(r, symbol, reader.line_num)
         if str(day) in data:
             raise ValueError("辅助数据日期重复")
         data[str(day)] = [float(r[k]) if r[k] else None for k in columns]
@@ -214,7 +217,7 @@ def inspect(args, now):
             changes=changes, visible_after=available(region,date.fromisoformat(rows[-1][0])).isoformat())
     audit["features"] = []
     if args.turnover:
-        fingerprint,columns,excluded = add_features(args.turnover,stock,at,region)
+        fingerprint,columns,excluded = add_features(args.turnover,stock,at,region,meta["symbol"])
         audit.update(turnover_sha256=fingerprint,features=columns,excluded=excluded)
         if excluded:
             warn.append(f"按交易所当地日末及请求截点排除 {excluded} 条迟到或未来辅助数据")

@@ -84,24 +84,31 @@
       const fee=Desk.input("20",{type:"number",min:"0",max:"1000",step:"1"});
       const csv=()=>h("input",{type:"file",accept:".csv"}),stock=csv(),market=csv();
       const read=async el=>el.files[0]?await el.files[0].text():"";
+      let requestId=0;
+      const invalidate=()=>{requestId++; out.replaceChildren()};
+      for(const el of [stock,market,now,windowDays,fee])el.addEventListener("input",invalidate);
       async function history(){
+        invalidate();
+        const run=requestId;
         const ref=rows.find(x=>x.id===now.value), id=now.value;
         if(fee.value==="")throw Error("请填写双边总成本。");
         let request={id,horizon:+windowDays.value,cost_bps:+fee.value};
         if(stock.files.length||market.files.length){
           const {report:r}=await api("records216.open",{id});
           if(!stock.files.length||!market.files.length)throw Error("请同时提供标的和基准 CSV。");
-          if(!await confirm("核实后续行情","第一份为 "+ref.symbol+"，第二份为 "+r.benchmark+"，价格口径均为 "+r.basis+"。文件须含原研究日，结果仅在本机计算。","口径一致"))return;
+          if(!await confirm("核实后续行情","第一份为 "+ref.symbol+"，第二份为 "+r.benchmark+"，价格口径均为 "+r.basis+"。文件须含原研究日。只有六列时无法自动确认身份，请核对来源。结果仅在本机计算。","口径一致"))return;
           Object.assign(request,{symbol:r.symbol,benchmark:r.benchmark,basis:r.basis,stock_csv:await read(stock),market_csv:await read(market)});
         }
         const data=await api("records216.history",request);
         const pct=x=>x==null?"—":(100*x).toFixed(2)+"%";
         const yn=x=>x==null?"缺项":x?"通过":"未过";
-        if(now.value!==id)return;
+        if(now.value!==id||run!==requestId||!now.isConnected)return;
         out.replaceChildren(panel("同条件历史复判 · "+data.symbol+" 对 "+data.benchmark,stack(
           text(data.note),text(data.source+" · "+data.basis+" · "+data.horizon+" 日 · 双边成本 "+data.cost_bps+" 基点"),
           data.rows.length?table(["结论","日期数","计价","排重后","平均净超额"],data.summary.map(x=>[x.decision,x.total,x.priced,x.independent_windows,pct(x.mean_excess)])):
-            div("note caution","没有可复判的综合研究原件。请在一键研究选择综合研究，生成并保存。"),
+            div("note caution",data.damaged||Object.keys(data.excluded).some(key=>/首份|封存原件/.test(key))
+              ?"首份判断或原件待核。请展开「升级后复查旧记录」，核对回执、原件和年表，保留旧档。"
+              :"没有可复判的综合研究原件。请在一键研究选择综合研究，生成并保存。"),
           text("未纳入 · "+(Object.entries(data.excluded).map(([k,v])=>k+" "+v).join("，")||"无")+"。异常文件 "+data.damaged+"。"),
           data.rows.length?table(["原件","选股","时机","结论与理由","后续窗口","净超额"],data.rows.map(x=>[
             btn(x.day,()=>open(x.snapshot),"text"),yn(x.selection),yn(x.timing),stack(x.decision+" · "+x.reason,

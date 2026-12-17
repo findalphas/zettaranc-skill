@@ -43,14 +43,50 @@ def _shares(limit, price, lot):
     return max(0, floor(limit / price / lot)) * lot
 
 
-def has_signal(signal):
-    return isinstance(signal, str) and signal.strip() not in ("", "无", "未知", "无买点")
+# 只接收信号代码或研究引擎生成的完整入场名。失效、到期和说明文字不能充当买点。
+ENTRY_SIGNALS = frozenset({
+    "B1", "B2", "B3", "SB1", "超级B1",
+    "B1 缩量回撤", "B3 中继", "SB1 放量反包", "超级B1 二次企稳",
+    *(f"B2 {kind}·{form}" for kind in ("双口径", "仅增量版") for form in ("平台突破", "回升确认")),
+})
+_ENTRY_LABELS = tuple(sorted(("".join(entry.split()) for entry in ENTRY_SIGNALS),
+                             key=len, reverse=True)) + ("信号", "买点")
+_NEGATIVE_STATUS = frozenset({
+    "失效", "观察", "仅观察", "未通过", "拒绝", "不通过", "不入选", "到期", "未触发",
+    "无效", "缺项", "未通过研究条件", "观察到期", "观察失效", "观察待核", "过期",
+})
+
+
+def has_signal(signal, *, legacy=False, record=None):
+    if not isinstance(signal, str):
+        return False
+    if legacy:
+        return signal.strip() not in ("", "无", "未知", "无买点")
+    if signal.strip() == "自定义":
+        if not record or record.get("passed") is not True or record.get("channel","独立输入") != "独立输入":
+            return False
+        placeholders = {"","无","未知","无买点","无信号","资料不足","待核","缺失","无有效序列","N/A","-"}
+        if not all(isinstance(v,str) and v.isprintable() and v.strip().upper() not in placeholders
+                   for v in (record.get("source"),record.get("reason"))):
+            return False
+        # 只识别明确的否定状态，不从自由文字推断买点或核定来源。
+        reason = "".join(record["reason"].upper().split()).strip("。.!！")
+        label = next((entry for entry in _ENTRY_LABELS if reason.startswith(entry)), "")
+        status = reason.removeprefix(label).lstrip(":：·-").removeprefix("已")
+        return status not in placeholders and status not in _NEGATIVE_STATUS
+    return " ".join(signal.upper().split()) in ENTRY_SIGNALS
+
+
+def close_trigger(mark, stop, status):
+    """停牌日的标记价格可供压力估值，不能确认新的收盘破位。"""
+    return status != "halt" and mark <= stop
 
 
 def _gate(r):
     if not r["passed"]:
         return r["reason"] or "未通过研究条件"
-    if not has_signal(r["signal"]):
+    old = tuple(map(int, r.get("rule_version","2.16.4").split("."))) < (2,16,4)
+    if not has_signal(r["signal"],legacy=old,record=r):
         return "缺可核信号"
     if not r["close"] or not r["stop"] or r["stop"] >= r["close"]:
         return "收盘价或有效防线不足"
@@ -239,7 +275,7 @@ def simulate(plans, quotes, cfg, until):
     rows = [_initial(p) for p in sorted(plans, key=lambda p: (p["date"], p["symbol"]))]
     # 旧版由登记时的规则版本决定，即使后来补入行情，也不追改当时的分配模型。
     # 归档通过 _state 带回原规则版本。未入档的独立试算采用新版精度。
-    versions = {p.get("rule_version","2.16.3") for p in plans}
+    versions = {p.get("rule_version","2.16.4") for p in plans}
     check(len(versions)==1, "不同版本须分账模拟")
     version = tuple(map(int, next(iter(versions)).split(".")))
     stress = version >= (2,16,1)
@@ -298,7 +334,7 @@ def simulate(plans, quotes, cfg, until):
                 r["locked"] = status in ("halt","limit_down") or d in r["delays"]
             if not stress or bar["flag"] != "halt":
                 r["mark"] = bar["c"]
-            if status != "halt" and r["mark"] <= r["stop"] and not r["trigger"]:
+            if close_trigger(r["mark"], r["stop"], status) and not r["trigger"]:
                 r.update(trigger=d, status="触线待退出")
         metrics = _allocate(close[d], cfg, cash, held, stress, number)
         equity = metrics["equity"]

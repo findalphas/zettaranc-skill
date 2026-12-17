@@ -4,6 +4,7 @@ from datetime import date
 from casebook import check
 import engine
 from decision_policy import quality_label
+from paper_engine import exact
 from research_inputs import number
 
 
@@ -194,6 +195,17 @@ def environment(s, a):
     return result, stock[-1], variants, chosen
 
 
+def holding_cap(nav, limit, exposure, price, used, risk, stop):
+    """未计费用的总股数上界，与后续整手及费用核算共用十进制输入。"""
+    nav, limit, exposure, price, used, risk, stop = map(
+        exact, (nav, limit, exposure, price, used, risk, stop))
+    if price <= stop or stop <= 0 or nav <= 0:
+        return 0
+    by_value = max(0, nav*limit/100 - exposure) // price
+    by_risk = max(0, nav*risk/100 - used) // (price-stop)
+    return min(by_value, by_risk, nav // price)
+
+
 def holding(s, a, price, line):
     cost = number(a.get("cost"),"持仓均价",1e-8)
     units = number(a.get("shares"),"持仓数量",0,1e10)
@@ -210,9 +222,8 @@ def holding(s, a, price, line):
     if price and units is not None and nav and exposure is not None:
         weight = 100*(units*price+exposure)/nav
         if stop and price>stop and risk is not None and existing is not None and limit is not None:
-            loss = (price-stop)*units
-            cash_limit = max(0,nav*limit/100-exposure)/price
-            cap = int(min(cash_limit,max(0,nav*risk/100-existing)/(price-stop),nav/price))
+            loss = float((exact(price)-exact(stop))*exact(units))
+            cap = holding_cap(nav,limit,exposure,price,existing,risk,stop)
     passed = cap is not None and cap>0 and cap>=units
     state = ("已触线" if price and stop and price<=stop else "缺资料" if cap is None else
              "预算内" if passed else "超预算")

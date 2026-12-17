@@ -15,6 +15,7 @@ import paper_plans as plans_api
 from paper_store import check
 from portfolio import unique
 import quotes
+from quote_identity import check_symbol
 import trading_calendar as calendar
 
 FORWARD, REPLAY = "前瞻", "补录重演"
@@ -217,12 +218,13 @@ def _quotes(bars, plans, prices, stamp):
     for code, seq in bars.items():
         symbol = quotes.identity(_label(code, 32))[0]
         check(isinstance(seq, (list, tuple)), "每个证券需要日线数组")
-        for raw in seq:
+        for line, raw in enumerate(seq,1):
             check(isinstance(raw, dict), "日线需要 date、o、c")
             d = raw.get("date")
             _day(d)
             if d not in dates[symbol]:
                 continue
+            check_symbol(raw, symbol, line)
             check(quotes.instant(dates[symbol][d]) <= stamp, "不可提前导入未收盘日线")
             if raw.get("basis") and symbol in bases:
                 check(raw["basis"] == bases[symbol], "行情复权口径与模拟判断不一致")

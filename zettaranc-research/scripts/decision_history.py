@@ -22,7 +22,7 @@ def _rows(r,request,asof):
          and request.get("basis")==r["basis"],"请确认补充日线的证券、基准和价格口径与原件一致")
     bars={}
     for code,k in zip((r["symbol"],r["benchmark"]),fields):
-        for x in research_inputs.read_csv(request[k],asof):
+        for x in research_inputs.read_csv(request[k],asof,code):
             bars[code,x["date"]]=dict(date=x["date"],open=x["o"],close=x["c"],high=x["h"],low=x["l"])
     return [(bars,store.digest([request[k] for k in fields]),None)]
 
@@ -107,32 +107,46 @@ def replay(root,p):
         log=ledger.load(root,plan_id)
         book=ledger.unpack(log)
         calendar=book["calendar"]
-    catalog=research_records.catalog(root)
     groups={}
+    blocked=set()
+    unknown_scope=False
+    damaged=0
     excluded=Counter()
-    for row in catalog["items"]:
-        if row["symbol"]!=chosen["symbol"]:
+    selection=policy.history_group(chosen)
+    for key,r,ticket,saved in policy.pairs(root):
+        if r is None:
+            damaged+=1
+            unknown_scope |= policy.unlocated(key,r,ticket)
+            if (ticket and ticket["symbol"]==chosen["symbol"] and ticket["method"]==policy.identity()
+                    and ticket["mode"]=="integrated" and ticket["company"]==bool(chosen.get("global_review"))
+                    and ticket.get("group",selection)==selection):
+                blocked.add(ticket["day"])
             continue
-        r=research_records.read(root,row["id"])
-        if bool(r.get("global_review"))!=bool(chosen.get("global_review")) or any(
-                r[k]!=chosen[k] for k in ("basis","market","asset","currency","benchmark","sector")) or (
-                r["assumptions"].get("prospect_id")!=plan_id):
+        if r["symbol"]!=chosen["symbol"]:
+            continue
+        if policy.history_group(r)!=selection:
             excluded["口径或计划不同"]+=1
             continue
-        if r.get("policy",{}).get("mode")!="integrated":
+        if r.get("policy",{}).get("mode")!="integrated" or r["policy"]["method"]!=policy.identity():
             excluded["动态观察或旧报告"]+=1
             continue
         try:
-            saved=policy.receipt(root,row["id"],r)
             need(saved and saved<=now,"缺可核回执")
             if book:
                 need(ledger.calendar_matches(log, book["plan"], r["day"], saved,
                      r["global_review"]["report"].get("session_calendar"), calendar), "原计划年表无法核对")
             trial=policy.checked(r)
-        except (KeyError,TypeError,ValueError,OSError):
-            excluded["旧方法或保存回执待核"]+=1
+        except policy.PAIR_ERRORS:
+            blocked.add(r["day"])
             continue
-        groups.setdefault(r["day"],[]).append((saved,row["id"],r,trial))
+        groups.setdefault(r["day"],[]).append((saved,key,r,trial))
+    # 计划已封存时只找指定原件，后存快照破损不影响原判。未封存的同组同日不改选。
+    if unknown_scope:
+        blocked.update(groups)
+    for day in blocked:
+        if not book or day not in book["dates"] or day not in groups:
+            groups.pop(day,None)
+            excluded["首份判断待核的日期数（请复查原件、回执与年表）"]+=1
     csv=bool(p.get("stock_csv") or p.get("market_csv"))
     tables=(_rows(chosen,p,clock.localday(chosen["market"],now)) if csv else
             _batches(root,chosen,now,calendar))
@@ -148,7 +162,11 @@ def replay(root,p):
             if frozen is None:
                 excluded["计划封存原件不在本组"]+=len(items)
                 continue
-        stamp,key,r,rule=frozen or policy.first_saved(items)
+        try:
+            stamp,key,r,rule=frozen or policy.first_saved(items)
+        except ValueError:
+            excluded["首份判断有同一时刻的多份回执"]+=1
+            continue
         settled=book["outcomes"].get(f"{day}/{r['symbol']}/{h}") if frozen else None
         if settled and not csv and bps==book["plan"]["cost_bps"]:
             path=_path(r,h,calendar)
@@ -172,5 +190,5 @@ def replay(root,p):
     return dict(symbol=chosen["symbol"],benchmark=chosen["benchmark"],basis=chosen["basis"],
                 as_of=now.isoformat(),method=policy.identity(),horizon=h,cost_bps=bps,rows=rows,summary=summary,
                 source="用户补充日线" if csv else "已存公司批次",excluded=dict(excluded),
-                damaged=len(catalog["damaged"]),note="事后复核同股、同行业参照、同口径综合快照。同日优先首份完整判断，未齐时保留首份缺项，不代表全市场或前瞻样本。"
+                damaged=damaged,note="事后复核同股、同行业参照、同口径综合快照。同日优先首份完整判断，未齐时保留首份缺项，不代表全市场或前瞻样本。"
                 "次日开盘至窗口末收盘，标的扣双边总成本，基准不扣费。按组排除重叠窗口，未模拟可成交性。")

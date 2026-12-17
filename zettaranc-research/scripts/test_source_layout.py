@@ -25,6 +25,13 @@ def reviewed_changes():
     return json.loads(data)["previous"]
 
 
+def final_changes():
+    data = (study.HERE/"fixtures"/"final-replay.json").read_bytes()
+    if sha(data) != "151b9aed1ad0e3884cf6027d42ff03502cfe1bb7721e5a229c0cc37a097d7d60":
+        raise AssertionError("收官版重放依据已改变")
+    return json.loads(data)["previous"]
+
+
 def corrections():
     data = (study.HERE/"fixtures"/"maintenance-replay.json").read_bytes()
     if sha(data) != "420a1a7c5b070954204a03640820a1ad59c3d3a42d9f6a435c844e4982a2dbe5":
@@ -48,6 +55,9 @@ class LayoutTests(unittest.TestCase):
         for key, row in files.items():
             with self.subTest(path=key):
                 actual = sha256((ROOT / key).read_bytes()).hexdigest()
+                if key.startswith(layout.PREFIX) and Path(key).name in final_changes():
+                    self.assertIsNone(layout.archive_paths({key: actual}))
+                    actual = final_changes()[Path(key).name]
                 if key.startswith(layout.PREFIX) and Path(key).name in corrections():
                     self.assertIsNone(layout.archive_paths({key: actual}))
                     actual = corrections()[Path(key).name]
@@ -93,8 +103,8 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(prospect_ledger.ARCHIVED_METHOD,
                          "3c9296c9355810fb355e815b27f4c160f5f7dd35fd462e42905b79d894d83b82")
 
-        self.assertEqual(decision_policy.identity(), "17c95e402beb84011ebcd1945418d789c0bff5a29720c5880a6ad3eb45b0c21a")
-        self.assertEqual(prospect_ledger.method(), "1fa48f2daefeeb984fecd81339e18049ea6e12c5d4e66324df378e4e1fc00a35")
+        self.assertEqual(decision_policy.identity(), "cc4e78a0f0a6ec0e9b7b8159bf1b932c61eabd178c764f7cd8e38fec48b4805e")
+        self.assertEqual(prospect_ledger.method(), "4c1998881813511638154ded098c49c9dd67b8230889d174edfcf5c2c01eedef")
 
     def test_archived_plan_requires_full_identity(self):
         plan = dict(version="2.16.2", method=prospect_ledger.ARCHIVED_METHOD,
@@ -123,8 +133,8 @@ class LayoutTests(unittest.TestCase):
         # 研究锁兼容性处理已改变，原日报如实提示复盘程序有变化。
         self.assertIsNone(layout.archive_scripts(current["context"]))
         # 还原整理前证据时，先确认发布前维护副本的完整上下文，保留原始断言。
-        changes = corrections() | release_changes()
-        previous = {k: changes.get(k, v) for k, v in current["context"].items()}
+        changes = final_changes() | corrections() | release_changes()
+        previous = {k: changes.get(k, v) for k, v in current["context"].items() if k != "quote_identity.py"}
         current["registry"] = dict(version="2.16.1",
                                    sha256="b3463cf0abc0f083c7f224f0eb8b8dc205d511fe3954485018e80f1a37d09da3")
         self.assertEqual(sha(encoded(dict(current, context=previous))),
@@ -133,6 +143,26 @@ class LayoutTests(unittest.TestCase):
         self.assertNotEqual(prior, current["context"])
         self.assertEqual(sha(encoded(dict(current, context=prior))),
                          "1ac0bcf32936290f13352cf2e7b283355f3bb28b688f2330503cb54b7bbe30f9")
+
+    def test_frozen_research_before_final(self):
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            manifest = study.demo_inputs(base)
+            current, _ = study.prepare(manifest)
+            old = study.before_final(current["code"])
+            self.assertEqual(sha(encoded(old)), "ce365bb2e342926c288ca94c6fc1674ed99ac20286d0ea8a331eaf4e693ffa28")
+            for name in ("engine.py", "quote_identity.py", "extra.py", "casebook.py"):
+                self.assertIsNone(study.before_final(current["code"] | {name: "0"*64}))
+            path = base / "sealed.json"
+            lock = dict(current, version="2.16.3", code=old)
+            path.write_bytes(encoded(lock) + b"\n")
+            study.run(manifest, study.DEFAULT, path, base/"out")
+            self.assertEqual((base/"out"/"lock.json").read_bytes(), path.read_bytes())
+            for bad in (dict(lock, version="2.16.2"), dict(lock, version=current["version"]),
+                        dict(lock, manifest="0"*64), dict(lock, code=current["code"])):
+                path.write_bytes(encoded(bad) + b"\n")
+                with self.assertRaisesRegex(ValueError, "冻结记录不匹配"):
+                    study.run(manifest, study.DEFAULT, path, base/"bad")
 
     def test_last_public_lock_exact_replay(self):
         with TemporaryDirectory() as tmp:

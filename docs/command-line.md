@@ -62,6 +62,8 @@ python -B -X utf8 zettaranc-research/scripts/portfolio.py demo --out local/holdi
 
 打开生成的 portfolio.md，从同一只证券的两种仓别开始核对。模拟底仓 C1 盈利 87 美元，动态仓 T1 亏损 30.80 美元。用 portfolio.json 追溯每笔现金变化、剩余成本和首次触线日期。
 
+单证券日线如有证券代码列，使用 `analyze.py` 时分别用 `--symbol`、`--market-symbol`、`--sector-symbol` 指明对应的标的、市场基准和行业参照代码。按截止日核对，出现冲突时不出具报告。传统六列 CSV 仍可使用，须自行核实文件来源。
+
 个人流水使用 `portfolio.py review`，只在本地处理。可选同日对账单、行情清单和上次的复盘记录。按币种分别核对现金与股数。对账不符先排查差异，缺行情不补估值。只提供单笔成本时，可在 `analyze.py` 或 `market.py` 中用 `--book core` 或 `--book trade` 做情景分析。
 
 ## 检验买点和防线

@@ -3,7 +3,7 @@ from collections import defaultdict
 from decimal import Decimal as D
 
 from paper_store import check
-from paper_engine import pressure_stop
+from paper_engine import has_signal, pressure_stop
 
 ZERO = D(0)
 
@@ -47,7 +47,7 @@ def capacity(book, order, price, opening):
     budget = equity*cfg["risk"]/100 - risk
     buy = book.execution(price, False)
     # 旧批次仍按原上限重演。成交前仅允许读取开盘时可核的状态。
-    revised = book.schema == "continuous-3"
+    revised = book.closing_status
     status = book.bars.get(symbol,{}).get("flag") if opening else None
     stressed = revised and status == "limit_down"
     stop = pressure_stop(price,order["stop"],cfg["blocked_shock"]) if stressed else order["stop"]
@@ -69,6 +69,8 @@ def capacity(book, order, price, opening):
             return "开盘已知跌停，严格模式暂停新增"
         if missing:
             return "旧计划缺个人预算，请另行核实"
+        if book.verified_close and link and not has_signal(link.get("signal"),record=link):
+            return "关联买点缺失或无法确认"
         if volume is not None and qty > volume:
             return "前一日成交量不足或缺失" if opening else "成交量不足或缺失"
         cost = qty*buy + book.fee(qty*buy, False)
@@ -147,6 +149,23 @@ def execute_sale(book, order, price, assume):
         book.note(s,order["state"])
 
 
+def _observe(row, bar, verified_close):
+    flag = bar.get("flag")
+    tradable = not verified_close or bar.get("close_flag") != "halt"
+    change = None
+    if bar.get("o") and bar.get("c") and flag not in ("halt","limit_up") and tradable:
+        change = (bar["c"]/bar["o"]-1)*100
+    row.update(flag=flag or "未知", change=change)
+    if verified_close and bar.get("close_flag") == "halt":
+        row["flag"] = "收盘停牌"
+
+
+def complete_missed(book, symbol, bar):
+    """同日首份行情只补旁观指标。既不重新撮合，也不把后日行情填回前日。"""
+    for row in book.unpriced.pop(symbol, ()):
+        _observe(row,bar,True)
+
+
 def review_missed(book):
     """只观察下一交易日开收盘，不假定可执行，不使用收盘价决定成交。"""
     for order in book.observe:
@@ -154,12 +173,11 @@ def review_missed(book):
             continue
         s = order["symbol"]
         bar = book.bars.get(s,{})
-        flag = bar.get("flag")
-        change = None
-        if bar.get("o") and bar.get("c") and flag not in ("halt","limit_up"):
-            change = (bar["c"]/bar["o"]-1)*100
-        book.missed.append(dict(order=order["id"], symbol=s, date=book.day,
-                                state=order["state"], flag=flag or "未知", change=change))
+        row = dict(order=order["id"], symbol=s, date=book.day, state=order["state"])
+        _observe(row,bar,book.verified_close)
+        book.missed.append(row)
+        if book.verified_close and not bar:
+            book.unpriced[s].append(row)
     book.observe=[]
 
 

@@ -254,7 +254,7 @@ class Controls(unittest.TestCase):
         self.assertEqual(r["controls"]["observed"],1)
 
     def test_personal_cash_and_highest_cost(self):
-        link=dict(channel="一键研究",id="test",close=100,
+        link=dict(channel="一键研究",id="test",close=100,signal="B3",
                   limits=dict(planned=20,budget=500,allocation=2000,cost_bps=10))
         r=run([bar(8),plan(link=link),bar(9,125)])
         self.assertEqual(r["fills"][0]["qty"],15)

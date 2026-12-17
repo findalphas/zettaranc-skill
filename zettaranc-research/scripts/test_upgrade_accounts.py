@@ -50,7 +50,7 @@ class UpgradeAccountsTests(unittest.TestCase):
         if watch:
             cfg = dict(CFG, market="CN")
             rows = [item("watch", s=X, link=accounts.link_of(watch))]
-        payload = dict(accounts.event(rows, source, config=cfg), version="2.16.2")
+        payload = dict(accounts.event(rows, source, config=cfg), version="2.16.2", schema="continuous-3")
         if restore:
             payload.update(rows=[], parts=[dict(rows=rows)], imported="PRIVATE-BACKUP")
         chain, _ = accounts.append([], None, payload, NOW)
@@ -139,6 +139,39 @@ class UpgradeAccountsTests(unittest.TestCase):
     def test_valid_signal_not_flagged(self):
         self._account(signal="B3")
         self.assertEqual(self._scan(), [])
+
+    def test_previous_paper_placeholder_is_reported(self):
+        with patch.object(paper,"VERSION","2.16.3"):
+            chain = paper._prepare([], [dict(decision(8,X),signal="无信号")], {X:[quote(9,10)]},
+                                   paper.config(10000,2,20,0,5),True,NOW)
+        self._save(self.paper,chain)
+        row, = self._scan()
+        self.assertIn("买点", row["reason"])
+
+    def test_previous_personal_cap_edge(self):
+        with patch.object(paper,"VERSION","2.16.3"):
+            data=paper._prepare([], [dict(decision(8,X,11.10),close=11.26)], {},
+                                paper.config(10000,2,20,0,5),True,NOW)[0]["payload"]
+        p=data["decisions"][0]
+        p.update(channel=paper.plans_api.MANUAL,
+                 allowance=dict(nav=10000, risk_pct=.16, shares=0, cost=None, cap=99,
+                                used_risk=0, cap_pct=20, overlap=0, planned=0, budget=16.,
+                                allocation=2000.,block="个人可新增额度不足一手"))
+        self._save(self.paper,store.extend([],data,NOW))
+        row, = self._scan()
+        self.assertIn("可新增整手数",row["reason"])
+
+    def test_previous_close_halt_and_same_day_missed(self):
+        for label,cfg,rows in [
+            ("HALT",CFG,[[bar(8),plan(),dict(bar(9,close=90),close_flag="halt")]]),
+            ("MISS",dict(CFG,cap=.5),[[bar(8),plan(),item("tick",9,None)],[bar(9,100,close=120)]])]:
+            payload = dict(accounts.event([],"演练",config=cfg),version="2.16.3", schema="continuous-3",
+                           imported="PRIVATE-BACKUP",parts=[dict(rows=x) for x in rows])
+            chain,_=accounts.append([],None,payload,NOW)
+            self._save(accounts.path(self.root,label),chain)
+        a,b = self._scan()
+        self.assertIn("停牌",a["reason"])
+        self.assertIn("旁观",b["reason"])
 
     def test_corruption_does_not_hide_other_accounts(self):
         self._account()

@@ -11,9 +11,10 @@ import tempfile
 
 sys.dont_write_bytecode = True
 from engine import PROFILES, indicators, load_bars, pct, signals
+from quote_identity import check_csv
 from quotes import available, identity, instant, localday, MARKETS
 
-VERSION = "2.16.3"
+VERSION = "2.16.4"
 BOOK_VERSION = "1.4.0"  # 延续 V1.4 的案例存储与默认形态口径
 SCALE = {"r5":5, "r20":12, "bias":6, "dd":8, "j":30, "ratio":.7}
 BASES = ("total","split","qfq","raw")
@@ -77,6 +78,15 @@ def load_series(entry,root):
     meta.update(id=entry["id"],symbol=symbol,region=region,
                 observed_at=instant(meta["observed_at"]).isoformat(),
                 delisted=iso(entry["delisted"]) if entry.get("delisted") else None)
+    roles = dict(stock=symbol,market=meta.get("benchmark"))
+    if "sector" in paths:
+        label = audit["series"]["sector"]["symbol"] if audit else entry.get("sector_symbol")
+        if label:
+            sector,area,_ = identity(label)
+            check(area==region and sector not in roles.values(),"行业参照须同市场并与证券、基准不同")
+            roles["sector"] = sector
+    for role, path in paths.items():
+        check_csv(path.read_text("utf-8-sig"),roles.get(role),date.max)
     bars = {k:load_bars(p,date.max) for k,p in paths.items()}
     if region == "KR":
         check(not audit and meta["basis"] != "qfq", "韩国仅支持自备 CSV，不使用腾讯前复权")

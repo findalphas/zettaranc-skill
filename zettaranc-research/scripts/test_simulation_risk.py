@@ -221,7 +221,7 @@ class Continuous(unittest.TestCase):
         self.assertGreater(r["controls"]["risk_left"],0)
 
     def test_original_personal_ceiling(self):
-        link=dict(channel="一键研究",id="unit",close=10,
+        link=dict(channel="一键研究",id="unit",close=10,signal="B3",
                   limits=dict(planned=400,budget=330,allocation=5000,cost_bps=20))
         r=run([ROWS[0],dict(ROWS[1],link=link),ROWS[2]],**OPENING)
         self.assertEqual(r["fills"][0]["qty"],100)
@@ -277,7 +277,7 @@ class Continuous(unittest.TestCase):
         branch=desk.evaluate(events[:2],NOW)
         chain,book=desk.append(events[:2],branch,desk.event(ROWS[2:],"新协议"),NOW)
         self.assertFalse(book.fills)
-        self.assertEqual([x["schema"] for x in book.sealed],["continuous-2","continuous-3"])
+        self.assertEqual([x["schema"] for x in book.sealed],["continuous-2","continuous-4"])
         self.assertFalse(desk.evaluate(chain,NOW).fills)
         with self.assertRaisesRegex(ValueError,"切回"):
             desk.process(book,cases[-1][0] | {"schema":"continuous-2"},NOW)

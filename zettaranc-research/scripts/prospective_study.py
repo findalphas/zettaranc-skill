@@ -72,7 +72,10 @@ def plan_batch(root,plan,code,day,instant,late,calendar):
 
 
 def ready(root,plan,code,day,instant,calendar):
-    b=plan_batch(root,plan,code,day,instant,False,calendar)
+    try:
+        b=plan_batch(root,plan,code,day,instant,False,calendar)
+    except (ValueError,OSError,KeyError,IndexError,TypeError):
+        return False
     if not b or not has_pair(b,day,calendar):
         return False
     if plan["rule"]=="POLICY":

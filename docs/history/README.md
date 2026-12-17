@@ -6,17 +6,18 @@
 
 ## Python 3.14 迁移
 
-V2.16.3 的最低版本是 Python 3.14。Windows 启动和维护入口会自动跳过旧版本。独立运行脚本前请按[命令行指南](../command-line.md)核对解释器。旧的 Windows 定时任务需要检查其可执行文件路径。
+V2.16.4 的最低版本是 Python 3.14。Windows 启动和维护入口会自动跳过旧版本。独立运行脚本前请按[命令行指南](../command-line.md)核对解释器。旧的 Windows 定时任务需要检查其可执行文件路径。
 
-历史实验中部分锁定脚本仍保留当年的兼容说明。当前环境要求以根目录的 `pyproject.toml` 为准，解释器选择见[运行说明](../command-line.md)。复算旧战法实验时，先按[维护修复对照](../../zettaranc-research/scripts/fixtures/maintenance-replay.json)核对 V2.16.3 和 V2.16.2 的完整脚本集合。再按[发布前源码对照](../../zettaranc-research/scripts/fixtures/release-replay.json)核对 V2.16.1 维护副本和 V2.16.2 的完整源码摘要。更早的冻结记录还需用[运行环境迁移对照](../../zettaranc-research/scripts/fixtures/runtime-replay.json)核验整套源码，必要时再核对更早的研究锁与原始路径。只有原锁和输入完整匹配后才允许复算。其他实验各自核验。
+历史实验中部分锁定脚本仍保留当年的兼容说明。当前环境要求以根目录的 `pyproject.toml` 为准，解释器选择见[运行说明](../command-line.md)。复算旧战法实验时，先按[收官版对照](../../zettaranc-research/scripts/fixtures/final-replay.json)核对 V2.16.4 与 V2.16.3。确认行情身份没有冲突后，再按[维护修复对照](../../zettaranc-research/scripts/fixtures/maintenance-replay.json)核对 V2.16.3 和 V2.16.2 的完整脚本集合。再按[发布前源码对照](../../zettaranc-research/scripts/fixtures/release-replay.json)核对 V2.16.1 维护副本和 V2.16.2 的完整源码摘要。更早的冻结记录还需用[运行环境迁移对照](../../zettaranc-research/scripts/fixtures/runtime-replay.json)核验整套源码，必要时再核对更早的研究锁与原始路径。只有原锁和输入完整匹配后才允许复算。其他实验各自核验。
 
-**在途计划能否继续登记？** 只有方法指纹仍匹配、尚未停止的计划可以继续登记。V2.16.3 更新综合规则和前瞻登记方法。已识别的 V2.16.2 及更早计划仅能手动结算已有窗口，新观察须另建计划。具体范围见[连续前瞻观察](../prospective-study.md)。
+**在途计划能否继续登记？** 只有方法指纹仍匹配、尚未停止的计划可以继续登记。V2.16.4 更新综合规则和前瞻登记方法。已识别的 V2.16.3 及更早计划仅能手动结算已有窗口，新观察须另建计划。具体范围见[连续前瞻观察](../prospective-study.md)。
 
 ## 到哪里查旧版
 
 |要查的内容|入口|
 |---|---|
-|当前维护版的程序、清单和验收说明|[v2.16.3 发布快照](https://github.com/findalphas/zettaranc-skill/tree/v2.16.3) · [本版验收](../acceptance.md)|
+|当前维护版的程序、清单和验收说明|[v2.16.4 发布快照](https://github.com/findalphas/zettaranc-skill/tree/v2.16.4) · [本版验收](../acceptance.md)|
+|收官前的研究判断与模拟复核|[v2.16.3 发布快照](https://github.com/findalphas/zettaranc-skill/tree/v2.16.3)|
 |目录整理和 Python 3.14 升级后的原始版本|[v2.16.2 发布快照](https://github.com/findalphas/zettaranc-skill/tree/v2.16.2)|
 |V2 常规功能收官时的程序、清单和验收原件|[v2.16.1 发布快照](https://github.com/findalphas/zettaranc-skill/tree/v2.16.1)|
 |合并前的验收记录、旧版路线与 V1 说明|[V2.16.0 验收](https://github.com/findalphas/zettaranc-skill/blob/v2.16.1/docs/acceptance-216.md) · [V2.15 验收](https://github.com/findalphas/zettaranc-skill/blob/v2.16.1/docs/acceptance-215.md) · [历版路线](https://github.com/findalphas/zettaranc-skill/blob/v2.16.1/ROADMAP.md) · [早期说明](https://github.com/findalphas/zettaranc-skill/tree/v2.16.1/docs/history)|

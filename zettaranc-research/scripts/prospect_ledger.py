@@ -26,6 +26,9 @@ PRIOR_POLICY="6a5e3bfe1ffb4c5ab95bc0e80dc0b55eb59e85051ea2e3398a3d6049c7a90e29"
 # 已发布 V2.16.2 与同一方法的 V2.16.1 维护副本仅按冻结窗口手动计价。
 ARCHIVED_METHOD="3c9296c9355810fb355e815b27f4c160f5f7dd35fd462e42905b79d894d83b82"
 ARCHIVED_POLICY="a23c2cf2d629233dc6305778f68d1933b1498cbb6f9848dfbf14ce8fa1f782fd"
+# V2.16.3 只按当版综合规则和原有期限手动跟踪。新增观察另建计划。
+METHOD_163="1fa48f2daefeeb984fecd81339e18049ea6e12c5d4e66324df378e4e1fc00a35"
+POLICY_163="17c95e402beb84011ebcd1945418d789c0bff5a29720c5880a6ad3eb45b0c21a"
 LOCK=threading.RLock()
 
 
@@ -50,8 +53,9 @@ def legacy(plan):
     version = plan.get("version"), plan.get("method")
     if version == ("2.16.0", LEGACY_METHOD):
         allowed = plan.get("rule") in BASIC_RULES
-    elif version in (("2.16.1", PRIOR_METHOD), ("2.16.1", ARCHIVED_METHOD), ("2.16.2", ARCHIVED_METHOD)):
-        policy = PRIOR_POLICY if version[1] == PRIOR_METHOD else ARCHIVED_POLICY
+    elif version in (("2.16.1", PRIOR_METHOD), ("2.16.1", ARCHIVED_METHOD), ("2.16.2", ARCHIVED_METHOD),
+                      ("2.16.3", METHOD_163)):
+        policy = {PRIOR_METHOD: PRIOR_POLICY, ARCHIVED_METHOD: ARCHIVED_POLICY, METHOD_163: POLICY_163}[version[1]]
         allowed = plan.get("rule") in BASIC_RULES or (
             plan.get("rule") == "POLICY" and plan.get("guard") is True
             and plan.get("policy") == policy)
@@ -189,6 +193,17 @@ def unpack(log):
     return book
 
 
+def _future_years(schedule, calendar, additions):
+    """只能接续当前排期，整批排除夹带的历史年份、跳年和重写。"""
+    if not schedule or not additions or calendar.keys() & additions.keys():
+        return False
+    tail=int(schedule[-1]["day"][:4])
+    if min(map(int, additions))<=tail:
+        return False
+    return all(str(y) in additions or str(y) in calendar
+               for y in range(tail+1,max(map(int,additions))+1))
+
+
 def calendar_matches(log, plan, day, saved, digest, current_calendar):
     """原件须来自同一计划且签发时已具备该年表。仅允许向后续接完整年份。"""
     head = log[0]["data"]
@@ -205,7 +220,7 @@ def calendar_matches(log, plan, day, saved, digest, current_calendar):
             continue
         data = entry["data"]
         additions = data["calendar"]
-        if (not additions or calendar.keys() & additions.keys()
+        if (not _future_years(schedule,calendar,additions)
                 or len(data["schedule"]) <= len(schedule)
                 or data["schedule"][:len(schedule)] != schedule):
             return False
@@ -221,6 +236,8 @@ def calendar_matches(log, plan, day, saved, digest, current_calendar):
 def extend(book,text):
     years=extra_year(book["plan"]["market"],text)
     need(years and not set(book["calendar"]).intersection(years),"补充年表为空或与原资料重复")
+    need(_future_years(book["schedule"], book["calendar"], years),
+         "补表只能逐年向后追加完整未来年表，请移除历史年份或补齐间隔年份")
     new=sessions(book["plan"],dict(book["calendar"],**years))
     n=len(book["schedule"])
     need(len(new)>n and new[:n]==book["schedule"],"新日历须接续缺失年份且不改写既有日历")

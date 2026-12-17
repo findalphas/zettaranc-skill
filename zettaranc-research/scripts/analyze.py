@@ -7,12 +7,14 @@ from datetime import date
 from pathlib import Path
 sys.dont_write_bytecode = True
 from engine import PROFILES, load_bars, indicators, signals, environment, pct
+from quote_identity import check_csv
+from paper_engine import exact
 from history import analogues
 from note_history import norm, proof, timeline, articles
 from review import review, summary
 import casebook
 
-VERSION = "2.16.3"
+VERSION = "2.16.4"
 
 
 def add_review_options(p):
@@ -37,7 +39,9 @@ def points(x):
 def make_parser():
     p=argparse.ArgumentParser(description=__doc__)
     add_review_options(p)
-    p.add_argument("--symbol",help="跨证券比较时提供带市场代码的标的")
+    p.add_argument("--symbol",help="跨证券比较或标的日线含证券代码列时提供完整代码")
+    p.add_argument("--market-symbol",help="基准日线含证券代码列时填写完整代码")
+    p.add_argument("--sector-symbol",help="行业日线含证券代码列时填写完整代码")
     p.add_argument("--kind",choices=casebook.KINDS)
     p.add_argument("--basis",choices=casebook.BASES)
     p.add_argument("--case-at",help="案例库最晚可见时间，带时区")
@@ -98,20 +102,22 @@ def position(a,rows,gated):
             facts.append("区间盘中触线，收盘规则未触发，核对入场时刻")
         if not hit:
             facts.append(f"当前至线空间{pct(a.stop,c):+.2f}%")
+            distance=exact(c)-exact(a.stop)
+            cost=distance+exact(a.fee or 0)
             if a.shares:
-                facts.append(f"按线成交的价格风险{(c-a.stop)*a.shares:.2f}，未计摩擦")
+                facts.append(f"按线成交的价格风险{distance*a.shares:.2f}，未计摩擦")
                 if a.budget is not None and a.fee is None:
-                    if (c-a.stop)*a.shares > a.budget:
+                    if distance*a.shares > exact(a.budget):
                         flags.append("未计费用已超预算")
                     else:
                         facts.append("费用未知，含费用风险能否满足预算待核")
             if a.shares and a.fee is not None:
-                risk=(c-a.stop+a.fee)*a.shares
-                facts.append(f"现价至线风险{risk:.2f}，线下再跳空5%则{risk+.05*a.stop*a.shares:.2f}")
-                if a.budget is not None and risk>a.budget:
+                risk=cost*a.shares
+                facts.append(f"现价至线风险{risk:.2f}，线下再跳空5%则{risk+exact(a.stop)*a.shares/20:.2f}")
+                if a.budget is not None and risk>exact(a.budget):
                     flags.append("当前至线风险超预算")
             if a.budget is not None and a.fee is not None:
-                facts.append(f"仅按风险预算的理论总量上限{math.floor(a.budget/(c-a.stop+a.fee))}单位，未扣现金与交易单位限制")
+                facts.append(f"仅按风险预算的理论总量上限{exact(a.budget)//cost}单位，未扣现金与交易单位限制")
     else:
         facts.append("未给事前止损，不以事后低点补填")
     if a.budget is not None and (a.stop is None or not a.shares):
@@ -146,6 +152,24 @@ def analyze(a):
     if a.stock and not a.market and a.sector: raise ValueError("板块比较需要 --market")
     if not a.stock and (not a.market or any([a.cost,a.entry,a.stop,a.budget,a.shares])):
         raise ValueError("提供个股日线，或仅用 --market 分析环境")
+    roles = {}
+    for path, key, flag in ((a.stock,"symbol","--symbol"), (a.market,"market_symbol","--market-symbol"),
+                            (a.sector,"sector_symbol","--sector-symbol")):
+        requested = getattr(a,key,None)
+        if not path:
+            if requested:
+                raise ValueError(f"{flag} 缺对应日线文件")
+            continue
+        expected = None
+        if requested:
+            expected, region, _ = casebook.identity(requested)
+            if expected in roles or (roles and region not in roles.values()):
+                raise ValueError("请使用同一市场、互不相同的标的、基准和行业代码")
+            roles[expected] = region
+        try:
+            check_csv(Path(path).read_text("utf-8-sig"),expected,a.as_of)
+        except ValueError as exc:
+            raise ValueError(f"{flag} 对应日线 {exc}") from exc
     rows=load_bars(a.stock,a.as_of)
     market=indicators(load_bars(a.market,a.as_of))
     sector=indicators(load_bars(a.sector,a.as_of))

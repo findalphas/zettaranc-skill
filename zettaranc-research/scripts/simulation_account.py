@@ -18,6 +18,7 @@ from paper_store import check, _inspect
 from paper_engine import has_signal
 from portfolio import unique
 from quotes import digest, instant
+from quote_identity import check_symbol
 import simulation_calendar as clock
 import simulation_engine as sim
 
@@ -136,7 +137,7 @@ def linked(p,book,cost_bps=0):
             why=p["allowance"].get("block") or "原个人新增额度不足"
     if not p.get("basis") or not p.get("lot") or not p["stop"] or not p["close"] or p["stop"]>=p["close"]:
         why=why or "原判断缺价格口径、交易单位或有效防线"
-    if not has_signal(p["signal"]) or p["environment"] in ("","未知","防守","待核","缺失"):
+    if not has_signal(p["signal"],record=p) or p["environment"] in ("","未知","防守","待核","缺失"):
         why=why or "原判断缺买点或缺环境支持"
     if not p["passed"] or why:
         r["note"]=(why or "原判断未通过")[:512]
@@ -156,11 +157,9 @@ def prepare(root,book,obj):
         rows+=sim.table(obj["csv"])
     for part in obj.get("bars",[]):
         code=clock.symbol(book.m,part["symbol"])
-        group=sim.table(part["csv"],code)
-        for r in group:
-            if (not obj.get("from") or r["date"]>=str(clock.paper._day(obj["from"]))) and (
-                not obj.get("through") or r["date"]<=str(clock.paper._day(obj["through"]))):
-                rows.append(r)
+        first=clock.paper._day(obj["from"]) if obj.get("from") else None
+        last=clock.paper._day(obj["through"]) if obj.get("through") else None
+        rows.extend(sim.table(part["csv"],code,start=first,end=last))
     check(all(isinstance(x,dict) and not ({"link","unit"}&set(x)) for x in rows),
           "请通过本机原判断入口关联，不能手填凭证")
     if book.m=="HK":
@@ -487,6 +486,7 @@ def capture_rows(book,plans,decisions_batch,bars):
         for t in bars.get(s,()):
             if t["date"]!=day:
                 continue
+            check_symbol(t, s)
             entry=dict(kind="bar",date=day,symbol=s,open=t.get("o",t.get("open")),
                        close=t.get("c",t.get("close")),flag=t.get("flag") or "")
             if t.get("close_flag"):

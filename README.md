@@ -8,7 +8,7 @@
 
 ## 三种使用方式
 
-首次使用可下载 [V2.16.3 发布包](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.16.3.zip)，完整解压到固定目录。已有项目或备份时，请先看[升级与迁移](docs/upgrading.md)。
+首次使用可下载 [V2.16.4 发布包](https://github.com/findalphas/zettaranc-skill/archive/refs/tags/v2.16.4.zip)，完整解压到固定目录。已有项目或备份时，请先看[升级与迁移](docs/upgrading.md)。
 
 |我想做什么|怎么开始|
 |---|---|
@@ -76,7 +76,7 @@
 
 ## 使用与维护
 
-**V2.16.3** 修复了季度披露不全、模拟账本、跨年登记和历史回看的问题。升级后可在「研究快照」里[只读排查旧记录](docs/research-records.md#upgrade-check)。[本次更新](ROADMAP.md) · [验收记录](docs/acceptance.md)
+**V2.16.4** 为 V2 收官版。补入行情时核对证券代码，复查首次判断的保存凭证，统一两种模拟账户的停牌与风险处理。升级后可在「研究快照」里[只读排查旧记录](docs/research-records.md#upgrade-check)。[本次更新](ROADMAP.md) · [验收记录](docs/acceptance.md)
 
 **更新工作台和 Skill**　原目录更新时，先停用计划、退出工作台并[备份个人资料](docs/local-backup.md)。更新后双击 `Open.cmd` 刷新阅读页。已链接到原目录的 Skill 无需重装，打开 Codex 新对话即可。换机时先恢复数据，再启动工作台。[升级、迁移与技能检查](docs/upgrading.md)
 

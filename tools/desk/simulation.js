@@ -76,7 +76,7 @@
     const concentrations=[...c.stocks.map(v=>({...v,group:"单股"})),...c.sectors.map(v=>({...v,group:"行业"}))];
     const count=concentrations.filter(v=>v.over).length;
     return stack(
-      r.legacy||r.legacy_batches?warn("包含旧协议。旧批次按原规则复算，保留旧风险数字。新增批次使用新版规则。旧版一键订单缺少原金额凭证时停止新增，自动跟踪需重新开启。"):null,
+      r.legacy||r.legacy_batches?warn("包含旧协议。旧批次按原规则复算，保留旧风险数字。新增批次使用新版规则。旧关联买点无法确认或一键订单缺原金额凭证时停止新增，自动跟踪需重新开启。"):null,
       c.benchmark_block?warn(c.benchmark_block+" 起基准跳变待核，暂停相对比较。请核对拆股、派息和价格口径，另建账户重演。"):null,
       c.blocked?warn("受阻或已触线市值 "+fmt(c.blocked)+"。"+
         (r.legacy?"旧规则可能低估剩余风险。":"按跌幅 "+r.config.blocked_shock+"% 和原防线取更大损失，含卖出成本。")+
@@ -95,7 +95,7 @@
           c.stress.map(x=>[pct(x.drop),fmt(x.blocked_loss),fmt(x.loss),fmt(x.nav)])))),
       fold("现金与错失机会",stack(
         text("前日现金若跟随基准的逐日差额合计 "+fmt(c.cash_gap)+"，覆盖 "+c.gap_days+" 天。正值表示持现少赚，负值表示少亏。缺端点不计入。"),
-        text("未完全买入计划 "+c.missed.length+" 次，次日可观察 "+c.observed+" 次，其中涨 "+c.up+" 次、跌 "+c.down+" 次，开盘到收盘平均 "+pct(c.mean)+"。尚待下一日核对 "+c.unobserved+" 笔。无成本、无仓位权重，不能加到账户收益里。"),
+        text("未完全买入计划 "+c.missed.length+" 次，次日可观察 "+c.observed+" 次，其中涨 "+c.up+" 次、跌 "+c.down+" 次，开盘到收盘平均 "+pct(c.mean)+"。尚待下一日核对 "+c.unobserved+" 笔。未报价的旁观记录可在同日补价。无成本、无仓位权重，不能加到账户收益里。"),
         history(c.missed,["计划","日期","证券","未完全执行原因","状态","次日开收盘变化"],
           x=>[x.order,x.date,x.symbol,x.state,x.flag,pct(x.change)])))
     );
@@ -244,7 +244,7 @@
       seed:"会额外计入起始净值。需首日收盘价及低于收盘的防线。",
       dividend:"按除息前持仓计，到账日缺省为除息日。基准派息以除息日每股净额计入对照，不增加账户现金。",cash:"按当日收盘后处理，不影响当天开盘撮合。",
       tick:"当天既无持仓也无委托时使用。",split:"仅原始价适用。行动与同日行情一起提交，填基准代码可登记基准拆股。已核实的大幅原价变动可填 1 并注明依据。",
-      bar:"开盘尚未核实的状态请留空。盘后才知道的涨跌停只填收盘状态，不能倒推开盘。全天停牌可留空开收盘。",sell:"股数空白为全卖，默认先进先出。"};
+      bar:"开盘尚未核实的状态请留空。盘后才知道的涨跌停只填收盘状态，不能倒推开盘。全天停牌可留空开收盘。仅收盘停牌的价格用于估值，不确认新触线。",sell:"股数空白为全卖，默认先进先出。"};
     let inputs={};
     function refresh(){
       const k=kind.value;
@@ -310,7 +310,7 @@
         grid(field("日线起始日",from),field("日线截止日",through)),
         r.config.basis==="split"?field("读取本机全球资料中的证券",cached,"填入已采集的同市场代码，逗号分隔。须指定起止交易日，若账户基准与批次相同会一并载入。"):
           text("从全球资料直接载入只适用于拆股调整账户。其他口径请使用同口径 CSV。"),
-        text("表头 date,open,high,low,close,volume，可加开盘已知状态 flag 及收盘变化 close_flag。可与上方批次一起提交。"),area,btn("再加一只",addFile))),
+        text("表头 date,open,high,low,close,volume，可加开盘已知状态 flag 及收盘变化 close_flag。若含证券代码列，须与所选标的一致。可与上方批次一起提交。"),area,btn("再加一只",addFile))),
       fold("关联一键研究或收盘任务",stack(text("请同时提供原判断日线。同时复核原计划股数、金额与风险上限。未通过的判断只留痕。"),load,target),!!study),
       grid(field("整批事件 CSV",csv,"含 date、kind 和对应参数"),field("批次来源",source)),
       fold("补充未来年度会话表",grid(field("交易年表 CSV",calendar))),

@@ -32,7 +32,7 @@ def versions():
     """固定文件名单。外部知识、本地流水、缓存等均不作目录扫描。"""
     signal = _hashes("scripts", "engine.py metrics.py scan.py quotes.py trading_calendar.py")
     context = _hashes("scripts", "casebook.py history.py study.py study_stats.py execution.py "
-                      "daily_evidence.py daily_data.py market.py tracking.py workflow.py "
+                      "daily_evidence.py daily_data.py market.py quote_identity.py tracking.py workflow.py "
                       "ledger.py portfolio.py portfolio_risk.py daily_report.py report_evidence.py evidence_layers.py")
     reference = _hashes("data", "manifest.csv sources.json aliases.json concept-cards.json "
                         "graph.json sessions.json views.json")
@@ -117,7 +117,7 @@ def archived(folder, *, period=False):
     day = obj["as_of"]
     freq = obj.get("frequency")
     check(not freq or period and freq in ("week","month"), "归档类型不符")
-    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", "2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1", "2.16.0", "2.16.1", "2.16.2", VERSION),
+    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", "2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1", "2.16.0", "2.16.1", "2.16.2", "2.16.3", VERSION),
           "归档日期或版本不符")
     if obj["version"] not in PRIOR:
         lock = obj["evidence_lock"]

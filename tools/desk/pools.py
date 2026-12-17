@@ -11,6 +11,7 @@ import uuid
 from casebook import BASES, KINDS, check, encoded, sha
 from daily_data import INPUT_ERRORS, explanation
 from engine import load_bars
+from quote_identity import check_columns, check_symbol
 from market import HEADER, universe
 from portfolio import read
 from quotes import MARKETS, UTC, available, identity, instant
@@ -163,12 +164,15 @@ def _publish(root, state):
 
 def _validate_csv(symbol, raw, path, required, now):
     fields = next(csv.reader(io.StringIO(raw.decode("utf8"))), [])
-    check(len(set(fields))==len(fields) and set(HEADER)<=set(fields)<=set(HEADER)|AUX,
+    identity_fields = check_columns(fields)
+    check(set(HEADER)<=set(fields)<=set(HEADER)|AUX|identity_fields,
           symbol+" 需要小写表头 date,open,high,low,close,volume，仅支持约定辅助列")
     reader = csv.reader(io.StringIO(raw.decode("utf8")))
     next(reader)
     for n, row in enumerate(reader,2):
         check(not row or len(row)==len(fields), f"{symbol} 第 {n} 行列数与表头不符")
+        if row and identity_fields:
+            check_symbol(dict(zip(fields,row)),symbol,n)
     path.write_bytes(raw)
     try:
         bars = load_bars(path,date.max)

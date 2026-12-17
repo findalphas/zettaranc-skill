@@ -136,7 +136,7 @@
         field("研究产品",product)),
         ...(demo||pool||mode==="global215"?[]:[grid(field("市场基准",bench),field("行业参照",sector),batch?null:field("类型",asset))]));
       if(mode==="csv")box.append(grid(field("标的 CSV",stock),field("基准 CSV",index),field("行业 CSV",industry),field("价格口径",basis)),
-        text("日线表头 date,open,high,low,close,volume。只给标的也能研究形态。上传基准或行业 CSV 时，请同时填写对应的证券代码。"),
+        text("日线表头 date,open,high,low,close,volume。只给标的也能研究形态。上传基准或行业 CSV 时，请同时填写对应的证券代码。若有 symbol、ticker 或证券代码列，逐行核对。仅有六列时，请先确认文件身份。"),
         fold("第一次导入 · 下载虚构日线",stack(text("分别下载文件并选入上面的三栏。代码按文件名填，日期留空，口径选原始价。勿与真实行情混用。"),
           row(["AAA.US","MKT.US","IND.US"].map((s,i)=>h("a",{href:"/examples/research/"+s+".csv",download:s+".csv"},["标的","基准","行业"][i]+" "+s))))));
       if(mode==="global215"){

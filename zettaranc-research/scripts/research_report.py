@@ -82,11 +82,14 @@ def world(root, a):
         source = "全球公开批次 · "+params["global_batch_id"][:12]
     else:
         end = date.fromisoformat(calendar_day(day)) if day else today
-        stock = research_inputs.read_csv(a.get("stock_csv",""),end)
+        stock = research_inputs.read_csv(a.get("stock_csv",""),end,who["symbol"])
         check(stock,"缺标的行情")
         day = day or stock[-1]["date"]
-        series = [stock,research_inputs.read_csv(a.get("market_csv",""),date.fromisoformat(day))]
         bench = a.get("benchmark","")
+        if a.get("market_csv"):
+            check(isinstance(bench, str) and bench.strip(), "请填写市场基准代码")
+        series = [stock,research_inputs.read_csv(a.get("market_csv",""),date.fromisoformat(day),
+                                                 identify(bench)["symbol"] if bench else None)]
         asset = a.get("asset","stock")
         basis = a.get("basis","split")
         check(asset in ("stock","etf") and basis in ("raw","split","total"),"请核实证券和价格类型")
@@ -98,7 +101,9 @@ def world(root, a):
     tz = quotes.zone(region,end) if region=="US" else timezone(timedelta(hours=who["offset"]))
     cutoff = min(datetime.combine(end,datetime.max.time(),tz),now)
     sector = a.get("sector","")
-    series.append(research_inputs.read_csv(a.get("sector_csv",""),end))
+    if a.get("sector_csv"):
+        check(isinstance(sector, str) and sector.strip(), "请填写行业代码")
+    series.append(research_inputs.read_csv(a.get("sector_csv",""),end,identify(sector)["symbol"] if sector else None))
     check(bool(sector)==bool(series[-1]),"请同时提供行业代码与当期行情")
     if mode=="global215" and bench==who["symbol"]:
         bench,series[1]="",[]
