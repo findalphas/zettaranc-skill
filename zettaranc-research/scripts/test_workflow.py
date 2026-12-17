@@ -93,6 +93,46 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(first[key], second[key])
         self.assertTrue(first["signal"]["type"].startswith("B1 "))
 
+    def test_future_flags_and_basis_do_not_block_daily_or_portfolio(self):
+        from portfolio_risk import context
+        self.end = "2026-06-10"
+        original = self.entries[0]
+        self.entries = [original]
+        first = self.daily()["rows"][0]
+        before = context(original, self.root, self.end)
+        lines = Path(original["stock"]).read_text("utf8").splitlines()
+        for role, field, value, reason in (("stock","close_flag","halt","停牌"),
+                                           ("market","basis","split","口径"),
+                                           ("sector","flag","halt","停牌")):
+            with self.subTest(role=role):
+                path = self.root/(role+".csv")
+                raw = [lines[0]+","+field] + [line+","+(value if line.startswith("2026-06-11,") else "")
+                                               for line in lines[1:]]
+                path.write_text("\n".join(raw), "utf8")
+                entry = dict(original, **{role:path.name})
+                self.entries = [entry]
+                self.out = self.root/role
+                current = self.daily()["rows"][0]
+                for key in ("stage","signal","score","study","plan"):
+                    self.assertEqual(first[key], current[key])
+                now = context(entry, self.root, self.end)
+                self.assertEqual(before["signal"], now["signal"])
+                self.assertEqual(before["closes"], now["closes"])
+                self.assertNotEqual(before["hashes"][role], now["hashes"][role])
+                self.end = "2026-06-11"
+                self.assertIn(reason, self.daily()["failures"][0]["reason"])
+                with self.assertRaisesRegex(ValueError, reason):
+                    context(entry, self.root, self.end)
+                self.end = "2026-06-10"
+
+    def test_strict_still_checks_full_snapshot_against_observed_time(self):
+        self.end = "2026-06-10"
+        clock = self.end+"T22:00:00Z"
+        self.entries = [dict(self.entries[0], observed_at=clock)]
+        result = self.daily(strict=True, at=clock)
+        self.assertFalse(result["rows"])
+        self.assertIn("采集时间早于最后一行", result["failures"][0]["reason"])
+
     def test_casebook_and_study_failure_do_not_fabricate_evidence(self):
         self.cfg.update(casebook="absent", study="absent")
         result = self.daily()
@@ -124,6 +164,25 @@ class WorkflowTests(unittest.TestCase):
         file.write_bytes(encoded(obj))
         with self.assertRaisesRegex(ValueError, "重算"):
             frozen_study(target, self.end, False, cutoff, {}, True)
+
+    def test_prior_statistics_do_not_score_new_reports(self):
+        from casebook import sha
+        manifest = study.demo_inputs(self.root)
+        lock, target = self.root/"study.lock", self.root/"study"
+        study.freeze(manifest, study.DEFAULT, lock)
+        study.run(manifest, study.DEFAULT, lock, target)
+        for field,reason in (("version","旧研究"),("engine.py","方法"),("price_math.py","方法")):
+            obj = read(lock)
+            if field == "version":
+                obj[field] = "2.16.4"
+            else:
+                obj["code"][field] = "0"*64
+            raw = encoded(obj)
+            (target/"lock.json").write_bytes(raw)
+            stats = target/"statistics.json"
+            stats.write_bytes(encoded(dict(read(stats),lock=sha(raw))))
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError,reason):
+                frozen_study(target, "2026-06-10", False, instant("2026-06-10T23:00:00Z"), {}, True)
 
     def test_live_adapter_and_offline_cache(self):
         self.cfg = dict(targets=[dict(id="t", symbol="SMH.US", sector="SOXX.US")])

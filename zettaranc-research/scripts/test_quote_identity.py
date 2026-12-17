@@ -37,6 +37,22 @@ class IdentityTests(unittest.TestCase):
         sample.setUp()
         return sample
 
+    def test_metadata_follows_visible_rows(self):
+        for column,good,bad in (("basis","raw","split"),("flag","open","halt"),
+                                (" CLOSE_FLAG ","open","halt"),("flag","open","closed")):
+            data = f"{HEADER},{column}\n{BAR},{good}\n2026-06-11{BAR[10:]},{bad}"
+            with self.subTest(column=column, bad=bad):
+                self.assertEqual(len(research_inputs.read_csv(data, DAY, "AAA.US", "raw")), 1)
+                with self.assertRaises(ValueError):
+                    research_inputs.read_csv(data,date(2026,6,11),"AAA.US")
+
+    def test_manual_conflict_or_halt_rejected_before_registration(self):
+        sample = self.calibration()
+        for column,value,reason in (("basis","split","复权"),("close_flag","halt","停牌")):
+            with self.subTest(column=column), self.assertRaisesRegex(ValueError,reason):
+                sample.manual(stock_csv=annotated("AAA",value,column),basis="raw",record=True)
+        self.assertFalse((sample.root/"local/paper").exists())
+
     def test_equivalent_codes_and_bom(self):
         for expected, raw in (("BRK-B.US", "brk.b"), ("0700.HK", "00700.hk"), ("0700.HK", "700"),
                               ("600362.SH", "600362.ss"), ("000660.KS", "000660"), ("2330.TW","2330"),
@@ -124,6 +140,60 @@ class IdentityTests(unittest.TestCase):
         args = analyze.make_parser().parse_args([str(path),"--as-of",teaching.DAY,"--symbol","AAA.US"])
         with self.assertRaisesRegex(ValueError,"证券代码"):
             analyze.analyze(args)
+
+    def test_implicit_basis_conflicts_across_roles(self):
+        stock,market = self.root/"a.csv",self.root/"b.csv"
+        stock.write_text(annotated("AAA","raw","basis"),"utf8")
+        for value in ("split","invalid"):
+            market.write_text(annotated("MKT",value,"basis"),"utf8")
+            opts = analyze.make_parser().parse_args([str(stock),"--market",str(market),"--as-of",teaching.DAY])
+            with self.assertRaisesRegex(ValueError,"复权"):
+                analyze.analyze(opts)
+
+    def test_cn_mode_checks_each_role_without_casebook(self):
+        plain = self.root/"plain.csv"
+        plain.write_text(teaching.csv_text("MKT"), "utf8")
+        tagged = self.root/"tagged.csv"
+        for symbol in ("AAA.US", "0700.HK", "000660.KS", "111111.KQ"):
+            tagged.write_text(annotated("AAA", symbol), "utf8")
+            for args in ([str(tagged), "--symbol", symbol],
+                         ["--market", str(tagged), "--market-symbol", symbol],
+                         ["--market", str(plain), "--sector", str(tagged), "--sector-symbol", symbol]):
+                with self.subTest(symbol=symbol, role=args[-2]):
+                    opts = analyze.make_parser().parse_args([*args, "--as-of", teaching.DAY, "--mode", "cn"])
+                    with self.assertRaisesRegex(ValueError, "--mode cn"):
+                        analyze.analyze(opts)
+                    opts.mode = "other"
+                    generic = analyze.analyze(opts)
+                    self.assertTrue(any("通用模式禁用0AMV" in note for note in generic["notes"]))
+                    if opts.market:
+                        self.assertIn("跨市场禁用", generic["judgments"][0]["evidence"])
+
+    def test_cn_mode_accepts_shanghai_and_shenzhen(self):
+        path = self.root/"market.csv"
+        for code in ("510300.SS", "159919.SZ"):
+            path.write_text(annotated("MKT", code), "utf8")
+            args = ["--market", str(path), "--market-symbol", code, "--as-of", teaching.DAY]
+            cn = analyze.analyze(analyze.make_parser().parse_args([*args, "--mode", "cn"]))
+            generic = analyze.analyze(analyze.make_parser().parse_args(args))
+            self.assertNotIn("跨市场禁用", cn["judgments"][0]["evidence"])
+            self.assertIn("跨市场禁用", generic["judgments"][0]["evidence"])
+
+    def test_matching_us_csvs_cannot_enable_cn_flows(self):
+        args = ["--as-of", teaching.DAY, "--cost", "10", "--source", "模拟"]
+        for name, role, flag in (("AAA", "", "--symbol"), ("MKT", "--market", "--market-symbol"),
+                                 ("IND", "--sector", "--sector-symbol")):
+            path = self.root/(name+".csv")
+            path.write_text(annotated(name, name+".US"), "utf8")
+            if role:
+                args.append(role)
+            args.extend([str(path), flag, name+".US"])
+        with self.assertRaisesRegex(ValueError, "--mode cn"):
+            analyze.analyze(analyze.make_parser().parse_args([*args, "--mode", "cn"]))
+        generic = analyze.analyze(analyze.make_parser().parse_args(args))
+        judgments = {j["topic"]: j for j in generic["judgments"]}
+        self.assertIn("跨市场禁用", judgments["环境"]["evidence"])
+        self.assertIn("暂停新增", judgments["持仓"]["verdict"])
 
     def test_standalone_command_checks_every_visible_role(self):
         paths = {k: self.root/(k+".csv") for k in ("AAA","MKT","IND")}

@@ -3,6 +3,7 @@ import public_facts
 from casebook import check
 import thesis
 from research_inputs import number
+from price_math import decimal_value, per_share
 import quotes
 
 TERMS = {"AAPL.US":"苹果", "NVDA.US":"英伟达", "MU.US":"美光", "000660.KS":"海力士",
@@ -44,6 +45,7 @@ def stress(s,a,close):
     missing = [k for k,v in inputs.items() if v is None]
     if missing:
         return dict(missing=missing,rows=[],text="经营假设缺项，暂停量价、成本及股本联动估算。")
+    inputs = {k:decimal_value(v) for k,v in inputs.items()}
     results=[]
     for label, apply in (("原假设",0),("变动后",1)):
         asp, bits, cost, dilution, multiple = [1+apply*inputs[k]/100 for k in CHANGES]
@@ -53,12 +55,12 @@ def stress(s,a,close):
         net = profit - max(profit,0)*inputs["tax_rate"]/100
         shares = inputs["share_count"]*dilution
         pe = inputs["pe"]*multiple
-        eps = net/shares
-        price = eps*pe if eps>0 else None
+        eps = per_share(net,shares)
+        price = per_share(net,shares,pe) if eps>0 else None
         needed = (inputs["period_expense"]+variable)/(inputs["base_sales"]*asp*bits) if asp*bits else None
-        results.append(dict(name=label,sales=sales,cost=variable,net=net,eps=eps,multiple=pe,value=price,
+        results.append(dict(name=label,sales=float(sales),cost=float(variable),net=float(net),eps=eps,multiple=float(pe),value=price,
                             gap=100*(price/close-1) if close and price else None,
-                            break_even_asp_pct=100*(needed-1) if needed is not None else None))
+                            break_even_asp_pct=float(100*(needed-1)) if needed is not None else None))
     def line(x):
         price = f"{x['value']:.2f}" if x["value"] else "盈利非正，停用 PE"
         return f"{x['name']}收入 {x['sales']:.2f}，净利 {x['net']:.2f}，EPS {x['eps']:.3f}，估算值 {price}"

@@ -1,5 +1,6 @@
 """离线行为测试，只用公开模拟数据。"""
 import json
+from math import inf, nextafter
 import tempfile
 import unittest
 from datetime import date
@@ -57,6 +58,79 @@ class ReviewTests(unittest.TestCase):
         for amount,step in [(50,1),(59.99,1),(60,2)]:
             self.path.write_text(SOURCE.read_text(encoding="utf8").replace("11.15,55,8",f"11.15,{amount},8"), encoding="utf8")
             self.assertEqual(run("--profile","volume",source=self.path,day="2026-06-09")["signal"]["step"],step)
+
+    def test_b2_four_percent_no_tolerance(self):
+        # 前收 10.66，上涨 4% 正好是 11.0864。紧邻的较低报价也不能通过。
+        for close, expected in [(nextafter(11.0864, 0), False), (11.0864, True), (nextafter(11.0864, inf), True)]:
+            with self.subTest(close=close):
+                rows = engine.load_bars(SOURCE, date(2026, 6, 9))
+                rows[-1]["c"] = close
+                engine.indicators(rows)
+                engine.signals(rows, {}, {}, "other")
+                self.assertEqual(rows[-1]["b2"], expected)
+
+    def test_b2_fractional_volume_and_subtype(self):
+        for volume, expected in [(.20399, False), (.204, True), (.20401, True)]:
+            with self.subTest(volume=volume):
+                rows = engine.load_bars(SOURCE, date(2026, 6, 9))
+                rows[-2]["v"], rows[-1]["v"] = .17, volume
+                engine.indicators(rows)
+                engine.signals(rows, {}, {}, "other", "volume")
+                self.assertEqual(rows[-1]["b2"], expected)
+                if expected:
+                    self.assertIn("双口径", rows[-1]["active"]["type"])
+
+    def test_b3_body_across_profiles_and_replay(self):
+        for close, expected in [(11.329, True), (11.33, True), (11.331, False)]:
+            with self.subTest(close=close):
+                raw = SOURCE.read_text("utf8").replace("11.15,11.31,11.1,11.26", f"11,11.4,10.99,{close}")
+                self.path.write_text(raw, "utf8")
+                report = run("--compare", "--replay", "3", day="2026-06-10", source=self.path)
+                row = report["review"]["replay"][-1]
+                for branch in row["branches"].values():
+                    self.assertEqual(branch["checks"]["B3"]["实体不超3%"], expected)
+                self.assertEqual(report["signal"]["step"], 3 if expected else 2)
+
+    def test_percentage_grid(self):
+        for price in range(1, 101):
+            boundary = price * 103 / 100
+            with self.subTest(price=price):
+                self.assertLess(engine.pct(nextafter(boundary, 0), price), 3)
+                self.assertEqual(engine.pct(boundary, price), 3)
+                self.assertGreater(engine.pct(nextafter(boundary, inf), price), 3)
+
+    def test_midpoint_touch_expires(self):
+        rows = engine.load_bars(SOURCE, date(2026, 6, 11))
+        rows[-3]["c"] = 11.1
+        rows[-1].update(l=10.85, c=10.88)
+        engine.indicators(rows)
+        events = engine.signals(rows, {}, {}, "other", "midpoint")
+        self.assertEqual(events[-1], dict(date="2026-06-11", event="B3 中继失效", line=10.88))
+
+    def test_volume_and_upper_shadow_risk(self):
+        for close, danger in [(11.3799, True), (11.38, True), (11.3801, False)]:
+            with self.subTest(close=close):
+                rows = engine.load_bars(SOURCE, date(2026, 6, 10))
+                rows[-1].update(h=11.45, l=11.25, o=11.3, c=close, v=114.8)
+                engine.indicators(rows)
+                engine.signals(rows, {}, {}, "other")
+                self.assertEqual(rows[-1]["ratio"], 2)
+                self.assertTrue(rows[-1]["s1"])
+                self.assertEqual(rows[-1]["danger"], danger)
+                if close == 11.38:
+                    self.assertEqual(rows[-1]["upper"], .35)
+
+    def test_dual30_cumulative_turnover(self):
+        for turnover, expected in [(7.49, True), (7.50, True), (7.51, False)]:
+            with self.subTest(turnover=turnover):
+                rows = engine.load_bars(SOURCE, date(2026, 6, 8))
+                leg = [r for r in rows if "2026-05-25" <= r["date"] <= "2026-05-28"]
+                for row, value in zip(leg, (7.1, 7.3, 8.1, turnover), strict=True):
+                    row["turnover"] = value
+                engine.indicators(rows)
+                engine.signals(rows, {}, {}, "other", "dual30")
+                self.assertEqual(rows[-1]["all30"], expected)
+                self.assertEqual(rows[-1]["b1"], expected)
 
     def test_midpoint_failure(self):
         r=run("--replay","4")["review"]["replay"]

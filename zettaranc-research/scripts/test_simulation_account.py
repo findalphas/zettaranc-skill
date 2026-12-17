@@ -608,6 +608,37 @@ class Ledger(unittest.TestCase):
         self.call("auto",enabled=False,confirmed=True,head=report["head"])
         self.assertFalse(self.call("show")["automatic"])
 
+    def test_automatic_halt_keeps_pending_execution_but_only_watches_fresh_judgment(self):
+        head=self.init(forward=True)
+        self.call("auto",enabled=True,confirmed=True,head=head)
+        self.now.return_value=datetime(2026,6,8,22,tzinfo=timezone.utc)
+        for day, symbol, paused in ((DAY,A,False),(NEXT,B,True)):
+            row=dict(symbol=symbol,date=day,close=100,stop=95,passed=True,basis="raw",signal="B1",
+                     environment="偏强",source="演练日报")
+            bars={s:[dict(date=day,o=100,c=100,flag="open",close_flag="halt" if paused else "open",
+                          basis="raw")] for s in {A,symbol}}
+            paper.update(self.root/"local/paper",[row],bars,automatic=True)
+            self.assertIn("推进 1",desk.capture(self.root,[row],bars))
+            self.now.return_value+=timedelta(days=1)
+        report=self.call("show")
+        self.assertEqual([r["symbol"] for r in report["fills"]],[A])
+        self.assertEqual(report["intervals"][0]["stale"],1)
+        self.assertEqual(report["pending"],[])
+        self.assertIn("停牌",report["actions"][-1]["note"])
+        self.assertEqual(self.call("decisions")["items"],[])
+
+    def test_halted_paper_judgment_cannot_buy_via_fresh_link(self):
+        head=self.init()
+        self.now.return_value=NOW
+        row=dict(symbol=A,date=DAY,close=100,stop=95,passed=True,basis="raw",signal="B1",environment="偏强")
+        paper.update(self.root/"local/paper",[row],{A:[dict(date=DAY,o=100,c=100,flag="open",close_flag="halt")]})
+        link,=self.call("decisions")["items"]
+        self.assertTrue(link["close_halted"])
+        report=self.save(head=head,decisions=[link["id"]],rows=[bar(8),bar(9)])
+        self.assertEqual((report["fills"],report["orders"]),([],[]))
+        self.assertEqual(report["links"],[link["id"]])
+        self.assertIn("停牌",report["actions"][0]["note"])
+
     def test_forward_save_fails_after_cutoff(self):
         head=self.init(forward=True)
         self.now.return_value=datetime(2026,6,9,13,29,59,tzinfo=timezone.utc)

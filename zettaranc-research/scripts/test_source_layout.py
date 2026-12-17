@@ -25,6 +25,13 @@ def reviewed_changes():
     return json.loads(data)["previous"]
 
 
+def boundary_changes():
+    data = (study.HERE/"fixtures"/"boundary-replay.json").read_bytes()
+    if sha(data) != "ba6e567ab66f14e5acceec95019eea64238a13dd6863a89877fee38448cf5ac5":
+        raise AssertionError("边界修订版重放依据已改变")
+    return json.loads(data)["previous"]
+
+
 def final_changes():
     data = (study.HERE/"fixtures"/"final-replay.json").read_bytes()
     if sha(data) != "151b9aed1ad0e3884cf6027d42ff03502cfe1bb7721e5a229c0cc37a097d7d60":
@@ -55,6 +62,9 @@ class LayoutTests(unittest.TestCase):
         for key, row in files.items():
             with self.subTest(path=key):
                 actual = sha256((ROOT / key).read_bytes()).hexdigest()
+                if key.startswith(layout.PREFIX) and Path(key).name in boundary_changes():
+                    self.assertIsNone(layout.archive_paths({key: actual}))
+                    actual = boundary_changes()[Path(key).name]
                 if key.startswith(layout.PREFIX) and Path(key).name in final_changes():
                     self.assertIsNone(layout.archive_paths({key: actual}))
                     actual = final_changes()[Path(key).name]
@@ -103,8 +113,8 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(prospect_ledger.ARCHIVED_METHOD,
                          "3c9296c9355810fb355e815b27f4c160f5f7dd35fd462e42905b79d894d83b82")
 
-        self.assertEqual(decision_policy.identity(), "cc4e78a0f0a6ec0e9b7b8159bf1b932c61eabd178c764f7cd8e38fec48b4805e")
-        self.assertEqual(prospect_ledger.method(), "4c1998881813511638154ded098c49c9dd67b8230889d174edfcf5c2c01eedef")
+        self.assertEqual(decision_policy.identity(), "f8d9b74dbe3740d17ef173a7ef615ffb3acf5738b568e67f757af60ae33e8d34")
+        self.assertEqual(prospect_ledger.method(), "fad3eafffc47dc3a15da311e1a63bc9386675a5f5fc53b103144b574161b98ba")
 
     def test_archived_plan_requires_full_identity(self):
         plan = dict(version="2.16.2", method=prospect_ledger.ARCHIVED_METHOD,
@@ -133,7 +143,9 @@ class LayoutTests(unittest.TestCase):
         # 研究锁兼容性处理已改变，原日报如实提示复盘程序有变化。
         self.assertIsNone(layout.archive_scripts(current["context"]))
         # 还原整理前证据时，先确认发布前维护副本的完整上下文，保留原始断言。
-        changes = final_changes() | corrections() | release_changes()
+        import archive_rules
+        current["signal"] = dict(archive_rules.DAILY)
+        changes = boundary_changes() | final_changes() | corrections() | release_changes()
         previous = {k: changes.get(k, v) for k, v in current["context"].items() if k != "quote_identity.py"}
         current["registry"] = dict(version="2.16.1",
                                    sha256="b3463cf0abc0f083c7f224f0eb8b8dc205d511fe3954485018e80f1a37d09da3")
@@ -143,6 +155,32 @@ class LayoutTests(unittest.TestCase):
         self.assertNotEqual(prior, current["context"])
         self.assertEqual(sha(encoded(dict(current, context=prior))),
                          "1ac0bcf32936290f13352cf2e7b283355f3bb28b688f2330503cb54b7bbe30f9")
+
+    def test_previous_boundary_replay_requires_original_implementation(self):
+        import archive_rules
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = study.demo_inputs(root)
+            current,_ = study.prepare(manifest)
+            old = study.before_patch(current["code"])
+            self.assertEqual(sha(encoded(old)), "b0783b171eafdfd8745e70ae67b124e3c84e285ac435aed4c38fba6a44b3a732")
+            for filename in ("price_math.py","engine.py","execution.py","extra.py"):
+                self.assertIsNone(study.before_patch(current["code"] | {filename:"0"*64}))
+            lock = dict(current,version="2.16.4",code=old)
+            target = root/"old.json"
+            target.write_bytes(encoded(lock) + b"\n")
+            study.run(manifest, study.DEFAULT, target, root/"old")
+            self.assertEqual((root/"old"/"lock.json").read_bytes(),target.read_bytes())
+            with patch.dict(archive_rules.FROZEN, {"engine.py":"0"*64}):
+                with self.assertRaisesRegex(ValueError,"冻结记录不匹配"):
+                    study.run(manifest, study.DEFAULT, target, root/"bad")
+
+    def test_latest_original_methods(self):
+        plan = dict(version="2.16.4",method=prospect_ledger.METHOD_164,rule="POLICY",
+                    horizons=list(prospect_ledger.HORIZONS),policy=prospect_ledger.POLICY_164,guard=True)
+        self.assertTrue(prospect_ledger.legacy(plan))
+        self.assertFalse(prospect_ledger.current(plan))
+        self.assertFalse(prospect_ledger.legacy(dict(plan,policy=decision_policy.identity())))
 
     def test_frozen_research_before_final(self):
         with TemporaryDirectory() as tmp:
@@ -261,7 +299,9 @@ class LayoutTests(unittest.TestCase):
 
     def test_altered_source_or_data_blocks_the_whole_experiment(self):
         actual = selection_report.digests(ROOT)
-        self.assertIsNotNone(layout.archive_paths(actual))
+        from archive_rules import historical_inputs
+        self.assertIsNone(layout.archive_paths(actual))
+        self.assertIsNotNone(layout.archive_paths(historical_inputs(actual,"selection_report",paths=True)))
         for key in ("tools/selection_batch.py", "zettaranc-research/data/selection-events.json.gz",
                     "zettaranc-research/scripts/selection_report.py", "zettaranc-research/scripts/engine.py"):
             with self.subTest(path=key), patch.object(selection_report, "digests",

@@ -8,7 +8,7 @@ import company_store as store
 from company_store import need
 
 CASH_FLOOR=100
-VERSION="综合研究 2.16.4"
+VERSION="综合研究 2.16.5"
 NEGATIVE=("收缩","量缩累库","收缩去库")
 
 
@@ -22,7 +22,7 @@ def quality_label(cash):
 def identity():
     # 指纹同时覆盖公司估值、行业阶段、量价与本页的判定依据。
     files=("decision_policy","research_lens","dossier","research_report","engine","company_model","paper_engine","quote_identity",
-           "company_report","company_research","research_inputs","trading_calendar","simulation_calendar","research_records")
+           "company_report","company_research","company_store","company_filings","company_feeds","price_math","research_inputs","trading_calendar","simulation_calendar","research_records")
     return store.digest(method_sources(files))
 
 

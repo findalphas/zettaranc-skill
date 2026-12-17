@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout, redirect_stderr
 from copy import deepcopy
 from datetime import datetime
+from fractions import Fraction
 from io import StringIO
 from itertools import combinations
 from pathlib import Path
@@ -10,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import compare as c
+from frozen import engine as old_engine
 import journal_evidence
 import quality
 
@@ -261,8 +263,11 @@ class CompareTests(unittest.TestCase):
     def test_frozen_public_examples(self):
         for name, options in (("latest", {}), ("before", dict(at=c.DAY+"T16:00:00+08:00")),
                               ("pullback", dict(q="PULL")), ("strict", dict(strict=True))):
-            original = self.demo(**options)
+            # 历史演示的百分比采用原二进制公式，原件及其中的结果指纹逐字节核对。
+            with patch.object(c.compare_technical, "engine", old_engine):
+                original = self.demo(**options)
             del original["fingerprint"], original["markdown"]
+            expected = deepcopy(original)
             original["version"] = original["baseline"]["version"] = original["envelope"]["version"] = "2.12.0"
             original["envelope_hash"] = quality.digest(original["envelope"])
             for card in original["cards"]:
@@ -270,6 +275,20 @@ class CompareTests(unittest.TestCase):
             original["fingerprint"] = quality.digest(original)
             path = c.DEMO.parents[2] / "examples/reports/compare" / (name + ".md")
             self.assertEqual(path.read_bytes(), c.render(original).encode())
+
+            # 现行口径独立按十进制报价复核行业超额，其余字段和文字应保持一致。
+            def return20(code):
+                prices = [Fraction(str(row["adjusted"])) for row in expected["evidence"]
+                          if row["kind"] == "bar" and row["id"] == code]
+                return float((prices[-1] / prices[-21] - 1) * 100)
+
+            excess = (return20("SECTOR") - return20("MARKET")) / 100
+            self.assertNotEqual(keys(expected)["z"]["metrics"]["sector_excess"], excess)
+            keys(expected)["z"]["metrics"]["sector_excess"] = excess
+            expected["fingerprint"] = quality.digest(expected)
+            current = self.demo(**options)
+            self.assertEqual(current["fingerprint"], expected["fingerprint"])
+            self.assertEqual(current["markdown"], c.render(expected))
 
 
 if __name__ == "__main__":

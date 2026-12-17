@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 import company_store as store
+import company_report
 import paper_store
 import prospect_ledger
 import decision_policy
@@ -41,10 +42,20 @@ def review(root):
     def inspect(report, key, *, account=False):
         counts["研究报告"] += 1
         version = tuple(map(int, report["version"].split(".")))
+        if version >= (2,16,5):
+            return
+        point = key, report["symbol"], report["day"]
+        source = (report.get("global_review") or {}).get("report") or {}
+        if source and company_report.sec_exposure(source):
+            add("SEC 季度披露","旧估值可能未核对年报后 SEC 损益，请查季度与累计明细。", *point)
+        valuation = report.get("valuation", {})
+        price = report.get("price")
+        value = valuation.get("value")
+        if value and price and abs(value-price) <= max(abs(price),abs(value))*1e-12:
+            add("估值临界","基准估值与现价接近，请按原始输入复算，保留旧判断。", *point)
         if version >= (2,16,4):
             return
         args = report["assumptions"]
-        point = key, report["symbol"], report["day"]
         local = args.get("mode") == "csv" or report.get("source") == "本地 CSV"
         plan = args.get("prospect_id")
         company = report.get("global_review") or {}

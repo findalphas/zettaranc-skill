@@ -169,9 +169,32 @@ class UpgradeAccountsTests(unittest.TestCase):
                            imported="PRIVATE-BACKUP",parts=[dict(rows=x) for x in rows])
             chain,_=accounts.append([],None,payload,NOW)
             self._save(accounts.path(self.root,label),chain)
-        a,b = self._scan()
+        a,stale,b = self._scan()
         self.assertIn("停牌",a["reason"])
+        self.assertIn("漏记",stale["reason"])
         self.assertIn("旁观",b["reason"])
+
+    def test_prior_unclassified_halt_and_missing_basis(self):
+        from test_simulation_risk import Y
+        with patch.object(paper, "VERSION", "2.16.4"):
+            inputs=[dict(decision(8,X,9.9),sector="未知",basis=""),
+                    dict(decision(8,Y,9.9),sector="",basis="")]
+            chain=paper._prepare([],inputs,{X:[quote(9,10)]},paper.config(10000,2,40,0,5),True,NOW)
+        self._save(self.paper,chain)
+        notes=[x["reason"] for x in self._scan()]
+        self.assertTrue(any("复权" in v and "无法追溯" in v for v in notes))
+        self.assertTrue(any("未分类行业" in v for v in notes))
+        self.assertEqual([x["planned"] for x in paper._result(chain,NOW)["rows"]],[400,400])
+
+    def test_prior_halted_decision_and_old_intervals(self):
+        with patch.object(paper, "VERSION", "2.16.4"):
+            inputs=[dict(decision(8,X),passed=False),decision(9,X)]
+            bars={X:[quote(9,10,close_flag="halt"),quote(10,10)]}
+            chain=paper._prepare([],inputs,bars,paper.config(10000,2,40,0,5),True,NOW)
+        self._save(self.paper,chain)
+        self.assertEqual(paper._result(chain,NOW)["rows"][1]["filled"],400)
+        row,=self._scan()
+        self.assertIn("判断日收盘停牌",row["reason"])
 
     def test_corruption_does_not_hide_other_accounts(self):
         self._account()

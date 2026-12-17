@@ -163,7 +163,7 @@ def evaluate(end, thresholds=(10, 20), *, manifest=None, plan=None, strict=False
     if manifest is None:
         p, datasets = study.read_plan(path), _examples(cutoff)
     else:
-        lock, datasets = study.prepare(Path(manifest), path)
+        lock, datasets = study.prepare(Path(manifest), path, cutoff=cutoff)
         p = lock["plan"]
         manifest_hash = lock["manifest"]
     plan_hash = sha(encoded(p))
@@ -187,7 +187,7 @@ def evaluate(end, thresholds=(10, 20), *, manifest=None, plan=None, strict=False
     family = len(groups) * len(thresholds)
     stats = [_compare(events, g, t, p, family) for g in groups for t in thresholds]
     files = [Path(__file__)] + [study.HERE / (x+".py") for x in
-                                ("study","engine","execution","study_stats","casebook","metrics","quotes")]
+                                ("study","engine","price_math","execution","study_stats","casebook","metrics","quotes")]
     result = dict(version=VERSION, rule="B2", end=end, thresholds=list(thresholds), plan=p, inputs=inputs,
                   manifest_sha256=manifest_hash, plan_sha256=plan_hash,
                   strict=strict, teaching=manifest is None, events=events, comparisons=stats,

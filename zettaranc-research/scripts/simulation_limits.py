@@ -40,7 +40,8 @@ def capacity(book, order, price, opening):
     symbol, lot = order["symbol"], order["lot"]
     equity, _, risk = book.values()
     same = sum((x["mark"]*x["qty"] for x in book.held(symbol)), ZERO)
-    sector = sum((x["mark"]*x["qty"] for x in book.lots if x["sector"] == order["sector"]), ZERO)
+    sector = sum((x["mark"]*x["qty"] for x in book.lots
+                  if book.sector(x["sector"]) == book.sector(order["sector"])), ZERO)
     rooms = {"可用现金":book.cash - equity*cfg["reserve"]/100,
              "单股上限":equity*cfg["cap"]/100 - same,
              "行业上限":equity*cfg["sector_cap"]/100 - sector}
@@ -186,7 +187,7 @@ def weights(book, nav):
     for x in book.lots:
         value = x["mark"]*x["qty"]
         stocks[x["symbol"]] += value
-        sectors[x["sector"]] += value
+        sectors[book.sector(x["sector"])] += value
 
     def by_value(items, cap):
         return [dict(name=k, amount=v, weight=v/nav*100 if nav else None,

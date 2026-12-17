@@ -238,7 +238,7 @@ def protocol(pool, *, start, test_start, end, horizon=20, fee_bps=5, slippage_bp
           "请说明来源和价格口径")
     check(isinstance(pool, (list, str)), "需要名单 CSV 或记录数组")
     fingerprint_files = ("cohort.py", "cohort_data.py", "cohort_book.py", "cohort_controls.py",
-                         "engine.py", "metrics.py", "quotes.py")
+                         "engine.py", "price_math.py", "metrics.py", "quotes.py")
     plan = dict(start=start, test_start=test_start, end=end, horizon=horizon, fee_bps=float(fee_bps),
                 slippage_bps=float(slippage_bps), sell_tax_bps=float(sell_tax_bps), source=source, basis=basis,
                 require_flags=require_flags, version=VERSION, pool_sha256=fingerprint(pool),

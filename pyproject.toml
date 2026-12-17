@@ -1,6 +1,6 @@
 [project]
 name = "zettaranc-skill"
-version = "2.16.4"
+version = "2.16.5"
 description = "Z 哥投资体系研究、行情复核与离线工作台"
 requires-python = ">=3.14"
 dependencies = []

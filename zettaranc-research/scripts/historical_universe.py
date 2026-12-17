@@ -36,7 +36,7 @@ DISCLAIMER=("只观察固定历史名单，不补入后来上市者。使用事�
 def manifest():
     return dict(start=START,end=END,seed=SEED,horizon=WINDOW,
                 scripts={k:digest(Path(__file__).with_name(k+".py").read_bytes()) for k in
-                         ("historical_universe","universe_metrics","universe_sources","universe_recovery","cohort_data","metrics","engine")},
+                         ("historical_universe","universe_metrics","universe_sources","universe_recovery","cohort_data","metrics","engine","price_math")},
                 extra_sources=dict(CUT_LINKS,**{"SP"+item[0]:item[-1] for item in US_NOTICES}))
 
 
@@ -44,7 +44,9 @@ def public(root):
     document=json.loads((root/PUBLIC).read_text("utf8"))
     current = manifest()
     if current != document["plan"]:
-        previous = archive_modules(current["scripts"])
+        from archive_rules import historical_inputs
+        archived = historical_inputs(current["scripts"], "historical_universe")
+        previous = archive_modules(archived) if archived else None
         require(previous is not None, "历史验证源码与迁移记录不符")
         current["scripts"] = previous
     require(document["plan"]==current and document["sha256"]==stamp(document["markets"]),

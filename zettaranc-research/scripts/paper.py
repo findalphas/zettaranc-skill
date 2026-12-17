@@ -8,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from casebook import VERSION
-from paper_engine import allocate, config, simulate
+from paper_engine import allocate, config, current_rules, halted_on_decision, simulate
 import paper_store as store
 import paper_lots
 import paper_plans as plans_api
@@ -147,6 +147,8 @@ def preview(folder, result):
         raw["lot"] = int(n)
     row = _decision(raw)
     chain = [] if result["demo"] else store.read(store.ledger(folder))
+    if chain and halted_on_decision(row, _state(chain)[1]):
+        return "判断日收盘停牌，个人和标准模拟均暂停新增。"
     cfg = chain[0]["payload"]["config"] if chain else config(100000, 2, 20, 10, 5)
     table = ({}, "") if row["market"]!="HK" or result["demo"] else paper_lots.load(folder)
     _unit(row, table, "lot" in raw)
@@ -181,6 +183,12 @@ def _state(events):
     return plans, prices
 
 
+def checked_bar(raw, symbol, line=None):
+    """分组行情先核对证券和重名列，再按与 CSV 相同的列名规则读取交易状态和口径。"""
+    check_symbol(raw, symbol, line)
+    return {key.strip().lower(): value for key, value in raw.items()}
+
+
 def bar_volume(raw):
     """两个入口共用成交量口径。未提供与明确零量不同，别名同时出现须一致。"""
     result = None
@@ -203,6 +211,15 @@ def _quotes(bars, plans, prices, stamp):
     check(isinstance(bars, dict), "日线输入请按证券代码分组")
     dates = defaultdict(dict)
     bases, closes = {}, {}
+
+    def remember(symbol, basis):
+        if basis:
+            check(bases.setdefault(symbol, basis) == basis,
+                  symbol+" 复权口径与已知判断或行情不一致，请核对来源或另建账本")
+
+    for symbol, series in prices.items():
+        for bar in series.values():
+            remember(symbol, bar.get("basis"))
     for p in plans.values():
         if p["close"] is not None:
             key = p["symbol"], p["date"]
@@ -211,9 +228,10 @@ def _quotes(bars, plans, prices, stamp):
         for symbol in (p["symbol"], p["benchmark"]):
             if symbol:
                 dates[symbol].update(zip(p["days"], p["closes"]))
-                if p["basis"]:
-                    check(bases.setdefault(symbol, p["basis"]) == p["basis"],
-                          "同一证券复权口径发生变化，请另建账本")
+                remember(symbol, p["basis"])
+                # 首份判断也要核对当日收盘状态，不能等同股另一笔计划先覆盖该日。
+                if current_rules(p) and p["days"]:
+                    dates[symbol].setdefault(p["date"], p["registered"])
     added = defaultdict(list)
     for code, seq in bars.items():
         symbol = quotes.identity(_label(code, 32))[0]
@@ -224,10 +242,10 @@ def _quotes(bars, plans, prices, stamp):
             _day(d)
             if d not in dates[symbol]:
                 continue
-            check_symbol(raw, symbol, line)
+            raw = checked_bar(raw, symbol, line)
             check(quotes.instant(dates[symbol][d]) <= stamp, "不可提前导入未收盘日线")
-            if raw.get("basis") and symbol in bases:
-                check(raw["basis"] == bases[symbol], "行情复权口径与模拟判断不一致")
+            basis = _label(raw["basis"], 512) if raw.get("basis") is not None else ""
+            remember(symbol, basis)
             flag = raw.get("flag") or ""
             check(flag in ("", "open", "halt", "limit_down", "limit_up"), "交易状态无效")
             volume = bar_volume(raw)
@@ -250,6 +268,12 @@ def _quotes(bars, plans, prices, stamp):
             if signal_close is not None:
                 check(abs(signal_close-bar["c"]) <= max(1e-9, bar["c"]*1e-8), "同日行情与已登记收盘价冲突")
             old = prices[symbol].get(d)
+            if basis or (old and old.get("basis")):
+                bar["basis"] = basis or old["basis"]
+            # 历史日线未写口径时，允许另批补证，价量状态和旧事件均不改写。
+            if old and basis and "basis" not in old:
+                check(dict(old, basis=basis) == bar, f"{symbol} {d} 与封存行情不同")
+                old = None
             check(not old or old == bar, f"{symbol} {d} 与封存行情不同，请核对复权和来源并另建账本")
             if not old:
                 prices[symbol][d] = bar
@@ -290,6 +314,10 @@ def _result(events, at, demo=False):
                   comparisons=plans_api.compare(rows), batches=len(events), head=events[-1]["sha256"] if events else "",
                   recorded=events[-1]["recorded"] if events else "",
                   calendars=sorted({e["payload"]["calendar"] for e in events}))
+    missing = {s for p in plans.values() if not p["basis"] for s in (p["symbol"], p["benchmark"]) if s}
+    missing.update(s for s, series in prices.items() if any(not bar.get("basis") for bar in series.values()))
+    if missing:
+        result["basis_warning"] = "部分判断或日线未注明复权口径，请人工核对原始资料。涉及 " + "、".join(sorted(missing))
     return dict(result, sha256=quotes.digest(result))
 
 
@@ -329,10 +357,13 @@ def _prepare(chain, decisions, bars, cfg, replay, stamp, research=None, automati
                   and research["basis"] == row["basis"] and research["benchmark"] == row["benchmark"]
                   and research["gates"]["passed"] == row["passed"]
                   and research["position"]["stop"] == row["stop"], "个人预算与研究判断不一致")
-            item["allowance"] = plans_api.allowance(item, research, cfg)
         plans[key] = item
         additions.append(item)
     added_bars = _quotes(bars, plans, prices, stamp)
+    if research is not None and additions:
+        item, = additions
+        trial = dict(item, close_halted=current_rules(item) and halted_on_decision(item, prices))
+        item["allowance"] = plans_api.allowance(trial, research, cfg)
     if not additions and not added_bars:
         return chain
     payload = dict(version=VERSION, calendar=calendar.identity()["sha256"], config=cfg,
@@ -419,6 +450,8 @@ def markdown(result):
              "", f"登记 {result['count']} 条判断，共 {result['batches']} 批。前瞻与补录、不同市场分别核算。"]
     if result["count"]:
         cfg = result["config"]
+        if result.get("basis_warning"):
+            lines.extend(["", result["basis_warning"]])
         lines.append("每本初始资金 {capital}，总防线风险预算 {risk_pct}%，单股上限 {cap_pct}%，"
                      "单边费用及滑点 {cost_bps} 基点，最长计划持有 {horizon} 个交易日。".format(**cfg))
         _table(lines, "市场|类别|入口|版本|币种|截至|现金|底仓市值|动态仓市值|权益|净收益 %|最大回撤 %|已退出|基准覆盖 %|配对超额百分点",

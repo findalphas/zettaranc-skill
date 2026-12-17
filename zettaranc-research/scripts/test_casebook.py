@@ -41,6 +41,18 @@ class Cases(unittest.TestCase):
         options.update(overrides)
         return cb.search(book or self.book,**options)
 
+    def test_older_features_require_new_book(self):
+        prior = dict(self.book,version="1.4.0")
+        sealed = cb.encoded(dict(book=prior,sha256=cb.sha(cb.encoded(prior))))
+        path = self.root/"original.json"
+        path.write_bytes(sealed)
+        for fn in (lambda: cb.read_book(path), lambda: self.create([self.entry],path),
+                   lambda: self.search(prior)):
+            with self.assertRaisesRegex(ValueError, "案例库版本"):
+                fn()
+        self.assertEqual(path.read_bytes(),sealed)
+        self.assertFalse(self.out.exists())
+
     def test_demo_reproducible(self):
         self.assertEqual(cb.demo(self.out,"base"),self.result)
         self.assertEqual(self.out.read_bytes(),self.file.read_bytes())
@@ -103,6 +115,37 @@ class Cases(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.search(strict_at="2025-02-01T22:00:00Z")
 
+    def test_no_future_day_can_extend_visible_overlap(self):
+        from datetime import date, timedelta
+        import csv
+        from quotes import available
+
+        with DATA.open(encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+
+        def item(name, end, extra=()):
+            last = date.fromisoformat(end)
+            days = [last-timedelta(days=n) for n in range(160)
+                    if available("US",last-timedelta(days=n))][:91][::-1]
+            path = self.root/(name+".csv")
+            with path.open("w",newline="",encoding="utf8") as f:
+                out = csv.DictWriter(f,fieldnames=rows[0].keys())
+                out.writeheader()
+                for d,r in zip(days+list(extra),rows):
+                    out.writerow(dict(r,date=str(d)))
+            return cb.ingest(dict(self.entry,id=name,symbol=name+".US",stock=path.name),
+                             self.root,"base")
+
+        a = item("AAA","2026-06-09")
+        query = item("QQQ","2026-06-10")["points"][0]
+        for independent in (False, True):
+            for future in ([],["2026-06-11"],["2026-06-11","2026-06-12"]):
+                b = item("BBB","2026-05-20",future)
+                r = self.search(dict(profile="base",items={"AAA":a,"BBB":b}), query=query,
+                                independent=independent)
+                self.assertEqual([(x["id"],x["outcome"]["through"]) for x in r["nearest"]],
+                                 [("AAA","2026-06-09"),("BBB","2026-05-20")])
+
     def test_overlap(self):
         for mode in (True,False):
             r=self.search(independent=mode,limit=20)
@@ -152,6 +195,7 @@ class Cases(unittest.TestCase):
         with self.assertRaises(ValueError): self.create([dict(self.entry,currency="CNY")])
 
     def test_market_import(self):
+        from datetime import date
         folder=self.root/"export"
         folder.mkdir()
         info=dict(symbol="EXAMPLE.US",kind="EQUITY",currency="USD",provider="模拟",
@@ -164,9 +208,14 @@ class Cases(unittest.TestCase):
         f=folder/"audit.json"
         f.write_bytes(cb.encoded(audit))
         self.create([dict(id="x",export="export")])
+        entry = dict(id="x",export="export")
+        end = date(2026,6,10)
+        cb.load_series(entry, self.root, end=end)
         pts=cb.read_book(self.out)["items"]["x"]["points"]
         self.assertEqual(cb.outcome(pts,0,"2026-06-12",False)["excess20"],0)
         (folder/"stock.csv").write_bytes(DATA.read_bytes()+b"\n")
+        with self.assertRaisesRegex(ValueError,"指纹"):
+            cb.load_series(entry, self.root, end=end)
         with self.assertRaisesRegex(ValueError,"指纹"):
             self.create([dict(id="x",export="export")])
         audit["blocked"]=["数据陈旧"]

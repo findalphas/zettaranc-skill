@@ -144,7 +144,7 @@
       fold("成交与费用 · "+r.fills.length,history(r.fills,["计划","日期","证券","方向","股数","开盘或净清算价","含滑点价格","费用","已实现","余额","状态"],
         x=>[x.order,x.date,x.symbol,side[x.side],x.qty,fmt(x.open,4),fmt(x.price,4),fmt(x.fees),fmt(x.gain),fmt(x.cash),x.assumed?"假定成交":"按录入状态"])),
       fold((cfg.forward?"前瞻":"补录")+"分段复核",stack(
-        text("从首日收盘起按固定交易日数分组。同期限的窗口不重叠。均值只统计已满窗口，假定成交和停牌列包括末尾未满段。"),
+        text("从首日收盘起按固定交易日数分组。均值只统计已满窗口，假定成交和停牌列包括末尾未满段。新批次将持仓仅收盘停牌也计入停牌窗口。"),
         table(["交易日","完整段","未满段","亏损段","含假定成交","含停牌","均值","有基准","平均超额（百分点）"],
           r.intervals.map(v=>[v.horizon,v.complete,v.partial,v.losses,v.assumed,v.stale,pct(v.mean),v.paired,fmt(v.excess)])),
         text("交易日按实际推进的账户日计算。各期限之间存在重叠，不能据此推断未来收益。每一段的起止日期见导出 JSON。"))),
@@ -240,11 +240,11 @@
     const labels={qty:"股数",stop:"防线",lot:"每手股数",sector:"行业",days:"持有交易日",open:"开盘价",
       close:"收盘价",volume:"成交量（股）",cost:"原含费成本",flag:"开盘已知状态",close_flag:"收盘状态变化",pay:"到账日",ratio:"拆后股数比（如 2）"};
     const amounts={cash:"入金正数，出金负数",dividend:"每股税后分红",settle:"每股净清算额"};
-    const hints={buy:"股数空白时按账户上限试算。有多笔计划时开盘按登记顺序复核共享资金。",
+    const hints={buy:"股数空白时按账户上限试算。行业留空、未知、未分类合并计入同一上限。开盘按登记顺序复核共享资金。",
       seed:"会额外计入起始净值。需首日收盘价及低于收盘的防线。",
       dividend:"按除息前持仓计，到账日缺省为除息日。基准派息以除息日每股净额计入对照，不增加账户现金。",cash:"按当日收盘后处理，不影响当天开盘撮合。",
       tick:"当天既无持仓也无委托时使用。",split:"仅原始价适用。行动与同日行情一起提交，填基准代码可登记基准拆股。已核实的大幅原价变动可填 1 并注明依据。",
-      bar:"开盘尚未核实的状态请留空。盘后才知道的涨跌停只填收盘状态，不能倒推开盘。全天停牌可留空开收盘。仅收盘停牌的价格用于估值，不确认新触线。",sell:"股数空白为全卖，默认先进先出。"};
+      bar:"请核对价格口径与账户一致。开盘状态未核实请留空。盘后才知道的涨跌停只填收盘状态。全天停牌可留空开收盘。收盘停牌的标记价仅供估值，不确认新触线或新增买入。",sell:"股数空白为全卖，默认先进先出。"};
     let inputs={};
     function refresh(){
       const k=kind.value;
@@ -292,7 +292,7 @@
       const res=await call("decisions",{id:r.id});
       if(study)res.items=res.items.filter(x=>x.source===study&&x.channel==="一键研究");
       target.replaceChildren(res.items.length?table(["日期","证券","来源","资格","结果","说明","操作"],
-        res.items.map(x=>[x.date,x.symbol,x.channel,x.mode,x.passed?x.signal:"留作观察",x.reason,
+        res.items.map(x=>[x.date,x.symbol,x.channel,x.mode,x.passed&&!x.close_halted?x.signal:"留作观察",x.close_halted?"判断日收盘停牌":x.reason,
           btn("关联",()=>{if(!links.some(y=>y.id===x.id)){links.push(x);draft()}})])):text(study?"当前账户没有匹配指纹的可关联判断。请核对市场、复权口径、日期、登记和已关联记录。":"未找到可用判断"));
     });
     const examine=btn("预览账户变动",async()=>{

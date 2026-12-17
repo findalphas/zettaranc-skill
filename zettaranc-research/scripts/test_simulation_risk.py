@@ -277,7 +277,7 @@ class Continuous(unittest.TestCase):
         branch=desk.evaluate(events[:2],NOW)
         chain,book=desk.append(events[:2],branch,desk.event(ROWS[2:],"新协议"),NOW)
         self.assertFalse(book.fills)
-        self.assertEqual([x["schema"] for x in book.sealed],["continuous-2","continuous-4"])
+        self.assertEqual([x["schema"] for x in book.sealed],["continuous-2","continuous-5"])
         self.assertFalse(desk.evaluate(chain,NOW).fills)
         with self.assertRaisesRegex(ValueError,"切回"):
             desk.process(book,cases[-1][0] | {"schema":"continuous-2"},NOW)

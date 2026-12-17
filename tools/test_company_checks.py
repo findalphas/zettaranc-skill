@@ -1,6 +1,7 @@
 """只让公司报告命令生成虚构输入。独立复算和错误注入均不调用业务模块。"""
 import copy
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -61,6 +62,11 @@ class CompanyAudit(unittest.TestCase):
         self.r["model"]["scenarios"][0]["margin"] += 2
         self.changed("估值")
 
+    def test_one_step_error_in_converted_price(self):
+        row=self.r["model"]["scenarios"][1]
+        row["quote_value"]=math.nextafter(row["quote_value"],0)
+        self.changed("估值")
+
     def test_cash(self):
         self.r["annual"][-1]["fcf"] += 1000
         self.changed("财务")
@@ -113,6 +119,27 @@ class CompanyAudit(unittest.TestCase):
 
     def test_new_report_cannot_request_old_calculation(self):
         self.r.update(version="2.16.3", valuation_policy=2)
+        self.changed("业务")
+
+    def test_sec_loss_hidden_from_bridge_and_checks(self):
+        self.r["facts"]=[dict(tag="income",start="2026-01-01",period="2026-03-31",unit="USD",value=-200e6,
+                              filed="2026-04-30",interval="Q",accession="0000123456-26-000012",form="10-Q")]
+        self.changed("披露")
+        # 伪造一份有核对行、已提示冲突、仍然保留估值的报告。
+        self.r["sec_checks"]=[dict(fact=0,metric="income",base=None,reason="缺单季")]
+        self.changed("业务")
+
+    def test_sec_legacy_limits_and_policy_downgrade(self):
+        self.r.update(version="2.16.4",valuation_policy=3)
+        self.r.pop("sec_checks",None)
+        self.r["facts"]=[dict(tag="income",period="2026-03-31",value=0,filed="2026-04-30",interval="Q")]
+        old=self.r["fingerprint"]
+        self.r["fingerprint"]=audit._hash(self.r)
+        self.r["markdown"]=self.r["markdown"].replace(old,self.r["fingerprint"])
+        result=audit.check(self.r)
+        self.assertTrue(result["ok"],result)
+        self.assertTrue(any("SEC 年报后损益" in msg for msg in result["limits"]))
+        self.r["version"]="2.16.5"
         self.changed("业务")
 
     def test_partial_ytd_and_profit_after_gap(self):

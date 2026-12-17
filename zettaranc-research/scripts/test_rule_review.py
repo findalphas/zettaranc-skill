@@ -121,6 +121,30 @@ class RuleReviewTests(unittest.TestCase):
         self.assertIn("2026-06-15", text)
         self.assertIn("反面案例", text)
 
+    def test_manifest_checks_metadata_through_earlier_of_plan_and_request(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = study.demo_inputs(root)
+            path = root/"SIM0.csv"
+            initial = rr.evaluate("20260610", manifest=manifest)
+            lines = path.read_text("utf8").splitlines()
+            raw = [lines[0]+",basis"] + [row+(",split" if row.startswith("2026-06-11,") else ",raw")
+                                        for row in lines[1:]]
+            path.write_text("\n".join(raw), "utf8")
+            updated = rr.evaluate("20260610", manifest=manifest)
+            self.assertEqual(initial["events"], updated["events"])
+            self.assertNotEqual(initial["fingerprint"], updated["fingerprint"])
+            with self.assertRaisesRegex(ValueError, "口径"):
+                rr.evaluate("20260611", manifest=manifest)
+            with self.assertRaisesRegex(ValueError, "口径"):
+                study.prepare(manifest)
+            plan = root/"short.json"
+            plan.write_bytes(rr.encoded(dict(self.plan, end="2026-06-10")))
+            lock, _ = study.prepare(manifest, plan)
+            self.assertGreater(lock["items"]["SIM0"]["last"], "2026-06-10")
+            limited = rr.evaluate("20260611", manifest=manifest, plan=plan)
+            self.assertEqual(initial["events"], limited["events"])
+
     def test_reject_invalid_inputs(self):
         for thresholds in ([], [20,20], [20.5], [True], [0], [-1], [1001]):
             with self.assertRaises(ValueError):

@@ -172,6 +172,54 @@ class Tests(unittest.TestCase):
             paper.update(self.home, [decision()], bars())
         self.assertFalse(self.file.exists())
 
+    def test_missing_basis_does_not_disable_stock_or_benchmark_checks(self):
+        self.later()
+        for symbol in ("SIM.US","REF.US"):
+            with self.subTest(symbol=symbol), self.assertRaisesRegex(ValueError,"复权"):
+                paper.update(self.home,[decision()],{symbol:[dict(date=d,o=100,c=100,basis=b)
+                    for d,b in zip(DATES,("raw","","split"))]})
+            self.assertFalse(self.file.exists())
+
+    def test_basis_survives_reload_and_rejects_conflicting_later_data(self):
+        self.later()
+        first=dict(date=DATES[0],o=100,c=100,basis="raw")
+        result=paper.update(self.home,[decision()],{"SIM.US":[first]})
+        self.assertIn("人工核对",paper.markdown(result))
+        self.assertEqual(store.read(self.file)[0]["payload"]["bars"]["SIM.US"][0]["basis"],"raw")
+        raw=self.file.read_bytes()
+        self.later("2026-06-18T21:01:00Z")
+        self.assertEqual(result,paper.update(self.home,bars={"SIM":[dict(first,basis="")]}))
+        for batch in (dict(decisions=[decision(date=DATES[1],basis="split")]),
+                      dict(bars={"SIM":[dict(first,date=DATES[1],basis="split")]}),
+                      dict(bars={"SIM.US":[dict(first,basis="split")]})):
+            with self.subTest(batch=batch), self.assertRaisesRegex(ValueError,"复权"):
+                paper.update(self.home,**batch)
+            self.assertEqual(self.file.read_bytes(),raw)
+
+    def test_later_basis_evidence_preserves_earlier_snapshot(self):
+        self.later()
+        first=dict(date=DATES[0],o=100,c=100)
+        prior=paper.update(self.home,[decision()],{"SIM.US":[first]})
+        self.later("2026-06-18T21:01:00Z")
+        report=paper.update(self.home,bars={"SIM":[dict(first,basis="raw")]})
+        self.assertEqual((report["batches"],report["rows"]),(2,prior["rows"]))
+        self.assertEqual(paper.summary(self.home,at=prior["recorded"]),prior)
+        with self.assertRaisesRegex(ValueError,"复权"):
+            paper.update(self.home,bars={"SIM":[dict(first,date=DATES[1],basis="split")]})
+
+    def test_first_judgment_halted_blocks_personal_plan_and_preview(self):
+        self.later()
+        raw,body=self.manual()
+        prices=bars(seq=(11.26,11.27))
+        prices["SIM.US"].insert(0,dict(date=raw["date"],o=11.25,c=11.26,flag="open",close_flag="halt"))
+        report=paper.update(self.home,[raw],prices,research=body)
+        row,=report["rows"]
+        for result in (row,row["personal"]):
+            self.assertEqual((result["planned"],result["filled"]),(0,0))
+            self.assertIn("停牌",result["block"])
+        self.assertIn("停牌",paper.preview(self.home,body))
+        self.assertEqual(report,paper.summary(self.home))
+
     def test_transactional(self):
         with self.assertRaises(ValueError):
             paper.update(self.home, [decision(), decision(stop=88)])

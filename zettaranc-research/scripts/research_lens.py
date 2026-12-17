@@ -5,6 +5,7 @@ from casebook import check
 import engine
 from decision_policy import quality_label
 from paper_engine import exact
+from price_math import decimal_value, price_product, per_share
 from research_inputs import number
 
 
@@ -95,6 +96,7 @@ def valuation(s, a, close):
     estimates = sorted([r for r in s["evidence"] if r["kind"]=="estimate" and r["date"]>s["day"]],
                        key=lambda r:r["date"])
     eps = forecast = cash = margin = None
+    projected = None
     note = "缺少同口径盈利和现金流"
     if reports and (date.fromisoformat(s["day"])-date.fromisoformat(reports[-1]["date"])).days>550:
         reports = []
@@ -111,12 +113,14 @@ def valuation(s, a, close):
                     all(estimates[0][k] == r[k] for k in ("currency","standard","scope")) and
                     (date.fromisoformat(s["day"])-date.fromisoformat(estimates[0]["known"][:10])).days<=180):
                 e = estimates[0]
-                forecast = e["net_income"]*e["unit"]/unit/r["shares"]
+                projected = (decimal_value(e["net_income"]) * decimal_value(e["unit"]),
+                             decimal_value(unit) * decimal_value(r["shares"]))
+                forecast = per_share(*projected)
             note = r["date"]+" 财年，按当期股数折算"
         else:
             note = "股本变化、币种或单位待核，停用每股换算"
         if (r["net_income"] or 0) > 0 and r.get("cfo") is not None:
-            cash = 100*r["cfo"]/r["net_income"]
+            cash = float(100 * decimal_value(r["cfo"]) / decimal_value(r["net_income"]))
         if (r["revenue"] or 0) > 0 and r["net_income"] is not None:
             margin = 100*r["net_income"]/r["revenue"]
     elif s["mode"] in ("csv","live","kr_public"):
@@ -133,8 +137,8 @@ def valuation(s, a, close):
     scenarios = []
     if forecast is not None and forecast > 0 and pe:
         for key, factor in (("悲观",.8),("基准",1.),("乐观",1.2)):
-            price = forecast*factor*pe
-            scenarios.append(dict(name=key,eps=forecast*factor,multiple=pe,value=price,gap=_growth(price,close)))
+            price = (per_share(*projected,factor,pe) if projected else price_product(forecast,factor,pe))
+            scenarios.append(dict(name=key,eps=price_product(forecast,factor),multiple=pe,value=price,gap=_growth(price,close)))
     summary = (f"{note}。净利率 {fmt(margin,'%')}，经营现金流/净利润 {fmt(cash,'%')}，"
                f"每股收益 {fmt(eps)}，预测 {fmt(forecast)}，历史 PE {fmt(multiple)}。"
                f" 假设 {fmt(pe)} 倍，对应当前价格需要每股收益 {fmt(implied)}。")

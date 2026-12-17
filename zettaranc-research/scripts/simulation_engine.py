@@ -8,7 +8,7 @@ import re
 
 from paper_store import check
 from quote_identity import check_columns, check_symbol
-from paper_engine import close_trigger
+from paper_engine import close_trigger, halted, sector_key
 import quotes
 import simulation_calendar as clock
 
@@ -17,11 +17,12 @@ import simulation_limits as limits
 LEGACY_SCHEMA = "continuous-1"
 PRIOR_SCHEMA = "continuous-2"
 CLOSE_SCHEMA = "continuous-3"
-SCHEMA = "continuous-4"
-SCHEMAS = (LEGACY_SCHEMA, PRIOR_SCHEMA, CLOSE_SCHEMA, SCHEMA)
+VERIFIED_SCHEMA = "continuous-4"
+SCHEMA = "continuous-5"
+SCHEMAS = (LEGACY_SCHEMA, PRIOR_SCHEMA, CLOSE_SCHEMA, VERIFIED_SCHEMA, SCHEMA)
 TYPES = {"bar","buy","sell","seed","cash","split","dividend","settle","cancel","watch","stop","tick"}
 COMMON = {"kind","date","symbol","note"}
-EXTRA = {"bar":{"open","close","high","low","volume","flag","close_flag"},
+EXTRA = {"bar":{"open","close","high","low","volume","flag","close_flag","basis"},
          "buy":{"qty","stop","lot","sector","days","link","unit"},
          "seed":{"qty","stop","lot","sector","cost","days","unit"},
          "sell":{"qty"}, "cash":{"amount"}, "dividend":{"amount","pay"},
@@ -124,11 +125,10 @@ def unit(m, r):
     return num(v,"交易单位",1,1000000,True)
 
 
-def intervals(curve, fills, notes):
+def intervals(curve, fills, stale):
     """从首日收盘起分块，不在事后选择起点，所有区间均纳入覆盖统计。"""
     result=[]
     assumed={x["date"] for x in fills if x["assumed"]}
-    stale={x["date"] for x in notes if x["message"].startswith("停牌")}
     for n in (5,10,20,60):
         windows=[]
         for i in range(0,len(curve)-1,n):
@@ -172,6 +172,8 @@ class Account:
         self.div_due=[]
         self.fills=[]
         self.notes=[]
+        self.stale=set()
+        self.prior_close_halts=set()
         self.actions=[]
         self.benchmark_base=None
         self.benchmark_units=D(1)
@@ -198,11 +200,14 @@ class Account:
 
     @property
     def closing_status(self):
-        return self.schema in (CLOSE_SCHEMA, SCHEMA)
+        return self.schema in (CLOSE_SCHEMA, VERIFIED_SCHEMA, SCHEMA)
 
     @property
     def verified_close(self):
-        return self.schema == SCHEMA
+        return self.schema in (VERIFIED_SCHEMA, SCHEMA)
+
+    def sector(self, value):
+        return sector_key(value) if self.schema == SCHEMA else value
 
     def note(self,s,msg):
         self.notes.append(dict(date=self.day,symbol=s,message=msg))
@@ -361,6 +366,8 @@ class Account:
         elif flag=="halt" or (flag=="limit_down" if sell else flag=="limit_up"):
             block={"halt":"停牌","limit_down":"跌停","limit_up":"涨停"}[flag]
         if block:
+            if flag=="halt":
+                self.stale.add(self.day)
             o.update(state=block+("，顺延" if sell else "，失效"))
             self.note(s,o["state"])
             if sell:
@@ -432,7 +439,7 @@ class Account:
         if r.get("link"):
             original=num(r["link"]["close"],"原判断收盘价",D("0.00000001"))
             check(close and abs(close-original)<=original*D("0.0000001"),"收盘价与原判断不一致")
-        check(close and self.bars[s].get("close_flag",self.bars[s]["flag"])!="halt", s+" 需要同日有效收盘价")
+        check(close and not halted(self.bars[s]), s+" 需要同日有效收盘价")
         check(s!=self.cfg["benchmark"], "基准与持仓标的必须分开")
         if s in self.pending and not seed and "link" in r:
             self.action(dict(r,kind="watch",note="已有待执行计划，关联判断仅留痕"))
@@ -440,11 +447,15 @@ class Account:
             return
         check(s not in self.pending,s+" 已有待执行计划，请先核对")
         lot=unit(self.m,r)
-        sector=label(r.get("sector","未分类"),"行业",40)
+        raw_sector=r.get("sector","未分类")
+        if self.schema == SCHEMA and (raw_sector is None or isinstance(raw_sector,str) and not raw_sector.strip()):
+            raw_sector="未分类"
+        sector=label(raw_sector,"行业",40)
         stop=num(r.get("stop"),"防线",D("0.00000001"))
         n=qty(r["qty"]) if "qty" in r else 10**12
         days=num(r.get("days",self.cfg["days"]),"持有天数",0,1000,True)
-        check(all(x["sector"]==sector and x["lot"]==lot for x in self.held(s)),"加仓行业及每手股数须与已有仓位一致")
+        check(all(self.sector(x["sector"])==self.sector(sector) and x["lot"]==lot for x in self.held(s)),
+              "加仓行业及每手股数须与已有仓位一致")
         if seed:
             check((not self.curve or self.curve[0]["date"]==self.day) and "qty" in r and not self.held(s),
                   "只在首个账户日按证券录入一次期初余额")
@@ -599,6 +610,8 @@ class Account:
             if r["kind"]=="bar":
                 s=r["symbol"]
                 check(self.closing_status or "close_flag" not in r, "旧协议不包含收盘状态")
+                if "basis" in r:
+                    check(self.schema==SCHEMA and r["basis"]==self.cfg["basis"],s+" 行情复权口径与账户不一致")
                 bar=parse_bar(r)
                 check(s not in self.bars or self.bars[s]==bar,s+" "+d+" 已封存，不能修改日线")
                 if not self.legacy and "volume" in r:
@@ -618,9 +631,15 @@ class Account:
                 x["age"]+=1
                 bar=self.bars[x["symbol"]]
                 if bar["flag"]=="halt":
+                    self.stale.add(self.day)
                     self.note(x["symbol"],"停牌，沿用上次估值并标注，不能作为当日可成交价")
                 else:
                     x["mark"]=bar["c"]
+                    if halted(bar):
+                        if self.schema == SCHEMA:
+                            self.stale.add(self.day)
+                        else:
+                            self.prior_close_halts.add((x["symbol"], self.day))
         for r in items:
             if r["kind"]=="seed":
                 check(not self.orders,"请在登记订单之前完整录入期初持仓")
@@ -689,7 +708,7 @@ class Account:
                 x["locked"]=limits.locked(self,x)
         return dict(controls=limits.summary(self),legacy=self.legacy,legacy_batches=self.legacy_batches,
                     config=self.cfg,currency=clock.CURRENCIES[self.m],day=self.day,audit=audit,
-                    intervals=intervals(self.curve,self.fills,self.notes),
+                    intervals=intervals(self.curve,self.fills,self.stale),
                     next=str(next_day) if next_day else None,deadline=deadline.isoformat() if deadline else None,
                     curve=self.curve,positions=marks,orders=self.orders,fills=self.fills,pending=list(self.pending),
                     received=self.dividends-self.unpaid,unpaid=self.unpaid,due=self.div_due,

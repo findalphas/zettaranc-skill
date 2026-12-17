@@ -2,8 +2,8 @@
 import csv
 import math
 from datetime import date
-from statistics import fmean as avg
 from metrics import ema
+from price_math import decimal_value, pct
 
 
 PROFILES = {
@@ -14,10 +14,6 @@ PROFILES = {
     "lines": "B1 双线上行",
     "midpoint": "B3 守B2实体中点",
 }
-
-
-def pct(x, y):
-    return 100 * (x / y - 1)
 
 
 def load_bars(path, end):
@@ -57,6 +53,11 @@ def load_bars(path, end):
     return out
 
 
+def _average(values):
+    """内部序列已转换为十进制，均值保留到最终输出。"""
+    return sum(values) / len(values)
+
+
 def indicators(rows):
     prices, weeks = [], []
     k = d = 50.
@@ -70,9 +71,9 @@ def indicators(rows):
         week = now
         r["patch"] = None
         if len(weeks) >= 233:
-            x,y,z = [avg(weeks[-n:]) for n in (55,144,233)]
+            x,y,z = [_average(weeks[-n:]) for n in (55,144,233)]
             r["patch"] = x > y > z and all(weeks[-1] > weeks[-n-1] for n in (55,144))
-        prices.append(c)
+        prices.append(decimal_value(c))
         a,b = ema(a,c,12),ema(b,c,26)
         dif = a-b
         dea = ema(dea,dif,9)
@@ -81,9 +82,9 @@ def indicators(rows):
         r.update(dif=dif,dea=dea,ema2=w2,chg=pct(c,prices[-2]) if i else 0)
         for n in (20,60):
             if i >= n-1:
-                r["ma"+str(n)] = avg(prices[-n:])
+                r["ma"+str(n)] = float(_average(prices[-n:]))
         if i >= 23:
-            r["bbi"] = avg(avg(prices[-n:]) for n in (3,6,12,24))
+            r["bbi"] = float(_average([_average(prices[-n:]) for n in (3,6,12,24)]))
         if i >= 8:
             lo = min(x["l"] for x in rows[i-8:i+1])
             hi = max(x["h"] for x in rows[i-8:i+1])
@@ -97,8 +98,9 @@ def indicators(rows):
         r["flows"] = [x["amv"] for x in rows[i-2:i+1]]
         prior = rows[i-20:i]
         floor,cap = min(x["l"] for x in prior),max(x["h"] for x in prior)
-        v5 = avg(x["v"] for x in prior[-5:])
-        r.update(floor=floor, cap=cap, ratio=r["v"]/v5, dayvol=r["v"]/prior[-1]["v"],
+        volume = decimal_value(r["v"])
+        v5 = _average([decimal_value(x["v"]) for x in prior[-5:]])
+        r.update(floor=floor, cap=cap, ratio=float(volume/v5), dayvol=float(volume/decimal_value(prior[-1]["v"])),
                  r5=pct(c,prices[-6]),r20=pct(c,prices[-21]),slope=pct(r["ma20"],rows[i-5]["ma20"]),
                  dd=pct(c,max(cap,r["h"])),bias=pct(c,r["ma20"]))
         r["trend"] = (1 if c > r["ma20"] > r["ma60"] and r["slope"] > 0 else
@@ -145,6 +147,12 @@ def environment(m,s,mode):
     return tag,msg,"，".join(counter)
 
 
+def _turnover(rows):
+    if not rows or any(x["turnover"] is None for x in rows):
+        return None
+    return float(sum(decimal_value(x["turnover"]) for x in rows))
+
+
 def structure(rows,i):
     r = rows[i]
     c = r["c"]
@@ -156,36 +164,43 @@ def structure(rows,i):
     top,low = leg[-1]["h"],leg[0]["l"]
     rise = pct(top,low)
     impulse = [x for x in leg if x["chg"] >= 3 and x["c"] > x["o"]]
-    flow = sum(x["turnover"] for x in impulse) if impulse and all(x["turnover"] is not None for x in impulse) else None
+    flow = _turnover(impulse)
     main3=sorted(impulse,key=lambda x:-x["v"])[:3]
-    three=sum(x["turnover"] for x in main3) if len(main3)==3 and all(x["turnover"] is not None for x in main3) else None
+    three = _turnover(main3) if len(main3)==3 else None
     r.update(three=three,dual30=three<=30 and rise<=30 if three is not None else None,
              wave_start=leg[0]["date"],wave_peak=leg[-1]["date"],
              impulse_days=[x["date"] for x in impulse],
              all30=flow<=30 and rise<=30 if flow is not None else None)
     move = rise >= 8 and len(leg)>=2 and any(x["ratio"]>=1.25 and x["c"]>x["o"] for x in leg)
     retreat = wave[peak+1:]+[r]
-    dry = len(retreat)>=2 and avg(x["v"] for x in retreat[-3:]) < .8*avg(x["v"] for x in leg)
+    recent = retreat[-3:]
+    dry = (len(retreat)>=2 and
+           sum(decimal_value(x["v"]) for x in recent) * len(leg) * 5 <
+           sum(decimal_value(x["v"]) for x in leg) * len(recent) * 4)
     held = min(x["l"] for x in retreat) > low
     hot = rise>40 or (flow is not None and flow>40)
-    upper = (r["h"]-max(c,r["o"]))/max(1e-9,r["h"]-r["l"])
-    high = r["h"] >= .95*r["cap"] and pct(r["cap"],r["floor"])>=15
+    high_price = decimal_value(r["h"])
+    span = high_price - decimal_value(r["l"])
+    upper = float((high_price - decimal_value(max(c, r["o"]))) / span) if span else 0.
+    amplitude = pct(r["cap"],r["floor"])
+    high = high_price * 100 >= decimal_value(r["cap"]) * 95 and amplitude>=15
     s1 = high and r["ratio"] >= 2
     breakout = c>r["cap"] and c>r["o"] and r["ratio"]>=1.2
     red = c<r["o"] and r["chg"]<0
     heavy = red and r["ratio"]>=1.3
     prior = rows[i-1]
-    trap = prior.get("breakout",False) and red and r["v"]>=.75*prior["v"]
+    trap = (prior.get("breakout",False) and red and
+            decimal_value(r["v"]) * 4 >= decimal_value(prior["v"]) * 3)
     failed = trap and r["chg"]<=-3 and r["ratio"]>1
     dist = sum(x["chg"]<-1 and x["ratio"]>1.2 for x in rows[i-4:i+1])
     danger = failed or (high and (heavy or (s1 and (upper>=.35 or r["chg"]<1)))) or (rise>=15 and dist>=2 and c<r["ma20"])
     wash = move and held and dry and -20 <= r["dd"] <= -3 and not heavy and not hot and not trap
-    base_ok = pct(r["cap"],r["floor"])<18 and abs(r["slope"])<2 and c>=r["floor"]
+    base_ok = amplitude<18 and abs(r["slope"])<2 and c>=r["floor"]
     hits = sum(x["ratio"]>=1.35 and x["c"]>x["o"] and x["chg"]>1 for x in rows[i-19:i+1])
     ref = r["cap"] if breakout else r["ma20"]
     line_test = f"已收至{ref:.3f}或以下，拉升依据削弱" if c<=ref else f"若收至{ref:.3f}或以下则重评"
     tests = {
-        "建仓": (base_ok and hits>=2 and not breakout and dist<2, f"前20日振幅{pct(r['cap'],r['floor']):.1f}%，20日放量阳{hits}次，均线斜率{r['slope']:.1f}%","或为滞涨换手，"+(f"已跌破{r['floor']:.3f}" if c<r["floor"] else f"收破{r['floor']:.3f}否决")),
+        "建仓": (base_ok and hits>=2 and not breakout and dist<2, f"前20日振幅{amplitude:.1f}%，20日放量阳{hits}次，均线斜率{r['slope']:.1f}%","或为滞涨换手，"+(f"已跌破{r['floor']:.3f}" if c<r["floor"] else f"收破{r['floor']:.3f}否决")),
         "洗盘": (wash, f"起涨低{low:.3f}到峰{top:.3f}涨{rise:.1f}%，有量推进{move}，缩量{dry}，守低{held}，过热{hot}",f"也可能买盘枯竭，放量破{low:.3f}或反弹落后则推翻"),
         "拉升": (breakout or (r["trend"]==1 and r["r5"]>2 and r["dd"]>-4),f"量价突破{breakout}，5日{r['r5']:+.1f}%，距近期高{r['dd']:.1f}%","警惕假突破，"+line_test),
         "出货": (danger,f"高区{high}，S1预警{s1}，上影占{upper:.0%}，5日放量跌{dist}次，首阴量警报{trap}",f"可能是分歧换手，放量收复{max(top,r['h']):.3f}重评")
@@ -263,16 +278,18 @@ def signals(rows, market, sector, mode, profile="base", *, j_floor=13, volume_fl
             b1_checks["双线上行"] = rising
         b1 = all(b1_checks.values())
         threshold = volume_floor if volume_floor is not None else (1.2 if profile=="volume" else None)
+        close = decimal_value(c)
+        volume, prior_volume = decimal_value(r["v"]), decimal_value(p["v"])
         b2_checks = {"有效B1":active is not None and active["step"]==1,
-                     "收阳上涨":up,"涨幅至少4%":c>=p["c"]*1.04-1e-10,
+                     "收阳上涨":up,"涨幅至少4%":close * 100 >= decimal_value(p["c"]) * 104,
                      f"量增至少{threshold-1:.0%}" if threshold is not None else "量增":
-                         r["dayvol"]>=threshold if threshold is not None else r["dayvol"]>1,
+                         volume >= prior_volume * decimal_value(threshold) if threshold is not None else volume > prior_volume,
                      "J回升且低于55":p["j"]<j<55 if None not in (j,p["j"]) else None,
                      "无风险形态":clean}
         b2 = all(b2_checks.values())
         parent = rows[active["i"]] if active and active["step"]==2 else None
         b3_checks = {"有效B2":parent is not None,"收阳上涨":up,
-                     "实体不超3%":0<pct(c,r["o"])<=3,
+                     "实体不超3%":c > r["o"] and close * 100 <= decimal_value(r["o"]) * 103,
                      "收盘越过B2":bool(parent and c>parent["c"]),"无风险形态":clean}
         b3 = all(b3_checks.values())
         r["checks"] = {"B1":b1_checks,"B2":b2_checks,"B3":b3_checks}
@@ -282,12 +299,13 @@ def signals(rows, market, sector, mode, profile="base", *, j_floor=13, volume_fl
                 broken = None
             elif clean:
                 reclaim = up and c>max(broken["high"],broken["old"]["line"]) and r["v"]>max(p["v"],broken["v"])
-                special = broken["shock"] and j is not None and j<0 and c>=p["c"] and r["v"]<broken["v"]*.7 and c>=r["o"]
+                special = (broken["shock"] and j is not None and j<0 and c>=p["c"]
+                           and volume * 10 < decimal_value(broken["v"]) * 7 and c>=r["o"])
         if b3:
-            line = (parent["o"]+parent["c"])/2 if profile=="midpoint" else r["l"]
+            line = float((decimal_value(parent["o"]) + decimal_value(parent["c"])) / 2) if profile=="midpoint" else r["l"]
             mark(3,"B3 中继",line)
         elif b2:
-            subtype = "双口径" if r["dayvol"]>=1.2 else "仅增量版"
+            subtype = "双口径" if volume * 5 >= prior_volume * 6 else "仅增量版"
             mark(2,"B2 "+subtype+("·平台突破" if r["breakout"] else "·回升确认"),min(x["l"] for x in rows[active["i"]:i+1]))
         elif reclaim or special:
             mark(1,"SB1 放量反包" if reclaim else "超级B1 二次企稳",broken["low"])

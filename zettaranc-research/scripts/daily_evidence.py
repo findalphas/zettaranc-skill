@@ -46,6 +46,10 @@ def frozen_study(folder, end, strict, limit, cfg, synthetic):
     lock = json.loads(raw)
     saved = read(folder / "statistics.json")
     check(saved["lock"] == sha(raw), "研究指纹与冻结记录不符")
+    check(lock.get("version")==casebook.VERSION, "旧研究只可原版复算，新日报须提供当前量价规则的研究")
+    for filename in ("engine.py","price_math.py","execution.py","study.py","study_stats.py"):
+        check(lock.get("code",{}).get(filename)==sha((study.HERE/filename).read_bytes()),
+              "研究方法与当前信号不一致，请另行复算")
     check(lock["plan"]["end"] < end, "检验窗口须早于复盘日，禁止引用未来结果")
     groups = {}
     collected = []

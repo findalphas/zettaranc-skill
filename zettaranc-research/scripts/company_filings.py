@@ -52,33 +52,43 @@ def sec_id(raw,s):
 
 
 def sec_facts(raw,s,cik,identity):
-    """保留申报版本，不跨版本拼接事实。仅限 US GAAP、USD 和逐股 USD。"""
+    """保留损益的原币、累计区间和修订。异常期间也交由报告核对，不当作未披露。"""
     doc=json.loads(raw)
     need(s["region"]=="US" and s["code"] in identity["tickers"] and
          int(doc["cik"])==int(cik)==int(identity["cik"]),"SEC 发行人不一致")
     names={"RevenueFromContractWithCustomerExcludingAssessedTax":"sales","Revenues":"alt_sales",
-           "NetIncomeLoss":"income","EarningsPerShareDiluted":"eps","InventoryNet":"inventory",
+           "NetIncomeLoss":"income","NetIncomeLossAvailableToCommonStockholdersBasic":"common",
+           "EarningsPerShareDiluted":"eps","InventoryNet":"inventory",
            "CommonStockSharesOutstanding":"ordinary_end","WeightedAverageNumberOfDilutedSharesOutstanding":"diluted_mean",
            "OperatingIncomeLoss":"operating","Assets":"assets","StockholdersEquity":"equity",
            "NetCashProvidedByUsedInOperatingActivities":"ocf","PaymentsToAcquirePropertyPlantAndEquipment":"capex"}
     rows=[]
     for key,tag in names.items():
-        unit="shares" if tag in ("ordinary_end","diluted_mean") else "USD/shares" if tag=="eps" else "USD"
-        lines=doc["facts"].get("us-gaap",{}).get(key,{}).get("units",{}).get(unit,[])
-        for x in lines:
+        units=doc["facts"].get("us-gaap",{}).get(key,{}).get("units",{})
+        flow=tag in ("income","common","sales","alt_sales","eps","operating")
+        if not flow:
+            unit="shares" if tag in ("ordinary_end","diluted_mean") else "USD"
+            units={unit:units.get(unit,[])}
+        for unit,x in ((unit,item) for unit,items in units.items() for item in items):
             if x.get("form") not in ("10-K","10-K/A","10-Q","10-Q/A"):
                 continue
             if x.get("start"):
                 days=(date.fromisoformat(x["end"])-date.fromisoformat(x["start"])).days+1
-                if not (75<=days<=105 or 345<=days<=380):
+                if 75<=days<=105:
+                    interval="Q"
+                elif 345<=days<=380:
+                    interval="FY"
+                elif flow:
+                    interval="YTD" if 165<=days<=200 or 250<=days<=295 else "unknown"
+                else:
                     continue
-                interval="FY" if days>300 else "Q"
             else:
                 interval="point"
-            value=number(x["val"])
-            if value is not None:
-                rows.append(dict(tag=tag,unit=unit,value=value,start=x.get("start"),period=calendar_day(x["end"]),
-                    filed=calendar_day(x["filed"]),form=x["form"],interval=interval,accession=x["accn"]))
+            value=number(x.get("val"))
+            if value is not None or flow and interval!="FY":
+                rows.append(dict(tag=tag,unit=unit,value=value,symbol=s["symbol"],cik=str(int(cik)).zfill(10),
+                    start=calendar_day(x["start"]) if x.get("start") else None,period=calendar_day(x["end"]),
+                    filed=calendar_day(x["filed"]),form=x["form"],interval=interval,accession=x["accn"].strip() if isinstance(x.get("accn"),str) else ""))
     need(rows,"未找到适用的 US GAAP 披露")
     return rows
 

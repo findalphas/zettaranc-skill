@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import date, datetime
 from decimal import Decimal
+from price_math import per_share
 from math import fsum, isfinite
 from statistics import median
 
@@ -360,7 +361,7 @@ def analyze(view, identity, day, assumptions=None):
     scenarios = []
     for name, params in zip(NAMES, settings["scenarios"]):
         dcf = _dcf(model, params)
-        pe_value = None if pe_issue else _ratio(income * params["pe"], shares)
+        pe_value = None if pe_issue or not shares or shares<=0 else _finite(per_share(income,shares,params["pe"]))
         reason = "。".join(dict.fromkeys(r for r in (pe_issue, dcf["dcf_reason"]) if r))
         scenarios.append(dict(name=name, income=income, pe_value=pe_value, pe_reason=pe_issue,
                               reason=reason, **dcf))

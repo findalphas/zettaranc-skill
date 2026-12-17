@@ -101,9 +101,10 @@ def series(source, tmp, cache, end, at, live, strict):
     audit = read(root / entry["export"] / "audit.json") if "export" in entry else {}
     if audit.get("blocked"):
         raise ValueError("行情质量阻断，" + "，".join(audit["blocked"]))
-    meta, tables = load_series(entry, root)
-    check("market" in tables, "缺市场基准")
     day = date.fromisoformat(end)
+    # 严格模式须核对整份快照的采集时间，不能先裁掉与采集时间矛盾的未来行。
+    meta, tables = load_series(entry, root, end=date.max if strict else day)
+    check("market" in tables, "缺市场基准")
     area = meta["region"]
     visible = available(area, day)
     clock = datetime.now(UTC)

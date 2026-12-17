@@ -19,6 +19,130 @@ def at_close(status="halt"):
 
 
 class Consistency(unittest.TestCase):
+    def test_unknown_industry_budget_across_entry_points(self):
+        symbols = [f"60000{n}.SH" for n in range(1,5)]
+        bars = {s:[quote(9,10)] for s in symbols}
+        for name in ("", None, "未分类", " 未 知 ", "待核", "Unknown", "Ｎ／Ａ", "-",
+                     "未分類", "未分類行業", "未知板块", "无行业", "待核实", "Uncategorized",
+                     "Not classified", "N.A."):
+            with self.subTest(sector=name):
+                rows = [dict(decision(8,s,9.9),sector=name if i<2 else "") for i,s in enumerate(symbols)]
+                optimized = paper.optimize(rows)["rows"]
+                standard = ledger(rows,bars,capital=100000,cap_pct=20,cost_bps=10)["rows"]
+                self.assertEqual([r["planned"] for r in optimized], [900]*4)
+                self.assertEqual([r["filled"] for r in standard], [900]*4)
+                self.assertEqual(standard[0]["sector"], (name or "").strip())
+                first = [bar(8,10,s) for s in symbols]
+                offers = [plan(200,s,stop=9.9,sector=r["sector"]) for s,r in zip(symbols,rows)]
+                report = run(first+offers+[bar(9,10,s) for s in symbols],**OPTS)
+                self.assertEqual([f["qty"] for f in report["fills"]],[200,200])
+                self.assertEqual(report["controls"]["sectors"][0]["name"],"未分类")
+                self.assertEqual(report["orders"][-1]["open_check"]["reason"],"行业上限")
+
+    def test_unclassified_existing_holdings_reduce_next_budget(self):
+        decisions = [dict(decision(8,X,9.9),sector=""),dict(decision(9,Y,9.9),sector="未知")]
+        report = ledger(decisions,{X:[quote(9,10),quote(10,10)],Y:[quote(10,10)]})
+        self.assertEqual([r["planned"] for r in report["rows"]],[400,0])
+        account=run([bar(8,10,X),bar(8,10,Y),item("seed",8,X,qty=200,cost=10,stop=9.9,sector="未知"),
+                     plan(100,X,stop=9.9),plan(400,Y,stop=9.9,sector="N/A")],**OPTS)
+        self.assertEqual([o["qty"] for o in account["orders"]],[100,200])
+        self.assertEqual(account["orders"][1]["close_check"]["sector_left"],2800)
+
+    def test_known_industries_remain_distinct(self):
+        rows=[dict(decision(8,X,9.9),sector="资源"),dict(decision(8,Y,9.9),sector="制造")]
+        report=ledger(rows,{X:[quote(9,10)],Y:[quote(9,10)]})
+        self.assertEqual([r["filled"] for r in report["rows"]],[400,400])
+
+    def test_initial_halt_blocks_new_plan_without_cancelling_prior_open(self):
+        for status in (dict(close_flag="halt"),dict(flag="halt"),dict(flag="",volume=0),
+                       dict(close_flag="open"),dict(close_flag="limit_down")):
+            with self.subTest(status=status):
+                report=ledger([decision(8,X)],{X:[dict(quote(8,10),**status),quote(9,10)]})
+                row,=report["rows"]
+                expected=400 if status.get("close_flag") in ("open","limit_down") else 0
+                self.assertEqual((row["planned"],row["filled"]),(expected,expected))
+                link=desk.linked(row,engine.Account(dict(CFG,**OPTS)))
+                self.assertEqual(link["kind"], "buy" if expected else "watch")
+        report=ledger([dict(decision(8,X),passed=False),decision(9,X)],
+                      {X:[quote(9,10,close_flag="halt"),quote(10,10)]})
+        self.assertEqual(report["rows"][1]["filled"],0)
+        self.assertIn("停牌",report["rows"][1]["block"])
+
+    def test_structured_halts_and_non_halts(self):
+        for status in ("open","limit_down","halt"):
+            with self.subTest(status=status):
+                rows=at_close(status)[:3]
+                rows.append(dict(bar(9,10,Y),close_flag="halt")) # 无持仓的旁观日线
+                report=run(rows,**OPTS)
+                for segment in report["intervals"]:
+                    self.assertEqual(segment["stale"],int(status=="halt"))
+                    self.assertEqual(segment["windows"][0]["stale"],["2026-06-09"] if status=="halt" else [])
+        canceled=run([bar(8),plan(),item("bar",9,flag="halt")])
+        self.assertEqual(canceled["intervals"][0]["stale"],1)
+
+    def test_continuous_basis_conflicts_in_csv_and_automatic_capture(self):
+        raw="date,open,close,basis\n2026-06-08,10,10,"
+        self.assertEqual(run(engine.table(raw+"raw",X),**OPTS)["verified_days"],1)
+        with self.assertRaisesRegex(ValueError,"复权"):
+            run(engine.table(raw+"split",X),**OPTS)
+        p=dict(decision(8,X),mode=paper.REPLAY,market="CN")
+        plans={(X,p["date"],paper.plans_api.AUTO):p}
+        with self.assertRaisesRegex(ValueError,"复权"):
+            desk.capture_rows(engine.Account(dict(CFG,**OPTS)),plans,[p],{X:[quote(8,10,basis="split")]})
+
+    def test_grouped_bar_keys_match_in_standard_and_automatic_accounts(self):
+        p = dict(decision(8,X),mode=paper.REPLAY,market="CN")
+        plans = {(X,p["date"],paper.plans_api.AUTO):p}
+        def capture(row):
+            return desk.capture_rows(engine.Account(dict(CFG,**OPTS)),plans,[p],{X:[row]})
+        def standard(row):
+            return ledger([decision(8,X)],{X:[row,quote(9,10)]})["rows"][0]
+        for read in (standard, capture):
+            with self.subTest(consumer=read.__name__):
+                with self.assertRaisesRegex(ValueError,"复权"):
+                    read(dict(quote(8,10), **{" Basis ":"split"}))
+                with self.assertRaisesRegex(ValueError,"重名"):
+                    read(dict(quote(8,10),basis="raw", BASIS="split"))
+        bar = dict(quote(8,10), **{"BASIS":"raw", " Close_Flag ":"halt"})
+        self.assertEqual(standard(bar)["filled"],0)
+        first = capture(bar)[0]
+        self.assertEqual((first["basis"],first["close_flag"]),("raw","halt"))
+        self.assertNotIn("close_flag",bar)
+
+    @patch.object(paper, "VERSION", "2.16.4")
+    def test_legacy_unclassified_labels_keep_original_allocation(self):
+        rows = [dict(decision(8,X,9.9),sector="未分類"),dict(decision(8,Y,9.9),sector="")]
+        report = ledger(rows,{X:[quote(9,10)],Y:[quote(9,10)]})
+        self.assertEqual([r["filled"] for r in report["rows"]],[400,400])
+
+    def test_2164_effect_and_restored_positions_remain_unchanged(self):
+        # 用公开 V2.16.4 的 append 独立生成，两笔行业原名不同的旧委托在原版均可成交。
+        first=[bar(8,10,X),bar(8,10,Y),plan(400,X,stop=9.9,sector="未知"),plan(400,Y,stop=9.9)]
+        last=[dict(bar(9,10,X),close_flag="halt"),bar(9,10,Y)]
+        for rows,effect,head in (
+            (first,"4622b55d5c3037c2623039985ea3e9699143e1f8b800e7e06ef20110a886904b",
+             "a00ab6f409cc1645987422c06825a5aff432aa6686e55615aa5062e64319eaf6"),
+            (first+last,"155034b6b7b2a231349e9675d3e14615abfe92daa03ecc230a1d75a026f19a02",
+             "ba1393f6494364204b7af3a636768dd45e45f21ecbdbffabb976199fc14dac92")):
+            payload=dict(desk.event(rows,"离线演练",config=dict(CFG,**OPTS)),
+                         version="2.16.4",schema="continuous-4",effect=effect)
+            chain=paper_store.extend([],payload,NOW-timedelta(seconds=2))
+            self.assertEqual(chain[0]["sha256"],head)
+            prior=desk.evaluate(chain,NOW)
+            doc=dict(schema="sim215-backup",id="OLD",events=chain,digest=desk.digest(chain))
+            with patch.object(paper_store,"now",return_value=NOW):
+                restored=desk.restore(dict(backup=json.dumps(doc)),"COPY")
+            self.assertEqual(desk.process(None,restored,NOW).fills,prior.fills)
+            if rows==first:
+                upgraded,_=desk.append(chain,prior,desk.event(last,"升级后开盘"),NOW)
+                new=desk.evaluate(upgraded,NOW)
+                self.assertEqual([f["qty"] for f in new.fills],[400])
+                self.assertEqual(new.report(NOW)["intervals"][0]["stale"],1)
+            else:
+                self.assertEqual([f["qty"] for f in prior.fills],[400,400])
+                self.assertEqual(prior.report(NOW)["intervals"][0]["stale"],0)
+                self.assertEqual(prior.prior_close_halts,{(X,"2026-06-09")})
+
     def test_halt_is_a_valuation_not_a_new_stop(self):
         for status, remaining, nav in (("halt",400,9600),("open",0,9840),("limit_down",0,9840)):
             with self.subTest(status=status):
@@ -65,7 +189,7 @@ class Consistency(unittest.TestCase):
             payload = desk.restore(dict(backup=json.dumps(doc)), "COPY")
         self.assertEqual(desk.process(None,payload,NOW).fills, old.fills)
         new, upgraded = desk.append(events, old, desk.event([item("tick",11,None)],"新口径"), NOW)
-        self.assertEqual(upgraded.schema, "continuous-4")
+        self.assertEqual(upgraded.schema, "continuous-5")
         self.assertEqual(desk.evaluate(new,NOW).values()[0],9840)
 
     def test_missed_same_day_refill_and_repeated_import(self):

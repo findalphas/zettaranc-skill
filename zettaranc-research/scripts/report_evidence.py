@@ -30,7 +30,7 @@ def _hashes(folder, names):
 
 def versions():
     """固定文件名单。外部知识、本地流水、缓存等均不作目录扫描。"""
-    signal = _hashes("scripts", "engine.py metrics.py scan.py quotes.py trading_calendar.py")
+    signal = _hashes("scripts", "engine.py metrics.py scan.py quotes.py trading_calendar.py price_math.py")
     context = _hashes("scripts", "casebook.py history.py study.py study_stats.py execution.py "
                       "daily_evidence.py daily_data.py market.py quote_identity.py tracking.py workflow.py "
                       "ledger.py portfolio.py portfolio_risk.py daily_report.py report_evidence.py evidence_layers.py")
@@ -117,7 +117,7 @@ def archived(folder, *, period=False):
     day = obj["as_of"]
     freq = obj.get("frequency")
     check(not freq or period and freq in ("week","month"), "归档类型不符")
-    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", "2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1", "2.16.0", "2.16.1", "2.16.2", "2.16.3", VERSION),
+    check(folder.name == (freq+"-"+day if freq else day) and obj["version"] in (*PRIOR, "2.2.1", "2.3.0", "2.3.1", "2.3.2", "2.3.3", "2.3.4", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.12.1", "2.12.2", "2.13.0", "2.14.0", "2.15.0", "2.15.1", "2.16.0", "2.16.1", "2.16.2", "2.16.3", "2.16.4", VERSION),
           "归档日期或版本不符")
     if obj["version"] not in PRIOR:
         lock = obj["evidence_lock"]
@@ -138,7 +138,7 @@ def period_lock(reports):
     return dict(schema=1, frozen_at=datetime.now(UTC).isoformat(), daily=[link(r) for r in reports])
 
 
-def _inputs(folder, report, replay):
+def _inputs(folder, report, replay, inspect=inspect_series):
     lock = report["evidence_lock"]
     check(lock["configuration"] == report["configuration"], "配置指纹与日报不符")
     check(lock["blocked"] == len(report["failures"]), "异常项数量不符")
@@ -158,7 +158,7 @@ def _inputs(folder, report, replay):
         check(all(item[k] == row[k] for k in ("hashes","cutoff","observed_at")), "行情时间或来源指纹不符")
         if replay:
             bars = {k:[record.copy() for record in tables[v]] for k,v in item["roles"].items()}
-            computed = inspect_series(row, bars, report["as_of"])
+            computed = inspect(row, bars, report["as_of"])
             check(encoded(computed) == encoded({k:row[k] for k in computed}), "信号复算与归档不一致")
     return len(data)
 
@@ -203,10 +203,16 @@ def verify(folder, *, replay=False, config=None, trace=None):
     if config is not None:
         if sha(encoded(read(Path(config)))) != lock["configuration"]:
             changed.append("configuration")
-    if replay:
-        check(not {"signal","calendar"}.intersection(changed),
+    inspect = inspect_series
+    if replay and "signal" in changed:
+        from archive_rules import daily_compatible
+        check(daily_compatible(lock["versions"]["signal"],current["signal"],report["version"]),
               "计算规则或交易日历已变，请用归档时的项目与日历复算")
-    count = _inputs(folder,report,replay)
+        from frozen.scan import inspect_series as inspect
+        out["original_signal"] = True
+    if replay:
+        check("calendar" not in changed, "计算规则或交易日历已变，请用归档时的项目与日历复算")
+    count = _inputs(folder,report,replay,inspect)
     if trace is not None:
         out["trace"] = rule_trace(report,trace)
     out.update(scope="日线与信号复算，不重算组合和研究统计" if replay else "日报正文、有效行情和封存清单",

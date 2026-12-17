@@ -2,12 +2,46 @@
 from collections import defaultdict
 from fractions import Fraction
 from math import floor, isfinite
+from unicodedata import normalize
 
 from paper_store import check
 from quotes import MARKETS
 
 
 PAPER_SHOCK = 20
+
+_UNCLASSIFIED = frozenset({
+    "", "未分类", "未知", "未知行业", "行业未知", "未指定", "未填写", "未填", "未提供",
+    "暂无", "无", "缺失", "缺项", "待核", "待确认", "未归类", "未分配", "不详", "不适用",
+    "未分类行业", "未知板块", "无行业", "待核实", "暂无分类", "暂无行业",
+    "未分類", "未分類行業", "未知行業", "行業未知", "未知板塊", "無行業", "未填寫",
+    "暫無", "暫無分類", "暫無行業", "無", "缺項", "待核實", "待確認", "未歸類", "不詳", "不適用",
+    "unknown", "unclassified", "notclassified", "uncategorized", "uncategorised",
+    "unspecified", "unassigned", "n/a", "na", "n.a.", "n.a", "none", "null",
+    "nan", "notavailable", "notapplicable", "-", "--", "—", "–", "?",
+})
+
+
+def sector_key(label):
+    """仅合并明确表示缺项的名称，保留原始行业以便核对。"""
+    key = "".join(normalize("NFKC", label).casefold().split())
+    return "未分类" if key in _UNCLASSIFIED else label
+
+
+def current_rules(row):
+    return tuple(map(int, row.get("rule_version", "2.16.5").split("."))) >= (2, 16, 5)
+
+
+def _sector(row):
+    return sector_key(row["sector"]) if current_rules(row) else row["sector"]
+
+
+def halted(bar):
+    return bool(bar and bar.get("close_flag", bar.get("flag")) == "halt")
+
+
+def halted_on_decision(row, prices):
+    return halted(prices.get(row["symbol"], {}).get(row["date"]))
 
 
 def pressure_stop(mark, stop, shock):
@@ -83,6 +117,8 @@ def close_trigger(mark, stop, status):
 
 
 def _gate(r):
+    if r.get("close_halted"):
+        return "判断日收盘停牌，暂停新增"
     if not r["passed"]:
         return r["reason"] or "未通过研究条件"
     old = tuple(map(int, r.get("rule_version","2.16.4").split("."))) < (2,16,4)
@@ -121,7 +157,7 @@ def _allocate(items, cfg, cash, held, stress, number):
         positions.add(h["symbol"])
         mark = number(h["mark"])
         amount = h["left"] * mark
-        sectors[h["sector"]] += amount
+        sectors[_sector(h)] += amount
         equity += amount
         stop = number(h["stop"])
         if stress and (mark <= stop or h.get("locked")):
@@ -139,9 +175,9 @@ def _allocate(items, cfg, cash, held, stress, number):
         r.update(block=why, planned=0, budget=0., planned_risk=0., planned_cash=0.)
         if not why:
             ready.append(r)
-            names[r["sector"]] += 1
+            names[_sector(r)] += 1
     for r in ready:
-        sector = r["sector"]
+        sector = _sector(r)
         industry = max(number(0.), equity * number(.4) - sectors[sector]) / names[sector]
         budget = risk / len(ready)
         amount = min(free / len(ready), industry, equity * number(cfg["cap_pct"]) / 100)
@@ -275,7 +311,7 @@ def simulate(plans, quotes, cfg, until):
     rows = [_initial(p) for p in sorted(plans, key=lambda p: (p["date"], p["symbol"]))]
     # 旧版由登记时的规则版本决定，即使后来补入行情，也不追改当时的分配模型。
     # 归档通过 _state 带回原规则版本。未入档的独立试算采用新版精度。
-    versions = {p.get("rule_version","2.16.4") for p in plans}
+    versions = {p.get("rule_version","2.16.5") for p in plans}
     check(len(versions)==1, "不同版本须分账模拟")
     version = tuple(map(int, next(iter(versions)).split(".")))
     stress = version >= (2,16,1)
@@ -288,6 +324,8 @@ def simulate(plans, quotes, cfg, until):
     curve = []
     close = defaultdict(list)
     for r in rows:
+        if current_rules(r) and halted_on_decision(r, quotes):
+            r["close_halted"] = True
         close[r["date"]].append(r)
         sessions.update(d for d in r["days"] if d <= until)
     cash, fee = number(cfg["capital"]), number(cfg["cost_bps"]) / 10000
@@ -318,7 +356,7 @@ def simulate(plans, quotes, cfg, until):
             if stress:
                 available = _allocate([], cfg, cash, active, stress, number)
                 nav = available["equity"]
-                sector = sum(x["left"]*number(x["mark"]) for x in active if x["sector"]==r["sector"])
+                sector = sum(x["left"]*number(x["mark"]) for x in active if _sector(x)==_sector(r))
                 available["cash_room"] = max(0, min(cash-nav*number(.1), nav*number(.4)-sector,
                                                      nav*number(cfg["cap_pct"])/100))
             cash += number(_buy(r, d, bar, fee, available, number))
@@ -340,7 +378,7 @@ def simulate(plans, quotes, cfg, until):
         equity = metrics["equity"]
         # 个人单笔复核单独开账，沿用冻结额度。禁止把另一套本金再次按标准组合切分。
         for r in close[d]:
-            if "personal_limit" in r:
+            if "personal_limit" in r and not r.get("close_halted"):
                 check(len(rows) == 1, "个人计划须按单笔复核")
                 for key in ("planned", "budget", "allocation", "block"):
                     r[key] = r["personal_limit"][key]

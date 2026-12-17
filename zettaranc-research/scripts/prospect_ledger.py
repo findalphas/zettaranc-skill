@@ -29,11 +29,13 @@ ARCHIVED_POLICY="a23c2cf2d629233dc6305778f68d1933b1498cbb6f9848dfbf14ce8fa1f782f
 # V2.16.3 只按当版综合规则和原有期限手动跟踪。新增观察另建计划。
 METHOD_163="1fa48f2daefeeb984fecd81339e18049ea6e12c5d4e66324df378e4e1fc00a35"
 POLICY_163="17c95e402beb84011ebcd1945418d789c0bff5a29720c5880a6ad3eb45b0c21a"
+METHOD_164="4c1998881813511638154ded098c49c9dd67b8230889d174edfcf5c2c01eedef"
+POLICY_164="cc4e78a0f0a6ec0e9b7b8159bf1b932c61eabd178c764f7cd8e38fec48b4805e"
 LOCK=threading.RLock()
 
 
 def method():
-    names=("engine","company_research","company_model","company_report","company_feeds",
+    names=("engine","price_math","company_store","company_filings","quote_identity","company_research","company_model","company_report","company_feeds",
            "prospective_study","prospect_ledger","prospect_review","monitor_stats","monitor_windows",
            "simulation_calendar","trading_calendar","decision_policy","decision_history","research_records")
     sources=method_sources(names)
@@ -54,8 +56,9 @@ def legacy(plan):
     if version == ("2.16.0", LEGACY_METHOD):
         allowed = plan.get("rule") in BASIC_RULES
     elif version in (("2.16.1", PRIOR_METHOD), ("2.16.1", ARCHIVED_METHOD), ("2.16.2", ARCHIVED_METHOD),
-                      ("2.16.3", METHOD_163)):
-        policy = {PRIOR_METHOD: PRIOR_POLICY, ARCHIVED_METHOD: ARCHIVED_POLICY, METHOD_163: POLICY_163}[version[1]]
+                      ("2.16.3", METHOD_163), ("2.16.4", METHOD_164)):
+        policy = {PRIOR_METHOD: PRIOR_POLICY, ARCHIVED_METHOD: ARCHIVED_POLICY, METHOD_163: POLICY_163,
+                  METHOD_164: POLICY_164}[version[1]]
         allowed = plan.get("rule") in BASIC_RULES or (
             plan.get("rule") == "POLICY" and plan.get("guard") is True
             and plan.get("policy") == policy)

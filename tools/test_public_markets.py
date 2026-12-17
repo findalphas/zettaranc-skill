@@ -216,9 +216,17 @@ class TaiwanCheck(unittest.TestCase):
 
 
 class ForwardStudyTest(unittest.TestCase):
+    def test_registered_signals_are_isolated(self):
+        import engine
+        bound = forward.markets.features.__globals__
+        self.assertIs(bound["signals"],forward.original_engine.signals)
+        self.assertIs(bound["indicators"],forward.original_engine.indicators)
+        self.assertIsNot(bound["signals"],engine.signals)
+        self.assertIsNot(pm.features,forward.markets.features)
+
     def test_frozen_inputs(self):
         self.assertEqual(len(forward.verify()), 64)
-        with patch.object(pm, "HORIZON", 21), self.assertRaises(ValueError):
+        with patch.object(forward.markets, "HORIZON", 21), self.assertRaises(ValueError):
             forward.verify()
 
     def test_out_of_range_stops_before_fetch(self):
@@ -235,7 +243,7 @@ class ForwardStudyTest(unittest.TestCase):
             @classmethod
             def now(cls, tz):
                 return cls(2027,1,4,0,0,tzinfo=tz)
-        with patch.object(forward,"datetime",Clock):
+        with patch.object(forward.protocol,"datetime",Clock):
             forward.validate_time("2027-01-02")
             with self.assertRaises(ValueError):
                 forward.validate_time("2027-01-03")
@@ -265,7 +273,7 @@ class ForwardStudyTest(unittest.TestCase):
                 int(datetime.fromisoformat(d+"T09:30:00").replace(tzinfo=offset).timestamp()) for d in days]
             return json.dumps(data).encode()
 
-        with tempfile.TemporaryDirectory() as name, patch.object(forward,"datetime",Clock), \
+        with tempfile.TemporaryDirectory() as name, patch.object(forward.protocol,"datetime",Clock), \
                 patch.object(forward.quotes,"fetch",side_effect=synthetic), patch.object(forward.time,"sleep"):
             folder = Path(name)/"future"
             lock = forward.verify()

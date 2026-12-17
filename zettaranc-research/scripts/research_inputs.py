@@ -42,11 +42,11 @@ def resolve(text):
     return quotes.identity(ALIASES.get(name, name))
 
 
-def read_csv(raw, day, expected=None):
+def read_csv(raw, day, expected=None, basis=None):
     check(isinstance(raw, str) and len(raw) <= 6000000, "单份日线过大")
     if not raw.strip():
         return []
-    quote_identity.check_csv(raw, expected, day)
+    quote_identity.check_csv(raw, expected, day, basis)
     with TemporaryDirectory() as temp:
         p = Path(temp)/"bars.csv"
         p.write_bytes(raw.encode("utf8"))
@@ -236,7 +236,7 @@ def prepare(root, a):
                 except (ValueError,KeyError,IndexError,OSError,TypeError) as exc:
                     notes.append(code+" 采集失败，未用模拟行情代替。可改导入本地 CSV。"+type(exc).__name__)
                     raw = ""
-            rows = read_csv(raw,day,code)
+            rows = read_csv(raw,day,code,basis)
             series.append(contiguous(rows,day,market,notes,code))
         rev = quotes.digest([refs,series,captures])
     stock, index, industry = series

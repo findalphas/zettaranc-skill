@@ -13,6 +13,7 @@ from selection_book import LABELS, PAIRS, N
 
 FILES=("zettaranc-research/scripts/selection_timing.py","zettaranc-research/scripts/selection_book.py",
        "zettaranc-research/scripts/selection_sources.py","zettaranc-research/scripts/engine.py",
+       "zettaranc-research/scripts/price_math.py",
        "zettaranc-research/scripts/cohort_data.py","tools/selection_batch.py","tools/us_share_units.py",
        "zettaranc-research/data/selection-events.json.gz","zettaranc-research/scripts/selection_calendar.py",
        "zettaranc-research/scripts/selection_controls.py","zettaranc-research/scripts/selection_report.py",
@@ -137,7 +138,9 @@ def _load(root,check=False):
     side=json.loads((root/"zettaranc-research"/"data"/"selection-controls.json").read_bytes())
     actual = digests(root)
     if side["files"] != actual:
-        actual = archive_paths(actual)
+        from archive_rules import historical_inputs
+        prior = historical_inputs(actual, "selection_report", paths=True)
+        actual = archive_paths(prior) if prior else None
         require(actual is not None, "实验数据或算法已变化，请先复核。")
     require(side["sha256"]==stamp({k:v for k,v in side.items() if k!="sha256"}) and
             side["original"]==ORIGINAL and side["schema"]=="calibration-2161" and

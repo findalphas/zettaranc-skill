@@ -47,7 +47,7 @@ def check_symbol(row, expected, line=None):
             raise ValueError(f"文件内{location}证券代码与所填代码不符或缺失，请核对 {expected}")
 
 
-def check_csv(raw, expected, end):
+def check_csv(raw, expected, end, basis=None):
     """只比对截止日可使用的行。单文件多角色调用方须分别传入已规范化的代码。"""
     try:
         reader = csv.DictReader(StringIO(raw.lstrip("\ufeff")), strict=True)
@@ -59,5 +59,22 @@ def check_csv(raw, expected, end):
                 continue
             if fields or None in row:
                 check_symbol(row, expected, reader.line_num)
+            # 研究日线只表达有成交的价格。拒绝将停牌标记价当有效收盘。
+            meta = {k.strip().lower(): (v or "").strip().lower() for k,v in row.items()
+                    if k.strip().lower() in {"basis","flag","close_flag"}}
+            declared = meta.get("basis")
+            if declared:
+                if declared not in {"raw","split","qfq","total"}:
+                    raise ValueError(f"文件内第 {reader.line_num} 行复权口径无法识别")
+                if basis and declared != basis:
+                    raise ValueError(f"文件内第 {reader.line_num} 行复权口径与所选口径或前文不符")
+                basis = declared
+            for column in ("flag","close_flag"):
+                status = meta.get(column)
+                if status == "halt":
+                    raise ValueError(f"文件内第 {reader.line_num} 行停牌，不能作为完整研究日线")
+                if status and status not in ("open","limit_up","limit_down"):
+                    raise ValueError(f"文件内第 {reader.line_num} 行交易状态无法识别")
+        return basis
     except (TypeError, csv.Error) as exc:
         raise ValueError("日线 CSV 有误，请核对日期、列数与引号") from exc

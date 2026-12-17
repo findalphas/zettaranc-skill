@@ -7,6 +7,7 @@ from casebook import check
 import company_store as store
 import research_inputs
 import quotes
+from price_math import decimal_value
 from research_lens import fmt
 
 SCHEMA = "decision-216"
@@ -82,14 +83,14 @@ def world(root, a):
         source = "全球公开批次 · "+params["global_batch_id"][:12]
     else:
         end = date.fromisoformat(calendar_day(day)) if day else today
-        stock = research_inputs.read_csv(a.get("stock_csv",""),end,who["symbol"])
+        stock = research_inputs.read_csv(a.get("stock_csv",""),end,who["symbol"],a.get("basis","split"))
         check(stock,"缺标的行情")
         day = day or stock[-1]["date"]
         bench = a.get("benchmark","")
         if a.get("market_csv"):
             check(isinstance(bench, str) and bench.strip(), "请填写市场基准代码")
         series = [stock,research_inputs.read_csv(a.get("market_csv",""),date.fromisoformat(day),
-                                                 identify(bench)["symbol"] if bench else None)]
+                                                 identify(bench)["symbol"] if bench else None,a.get("basis","split"))]
         asset = a.get("asset","stock")
         basis = a.get("basis","split")
         check(asset in ("stock","etf") and basis in ("raw","split","total"),"请核实证券和价格类型")
@@ -103,7 +104,7 @@ def world(root, a):
     sector = a.get("sector","")
     if a.get("sector_csv"):
         check(isinstance(sector, str) and sector.strip(), "请填写行业代码")
-    series.append(research_inputs.read_csv(a.get("sector_csv",""),end,identify(sector)["symbol"] if sector else None))
+    series.append(research_inputs.read_csv(a.get("sector_csv",""),end,identify(sector)["symbol"] if sector else None,basis))
     check(bool(sector)==bool(series[-1]),"请同时提供行业代码与当期行情")
     if mode=="global215" and bench==who["symbol"]:
         bench,series[1]="",[]
@@ -158,7 +159,7 @@ def company_value(bundle, s, price):
     ann=(g["annual"] or [{}])[-1]
     earnings=ann.get("income")
     ocf=ann.get("ocf")
-    cash=ocf/earnings*100 if ocf is not None and earnings and earnings>0 else None
+    cash=float(100*decimal_value(ocf)/decimal_value(earnings)) if ocf is not None and earnings and earnings>0 else None
     from decision_policy import quality_label
     if g.get("historical"):
         cash=None

@@ -1,11 +1,13 @@
 """回放、成交、统计与冻结协议的离线验收。"""
 from datetime import date, timedelta
 import json
+from math import inf, nextafter
 from pathlib import Path
 import tempfile
 import unittest
 
 from casebook import encoded, sha
+from engine import load_bars
 from execution import Simulator, read_flags
 from study import DEFAULT, HERE, VARIANTS, demo_inputs, freeze, prepare, read_plan, replay, run, waiting
 from study_stats import paired, sign_test, summarize, verdict
@@ -66,6 +68,46 @@ class ExecutionTests(unittest.TestCase):
             self.assertEqual((r["trigger"], r["exit"]), (self.days[1], self.days[2]))
             self.assertEqual(r["price"], 101)
             self.assertEqual(r["exit_price"], 102)
+
+    def test_fixed_stop_grid_and_adjacent_quotes(self):
+        entry, following = self.days[1:3]
+        for opening in range(1, 101):
+            level = opening * 95 / 100
+            for close in (nextafter(level, 0), level, nextafter(level, inf)):
+                with self.subTest(opening=opening, close=close):
+                    self.sim.stock[entry].update(o=opening, c=close)
+                    result = self.sim.trade(self.d, "fixed")
+                    self.assertEqual(result["level"], level)
+                    self.assertEqual(result["trigger"], entry if close <= level else None)
+                    self.assertEqual(result["exit"], following if close <= level else self.days[4])
+
+    def test_fixed_stop_full_b3_replay(self):
+        stock = load_bars(HERE.parent/"data/synthetic.csv", date(2026, 6, 10))
+        for day, opening, close in (("2026-06-11", 12, 11.4), ("2026-06-12", 11.4, 12), ("2026-06-15", 12.6, 12.6)):
+            stock.append(dict(stock[-1], date=day, o=opening, l=min(opening, close)-.02, h=max(opening, close)+.01, c=close))
+        market = [dict(row, o=100, c=100, h=101, l=99) for row in stock]
+        meta = dict(delisted=None, id="demo", benchmark="ABC.US", region="US", group="US/EQUITY/raw")
+        self.p.update(horizon=2, max_delay=0)
+        for close in (11.39, 11.4, 11.41):
+            with self.subTest(close=close):
+                stock[-3]["c"] = close
+                events, _ = replay(meta, dict(stock=stock, market=market), {}, self.p, {"base": {}})
+                event = next(row for row in events if row["signal"] == "B3")
+                self.assertEqual((event["exit"], event["net"]), ("2026-06-15", 5))
+                fixed = event["alternatives"]["fixed"]
+                self.assertEqual(fixed["level"], 11.4)
+                self.assertEqual(fixed["trigger"], "2026-06-11" if close <= 11.4 else None)
+                self.assertEqual(fixed["exit"], "2026-06-12" if close <= 11.4 else "2026-06-15")
+                self.assertEqual(fixed["net"], -5 if close <= 11.4 else 5)
+
+    def test_fractional_stop_is_not_rounded_to_cents(self):
+        self.p.update(stop_pct=3.125)
+        for close in (8.5249, 8.525, 8.5251):
+            with self.subTest(close=close):
+                self.sim.stock[self.days[1]].update(o=8.8, c=close)
+                result = self.sim.trade(self.d, "fixed")
+                self.assertEqual(result["level"], 8.525)
+                self.assertEqual(result["trigger"], self.days[1] if close <= 8.525 else None)
 
     def test_fees_both_sides(self):
         self.p.update(fee_bps=10, slippage_bps=50, sell_tax_bps=15)

@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from math import floor, isfinite
 
-from paper_engine import exact, simulate, value, _gate, _shares
+from paper_engine import current_rules, exact, halted_on_decision, simulate, value, _gate, _shares
 import quotes
 import trading_calendar as calendar
 
@@ -56,6 +56,9 @@ def track(entry, prices, cfg, until):
         return None
     result = dict(spec, filled=0, status="未通过", net_pct=None, pnl=None, nav_change_pct=None,
                   fills=[], curve=[], excess_pct=None)
+    if current_rules(entry) and halted_on_decision(entry, prices):
+        result.update(planned=0, budget=0., allocation=0., block="判断日收盘停牌，暂停新增")
+        return result
     if not spec["planned"]:
         return result
     run = dict(entry, personal_limit=spec)

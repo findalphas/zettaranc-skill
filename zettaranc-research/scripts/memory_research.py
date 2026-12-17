@@ -1,5 +1,6 @@
 """六地研究台 · 存储供需、价格传导、三大厂商与基金。只输出研究证据和可证伪情景。"""
 import argparse
+from price_math import decimal_value, per_share
 from collections import defaultdict
 import csv
 from datetime import date, datetime, timedelta, timezone
@@ -60,6 +61,8 @@ def scenario(overrides=None):
     overrides={} if overrides is None else overrides
     check(isinstance(overrides,dict) and set(overrides)<=set(DEFAULTS),"存在未知情景字段")
     v={k:feed.number(overrides.get(k,x),*BOUNDS[k]) for k,x in DEFAULTS.items()}
+    source=v
+    v={k:decimal_value(value) for k,value in source.items()}
     scale=lambda k:1+v[k]/100
     qty=scale("devices")*scale("density")*scale("share")
     mix=v["exposure"]/100
@@ -69,14 +72,18 @@ def scenario(overrides=None):
     cogs=v["anchor"]*cost*(1-mix+mix*qty*scale("cost_delta"))
     gross=sales-cogs
     profit=gross-v["anchor"]*overhead
-    eps=(profit-max(0,profit)*v["tax"]/100)/(v["shares"]*scale("dilution"))
+    net=profit-max(0,profit)*v["tax"]/100
+    shares=v["shares"]*scale("dilution")
+    eps=per_share(net,shares)
     pe=v["multiple"]*scale("multiple_delta")
     required=100*(1/scale("price")-1)
     contribution=scale("price")-cost*scale("cost_delta")
     keep=100*((1-cost)/contribution-1) if contribution>0 and cost<1 and mix>0 else None
-    return dict(inputs=v,bits=(qty-1)*100,required_bits=required if mix>0 else None,
-                required_profit_bits=keep,sales=sales,sales_change=change(sales,v["anchor"]),
-                gross=gross,profit=profit,eps=eps,pe=pe,implied=eps*pe if eps>0 else None,
+    return dict(inputs=source,bits=float((qty-1)*100),required_bits=float(required) if mix>0 else None,
+                required_profit_bits=None if keep is None else float(keep),
+                sales=float(sales),sales_change=float(change(sales,v["anchor"])),
+                gross=float(gross),profit=float(profit),eps=eps,pe=float(pe),
+                implied=per_share(net,shares,pe) if eps>0 else None,
                 caveat="固定费用不变、无亏损税盾。成本和变动份额为假设，单一产品的价格冲击无法直接代入基金。")
 
 

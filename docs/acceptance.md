@@ -1,10 +1,29 @@
-# V2.16.4 收官验收与边界
+# V2.16.5 维护验收与边界
 
 2026 年 12 月 17 日 · [使用入口](../README.md) · [综合研究分步练习](decision.md) · [复核练习](practice.md) · [发布原件](history/README.md) · [维护范围](../ROADMAP.md)
 
-本版沿用 Python 3.14 环境，新增 53 项自动测试。所有金额、案例及跨年日历演练都采用教学或合成输入。此前的研究校准和历史样本按原版条件保留，程序验收不检验策略未来收益。
+本版沿用 Python 3.14 环境，在 V2.16.4 的 1,784 项自动测试上增加 59 项。下表使用教学或合成输入，旧版校准、历史样本和预登记规则按原条件保留。通过这些检查不能说明策略未来能盈利。
 
-## 收官前的八类反例
+## 本次修复的十项问题
+
+相同的经济事实应得到一致判断，观察日之后才知道的状态不得影响当天结果。每项都以 V2.16.4 反例为起点，同时检查正常输入、相邻边界和旧记录。
+
+|序号|核验目标与预期结果|测试入口|
+|---|---|---|
+|1|只有 SEC 补录显示单季亏损 2 亿，缺同期收入和可用累计时，暂停估值，显示缺项，新增为零。单季与累计一致时不重复相加。冲突、修订、币种和普通股归属分别核对。|[公司研究](../zettaranc-research/scripts/test_company_research.py) · [独立核对](../tools/check_company.py)|
+|2|行业全空和部分填“未分类”时，四只教学股票均为每只 900 股。同行业上限 40%，不能因占位词不同增至每只 1,900 股。|[账户一致性](../zettaranc-research/scripts/test_account_consistency.py)|
+|3|省略判断的价格口径时，同一证券仍不能混用 raw 和 split。同批、跨批、补录、基准和关联均需核对。无声明只能提示人工确认。|[模拟账本](../zettaranc-research/scripts/test_paper.py) · [日线](../zettaranc-research/scripts/test_quote_identity.py)|
+|4|固定止损的替代方案按 12 买入，收盘 11.40 恰好下跌 5%，次开 11.40 退出，零费用时结果为 −5%。另验两侧和小数止损。|[战法检验](../zettaranc-research/scripts/test_study.py)|
+|5|其余条件相同时，开盘 11，收盘 11.329、11.33 均通过 B3 的 3% 实体上限，11.331 超限。另验 B2、成交量、影线和失效条件。|[量价规则](../zettaranc-research/scripts/test_review.py)|
+|6|1.126 × 10 和 1 × 11.26 均与收盘 11.26 相等。其余条件满足时同为入选、177 股。月均收入和每股收益为循环小数时也从原金额复算。|[综合判断](../zettaranc-research/scripts/test_decision_policy.py) · [季度外推](../zettaranc-research/scripts/test_company_research.py)|
+|7|截至 6 月 10 日，给最后有效日为 5 月 20 日的候选追加 6 月 11 日行情，独立日期筛选应仍返回两例。另测日报、组合和研究清单中未来的交易状态。|[案例库](../zettaranc-research/scripts/test_casebook.py) · [日报](../zettaranc-research/scripts/test_workflow.py)|
+|8|已知判断日收盘停牌时，两种账户均不据此安排新增。对照组正常收盘可成交 400 股。此前已执行的开盘交易和旧成交仍保留。|[连续账户](../zettaranc-research/scripts/test_simulation_account.py)|
+|9|标的、基准或行业任一明确为非沪深证券时，拒绝命令行 `--mode cn`。通用模式仍可用，沪深对照组仍启用相应指标。|[行情身份](../zettaranc-research/scripts/test_quote_identity.py)|
+|10|仅收盘停牌的持仓受阻市值仍为 3,760。相应区间计入停牌窗口，空仓对照不增加。|[账户一致性](../zettaranc-research/scripts/test_account_consistency.py) · [旧账排查](../zettaranc-research/scripts/test_upgrade_accounts.py)|
+
+原判和复算结果分开保留。升级后的操作见[迁移指南](upgrading.md)和[旧记录排查](research-records.md#upgrade-check)。以下各轮的数字仅描述当时的实验。
+
+## V2.16.4 收官前的八类反例
 
 下表按相同原因合并不同入口。先在 V2.16.3 或修复前的隔离副本重现，再用随版测试复核。所有盈亏和股数仅供检验程序。历史收益没有因修复而重写。
 
@@ -89,8 +108,8 @@
 
 ## 四、怎样复核本次发布
 
-1. 使用 Python 3.14 或更高版本，在干净的项目根目录运行 `python -B -X utf8 verify.py`。V2.16.4 共 **100 组、1,784 项**，覆盖源码迁移、工作台资源、阅读页、历史报告、冻结实验、时间精度、交易日与前瞻结算。默认验收不要求个人缓存。
-2. 在独立副本运行 `python -B -X utf8 start.py --no-install` 和 `python -B -X utf8 start.py --no-install --check`。另在保留 V2.16.3 演示资料的副本里升级，核对两个版本各五份日报、一份周报和一份月报。新旧输出分别存放，旧原件的摘要应保持不变。程序环境和规则目录指纹的变化见[复核说明](reliability.md)。
+1. 使用 Python 3.14 或更高版本，在干净的项目根目录运行 `python -B -X utf8 verify.py`。V2.16.5 共 **100 组、1,843 项**，覆盖源码迁移、工作台资源、阅读页、历史报告、冻结实验、时间精度、交易日与前瞻结算。默认验收不要求个人缓存。
+2. 在独立副本运行 `python -B -X utf8 start.py --no-install` 和 `python -B -X utf8 start.py --no-install --check`。另在保留 V2.16.4 演示资料的副本里升级，核对两个版本各五份日报、一份周报和一份月报。新旧输出分别存放，旧原件的摘要应保持不变。程序环境和规则目录指纹的变化见[复核说明](reliability.md)。
 3. 在本机浏览器演练教学导航、窄屏、CSV 导入、快照保存与重启、导出及历史复判。另用既有公开资料批次检查 DRAM.US、000660.KS、MU.US 等。浏览器演练与真人试用分开计数。
 4. 如有同一批历史输入，可按[四地复算说明](selection-timing.md)运行批处理。原始行情、用户账户、个人研究记录及备份不随公开项目分发。使用其他批次应先核对输入差异。
 
@@ -98,7 +117,7 @@
 
 |检查项|验收条件|
 |---|---|
-|V2.16.3、V2.16.2、V2.16.1 公开版及维护副本的战法实验|分别使用[原锁与教学输入](../zettaranc-research/scripts/test_source_layout.py)重放。`lock.json`、`events.jsonl`、`statistics.json`、`report.md` 与各自原件逐字节相同。混用新版本号和旧源码、加入未知文件、改动输入都应拒绝。|
+|V2.16.4、V2.16.3、V2.16.2、V2.16.1 公开版及维护副本的战法实验|分别使用[原锁与教学输入](../zettaranc-research/scripts/test_source_layout.py)重放。`lock.json`、`events.jsonl`、`statistics.json`、`report.md` 与各自原件逐字节相同。混用新版本号和旧源码、加入未知文件、改动输入都应拒绝。|
 |[旧版日、周、月报](../zettaranc-research/scripts/test_report_evidence.py)|核对原签发版本，篡改正文后拒绝。|
 |[公司估值复核](../tools/test_company_checks.py)|期末股数与稀释加权股数差异达到提示条件时，缺少敏感性分析必须报错。|
 |[前瞻计划授权](../zettaranc-research/scripts/test_prospective_study.py)|方法指纹一致可接续，旧版本自动授权失效。停用并重新确认后才恢复自动登记。|

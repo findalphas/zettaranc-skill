@@ -325,6 +325,7 @@
           text("无日志日未知，任务成功不代表登记成功。"),
           listing(["任务","首日","末日","成功","错过","失败","阻断","待核","休市","错过日期"],r.operations,
             x=>[x.job,x.first,x.last,x.success,x.missed,x.failed,x.blocked,x.pending,x.rest,x.missed_dates.join("、")||"—"]))):null,panel("模拟判断 · "+r.count+" 条",stack(text(ctx.demo?"仅演示流程，不写入个人数据":"按登记时刻区分前瞻和补录。各入口的模拟资金分开，不合并统计。"),
+        r.basis_warning?text(r.basis_warning):null,
         r.books.map(x=>stack(row(b(x.market+" · "+x.mode+" · "+x.channel+" · V"+x.rule_version),tag(x.currency)),
           div("lab-facts",card("标准模拟权益",fmt(x.equity),"初始资金 "+fmt(x.capital)),
           card("模拟净收益",pct(x.net_pct),"费用 "+fmt(x.fees)),card("回撤",pct(x.drawdown_pct),"现金 "+fmt(x.cash)),

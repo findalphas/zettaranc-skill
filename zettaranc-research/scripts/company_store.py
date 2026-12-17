@@ -205,13 +205,17 @@ def import_sec(batch,submission,company):
     feed=filing.sec(raw,s)
     identity=json.loads(raw)
     cik=str(int(identity["cik"])).zfill(10)
+    if "cik" in batch["data"]:
+        need(str(batch["data"]["cik"]).zfill(10)==cik,"SEC 名录与补录发行人不一致")
+    for name in ("sec","facts"):
+        if name in batch["data"]:
+            url=batch["sources"].get(name,{}).get("url","")
+            need(url.endswith("/CIK"+cik+".json"),"已有 SEC 批次与补录发行人不一致，请核对 CIK")
     args=[("sec",raw,"submissions",feed)]
     if company:
         facts=company.encode("utf8")
         args.append(("facts",facts,"api/xbrl/companyfacts",filing.sec_facts(facts,s,cik,identity)))
-    else:
-        for part in ("data","sources","issues"):
-            batch[part].pop("facts",None)
+    # 只更新索引时保留同一发行人的财务事实、来源和原接收时间，不重签旧金额的时点。
     batch["collected"]=now().isoformat()
     for name,payload,path,data in args:
         url="https://data.sec.gov/"+path+"/CIK"+cik+".json"

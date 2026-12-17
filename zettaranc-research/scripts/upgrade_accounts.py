@@ -14,7 +14,7 @@ from quotes import digest
 
 
 VOLUME_FIX = (2, 16, 3)
-FIX = (2, 16, 4)
+FIX = (2, 16, 5)
 ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError,
           ArithmeticError, RecursionError)
 
@@ -37,7 +37,8 @@ def _finding(area, ref, reason, row=None):
 def _standard(plans, prices, cfg, until):
     # 固定市场、登记入口、时点、同组候选和成本，重放至双方都有可用数据的最后一天。
     before, old = engine.simulate(plans, prices, cfg, until)
-    after, new = engine.simulate([dict(p, rule_version="2.16.4") for p in plans], prices, cfg, until)
+    after, new = engine.simulate([dict(p, rule_version="2.16.5") for p in plans], prices, cfg, until)
+    aliases = {p["sector"] for p in plans if engine.sector_key(p["sector"])=="未分类"}
     through = min(before["as_of"], after["as_of"])
     ordered = sorted(plans, key=lambda p: (p["date"], p["symbol"]))
     for p, left, right in zip(ordered, old, new, strict=True):
@@ -46,12 +47,16 @@ def _standard(plans, prices, cfg, until):
         if p["passed"] and engine.has_signal(p["signal"], legacy=True) and not engine.has_signal(p["signal"],record=p):
             yield _finding("模拟账本", digest(p), "旧判断的买点名称无法确认为有效信号，请对照原件及后续模拟结果。", p)
             continue
-        if left["planned"] != right["planned"]:
+        if right.get("close_halted") and left["planned"]:
+            reason = "判断日收盘停牌，原计划曾允许新增。新版仅保留观察，请核对关联订单及后续预算。"
+        elif left["planned"] != right["planned"]:
             reason = "收盘计划的整手数与新信号及精度重放不同，含同组较早成交变化的影响。请复核风险与现金余量。"
         elif p["days"] and p["days"][0] <= through and left.get("filled", 0) != right.get("filled", 0):
             reason = "次开模拟成交与新精度重放不同。请核对开盘价格、费用和同组预算。"
         else:
             continue
+        if len(aliases)>1:
+            reason += "请同时复核未分类行业合并后的上限。"
         if _version(p["rule_version"]) < (2, 16, 1):
             reason = "新旧模拟手数不同。旧版受阻持仓的风险规则也有变化，请同时复核整手取整和持仓占用。"
         yield _finding("模拟账本", digest(p), reason, p)
@@ -67,7 +72,7 @@ def _individual(plan, prices, cfg, until):
     if pos.get("cap") is not None and None not in values:
         pos["cap"] = holding_cap(*values)
     inputs = dict(position=pos, assumptions=saved)
-    reviewed = dict(plan, rule_version="2.16.4")
+    reviewed = dict(plan, rule_version="2.16.5", close_halted=engine.halted_on_decision(plan,prices))
     fresh = paper_plans.allowance(reviewed, inputs, cfg)
     if saved["planned"] != fresh["planned"]:
         return "个人计划的可新增整手数与新规则重算不同。请核对信号、持仓占用、交易费用及剩余额度。"
@@ -98,6 +103,10 @@ def _paper(chain, affected):
         version = _version(p["rule_version"])
         if version < FIX:
             groups[(version, p["market"], p["mode"], p["channel"])].append(p)
+            if not p["basis"] and any(not b.get("basis") for s in (p["symbol"],p["benchmark"])
+                                      for b in prices.get(s,{}).values()):
+                findings.append(_finding("模拟账本", digest(p),
+                    "原判断未注明复权口径，旧日线未封存完整口径，无法追溯是否一致。请外查原始行情。", p))
     for group in groups.values():
         symbols = {s for p in group for s in (p["symbol"], p["benchmark"]) if s}
         until = max([p["date"] for p in group] + [max(prices[s]) for s in symbols if prices.get(s)])
@@ -118,7 +127,7 @@ def _prior_close(chain, book, head):
     for event in chain:
         data = event["payload"]
         for batch in (*data.get("parts",()), data):
-            if batch.get("schema",data["schema"]) == accounts.sim.SCHEMA:
+            if batch.get("schema",data["schema"]) in (accounts.sim.VERIFIED_SCHEMA, accounts.sim.SCHEMA):
                 continue
             for r in batch["rows"]:
                 if r["kind"] != "bar":
@@ -158,6 +167,24 @@ def _continuous(chain, affected):
                 "旧收盘任务未完整封存成交量。请外查当时的行情文件，无法据此认定零量成交。"))
             break
     results.extend(_prior_close(chain,book,head))
+    for symbol, day in sorted(book.prior_close_halts):
+        if day not in book.stale:
+            results.append(_finding("连续模拟账户",head,"旧分段统计漏记持仓收盘停牌日，请核对相邻窗口覆盖。",
+                                    dict(symbol=symbol,date=day,market=book.m)))
+    aliases = set()
+    for event in chain:
+        payload = event["payload"]
+        for batch in (*payload.get("parts",()),payload):
+            if batch.get("schema",payload["schema"]) == accounts.sim.SCHEMA:
+                continue
+            for row in batch["rows"]:
+                if row["kind"] in ("seed","buy"):
+                    sector = row.get("sector","未分类").strip()
+                    if engine.sector_key(sector) == "未分类":
+                        aliases.add(sector)
+    if len(aliases)>1:
+        results.append(_finding("连续模拟账户",head,
+            "旧批次存在多种未分类行业名称，请复核同行业限额、计划及开盘成交。原成交未改写。"))
     for order in book.orders:
         link = order.get("link")
         if order["side"] != "buy" or not link:

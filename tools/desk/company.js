@@ -111,6 +111,13 @@
           r.supplements.map(x=>[x.period,x.kind,x.currency,x.published,money(x.sales),money(x.income),money(x.assets),money(x.liabilities),fmt(x.basic_eps)]))):null,
         r.checks.length?fold("来源差异",table(["指标","来源","期间","主表（百万）","复核（百万）","差异"],
           r.checks.map(x=>[x.metric,x.source,x.period,money(x.base),money(x.external),pct(x.change)])),true):null,
+        r.sec_checks?.length?fold("SEC 年报后损益核对",table(["起始日","截止日","申报日","指标","单位","申报原值","单季核算","核对结果"],
+          r.sec_checks.map(x=>{
+            const f=r.facts[x.fact];
+            const label={sales:"收入",income:"净利润",common:"普通股归属利润",operating:"营业利润",eps:"稀释每股盈利"};
+            return [f.start||"待核",f.period,f.filed,label[x.metric],f.unit,fmt(f.value),fmt(x.base),
+              x.reason||(x.metric==="eps"?"仅核对披露进度":"已核对")];
+          })),r.sec_checks.some(x=>x.reason)):null,
         r.share_checks?.length?fold("公告股数对照",table(["期间","口径","披露日","行情商股数","公告股数","差异","版本","来源"],r.share_checks.map(x=>[
           x.period,x.kind==="ordinary_end"?"期末在外普通股":"稀释加权股数",x.published,fmt(x.base),fmt(x.value),pct(x.change),
           x.conflict?"冲突待核":x.latest?"最新":"旧版",link(x.url,x.provider)])),true):null,

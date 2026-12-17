@@ -230,6 +230,41 @@ class Bridge(unittest.TestCase):
         self.year["fcf"]=-3
         self.assertNotIn("cash_sensitivity",self.calc())
 
+    def test_no_intermediate_eps_rounding(self):
+        for shares,pe in ((24000000,2.4),(28000000,2.8),(112600000,11.26)):
+            year=dict(self.year,sales=500000000,shares=shares,income=112600000,common=112600000)
+            opts=model.settings(dict(growth=0,pe=pe))
+            base=model.valuation([year],opts,11.26,1,[],[])["scenarios"][1]
+            self.assertEqual(base["quote_value"],11.26)
+
+    def test_decimal_projection_and_exchange(self):
+        for value,expected in ((1.12599,11.2599),(1.126,11.26),(1.12601,11.2601)):
+            for pe,fx in ((10,1),(5,2),(20,.5)):
+                year=dict(self.year,shares=1,income=value)
+                opts=model.settings(dict(growth=0,pe=pe))
+                row=model.valuation([year],opts,11.26,fx,[],[])["scenarios"][1]
+                self.assertEqual(row["eps"],value)
+                self.assertEqual(row["quote_value"],expected)
+                self.assertEqual(row["change"]>=0,value>=1.126)
+
+    def test_decimal_ratio_and_discount(self):
+        self.assertEqual(model.ratio(4.52,5.65),80)
+        self.assertEqual([x["discount"] for x in self.calc(discount=2.1,terminal=1.1)["cash_sensitivity"]],[2.1,3.1])
+        self.q=[dict(period="2026-03-31",currency="USD",income=.1,sales=.1),
+                dict(period="2026-06-30",currency="USD",income=.2,sales=.2)]
+        for income,ok in ((.297,True),(.303,True),(.303001,False)):
+            total=dict(self.local,period="2026Q2",sales=.3,income=income)
+            self.assertEqual(bool(self.calc(total)["scenarios"]),ok)
+
+    def test_quarterly_additional_progress_and_share_boundary(self):
+        q=dict(period="2026-03-31",currency="USD")
+        for key in ("eps","operating"):
+            self.q=[dict(q,**{key:0})]
+            self.assertFalse(self.calc()["scenarios"])
+        for share,ok in ((2.1,True),(2.10000000001,False),(1.9,True),(1.89999999999,False)):
+            self.q=[dict(q,shares=share)]
+            self.assertEqual(bool(self.calc()["scenarios"]),ok)
+
     def test_nonpositive(self):
         v=self.calc(margin=-80)
         self.assertIsNone(v["scenarios"][1]["quote_value"])
@@ -387,6 +422,169 @@ class Reports(unittest.TestCase):
         self.assertNotEqual(r["batch"],key)
         self.assertEqual(len(app.batches(self.root,US)),2)
         self.assertNotIn("sec",store.find(self.root,US,"2026-12-17",False,key)["data"])
+
+    def sec_package(self, series, quarters=()):
+        b=deepcopy(self.b)
+        if quarters:
+            b["data"]["quarterly"]=list(quarters)
+            b["sources"]["quarterly"]=dict(name="教学单季",url="",received=b["collected"],sha256=store.digest(quarters))
+        else:
+            b["issues"]["quarterly"]="无法核实"
+        args=dict(q="SIM.US",demo=False,batch=store.save(self.root,b))
+        company=dict(cik=123456,facts={"us-gaap":series})
+        imported=app.dispatch(self.root,"global215.sec",dict(args,confirmed=True,
+                             submission=json.dumps(filing()),company=json.dumps(company)))
+        pack=app.dispatch(self.root,"global215.package",dict(args,batch=imported["batch"],strict=True))
+        self.assertTrue(pack["audit"]["ok"],pack["audit"]["errors"])
+        return json.loads(pack["document"])
+
+    @staticmethod
+    def sec_row(value,**kw):
+        row=dict(form="10-Q",start="2026-01-01",end="2026-03-31",filed="2026-04-30",
+                 val=value,accn="0000123456-26-000012")
+        return dict(row,**kw)
+
+    def test_sec_partial_disclosures_stop_all_prices(self):
+        for key in ("Revenues","RevenueFromContractWithCustomerExcludingAssessedTax","NetIncomeLoss",
+                    "NetIncomeLossAvailableToCommonStockholdersBasic","OperatingIncomeLoss"):
+            for value in (-200e6,0,30e6):
+                with self.subTest(key=key,value=value):
+                    r=self.sec_package({key:dict(units=dict(USD=[self.sec_row(value)]))})
+                    self.assertFalse(r["model"]["scenarios"] or r["model"].get("bridge") or r["model"].get("cash_sensitivity"))
+                    self.assertTrue(r["sec_checks"][0]["reason"])
+                    self.assertFalse(any("forward_pe" in x for x in r["estimates"]))
+                    self.assertIn("SEC 年报后损益",r["markdown"])
+
+    def test_integrated_price_equality_and_sec_loss(self):
+        import test_decision_policy as demo
+        scenario=demo.Calibration()
+        scenario.setUp()
+        self.addCleanup(scenario.doCleanups)
+        plan=scenario.plan()
+        b=demo.batch()
+        b["data"].pop("forecast")
+        b["sources"].pop("forecast")
+        year=b["data"]["annual"][-1]
+        year.update(income=45040000,common=45040000,ocf=45040000)
+        b["sources"]["annual"]["sha256"]=store.digest(b["data"]["annual"])
+        args=dict(q=demo.CODE,day=demo.DAY,demo=False,batch=store.save(scenario.root,b))
+        def study(key):
+            package=app.dispatch(scenario.root,"global215.package",dict(args,batch=key,strict=True,
+                                 parameters=dict(growth=0,pe=10)))
+            self.assertTrue(package["audit"]["ok"],package["audit"]["errors"])
+            return demo.dossier.run(scenario.root,dict(scenario.a,mode="global215",batch=key,
+                                    origin_review=package["handoff"],confirm_review=True))
+        r=study(args["batch"])
+        manual=scenario.manual(forecast="1.126",pe="10",cash=100)
+        self.assertEqual(r["valuation"]["value"],11.26)
+        self.assertEqual(r["valuation"]["value"],manual["valuation"]["value"])
+        self.assertEqual((r["policy"]["decision"],r["permission"]["personal"]),("入选",177))
+        company=dict(cik=123456,facts={"us-gaap":dict(NetIncomeLoss=dict(units=dict(USD=[self.sec_row(-200e6)])))})
+        imported=app.dispatch(scenario.root,"global215.sec",dict(args,confirmed=True,company=json.dumps(company),
+                              submission=json.dumps(dict(filing(),tickers=["AAA"]))))
+        r=study(imported["batch"])
+        self.assertIsNone(r["valuation"]["value"])
+        self.assertEqual((r["policy"]["decision"],r["permission"]["personal"]),("缺项",0))
+        scenario.save(r)
+        demo.prospect.capture(scenario.root,plan,demo.DAY)
+        book=demo.ledger.unpack(demo.ledger.load(scenario.root,plan))
+        self.assertEqual(book["dates"][demo.DAY]["rows"][0]["decision"],"缺项")
+
+    def test_missing_accession_and_identical_filing_day(self):
+        rows=[self.sec_row(-10),self.sec_row(-20,accn=None)]
+        report=self.sec_package(dict(NetIncomeLoss=dict(units=dict(USD=rows))))
+        self.assertFalse(report["model"]["scenarios"])
+
+    def test_partial_year_extrapolation_at_exact_close(self):
+        import test_decision_policy as demo
+        sample=demo.Calibration()
+        sample.setUp()
+        self.addCleanup(sample.doCleanups)
+        b=demo.batch()
+        for key in ("data","sources"):
+            b[key].pop("forecast")
+        b["data"]["annual"][-1].update(sales=10**9,shares=34000000,common=10**8,income=10**8,ocf=110000000)
+        b["sources"]["annual"]["sha256"]=store.digest(b["data"]["annual"])
+        rows=[dict(period="2026-"+period,currency="USD",sales=v,income=i,common=i,shares=34000000)
+              for period,v,i in zip(("03-31","06-30","09-30"),(500000000,500000000,614200000),(3000000,3000000,4000000))]
+        b["data"]["quarterly"]=rows
+        b["issues"].pop("quarterly",None)
+        b["sources"]["quarterly"]=dict(name="教学单季",url="",received=b["collected"],sha256=store.digest(rows))
+        key=store.save(sample.root,b)
+        for params in (dict(pe=6),dict(margin=0,pe=38.284)):
+            pkg=app.dispatch(sample.root,"global215.package",dict(q=demo.CODE,day=demo.DAY,demo=False,
+                             batch=key,strict=True,parameters=dict(growth=0,**params)))
+            self.assertTrue(pkg["audit"]["ok"],pkg["audit"]["errors"])
+            r=demo.dossier.run(sample.root,dict(sample.a,mode="global215",batch=key,
+                                origin_review=pkg["handoff"],confirm_review=True))
+            self.assertEqual(r["valuation"]["value"],11.26)
+            self.assertEqual((r["policy"]["decision"],r["permission"]["personal"]),("入选",177))
+
+    def test_sec_amount_boundaries_attribution_and_currency(self):
+        q=dict(period="2026-03-31",currency="USD",income=-100,common=-90,sales=1000)
+        for value,ok in ((-101.001,False),(-101,True),(-100,True),(-99,True),(-98.999,False),(0,False)):
+            with self.subTest(value=value):
+                r=self.sec_package(dict(NetIncomeLoss=dict(units=dict(USD=[self.sec_row(value)]))),[q])
+                self.assertEqual(bool(r["model"]["scenarios"]),ok)
+                if ok:
+                    self.assertEqual(r["model"]["bridge"]["earned"],-90)
+        for key,unit,row in (("NetIncomeLoss","EUR",self.sec_row(-100)),
+                             ("NetIncomeLoss","USD",self.sec_row(-100,start="2026-01-02")),
+                             ("NetIncomeLossAvailableToCommonStockholdersBasic","USD",self.sec_row(-100))):
+            r=self.sec_package({key:dict(units={unit:[row]})},[q])
+            self.assertFalse(r["model"]["scenarios"])
+
+    def test_sec_ytd_and_quarter_are_not_added_twice(self):
+        q=dict(period="2026-03-31",currency="USD",income=-10,common=-10,sales=1000)
+        rows=[q,dict(q,period="2026-06-30",income=10,common=10)]
+        ytd=self.sec_row(0,end="2026-06-30",filed="2026-08-01")
+        second=dict(ytd,start="2026-04-01",val=10)
+        for amounts,quarters,ok in (([ytd,second],rows,True),([dict(ytd,val=1),second],rows,False),
+                                    ([ytd],[],False),([second],rows[:1],False),([second],rows[1:],False)):
+            r=self.sec_package(dict(NetIncomeLoss=dict(units=dict(USD=amounts))),quarters)
+            self.assertEqual(bool(r["model"]["scenarios"]),ok)
+            if ok:
+                self.assertEqual(r["model"]["bridge"]["earned"],0)
+                self.assertEqual(r["model"]["bridge"]["reported"],2000)
+
+    def test_sec_amendment_conflict_and_cutoff(self):
+        q=dict(period="2026-03-31",currency="USD",income=0,common=0,sales=1000)
+        fixed=self.sec_row(0,form="10-Q/A",filed="2026-05-12",accn="0000123456-26-000015")
+        rows=[self.sec_row(-20),fixed,dict(fixed,val=10,filed="2026-12-18")]
+        r=self.sec_package(dict(NetIncomeLoss=dict(units=dict(USD=rows))),[q])
+        self.assertEqual((len(r["facts"]),len(r["sec_checks"])),(2,1))
+        self.assertEqual(r["model"]["bridge"]["earned"],0)
+        self.assertFalse(reports.sec_exposure(r))
+        self.assertTrue(reports.sec_exposure(dict(r,valuation_policy=3)))
+        rows.append(dict(fixed,val=1))
+        r=self.sec_package(dict(NetIncomeLoss=dict(units=dict(USD=rows))),[q])
+        self.assertFalse(r["model"]["scenarios"])
+        self.assertTrue(r["disclosure_versions"][0]["ambiguous"])
+
+    def test_sec_index_only_keeps_original_facts_and_time(self):
+        # 旧接收日之后的修订不能只因索引更新而变成可见。原申报与同日冲突都须保留。
+        rows=[self.sec_row(2),self.sec_row(1),self.sec_row(3,filed="2026-12-08",form="10-Q/A")]
+        company=dict(cik=123456,facts={"us-gaap":dict(NetIncomeLoss=dict(units=dict(USD=rows)))})
+        with patch.object(store,"now",return_value=datetime.fromisoformat(STAMP)):
+            b=store.import_sec(deepcopy(self.b),json.dumps(filing()),json.dumps(company))
+        before=deepcopy(b)
+        updated=store.import_sec(b,json.dumps(filing()),"")
+        self.assertEqual(updated["sources"]["facts"],before["sources"]["facts"])
+        self.assertEqual(updated["data"]["facts"],before["data"]["facts"])
+        self.assertNotEqual(updated["collected"],before["collected"])
+        r=reports.report(self.root,updated,demo=True)
+        self.assertEqual(len(r["facts"]),2)
+        self.assertTrue(r["disclosure_versions"][0]["ambiguous"])
+        self.assertFalse(r["model"]["scenarios"])
+        self.assertRaises(ValueError,store.import_sec,b,json.dumps(dict(filing(),cik=123457)),"")
+
+    def test_sec_invalid_amount_and_date_never_restore_annual(self):
+        q=dict(period="2026-03-31",currency="USD",income=1,common=1,sales=100)
+        for row in (self.sec_row(None),self.sec_row(1,start=None),self.sec_row(1,filed="2026-03-30")):
+            r=self.sec_package(dict(NetIncomeLoss=dict(units=dict(USD=[row]))),[q])
+            self.assertFalse(r["model"]["scenarios"])
+        self.assertEqual(reports.mismatch(1.01,1),1)
+        self.assertEqual(reports.mismatch(-1.01,-1),-1)
 
     def test_hand_off(self):
         key=store.save(self.root,self.b)

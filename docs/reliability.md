@@ -54,7 +54,7 @@ python -B -X utf8 zettaranc-research/scripts/atlas.py export --include-local --a
 
 ## 核对日报和后续报告
 
-V2.16.4 可以读取 V2.16.0、V2.16.1、V2.16.2 和 V2.16.3 的日、周、月报。即使两份日报都标着 V2.16.1，复盘程序也可能不同。核对旧日报时，在命令末尾加 `--json`，先看三个字段。
+V2.16.5 可以读取 V2.16.0、V2.16.1、V2.16.2、V2.16.3 和 V2.16.4 的日、周、月报。即使两份日报都标着 V2.16.1，复盘程序也可能不同。核对旧日报时，在命令末尾加 `--json`，先看三个字段。
 
 |字段|怎样判断|
 |---|---|
@@ -62,12 +62,12 @@ V2.16.4 可以读取 V2.16.0、V2.16.1、V2.16.2 和 V2.16.3 的日、周、月�
 |`replayed`|为 `true` 表示已用封存日线重算信号且结果一致。不加 `--replay` 时为 `false`。|
 |`changes`|列出当前与签发时不同的部分。`context` 指复盘程序，`signal` 指信号程序，`calendar` 指交易日历。|
 
-**怎样理解 `context` 变化？** 本次维护调整了 `study.py` 的旧研究锁校验逻辑。新增报价身份检查。V2.16.3 及更早原件在 V2.16.4 下还会报告 `registry` 差异，规则目录的版本号已更新。核对调整前的日报时，程序会列出 `context` 差异。只有复盘程序的整组摘要能通过[路径与摘要对照](history/README.md)还原时才会标记 `layout_migrated`，本次差异不属于这种情况。若信号程序、交易日历吻合，封存输入完整且通过校验，仍可用 `--replay` 检查原信号。
+**旧日报为什么显示差异？** V2.16.5 调整了量价边界和复盘校验，规则目录也随版更新。旧日报可能同时列出 `signal`、`context`、`registry`。例如对 V2.16.4 教学日报使用 `--replay`，程序会核对旧信号、扫描、日历及封存输入。校验通过并调用封存的计算规则时，`original_signal` 为 `true`。这只能说明旧信号能按原条件复现。要看新规则的影响，请另行生成新报告并保留原件。仅路径发生变化且整组摘要可还原时才标记 `layout_migrated`。详情见[原件与规则对照](history/README.md)。
 
 双击 `Open.cmd` 初始化演示。使用 Python 3.14 或以上版本，在[项目根目录](command-line.md)执行以下命令。处理自己的日报时，将路径换成含 `report.json` 的那一级目录，保留同一归档内各日期的相对位置。
 
 ~~~powershell
-$demo = 'local/starter/demo-2.16.4'
+$demo = 'local/starter/demo-2.16.5'
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-09" --trace W362
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/2026-06-11" --replay --json
 python -B -X utf8 zettaranc-research/scripts/report_evidence.py "$demo/week-2026-06-12"

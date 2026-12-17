@@ -14,7 +14,7 @@ from note_history import norm, proof, timeline, articles
 from review import review, summary
 import casebook
 
-VERSION = "2.16.4"
+VERSION = "2.16.5"
 
 
 def add_review_options(p):
@@ -153,6 +153,7 @@ def analyze(a):
     if not a.stock and (not a.market or any([a.cost,a.entry,a.stop,a.budget,a.shares])):
         raise ValueError("提供个股日线，或仅用 --market 分析环境")
     roles = {}
+    observed_basis = a.basis
     for path, key, flag in ((a.stock,"symbol","--symbol"), (a.market,"market_symbol","--market-symbol"),
                             (a.sector,"sector_symbol","--sector-symbol")):
         requested = getattr(a,key,None)
@@ -163,11 +164,13 @@ def analyze(a):
         expected = None
         if requested:
             expected, region, _ = casebook.identity(requested)
+            if a.mode == "cn" and region != "CN":
+                raise ValueError(f"{flag} 的证券代码 {expected} 与 --mode cn 冲突，非沪深市场请用 --mode other")
             if expected in roles or (roles and region not in roles.values()):
                 raise ValueError("请使用同一市场、互不相同的标的、基准和行业代码")
             roles[expected] = region
         try:
-            check_csv(Path(path).read_text("utf-8-sig"),expected,a.as_of)
+            observed_basis = check_csv(Path(path).read_text("utf-8-sig"),expected,a.as_of,observed_basis)
         except ValueError as exc:
             raise ValueError(f"{flag} 对应日线 {exc}") from exc
     rows=load_bars(a.stock,a.as_of)

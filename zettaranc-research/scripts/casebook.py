@@ -14,8 +14,8 @@ from engine import PROFILES, indicators, load_bars, pct, signals
 from quote_identity import check_csv
 from quotes import available, identity, instant, localday, MARKETS
 
-VERSION = "2.16.4"
-BOOK_VERSION = "1.4.0"  # 延续 V1.4 的案例存储与默认形态口径
+VERSION = "2.16.5"
+BOOK_VERSION = "1.4.1"  # 案例内保存了计算后的量价特征，不能混用旧边界。
 SCALE = {"r5":5, "r20":12, "bias":6, "dd":8, "j":30, "ratio":.7}
 BASES = ("total","split","qfq","raw")
 KINDS = ("EQUITY","ETF")
@@ -45,10 +45,11 @@ def state(r):
                 features={k:r[k] for k in (*SCALE,"excess")},checks=r["checks"])
 
 
-def load_series(entry,root):
-    """只取必要价格和身份字段，不读取持仓报告。"""
+def load_series(entry,root,*,end=date.max, preserve_range=False):
+    """普通 CSV 只核对可见行。导出须完整审计，研究锁另保留原文件的起止范围。"""
     audit = None
     if "export" in entry:
+        end = date.max
         folder = root/entry["export"]
         audit = json.loads((folder/"audit.json").read_bytes())
         info = audit["series"]["stock"]
@@ -86,8 +87,8 @@ def load_series(entry,root):
             check(area==region and sector not in roles.values(),"行业参照须同市场并与证券、基准不同")
             roles["sector"] = sector
     for role, path in paths.items():
-        check_csv(path.read_text("utf-8-sig"),roles.get(role),date.max)
-    bars = {k:load_bars(p,date.max) for k,p in paths.items()}
+        check_csv(path.read_text("utf-8-sig"),roles.get(role),end,meta["basis"])
+    bars = {k:load_bars(p,date.max if preserve_range else end) for k,p in paths.items()}
     if region == "KR":
         check(not audit and meta["basis"] != "qfq", "韩国仅支持自备 CSV，不使用腾讯前复权")
         observed = instant(meta["observed_at"])
@@ -157,7 +158,7 @@ def read_book(path):
     raw = json.loads(Path(path).read_bytes())
     book = raw["book"]
     check(sha(encoded(book))==raw["sha256"],"案例库指纹错误")
-    check(book["schema"]==1 and book["version"]==BOOK_VERSION,"案例库版本不同，请用当前规则重新构建")
+    check(book["schema"]==1 and book["version"]==BOOK_VERSION,"案例库版本不同，请保留旧库，用原始日线在新目录重建")
     validate_ids(book["items"])
     return book
 
@@ -221,9 +222,14 @@ def distance(query,point):
     return round(score,7),max(diff,key=diff.get),penalties
 
 
+def visible_window(points, i, until):
+    """锚点之后最多二十根，停牌或截点前缺报时止于最后可见报价。"""
+    return [x for x in points[i+1:i+21] if x["date"]<=until]
+
+
 def outcome(points,i,until,retired):
     base = points[i]
-    path = [x for x in points[i+1:i+21] if x["date"]<=until]
+    path = visible_window(points,i,until)
     n = len(path)
     c = base["close"]
     returns = {str(h):round(pct(path[h-1]["close"],c),3) if h<=n else None for h in (5,10,20)}
@@ -250,6 +256,7 @@ def outcome(points,i,until,retired):
 
 
 def search(book,query,symbol,kind,basis,profile="base",limit=5,strict_at=None,independent=False,exclude_id=None):
+    check(book.get("version", BOOK_VERSION)==BOOK_VERSION,"案例库版本不同，请保留旧库并另行重建")
     check(profile==book["profile"],"案例库与当前规则版本不匹配")
     check(1<=limit<=30,"案例数量应在 1 到 30 之间")
     check(kind in KINDS and basis in BASES,"须明确标的类别与价格口径")
@@ -296,7 +303,8 @@ def search(book,query,symbol,kind,basis,profile="base",limit=5,strict_at=None,in
     def overlaps(entry):
         _,key,d,i,*_ = entry
         points = book["items"][key]["points"]
-        end = min(until,points[min(i+20,len(points)-1)]["date"])
+        path = visible_window(points,i,until)
+        end = path[-1]["date"] if path else d
         return any((independent or key==k) and d<=b and a<=end for k,a,b in occupied)
     def reserve(row):
         occupied.append((row["id"],row["date"],row["outcome"]["through"]))

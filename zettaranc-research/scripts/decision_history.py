@@ -22,7 +22,7 @@ def _rows(r,request,asof):
          and request.get("basis")==r["basis"],"请确认补充日线的证券、基准和价格口径与原件一致")
     bars={}
     for code,k in zip((r["symbol"],r["benchmark"]),fields):
-        for x in research_inputs.read_csv(request[k],asof,code):
+        for x in research_inputs.read_csv(request[k],asof,code,r["basis"]):
             bars[code,x["date"]]=dict(date=x["date"],open=x["o"],close=x["c"],high=x["h"],low=x["l"])
     return [(bars,store.digest([request[k] for k in fields]),None)]
 

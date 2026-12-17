@@ -10,6 +10,8 @@ import argparse
 import calendar
 import csv
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -46,6 +48,20 @@ def _ratio(x, y, factor=100):
     return None if x is None or not y or y <= 0 else factor * x / y
 
 
+def _outside_five(current, anchor):
+    return abs(Decimal(str(current))-Decimal(str(anchor)))*20>Decimal(str(anchor))
+
+
+def _value(income, shares, multiple, rate=1):
+    if income<=0 or not rate:
+        return None
+    return float(_exact(multiple)*_exact(rate)*_exact(income)/_exact(shares))
+
+
+def _exact(value):
+    return Fraction(str(value))
+
+
 def _change(x, y):
     return None if x is None or not y or y <= 0 else (x - y) * 100 / y
 
@@ -62,8 +78,9 @@ class Audit:
     def __init__(self, report):
         self.r = report
         policy = report.get("valuation_policy") if isinstance(report, dict) else None
-        self.modern = type(policy) is int and policy in (2, 3)
-        self.partial = type(policy) is int and policy == 3
+        self.modern = type(policy) is int and policy in (2, 3, 4)
+        self.partial = type(policy) is int and policy in (3, 4)
+        self.policy4 = type(policy) is int and policy == 4
         self.errors = []
         self.limits = ["未连接数据商，无法确认原件真伪、披露完整性、外汇牌价与前批次预期。",
                        "指纹仅检验内容一致性，不构成数字签名。未重判形态、研究观点及原文。"]
@@ -84,6 +101,8 @@ class Audit:
         r = self.r
         self.eq("指纹", "fingerprint", r["fingerprint"], _hash(r))
         version = tuple(int(k) for k in r["version"].split(".")[:3])
+        if version >= (2, 16, 5):
+            self.test("业务", "新版报告必须核对 SEC 年报后损益", self.policy4)
         if version >= (2, 16, 3):
             self.test("业务", "新版报告不能退回旧版季度披露口径", self.partial)
         if version >= (2, 16) or "valuation_policy" in r:
@@ -143,6 +162,9 @@ class Audit:
                                     ("rd_pct", "rd"), ("fcf_pct", "fcf")):
                     check(metric, _ratio(row.get(key), row.get("sales")))
                 check("conversion", _ratio(row.get("ocf"), row.get("income")))
+                if self.policy4 and row.get("ocf") is not None and (row.get("income") or 0)>0:
+                    coverage = Decimal(str(row["ocf"]))*100/Decimal(str(row["income"]))
+                    self.test("财务","现金转化率的十进制核算",row.get("conversion")==float(coverage))
                 check("leverage", _ratio(row.get("liabilities"), row.get("assets")))
                 check("liquidity", _ratio(row.get("current_assets"), row.get("current_liabilities"), 1))
                 for prev in reversed(rows[:i]):
@@ -178,7 +200,8 @@ class Audit:
                         prior.get(name) == x.get(name) for name in ("sales", "income")))
         stop = max([0] + [m for m in q if q[m].get("sales") is not None] + list(ytd))
         profits = [m for m, row in q.items() if m > 0 and
-                   (row.get("common") is not None or row.get("income") is not None)]
+                   (row.get("common") is not None or row.get("income") is not None
+                    or self.policy4 and (row.get("operating") is not None or row.get("eps") is not None))]
         if self.partial:
             stop = max([stop] + profits)
             for m in set(profits) | {m for m in q if q[m].get("sales") is not None} | set(ytd):
@@ -205,9 +228,12 @@ class Audit:
                     missing = max((i for i, v in enumerate(terms, 1) if v is None), default=0)
                     anchor = next((k for k in range(missing*3, end+1, 3) if k in known), None)
                     if anchor is not None:
-                        total = math.fsum([known[anchor]] + terms[anchor//3:])
+                        parts = [known[anchor]] + terms[anchor//3:]
+                        total = sum(Decimal(str(x)) for x in parts) if self.policy4 else math.fsum(parts)
                         if published is not None:
-                            self.test("桥接", "本年累计与单季数不符 " + key, abs(published-total) <= abs(total)*.01)
+                            matches = (abs(Decimal(str(published))-total) <= abs(total)/100 if self.policy4
+                                       else abs(published-total) <= abs(total)*.01)
+                            self.test("桥接", "本年累计与单季数不符 " + key, matches)
                         known[end] = total
                     elif published is not None:
                         self.limits.append("缺季度明细，使用累计数复算 " + key)
@@ -215,7 +241,7 @@ class Audit:
                 if stop not in known:
                     self.test("桥接", "已披露损益无法补齐 " + key, False)
                     raise ValueError("已披露期间缺少完整单季或累计 " + key)
-                return known[stop]
+                return _exact(known[stop]) if self.policy4 else known[stop]
             if None in values:
                 self.limits.append("缺季度明细，使用累计数复算 " + key)
                 return complete[key]
@@ -224,17 +250,27 @@ class Audit:
                 self.test("桥接", "本年累计与单季数不符 " + key, abs(complete[key]-total) <= abs(total)*.01)
             return total
         sales, earned = amount("sales"), amount("income")
-        self.eq("桥接", "reported", segment["reported"], sales)
-        self.eq("桥接", "earned", segment["earned"], earned)
+        self.eq("桥接", "reported", segment["reported"], float(sales))
+        self.eq("桥接", "earned", segment["earned"], float(earned))
         prior = [q.get(k - 12, {}).get("sales") for k in range(stop+3, 13, 3)]
-        reference = a["sales"] if not stop else (math.fsum(prior) if all((v or 0) > 0 for v in prior)
-                                                else sales * (12 / stop - 1))
         months = sorted(k for k in monthly if k > stop)
-        fixed = math.fsum(monthly[k] for k in months)
-        reference -= reference * len(months) / (12 - stop)
+        if self.policy4:
+            if not stop:
+                monthly_base = _exact(a["sales"]) / 12
+            elif all((v or 0) > 0 for v in prior):
+                monthly_base = sum(map(_exact,prior)) / (12 - stop)
+            else:
+                monthly_base = sales / stop
+            reference = monthly_base * (12 - stop - len(months))
+            fixed = sum(_exact(monthly[k]) for k in months)
+        else:
+            reference = a["sales"] if not stop else (math.fsum(prior) if all((v or 0) > 0 for v in prior)
+                                                    else sales * (12 / stop - 1))
+            fixed = math.fsum(monthly[k] for k in months)
+            reference -= reference * len(months) / (12 - stop)
         self.eq("桥接", "fixed_months", segment.get("fixed_months", []), months)
-        self.eq("桥接", "fixed_sales", segment.get("fixed_sales", 0), fixed)
-        self.eq("桥接", "reference", segment["reference"], reference)
+        self.eq("桥接", "fixed_sales", segment.get("fixed_sales", 0), float(fixed))
+        self.eq("桥接", "reference", segment["reference"], float(reference))
         return sales, earned, reference, fixed
 
     def disclosures(self):
@@ -251,7 +287,7 @@ class Audit:
             if key not in changes:
                 self.test("披露", "缺失或重复版本", False)
                 continue
-            rows = sorted(changes.pop(key), key=lambda x: (x["filed"], x.get("accession", "")))
+            rows = sorted(changes.pop(key), key=lambda x: (x["filed"], str(x.get("accession") or "")))
             first, last = rows[0], rows[-1]
             latest = {x["value"] for x in rows if x["filed"] == last["filed"]}
             expected = dict(first=first["filed"],latest=last["filed"],first_value=first["value"],
@@ -281,6 +317,9 @@ class Audit:
                         and f["period"]==x["period"] and f["value"]==x["value"]
                         and f["filed"]==x["published"] for f in r["facts"]))
                 delta = 100*(x["value"]-x["base"])/abs(x["base"]) if x["base"] else None
+                if self.policy4 and x["base"]:
+                    anchor=Decimal(str(x["base"]))
+                    delta=float((Decimal(str(x["value"]))-anchor)*100/abs(anchor))
                 latest = max(v["published"] for v in r["share_checks"]
                              if (x["period"],x["kind"])==(v["period"],v["kind"])) == x["published"]
                 self.eq("披露","股数差",x["change"],delta)
@@ -289,10 +328,11 @@ class Audit:
         if not r["annual"] or r["annual"][-1]["currency"] != "USD":
             return
         a = r["annual"][-1]
-        for metric in ("sales","income","eps"):
+        for metric in (("sales","income","common","eps") if self.policy4 else ("sales","income","eps")):
             if a.get(metric) is None:
                 continue
             candidates = [row for row in r["facts"] if row["interval"]=="FY"
+                          and (not self.policy4 or row.get("unit","USD")==("USD/shares" if metric=="eps" else "USD"))
                           and (row["tag"]==metric or metric=="sales" and row["tag"]=="alt_sales")
                           and abs((date.fromisoformat(row["period"])-date.fromisoformat(a["period"])).days)<=10]
             latest = max((x["filed"] for x in candidates), default=None)
@@ -305,6 +345,78 @@ class Audit:
                     and row["period"] == x["period"] and row["tag"] == x["tag"] and row["value"] == x["external"]
                     for row in candidates))
 
+    def sec_interim(self, a):
+        """从原始事实和单季表重建核对范围，不能只复算报告选中的行。"""
+        r = self.r
+        fields = {"income","common","sales","alt_sales","operating","eps"}
+        facts = r["facts"]
+        active = {}
+        for i, row in enumerate(facts):
+            if row["tag"] in fields and row["period"] > a["period"]:
+                key = (row["period"],row.get("start"),row["interval"],row.get("unit"),row["tag"])
+                active.setdefault(key, []).append(i)
+        if not self.policy4:
+            if active and r["model"]["scenarios"]:
+                self.limits.append("旧版未逐季核对 SEC 年报后损益。保留原值，请用原批次另行复算。")
+            return False
+        selected = set()
+        for indexes in active.values():
+            stamp = max(facts[i]["filed"] for i in indexes)
+            selected.update(i for i in indexes if facts[i]["filed"] == stamp)
+        checks = r.get("sec_checks",[])
+        self.eq("披露","SEC 年报后损益覆盖",sorted(x["fact"] for x in checks),sorted(selected))
+        if not selected:
+            return False
+        entries = {x["fact"]:x for x in checks}
+        sources = r["source"]
+        source = sources.get("facts",{})
+        received = _local(_instant(source["received"]),r["identity"]["region"]).isoformat() if source else ""
+        feed = sources.get("quarterly",{})
+        available = _local(_instant(feed["received"]),r["identity"]["region"]).isoformat() if feed else ""
+        issuer = re.search(r"/CIK([0-9]{10})\.json$",source.get("url",""))
+        quarters = {x["period"]:x for x in r["quarterly"] if x["period"] > a["period"]}
+        ends = [a["period"]] + sorted(quarters)
+        blocked = False
+        for i in selected:
+            x = facts[i]
+            item = entries.get(i,{})
+            name = "sales" if x["tag"] == "alt_sales" else x["tag"]
+            self.eq("披露","SEC 损益归属",item.get("metric"),name)
+            start, end = x.get("start"), x["period"]
+            comparable = bool(issuer and sources.get("sec",{}).get("url","").endswith(issuer[0])
+                             and x.get("cik",issuer[1]) == issuer[1] and x.get("symbol",r["symbol"]) == r["symbol"]
+                             and r["identity"]["region"]=="US" and x.get("accession") and end<=x["filed"]<=received
+                             and x.get("unit")==a["currency"]+("/shares" if name=="eps" else "")
+                             and x["value"] is not None and end<=available and end in quarters)
+            equivalent = {"sales","alt_sales"} if name=="sales" else {name}
+            conflict = any(facts[j]["value"]!=x["value"] and facts[j]["tag"] in equivalent
+                           and facts[j]["period"]==end and facts[j].get("start")==start for j in selected)
+            total = None
+            if comparable:
+                n = ends.index(end)
+                single = x["interval"]=="Q"
+                anchor = ends[n-1] if single else ends[0]
+                profit = "income" if a.get("common") is None else "common"
+                comparable = bool((single or x["interval"]=="YTD" and n in (2,3))
+                                  and start==(date.fromisoformat(anchor)+timedelta(days=1)).isoformat())
+                for k in range(1,n+1):
+                    days = (date.fromisoformat(ends[k])-date.fromisoformat(ends[k-1])).days
+                    row = quarters[ends[k]]
+                    comparable &= (75<=days<=105 and row["currency"]==a["currency"]
+                                   and row.get("sales") is not None and row.get(profit) is not None)
+                if comparable and name!="eps":
+                    parts = [quarters[key].get(name) for key in ends[1:n+1] if key>anchor]
+                    if None in parts:
+                        comparable = False
+                    else:
+                        total = sum(Decimal(str(v)) for v in parts)
+                        comparable = abs(total-Decimal(str(x["value"])))<=abs(total)/100
+            self.eq("披露","SEC 对照金额",item.get("base"),float(total) if total is not None else None)
+            reject = not comparable or conflict
+            self.eq("披露","SEC 损益异常标记",bool(item.get("reason")),reject)
+            blocked |= reject
+        return blocked
+
     def business(self, a):
         r, m = self.r, self.r["model"]
         period = date.fromisoformat(a["period"])
@@ -315,19 +427,24 @@ class Audit:
         target = date(year, period.month, end)
         current = date.fromisoformat(r["day"])
         reasons = []
+        if self.sec_interim(a):
+            reasons.append("SEC 年报后损益未核实")
         if any(x["conflict"] for x in r.get("share_checks",[])):
             reasons.append("公告股数冲突")
         if current >= target:
             reasons.append("目标财年已到期")
         if any(len({x["external"] for x in r["checks"] if x.get("tag") and x["metric"]==k})>1
-               for k in ("sales","income","eps")):
+               for k in ("sales","income","common","eps")):
             reasons.append("最新申报冲突")
         recent = [q for q in r["quarterly"] if q["period"]>a["period"]]
-        if any(q["currency"]!=a["currency"] for q in recent) or len({_month(q["period"]) for q in recent})<len(recent):
+        if (any(q["currency"]!=a["currency"] for q in recent) or len({_month(q["period"]) for q in recent})<len(recent)
+                or self.policy4 and any(_month(q["period"])==_month(a["period"]) for q in recent)):
             reasons.append("季度币种或月份冲突")
         anchor = a.get("shares") or a.get("diluted")
         stock = [q for q in recent if q.get("shares") is not None]
-        if any(not anchor or anchor<=0 or q["shares"]<=0 or abs((q["shares"]-anchor)*100)>anchor*(5+1e-8) for q in stock):
+        if any(not anchor or anchor<=0 or q["shares"]<=0 or
+               (_outside_five(q["shares"],anchor) if self.policy4 else abs((q["shares"]-anchor)*100)>anchor*(5+1e-8))
+               for q in stock):
             reasons.append("股本变化待核")
         common = a.get("common") is not None
         profit = a.get("common" if common else "income")
@@ -360,6 +477,8 @@ class Audit:
         for x in r["checks"]:
             other, base = x["external"], x["base"]
             gap = (other - base) * 100 / abs(base) if base else (0 if other == base == 0 else None)
+            if self.policy4 and base:
+                gap = float((Decimal(str(other))-Decimal(str(base)))*100/abs(Decimal(str(base))))
             self.eq("交叉核对", x["metric"], x["change"], gap)
             self.eq("交叉核对", "年报", base, r["annual"][-1].get(x["metric"]))
             blocked |= abs(gap or 0) > 1 or (base == 0 and other != 0)
@@ -379,16 +498,18 @@ class Audit:
         b, p, t = m["bridge"], m["assumptions"], r["signal"]
         sales, income, reference, fixed = self.bridge(a, b)
         share = a.get("diluted") or a["shares"]
-        self.test("估值", "基础假设无效", p["pe"] > 0 and p["growth"] - p["stress"] > -100 and
+        stressed = (Decimal(str(p["growth"]))-Decimal(str(p["stress"])) if self.policy4 else p["growth"]-p["stress"])
+        self.test("估值", "基础假设无效", p["pe"] > 0 and stressed > -100 and
                   p["discount"] > p["terminal"] and p["dilution"] > -100 and share > 0 and a["sales"] > 0)
         self.eq("估值", "shares", m["shares"], share)
         self.eq("估值", "currency", m["currency"], a["currency"])
         self.eq("估值", "period", m["period"], a["period"])
         count = share * (100 + p["dilution"]) / 100
+        large = False
         # 老报告保持原协议。新版分母复核不使用主计算器返回的变化率。
         if tuple(int(k) for k in r["version"].split(".")[:3]) >= (2, 16, 1) or "share_sensitivity" in m:
             end=a.get("shares")
-            large=bool(end and end>0 and abs((end-share)*100/share)>5+1e-8)
+            large=bool(end and end>0 and (_outside_five(end,share) if self.policy4 else abs((end-share)*100/share)>5+1e-8))
             x=m.get("share_sensitivity")
             self.test("业务","分母差异敏感性",bool(x)==large)
             if large and x:
@@ -426,6 +547,22 @@ class Audit:
             eps = profit / count
             local = multiple * eps if eps > 0 else None
             quote = fx * local if fx and local else None
+            if self.policy4:
+                # 严格检查最终相乘的值，常规近似比较会放过价格恰在收盘线时的末位错误。
+                expected_pe=_exact(p["pe"])*(4+i)/5
+                denominator=_exact(share)*(100+_exact(p["dilution"]))/100
+                forecast=fixed+reference*(1+(_exact(p["growth"])+(i-1)*_exact(p["stress"]))/100)
+                rate_base=_exact(base)/100 if p["margin"] is not None else _exact(profit_basis)/_exact(a["sales"])
+                net=income+forecast*(rate_base+(i-1)*_exact(p["margin_stress"])/100)
+                future,total,profit,eps=map(float,(forecast,sales+forecast,net,net/denominator))
+                self.test("估值",name+" 净利润",x["income"]==profit)
+                self.test("估值",name+" 十进制倍数",x["pe"]==float(expected_pe))
+                local=_value(net,denominator,expected_pe)
+                quote=_value(net,denominator,expected_pe,fx)
+                self.test("估值",name+" 十进制原币价",x["local_value"]==local)
+                self.test("估值",name+" 十进制折算价",x["quote_value"]==quote)
+                if i==1 and large and m.get("share_sensitivity"):
+                    self.test("业务","股数敏感性折算价",m["share_sensitivity"]["closing_value"]==_value(net,end,p["pe"],fx))
             for field, expected in dict(name=name, remaining=future, remaining_growth=rate, remaining_margin=margin,
                                         sales=total, income=profit, eps=eps, margin=_ratio(profit, total), pe=multiple,
                                         rate=_change(total, a["sales"]), local_value=local, quote_value=quote,
@@ -442,6 +579,9 @@ class Audit:
                 delta = None if self.modern and eps<0 else _change(eps,row.get("eps"))
                 self.eq("预期", "模型差异", row.get("model_delta"), delta)
         discounts = [p["discount"] + k for k in (-1, 0, 1) if p["discount"] + k > max(p["terminal"], 0)]
+        if self.policy4:
+            rates = [Decimal(str(p["discount"]))+k for k in (-1,0,1)]
+            discounts = [float(d) for d in rates if d>max(Decimal(str(p["terminal"])),0)]
         if (a.get("fcf") or 0) <= 0:
             discounts = []
         cash = m.get("cash_sensitivity", [])

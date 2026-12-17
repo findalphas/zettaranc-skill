@@ -3,7 +3,7 @@ import csv
 from datetime import date
 
 from casebook import check
-from engine import pct
+from price_math import decimal_value, pct
 
 STOPS = ("hold", "signal", "white", "yellow", "key", "fixed")
 
@@ -30,10 +30,12 @@ def fold(day, plan):
 
 
 def net(price, entry, plan, sold=True):
-    slip = plan["slippage_bps"] / 10000
-    fee = plan["fee_bps"] / 10000
-    ask = entry * (1 + slip) * (1 + fee)
-    bid = price * (1 - slip) * (1 - fee - plan["sell_tax_bps"] / 10000) if sold else price
+    slip = decimal_value(plan["slippage_bps"]) / 10000
+    fee = decimal_value(plan["fee_bps"]) / 10000
+    ask = decimal_value(entry) * (1 + slip) * (1 + fee)
+    bid = decimal_value(price)
+    if sold:
+        bid *= (1 - slip) * (1 - fee - decimal_value(plan["sell_tax_bps"]) / 10000)
     return pct(bid, ask)
 
 
@@ -87,10 +89,12 @@ class Simulator:
             return dict(result, status="buy_" + reason)
         price = self.stock[entry]["o"]
         if stop == "fixed":
-            level = price * (1 - p["stop_pct"] / 100)
+            level = decimal_value(price) * (100 - decimal_value(p["stop_pct"])) / 100
+        elif level is not None:
+            level = decimal_value(level)
         if stop != "hold" and level is None:
             return dict(result, status="no_level")
-        result.update(level=level, price=price, trigger=None)
+        result.update(level=float(level) if level is not None else None, price=price, trigger=None)
         peak = wealth_peak = 0.
         drawdown = 0.
         unknown = 0
@@ -123,7 +127,7 @@ class Simulator:
             peak = max(peak, net(close, price, p))
             wealth_peak = max(wealth_peak, mark)
             drawdown = min(drawdown, pct(100 + mark, 100 + wealth_peak))
-            if k < due and level is not None and close <= level:
+            if k < due and level is not None and decimal_value(close) <= level:
                 due = k + 1
                 result["trigger"] = d
         raise AssertionError("退出窗口越界")

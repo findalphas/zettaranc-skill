@@ -1,5 +1,6 @@
 """六地研究报告。区分财务期间、当地交易日、实际采集时间和可用版本。"""
 from datetime import date,timedelta
+from price_math import decimal_value
 import simulation_calendar
 import csv
 import io
@@ -30,7 +31,8 @@ def mismatch(other,base):
         return None
     if not base:
         return None if other else 0.
-    return 100*(other-base)/abs(base)
+    value=decimal_value(base)
+    return float(100*(decimal_value(other)-value)/abs(value))
 
 
 def earnings_revisions(rows,older,batch):
@@ -99,7 +101,7 @@ def disclosure_versions(facts):
         groups.setdefault(key,[]).append(row)
     revisions=[]
     for items in groups.values():
-        items=sorted(items,key=lambda x:(x["filed"],x.get("accession","")))
+        items=sorted(items,key=lambda x:(x["filed"],str(x.get("accession") or "")))
         if len({x["value"] for x in items})<=1:
             continue
         first,last=items[0],items[-1]
@@ -110,6 +112,89 @@ def disclosure_versions(facts):
                               latest_value=None if ambiguous else last["value"],
                               ambiguous=ambiguous,accessions=[x.get("accession") for x in items]))
     return revisions
+
+
+SEC_FLOWS={"sales":"sales","alt_sales":"sales","income":"income","common":"common",
+           "operating":"operating","eps":"eps"}
+
+
+def sec_exposure(report):
+    """只读排查旧原件的潜在影响，命中不代表原判断必然有误。"""
+    if not report.get("annual") or not report.get("model",{}).get("scenarios") or report.get("valuation_policy")==4:
+        return False
+    end=report["annual"][-1]["period"]
+    return any(x.get("tag") in SEC_FLOWS and x["period"]>end for x in report.get("facts",[]))
+
+
+def sec_interim(batch,annual,quarters,facts):
+    """以单季为唯一加总入口。SEC 逐项核对，不用净利润补普通股归属，不加总 EPS。"""
+    if not annual:
+        return []
+    a=annual[-1]
+    end=a["period"]
+    groups={}
+    for i,f in enumerate(facts):
+        if f["period"]>end and f["tag"] in SEC_FLOWS:
+            key=tuple(f.get(k) for k in ("tag","unit","start","period","interval"))
+            groups.setdefault(key,[]).append(i)
+    if not groups:
+        return []
+    sources=batch["sources"]
+    issuer=re.search(r"/CIK([0-9]{10})\.json$",sources.get("facts",{}).get("url",""))
+    received=day_of(batch,"quarterly") if "quarterly" in sources else ""
+    symbol=batch["identity"]["symbol"]
+    profit="common" if a.get("common") is not None else "income"
+    rows=[q for q in quarters if q["period"]>end]
+    results=[]
+    variants={}
+    for indexes in groups.values():
+        latest=max(facts[i]["filed"] for i in indexes)
+        for i in indexes:
+            f=facts[i]
+            if f["filed"]!=latest:
+                continue
+            metric=SEC_FLOWS[f["tag"]]
+            variants.setdefault((metric,f.get("start"),f["period"]),set()).add(f["value"])
+            item=dict(fact=i,metric=metric,base=None,reason="")
+            results.append(item)
+            following=[q for q in rows if q["period"]<=f["period"]]
+            count=len(following)
+            if (not issuer or batch["identity"]["region"]!="US" or f.get("symbol",symbol)!=symbol
+                    or f.get("cik",issuer[1])!=issuer[1]
+                    or not sources.get("sec",{}).get("url","").endswith("/CIK"+issuer[1]+".json")
+                    or not f.get("accession") or f["filed"]<f["period"]):
+                item["reason"]="发行人或申报时点待核"
+            elif f.get("unit")!=a["currency"]+("/shares" if metric=="eps" else ""):
+                item["reason"]="披露与报表币种或单位不同"
+            elif f["value"] is None:
+                item["reason"]="申报金额缺失或无法识别"
+            elif not count or following[-1]["period"]!=f["period"] or f["period"]>received:
+                item["reason"]="缺同日截止的行情商单季"
+            elif any(q["currency"]!=a["currency"] or q.get("sales") is None or q.get(profit) is None
+                     for q in following):
+                item["reason"]="单季收入、利润归属或币种待核"
+            else:
+                ends=[date.fromisoformat(x["period"]) for x in [a]+following]
+                cumulative=f["interval"]=="YTD"
+                previous=ends[0] if cumulative else ends[-2]
+                if (f["interval"] not in ("Q","YTD") or cumulative and count not in (2,3)
+                        or any(not 75<=(b-p).days<=105 for p,b in zip(ends,ends[1:]))
+                        or f.get("start")!=(previous+timedelta(days=1)).isoformat()):
+                    item["reason"]="起止日与连续财季不符"
+                elif metric!="eps":
+                    amounts=[q.get(metric) for q in (following if cumulative else following[-1:])]
+                    if None in amounts:
+                        item["reason"]="缺同口径单季金额"
+                    else:
+                        base=sum(decimal_value(v) for v in amounts)
+                        item["base"]=float(base)
+                        if abs(decimal_value(f["value"])-base)*100>abs(base):
+                            item["reason"]="申报与单季金额差异超过 1%"
+    for item in results:
+        f=facts[item["fact"]]
+        if len(variants[item["metric"],f.get("start"),f["period"]])>1:
+            item["reason"]="最新同期间申报金额冲突"
+    return results
 
 
 def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=False,calendar=None):
@@ -178,8 +263,10 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
         notes.append("本轮索引未发现可核对披露，不能据此断定公司没有公告。")
     if s["region"]=="US" and not data.get("sec"):
         notes.append("未取得 SEC 申报。可单独授权 SEC 直连，或导入从 EDGAR 下载的 submissions 和 companyfacts。")
-    facts=[x for x in data.get("facts",[]) if x["filed"]<=day and x["period"]<=day]
+    cutoff=min(day,day_of(batch,"facts")) if "facts" in batch["sources"] else day
+    facts=[x for x in data.get("facts",[]) if x["filed"]<=cutoff and x["period"]<=day]
     facts.sort(key=lambda x:(x["filed"],x["period"]),reverse=True)
+    sec_checks=sec_interim(batch,annual,quarterly,facts)
     revisions=disclosure_versions(facts)
     if revisions:
         notes.append("SEC 同期同指标存在多个金额版本。保留各申报原值，先查更正或口径变化。")
@@ -201,7 +288,11 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
         rate=None
     opts=model.settings(parameters or {})
     price_model=dict(scenarios=[],assumptions=opts)
-    if not historical and not split and asset=="EQUITY":
+    if any(x["reason"] for x in sec_checks):
+        msg="SEC 年报后损益无法逐期核对，暂停估值。请核对季报、累计期间与最新修订。"
+        notes.append(msg)
+        price_model["blocked"]=[msg]
+    elif not historical and not split and asset=="EQUITY":
         price_model=model.valuation(annual,opts,current,rate,forecasts,notes,quarterly,supplements,day=day)
         price_model["fx_day"]=fxday
     checks=[]
@@ -217,10 +308,11 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
                 if v1 is not None and v2 is not None:
                     checks.append(dict(metric=key,base=v1,external=v2,period=base_annual["period"],
                                        change=mismatch(v2,v1),source="当地披露"))
-        for key in ("sales","income","eps"):
+        for key in ("sales","income","common","eps"):
             if base_annual.get(key) is None or base_annual["currency"]!="USD":
                 continue
             rows=[x for x in facts if x["interval"]=="FY" and
+                  x.get("unit","USD")==("USD/shares" if key=="eps" else "USD") and
                   x["tag"] in (("sales","alt_sales") if key=="sales" else (key,)) and
                   abs((date.fromisoformat(x["period"])-date.fromisoformat(base_annual["period"])).days)<=10]
             if not rows:
@@ -241,7 +333,7 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
     if (any((x["change"] is not None and abs(x["change"])>1) or (x["base"]==0 and x["external"]!=0) for x in checks)
             or any(x["conflict"] for x in share_checks)
             or any(len({x["external"] for x in checks if x.get("tag") and x["metric"]==k})>1
-                   for k in ("sales","income","eps"))):
+                   for k in ("sales","income","common","eps"))):
         msg="来源间同类字段差异超过 1% 或版本有冲突，检查合并范围和版本，暂停估值。"
         notes.append(msg)
         price_model=dict(scenarios=[],assumptions=opts,blocked=price_model.get("blocked",[])+[msg])
@@ -263,7 +355,7 @@ def report(root,batch,day=None,strict=False,parameters=None,older=None,demo=Fals
         method,hits=study_evidence.knowledge(dict(symbol=security,day=day,strict=strict,market=s["region"],
                                                  asset="etf" if asset=="ETF" else "stock"),state.get("signal"))
         evidence=dict(method=method,mentions=hits)
-    answer=dict(version=VERSION,valuation_policy=3,disclosure_versions=revisions,share_checks=share_checks,demo=demo,symbol=security,day=day,identity=s,asset=asset,name=raw.get("name"),
+    answer=dict(version=VERSION,valuation_policy=4,sec_checks=sec_checks,disclosure_versions=revisions,share_checks=share_checks,demo=demo,symbol=security,day=day,identity=s,asset=asset,name=raw.get("name"),
                 benchmark=batch["benchmark"],batch=store.digest(batch),collected=batch["collected"],strict=strict,
                 historical=historical,source=batch["sources"],issues=batch["issues"],signal=state,
                 rows=len(bars),market_rows=len(market),from_day=bars[0]["date"] if bars else None,
@@ -324,6 +416,14 @@ def render(r):
         for x in r["alerts"][:10]:
             title=re.sub(r"[<>\[\]*\x60]","",x["title"])
             lines.append(f"- {x['day']} {x['kind']} · {title} {x['url']}")
+    if r.get("sec_checks"):
+        lines.extend(["","## SEC 年报后损益核对",""])
+        labels={"income":"净利润","common":"普通股归属利润","sales":"收入","operating":"营业利润","eps":"稀释每股盈利"}
+        for item in r["sec_checks"]:
+            f=r["facts"][item["fact"]]
+            status=item["reason"] or ("仅核对披露进度" if item["metric"]=="eps" else "已核对")
+            lines.append(f"- {f.get('start') or '待核'} 至 {f['period']} · {labels[item['metric']]} {fmt(f['value'])} {f.get('unit','待核')}，"
+                         f"单季核算 {fmt(item['base'])}。申报 {f['filed']} · {f.get('accession','待核')} · {status}。")
     if r.get("share_checks"):
         lines.extend(["","## 公告股数核对",""])
         for x in r["share_checks"]:

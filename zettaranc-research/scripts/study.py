@@ -10,8 +10,9 @@ import tempfile
 
 sys.dont_write_bytecode = True
 from casebook import VERSION, check, encoded, iso, load_series, sha, validate_ids
-from engine import indicators, signals
-from execution import Simulator, fold, read_flags
+import engine
+import execution
+from execution import read_flags
 from review import key_candle
 from study_stats import summarize
 from study_report import render
@@ -41,16 +42,18 @@ def read_plan(path):
     return p
 
 
-def prepare(manifest, path=DEFAULT):
+def prepare(manifest, path=DEFAULT, *, cutoff=date.max):
     root = manifest.parent
     p = read_plan(path)
+    end = min(cutoff, date.fromisoformat(p["end"]))
     raw = manifest.read_bytes()
     entries = json.loads(raw)
     check(isinstance(entries, list) and entries, "清单应是非空数组")
     items = {}
     datasets = []
     for entry in entries:
-        meta, bars = load_series(entry, root)
+        # 交易口径按观察日核对，旧锁仍要逐字节匹配全文件摘要与首末日期。
+        meta, bars = load_series(entry, root, end=end, preserve_range=True)
         ident = meta["id"]
         check(ident not in items, "ID 重复")
         check(len(bars.get("market", [])) >= 61, "需要至少 61 根市场基准日线")
@@ -96,19 +99,23 @@ def waiting(sim, rows, i):
     return dict(status="cash", net=0.)
 
 
-def replay(meta, bars, flags, p, variants):
+def replay(meta, bars, flags, p, variants, *, original=False):
+    if original:
+        from frozen import engine as rules, execution as orders
+    else:
+        rules, orders = engine, execution
     bars = dict(bars, stock=[r for r in bars["stock"] if flags.get(r["date"]) != "halt"])
-    sim = Simulator(bars, flags, p, meta["delisted"])
+    sim = orders.Simulator(bars, flags, p, meta["delisted"])
     region = "cn" if meta["region"] == "CN" else "other"
-    market = indicators(bars["market"])
-    sector = indicators(bars.get("sector", []))
-    indicators(bars["stock"])
+    market = rules.indicators(bars["market"])
+    sector = rules.indicators(bars.get("sector", []))
+    rules.indicators(bars["stock"])
     events = []
     coverage = dict(id=meta["id"], group=meta["group"], days=0, missing_turn=0,
                     missing_lines=0, missing_flags=0, late=0, missing_market=0)
     for variant, settings in variants.items():
         rows = [r.copy() for r in bars["stock"]]
-        signals(rows, market, sector, region, **settings)
+        rules.signals(rows, market, sector, region, **settings)
         key = None
         for i in range(90, len(rows)):
             r = rows[i]
@@ -117,7 +124,7 @@ def replay(meta, bars, flags, p, variants):
                 break
             if variant == "base":
                 key, _ = key_candle(r, key)
-            split = fold(d, p)
+            split = orders.fold(d, p)
             if not split:
                 continue
             m = market.get(d)
@@ -165,8 +172,23 @@ def freeze(manifest, path, target):
         f.write(encoded(lock) + b"\n")
 
 
+def before_patch(code):
+    """先核验完整源码和封存实现。旧算法只用于重新打开匹配的旧锁。"""
+    from archive_rules import frozen_intact
+    change = json.loads((HERE / "fixtures" / "boundary-replay.json").read_bytes())
+    if sha(encoded(code)) != change["current"] or not frozen_intact():
+        return None
+    prior = {k:v for k,v in code.items() if k not in change["added"]} | change["previous"]
+    if sha(encoded(prior)) == "b0783b171eafdfd8745e70ae67b124e3c84e285ac435aed4c38fba6a44b3a732":
+        return prior
+    return None
+
+
 def before_final(code):
     """只允许完整 V2.16.4 到 2.16.3 映射。输入已先通过当前身份校验。"""
+    code = before_patch(code)
+    if not code:
+        return None
     change = json.loads((HERE / "fixtures" / "final-replay.json").read_bytes())
     if sha(encoded(code)) != change["current"]:
         return None
@@ -236,6 +258,9 @@ def run(manifest, path, target, out):
         original = archive_scripts(renamed) if renamed else None
         previous = before_final(lock["code"])
         candidates = [dict(lock, version="2.16.3", code=previous)] if previous else []
+        last = before_patch(lock["code"])
+        if last:
+            candidates.append(dict(lock, version="2.16.4", code=last))
         if release:
             candidates.append(dict(lock, version="2.16.2", code=release))
         candidates.extend(dict(lock, version="2.16.1", code=code)
@@ -247,7 +272,8 @@ def run(manifest, path, target, out):
     for meta, bars, flags in datasets:
         group = meta["group"]
         groups[group] = groups.get(group, True) and meta["reviewed"]
-        rows, counts = replay(meta, bars, flags, lock["plan"], lock["variants"])
+        rows, counts = replay(meta, bars, flags, lock["plan"], lock["variants"],
+                              original=lock["version"] != VERSION)
         events.extend(rows)
         coverage.append(counts)
     stats = summarize(events, groups, lock["variants"], lock["plan"])

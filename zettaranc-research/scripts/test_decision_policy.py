@@ -63,6 +63,14 @@ class Calibration(unittest.TestCase):
         a.update(kw)
         return dossier.run(self.root,a)
 
+    def test_valuation_equal_close_is_not_rejected(self):
+        for eps,pe,expected in (("1.126","10",True),("1","11.26",True),
+                                ("1.12599","10",False),("1.12601","10",True)):
+            with self.subTest(eps=eps,pe=pe):
+                report=self.manual(forecast=eps,pe=pe,benchmark="MKT.US",basis="raw")
+                self.assertEqual(report["policy"]["decision"],"入选" if expected else "拒绝")
+                self.assertEqual(report["permission"]["personal"],177 if expected else 0)
+
     def manual(self,cash=110,**kw):
         a=dict(self.a,mode="csv",basis="split",stock_csv=csv_text("AAA"),market_csv=csv_text("MKT"),
                benchmark="SPY.US",cash=cash,eps=2.3,forecast=2.3,pe=15)

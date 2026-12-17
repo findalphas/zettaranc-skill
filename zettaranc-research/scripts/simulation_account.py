@@ -15,10 +15,9 @@ import paper
 import paper_lots
 import paper_store as store
 from paper_store import check, _inspect
-from paper_engine import has_signal
+from paper_engine import halted, halted_on_decision, has_signal
 from portfolio import unique
 from quotes import digest, instant
-from quote_identity import check_symbol
 import simulation_calendar as clock
 import simulation_engine as sim
 
@@ -110,18 +109,19 @@ def link_of(p,cost_bps=0):
                 "mode","registered","basis","signal","reason","passed","lot","stop","close","benchmark","sector")})
 
 
-def decision_source(root):
+def decision_source(root, *, with_prices=False):
     chain=store.read(store.ledger(Path(root)/"local"/"paper"))
-    plans,_=paper._state(chain)
+    plans,prices=paper._state(chain)
     fee=chain[0]["payload"]["config"]["cost_bps"] if chain else 0
-    return {digest(p):p for p in plans.values()},fee
+    source={digest(p):p for p in plans.values()},fee
+    return (*source,prices) if with_prices else source
 
 
 def decisions(root):
     return decision_source(root)[0]
 
 
-def linked(p,book,cost_bps=0):
+def linked(p,book,cost_bps=0,*,close_halted=False):
     cfg=book.cfg
     link=link_of(p,cost_bps)
     s=p["symbol"]
@@ -129,6 +129,8 @@ def linked(p,book,cost_bps=0):
     if cfg["forward"]:
         check(p["mode"]==paper.FORWARD,"补录判断不能转为前瞻计划")
     r=dict(kind="watch",symbol=s,date=p["date"],link=link)
+    if close_halted or p.get("close_halted") or (book.day==p["date"] and halted(book.bars.get(s))):
+        return dict(r,note="判断日收盘停牌，仅留痕")
     why=p["reason"] if not p["passed"] else ""
     qty=None
     if p.get("allowance"):
@@ -174,10 +176,11 @@ def prepare(root,book,obj):
                     r["unit"]="个人手填，未核验交易所表"
     keys=obj.get("decisions",[])
     if keys:
-        plans,cost_bps=decision_source(root)
+        plans,cost_bps,prices=decision_source(root,with_prices=True)
         check(isinstance(keys,list) and set(keys)<=plans.keys(),"请重新选择原判断")
         for key in keys:
-            rows.append(linked(plans[key],book,cost_bps))
+            p=plans[key]
+            rows.append(linked(p,book,cost_bps,close_halted=halted_on_decision(p,prices)))
     return rows
 
 
@@ -422,8 +425,8 @@ def _dispatch(root,action,obj):
         return dict(describe(uid,b,chain,now),automatic=approved if not obj.get("at") else None)
     if action=="sim215.decisions":
         b=evaluate(store.read(p),store.now())
-        source,cost_bps=decision_source(root)
-        plans=[link_of(x,cost_bps) for x in source.values()
+        source,cost_bps,prices=decision_source(root,with_prices=True)
+        plans=[dict(link_of(x,cost_bps),close_halted=halted_on_decision(x,prices)) for x in source.values()
                if x["market"]==b.m and x.get("basis") in ("",b.cfg["basis"])
                and (not b.day or b.day<=x["date"]) and digest(x) not in b.links]
         return dict(items=sorted(plans,key=lambda x:x["date"],reverse=True))
@@ -463,7 +466,7 @@ def dispatch(root,action,obj):
         raise ValueError("连续账户资料不完整，请核对字段、数值与备份格式") from exc
 
 
-def capture_rows(book,plans,decisions_batch,bars):
+def capture_rows(book,plans,decisions_batch,bars,prices=None):
     """只复用已核日报。成交只引用本期输入，按当日向前推进一次。"""
     matched=[]
     for r in decisions_batch:
@@ -482,25 +485,31 @@ def capture_rows(book,plans,decisions_batch,bars):
     if book.cfg["benchmark"]:
         ticker.add(book.cfg["benchmark"])
     group=[]
+    paused=set()
     for s in sorted(ticker):
         for t in bars.get(s,()):
             if t["date"]!=day:
                 continue
-            check_symbol(t, s)
+            t=paper.checked_bar(t, s)
             entry=dict(kind="bar",date=day,symbol=s,open=t.get("o",t.get("open")),
                        close=t.get("c",t.get("close")),flag=t.get("flag") or "")
+            if t.get("basis"):
+                check(t["basis"]==book.cfg["basis"],s+" 日报行情复权口径与账户不一致")
+                entry["basis"]=t["basis"]
             if t.get("close_flag"):
                 entry["close_flag"]=t["close_flag"]
             volume = paper.bar_volume(t)
             if volume is not None:
                 entry["volume"] = str(volume)
+            if volume == 0 or halted(entry):
+                paused.add(s)
             group.append(entry)
     for p in ready:
         if p["mode"]!=paper.FORWARD or (not p.get("deadline") or store.now()>=instant(p["deadline"])):
             group.append(dict(kind="watch",symbol=p["symbol"],date=day,
                               note="迟录或开盘待核，仅留痕",link=link_of(p)))
             continue
-        row=linked(p,book)
+        row=linked(p,book,close_halted=p["symbol"] in paused or halted_on_decision(p,prices or {}))
         if p["symbol"] in book.pending and book.day==day:
             row=dict(kind="watch",symbol=p["symbol"],date=day,note="已有同股计划，未覆盖",link=link_of(p))
         group.append(row)
@@ -527,8 +536,8 @@ def capture(root,decisions_batch,bars):
                 stamp=store.now()
                 b=evaluate(chain,stamp)
                 check(b.cfg["forward"] and not b.calendars,"自动设置失效")
-                plans,_=paper._state(store.read(store.ledger(Path(root)/"local"/"paper")))
-                rows=capture_rows(b,plans,decisions_batch,bars)
+                plans,prices=paper._state(store.read(store.ledger(Path(root)/"local"/"paper")))
+                rows=capture_rows(b,plans,decisions_batch,bars,prices)
                 if not rows:
                     continue
                 updated,_=append(chain,b,event(rows,"收盘任务"),stamp)

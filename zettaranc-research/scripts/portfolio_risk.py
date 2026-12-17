@@ -1,5 +1,6 @@
 """按日线复核原始批次预案，汇总时保留币种和未知值。"""
 from collections import defaultdict
+from datetime import date
 from decimal import Decimal
 
 from casebook import check, load_series
@@ -8,7 +9,7 @@ from ledger import BOOKS, ZERO
 
 
 def context(entry, root, end):
-    meta, bars = load_series(entry, root)
+    meta, bars = load_series(entry, root, end=date.fromisoformat(end))
     return series_context(meta, bars, end)
 
 
